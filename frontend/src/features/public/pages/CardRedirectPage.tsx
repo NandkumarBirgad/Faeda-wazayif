@@ -59,19 +59,17 @@ export function CardRedirectPage() {
   useEffect(() => {
     if (isLoading) return
     const interval = setInterval(() => {
-      setAutoRedirectCounter((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval)
-          // Navigate to full public portfolio
-          navigate(`/portfolio/${candidate.username}`)
-          return 0
-        }
-        return prev - 1
-      })
+      setAutoRedirectCounter((prev) => Math.max(0, prev - 1))
     }, 1000)
 
     return () => clearInterval(interval)
-  }, [isLoading, navigate, candidate.username])
+  }, [isLoading])
+
+  useEffect(() => {
+    if (!isLoading && autoRedirectCounter === 0) {
+      navigate(`/portfolio/${candidate.username}`)
+    }
+  }, [autoRedirectCounter, isLoading, navigate, candidate.username])
 
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
 
