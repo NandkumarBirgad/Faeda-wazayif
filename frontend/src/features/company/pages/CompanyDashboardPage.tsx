@@ -29,6 +29,8 @@ import {
   Loader2,
   Building2,
   MessageSquare,
+  Wifi,
+  Laptop,
 } from "lucide-react"
 
 export function CompanyDashboardPage() {
@@ -163,6 +165,51 @@ export function CompanyDashboardPage() {
               <Plus className="h-4 w-4" />
               <span>{isRTL ? "نشر فرصة جديدة" : "Post Opportunity"}</span>
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Seerat Faeda Smart Desk Stand Live Telemetry Widget ───────── */}
+      <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-[#0A1A2F] to-slate-900 p-5 sm:p-6 shadow-xl relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-12 w-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 shadow-inner">
+              <Laptop className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-white">
+                  {isRTL ? "ستاند سيرة فائدة المكتبي الذكي" : "Seerat Faeda Smart Stand Hub"}
+                </h3>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold font-mono">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>ONLINE (#SF-ALAHSA-01)</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {isRTL
+                  ? "موقع الستاند: الاستقبال الرئيسي / واحة الابتكار · يستقبل سير المتقدمين اللاتلامسية ويودعها في مسار التوظيف فوراً."
+                  : "Location: Executive Reception Booth · Ingesting contactless candidate walk-in applications."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="text-end px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800">
+              <span className="text-[10px] text-slate-400 font-mono block">
+                {isRTL ? "عمليات التمرير اليوم" : "Today's Taps"}
+              </span>
+              <span className="text-base font-black text-cyan-300 font-mono">18 {isRTL ? "مرشح" : "CVs"}</span>
+            </div>
+
+            <Link
+              to="/stand/demo-stand"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition-all shadow-sm"
+            >
+              <Wifi className="h-3.5 w-3.5 rotate-90" />
+              <span>{isRTL ? "معاينة صفحة الستاند" : "Live Stand View"}</span>
+            </Link>
           </div>
         </div>
       </div>

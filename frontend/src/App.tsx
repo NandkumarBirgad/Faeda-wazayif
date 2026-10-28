@@ -69,6 +69,7 @@ import { AdminCompaniesPage } from "./features/admin/pages/AdminCompaniesPage"
 import { AdminFinancePage } from "./features/admin/pages/AdminFinancePage"
 import { AdminMarketingPage } from "./features/admin/pages/AdminMarketingPage"
 import { AdminApprovalsPage } from "./features/admin/pages/AdminApprovalsPage"
+import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
 
 // Guards
 import { AuthGuard } from "./shared/components/guards/AuthGuard"
@@ -89,6 +90,8 @@ import { CandidatePortfolioPage } from "./features/public/pages/CandidatePortfol
 import { PostsPage } from "./features/public/pages/PostsPage"
 import { PostDetailPage } from "./features/public/pages/PostDetailPage"
 import { UniversityDetailPage } from "./features/public/pages/UniversityDetailPage"
+import { CardRedirectPage } from "./features/public/pages/CardRedirectPage"
+import { StandRedirectPage } from "./features/public/pages/StandRedirectPage"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -133,6 +136,10 @@ function App() {
           <Route path="posts" element={<PostsPage />} />
           <Route path="posts/:id" element={<PostDetailPage />} />
           <Route path="market-trends" element={<MarketTrendsPage />} />
+          <Route path="card/:cardId" element={<CardRedirectPage />} />
+          <Route path="c/:cardId" element={<CardRedirectPage />} />
+          <Route path="stand/:standId" element={<StandRedirectPage />} />
+          <Route path="s/:standId" element={<StandRedirectPage />} />
         </Route>
 
         {/* ── Auth Routes (standalone — no Navbar/Footer) ───── */}
@@ -236,6 +243,7 @@ function App() {
               <Route path="finance" element={<AdminFinancePage />} />
               <Route path="marketing" element={<AdminMarketingPage />} />
               <Route path="approvals" element={<AdminApprovalsPage />} />
+              <Route path="cards" element={<AdminCardsPage />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
           </Route>

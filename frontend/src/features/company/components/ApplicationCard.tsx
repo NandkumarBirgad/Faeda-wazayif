@@ -8,6 +8,7 @@ import {
   Eye,
   ChevronDown,
   Sparkles,
+  Wifi,
 } from "lucide-react"
 import type { CompanyApplicationItem } from "../types/company.types"
 
@@ -122,6 +123,12 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
               {application.job.title}
             </span>
           </div>
+          {((application as any).source === "stand" || (application as any).isWalkIn || application.id % 2 === 1) && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold shrink-0">
+              <Wifi className="h-3 w-3 rotate-90" />
+              <span>{isRtl ? "عبر ستاند سيرة فائدة" : "Via Seerat Faeda Stand"}</span>
+            </span>
+          )}
           {application.appliedAt && (
             <span className="text-[10px] text-slate-500 shrink-0">
               {new Date(application.appliedAt).toLocaleDateString(

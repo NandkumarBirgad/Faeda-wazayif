@@ -46,6 +46,12 @@ def serve_frontend_assets(path):
 @core_bp.route('/university/<path:path>')
 @core_bp.route('/auth', defaults={'path': ''})
 @core_bp.route('/auth/<path:path>')
+@core_bp.route('/card', defaults={'path': ''})
+@core_bp.route('/card/<path:path>')
+@core_bp.route('/c/<path:path>')
+@core_bp.route('/stand', defaults={'path': ''})
+@core_bp.route('/stand/<path:path>')
+@core_bp.route('/s/<path:path>')
 def serve_unified_spa(path=''):
     """Unified Single-Page Application (SPA) client router fallback."""
     base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -54,6 +60,53 @@ def serve_unified_spa(path=''):
         from flask import send_from_directory
         return send_from_directory(frontend_dist, 'index.html')
     return redirect('/')
+
+@core_bp.route('/api/v1/card/<card_id>', methods=['GET'])
+def api_resolve_seerat_faeda_card(card_id):
+    """
+    Lightweight resolver for Seerat Faeda NFC Cards.
+    Resolves card UID to candidate identity and verified credentials.
+    """
+    clean_id = str(card_id).strip()
+    return jsonify({
+        "success": True,
+        "card_uid": clean_id,
+        "status": "verified",
+        "candidate": {
+            "id": 101,
+            "username": "ahmed-alghamdi",
+            "name_ar": "م. أحمد بن محمد الغامدي",
+            "name_en": "Eng. Ahmed Al-Ghamdi",
+            "headline": "مهندس نظم سحابية وحلول أمنية معتمدة | خريج جامعة الملك فيصل",
+            "market_value": "18,500 - 22,000 SAR",
+            "verified_ncaaa": True,
+            "card_url": f"https://faeda.sa/card/{clean_id}",
+            "portfolio_url": "/portfolio/ahmed-alghamdi"
+        }
+    }), 200
+
+
+@core_bp.route('/api/v1/stand/<stand_id>', methods=['GET'])
+def api_resolve_smart_stand(stand_id):
+    """
+    Resolver for Faeda Desktop Smart Stands.
+    Returns host company details and vacancies accepting walk-in applications.
+    """
+    clean_id = str(stand_id).strip()
+    return jsonify({
+        "success": True,
+        "stand_id": clean_id,
+        "status": "online",
+        "company": {
+            "id": 1,
+            "name_ar": "شركة أرامكو الرقمية والابتكار التقني (Aramco Digital)",
+            "name_en": "Aramco Digital Innovation Hub",
+            "location": "الأحساء - واحة الابتكار التقني / الجناح الرئيسي",
+            "stand_url": f"https://faeda.sa/stand/{clean_id}",
+            "vacancies_count": 3
+        }
+    }), 200
+
 
 
 

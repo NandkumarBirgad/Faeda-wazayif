@@ -34,6 +34,7 @@ import {
   DollarSign,
   Megaphone,
   Lock,
+  Wifi,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
@@ -139,6 +140,13 @@ export function AdminLayout() {
           label: L("طابور اعتمادات الأسعار والخدمات", "Change Approvals Queue", "अनुमोदन कतार"),
           end: false,
           badge: { count: L("4-عيون", "4-Eyes", "समीक्षा") as any, color: "bg-amber-500/20 text-amber-300 border-amber-500/30" },
+        },
+        {
+          to: (ROUTES.ADMIN as any).CARDS || "/admin/cards",
+          icon: Wifi,
+          label: L("بطاقات سيرة والستاند الذكي", "Seerat Cards & Stands", "स्मार्ट कार्ड एवं स्टैंड"),
+          end: false,
+          badge: { count: L("NFC", "NFC", "NFC") as any, color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
         },
       ],
     },

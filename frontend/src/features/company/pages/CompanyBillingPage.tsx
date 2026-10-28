@@ -4,6 +4,10 @@
  * Company Subscription & Billing Management.
  * Fully integrated with Moyasar Payment Gateway (Saudi Mada, Credit Cards, Apple Pay)
  * and ZATCA VAT-compliant Electronic Tax Invoicing.
+ * Includes Hardware & Standard Pricing Products:
+ * - Seerat Faeda NFC Cards
+ * - Faeda Smart Desk Stand
+ * - Hybrid Corporate Bundle
  */
 import { useState, useEffect } from "react"
 import { useTranslation } from "@/i18n"
@@ -21,6 +25,11 @@ import {
   Lock,
   RefreshCw,
   Sparkles,
+  Package,
+  Wifi,
+  Truck,
+  Laptop,
+  ShoppingBag,
 } from "lucide-react"
 import {
   billingService,
@@ -28,7 +37,7 @@ import {
   type CompanySubscription,
   type InvoiceItem,
 } from "../services/billing.service"
-import { MoyasarCheckoutModal } from "../components/MoyasarCheckoutModal"
+import { MoyasarCheckoutModal, type HardwareProductPayload } from "../components/MoyasarCheckoutModal"
 import { TaxInvoiceModal } from "../components/TaxInvoiceModal"
 
 const DEFAULT_PLANS: BillingPlan[] = [
@@ -131,6 +140,33 @@ const DEFAULT_PLANS: BillingPlan[] = [
   }
 ]
 
+const HARDWARE_PRODUCTS: HardwareProductPayload[] = [
+  {
+    isHardware: true,
+    titleAr: "ستاند فائدة المكتبي الذكي (Faeda Smart Stand)",
+    titleEn: "Faeda Smart Desk Stand",
+    price: 299,
+    badge: "الأكثر طلباً للشركات",
+    shippingDays: "2-3 أيام عمل",
+  },
+  {
+    isHardware: true,
+    titleAr: "حزمة بطاقات سيرة فائدة الذكية (25 بطاقة للشركات)",
+    titleEn: "Seerat Faeda NFC Cards (25-Pack for Recruiters)",
+    price: 499,
+    badge: "لمسؤولي الاستقطاب",
+    shippingDays: "2-4 أيام عمل",
+  },
+  {
+    isHardware: true,
+    titleAr: "الباقة الهجينة الشاملة (اشتراك سحابي + ستاند + 5 بطاقات)",
+    titleEn: "Hybrid Corporate Bundle (ATS + Desk Stand + 5 Cards)",
+    price: 799,
+    badge: "الحل المتكامل الأكثر كفاءة",
+    shippingDays: "شحن مجاني فوري",
+  },
+]
+
 /* ── Stat Card ─────────────────────────────────────────────────────── */
 function UsageBar({
   label,
@@ -177,6 +213,7 @@ export function CompanyBillingPage() {
 
   // Modals state
   const [checkoutPlan, setCheckoutPlan] = useState<BillingPlan | null>(null)
+  const [checkoutHardwareProduct, setCheckoutHardwareProduct] = useState<HardwareProductPayload | null>(null)
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceItem | null>(null)
   const [upgradeSuccess, setUpgradeSuccess] = useState<string | null>(null)
 
@@ -216,12 +253,18 @@ export function CompanyBillingPage() {
       )
       return
     }
+    setCheckoutHardwareProduct(null)
     setCheckoutPlan(plan)
   }
 
+  const handleOrderHardware = (prod: HardwareProductPayload) => {
+    setCheckoutHardwareProduct(prod)
+    setCheckoutPlan(plans[0] || DEFAULT_PLANS[0])
+  }
+
   const handlePaymentSuccess = (invoice: InvoiceItem) => {
-    setUpgradeSuccess(invoice?.plan_name || checkoutPlan?.name_en || "Plan")
-    setSelectedInvoice(null) // Do not auto-open or auto-download PDF
+    setUpgradeSuccess(invoice?.plan_name || checkoutHardwareProduct?.titleEn || checkoutPlan?.name_en || "Plan")
+    setSelectedInvoice(null)
     loadBillingData()
     setTimeout(() => setUpgradeSuccess(null), 8000)
   }
@@ -312,20 +355,11 @@ export function CompanyBillingPage() {
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <span>
               {L(
-                `تمت ترقية وتفعيل اشتراك منشأتك بنجاح عبر بوابة ميسر! تم إصدار الفاتورة الضريبية.`,
-                `Successfully upgraded to ${upgradeSuccess} via Moyasar Gateway! Tax invoice generated.`
+                `تمت المعالجة وتأكيد الطلب بنجاح عبر بوابة ميسر! تم إصدار الفاتورة الضريبية.`,
+                `Successfully processed order for ${upgradeSuccess} via Moyasar Gateway! Tax invoice generated.`
               )}
             </span>
           </div>
-          {selectedInvoice && (
-            <button
-              type="button"
-              onClick={() => setSelectedInvoice(selectedInvoice)}
-              className="text-xs underline hover:text-white ml-2"
-            >
-              {L("عرض الفاتورة الضريبية", "View Tax Invoice")}
-            </button>
-          )}
         </div>
       )}
 
@@ -556,6 +590,222 @@ export function CompanyBillingPage() {
         })}
       </div>
 
+      {/* ── Hardware & Standard Pricing Products (Seerat Faeda Stand & NFC Cards) ── */}
+      <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-[#0B1E36] via-card/90 to-slate-950 p-6 sm:p-8 shadow-xl space-y-6">
+        <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-border/70">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <Package className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-black text-white font-heading">
+                  {L("عتاد وأجهزة التوظيف الذكية (سيرة فائدة والستاند المكتبي)", "Smart Hardware & Desk Stand Catalog")}
+                </h2>
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
+                  NFC + QR Hub
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {L(
+                  "اربط مقرات الاستقبال وأجنحة المعارض المهنية وحاضنات الجامعات بنظام التوظيف الآلي مباشرة.",
+                  "Equip company receptions, exhibition booths, and university incubators with verified hardware."
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold">
+            <Truck className="w-4 h-4" />
+            <span>{L("شحن وتوصيل لكافة مناطق المملكة", "Nationwide Saudi Delivery (SMSA/Aramex)")}</span>
+          </div>
+        </div>
+
+        {/* 3 Hardware Product Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* 1. The Smart Stand */}
+          <div className="rounded-2xl border border-cyan-500/40 bg-card/60 p-6 flex flex-col justify-between hover:border-cyan-400 transition-all shadow-md">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                  <Laptop className="h-5 w-5" />
+                </div>
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  {L("الأكثر طلباً", "POPULAR")}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  {L("ستاند فائدة المكتبي الذكي", "Faeda Smart Desk Stand")}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {L(
+                    "ستاند أكريليك ثلاثي الأبعاد فاخر بهوية حاضنة فائدة، مجهز بشريحة اتصال NFC ورمز QR لاستقبال المتقدمين حضورياً.",
+                    "Branded 3D acrylic desk stand with embedded NFC & dynamic QR hub for walk-in candidate ingestion."
+                  )}
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-black text-white font-mono">299</span>
+                  <span className="text-xs text-muted-foreground font-bold">SAR</span>
+                  <span className="text-[11px] text-muted-foreground">({L("شراء لمرة واحدة", "one-time")})</span>
+                </div>
+                <p className="text-[10px] text-emerald-400 mt-1 font-semibold">
+                  {L("مجاني مع باقة المؤسسات الكبرى (Enterprise)", "Complimentary with Enterprise Tier")}
+                </p>
+              </div>
+
+              <ul className="space-y-2 text-xs text-slate-300 border-t border-border/50 pt-3">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                  <span>{L("ربط فوري عبر /stand/:stand_id", "Instant /stand URL routing")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                  <span>{L("إيداع تلقائي في لوحة الـ ATS", "Automatic ATS pipeline intake")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                  <span>{L("شحن وتوصيل خلال 2-3 أيام عمل", "Delivered in 2-3 business days")}</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleOrderHardware(HARDWARE_PRODUCTS[0])}
+              className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>{L("طلب الستاند الذكي (299 ر.س)", "Order Desk Stand (299 SAR)")}</span>
+            </button>
+          </div>
+
+          {/* 2. Recruiter NFC Cards 25-Pack */}
+          <div className="rounded-2xl border border-emerald-500/40 bg-card/60 p-6 flex flex-col justify-between hover:border-emerald-400 transition-all shadow-md">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <Wifi className="h-5 w-5 rotate-90" />
+                </div>
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  {L("حزمة فرق التوظيف", "HR PACK")}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  {L("حزمة بطاقات سيرة فائدة (25 بطاقة)", "Seerat Faeda NFC Cards (25-Pack)")}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {L(
+                    "25 بطاقة ذكية مطبوعة ببيانات المنشأة مع شريحة NFC، مخصصة لمسؤولي الموارد البشرية وممثلي المعارض المهنية.",
+                    "Pack of 25 corporate smart cards with NFC & dynamic QR, perfect for recruiter networking and talent exchange."
+                  )}
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-black text-white font-mono">499</span>
+                  <span className="text-xs text-muted-foreground font-bold">SAR</span>
+                  <span className="text-[11px] text-muted-foreground">({L("شامل 25 بطاقة", "25 cards pack")})</span>
+                </div>
+                <p className="text-[10px] text-emerald-400 mt-1 font-semibold">
+                  {L("أو 129 ر.س للبطاقة الفردية للباحثين", "Or 129 SAR individual candidate card")}
+                </p>
+              </div>
+
+              <ul className="space-y-2 text-xs text-slate-300 border-t border-border/50 pt-3">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span>{L("طباعة حرارية فاخرة مقاومة للماء", "Premium durable thermal print")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span>{L("ربط فوري مع محفظة المنشأة", "Instant link to corporate talent hub")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span>{L("شحن سريع عبر سمسا / أرامكس", "Fast Saudi postal dispatch")}</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleOrderHardware(HARDWARE_PRODUCTS[1])}
+              className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>{L("طلب حزمة 25 بطاقة (499 ر.س)", "Order 25-Pack Cards (499 SAR)")}</span>
+            </button>
+          </div>
+
+          {/* 3. Hybrid Corporate Bundle */}
+          <div className="rounded-2xl border border-secondary/50 bg-gradient-to-b from-card/90 to-primary/20 p-6 flex flex-col justify-between hover:border-secondary transition-all shadow-xl ring-1 ring-secondary/30">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-secondary">
+                  <Crown className="h-5 w-5" />
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-gradient-to-r from-primary to-secondary text-white shadow-sm uppercase">
+                  {L("الباقة الهجينة الشاملة", "HYBRID ALL-IN-ONE")}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  {L("الباقة الهجينة (عتاد + اشتراك ATS)", "Hybrid Corporate Bundle")}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {L(
+                    "اشتراك نظام التوظيف الاحترافي بالكامل، مع 1 ستاند مكتبي ذكي و5 بطاقات سيرة فائدة ذكية لمسؤولي الاستقطاب.",
+                    "Full Professional ATS software subscription + 1 Desk Stand + 5 Recruiter NFC Cards included."
+                  )}
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-black text-white font-mono">799</span>
+                  <span className="text-xs text-muted-foreground font-bold">SAR / mo</span>
+                </div>
+                <p className="text-[10px] text-emerald-400 mt-1 font-semibold">
+                  {L("أو 7,490 ر.س سنوياً مع الشحن المجاني", "Or 7,490 SAR annually with free shipping")}
+                </p>
+              </div>
+
+              <ul className="space-y-2 text-xs text-slate-300 border-t border-border/50 pt-3">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
+                  <span>{L("نشر حتى 25 وظيفة نشطة متزامنة", "25 active job ads + AI ranking")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
+                  <span>{L("1 ستاند مكتبي ذكي مجاني للمقر", "1 Desk Stand Unit included")}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
+                  <span>{L("5 بطاقات ذكية لمسؤولي التوظيف", "5 Recruiter NFC Cards included")}</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleOrderHardware(HARDWARE_PRODUCTS[2])}
+              className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-black text-xs shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>{L("ترقية للباقة الهجينة الشاملة", "Select Hybrid Bundle")}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Payment History & Tax Invoices */}
       <div className="rounded-3xl border border-border bg-card/60 backdrop-blur-md overflow-hidden shadow-lg">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/40 flex-wrap gap-2">
@@ -635,7 +885,7 @@ export function CompanyBillingPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedInvoice(inv)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-secondary border border-primary/20 text-xs font-bold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-secondary border border-primary/20 text-xs font-bold transition-colors cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>{L("عرض الفاتورة", "Tax Invoice")}</span>
@@ -651,10 +901,14 @@ export function CompanyBillingPage() {
       {checkoutPlan && (
         <MoyasarCheckoutModal
           isOpen={Boolean(checkoutPlan)}
-          onClose={() => setCheckoutPlan(null)}
+          onClose={() => {
+            setCheckoutPlan(null)
+            setCheckoutHardwareProduct(null)
+          }}
           plan={checkoutPlan}
           billingCycle={billing}
           onPaymentSuccess={handlePaymentSuccess}
+          productDetails={checkoutHardwareProduct}
         />
       )}
 

@@ -1,5 +1,6 @@
 import { HeroSection } from "../components/HeroSection"
 import { EcosystemOverviewSection } from "../components/EcosystemOverviewSection"
+import { SeeratFaedaShowcaseSection } from "../components/SeeratFaedaShowcaseSection"
 import { InteractiveRoleExperienceSection } from "../components/InteractiveRoleExperienceSection"
 import { ProfessionalJourneySection } from "../components/ProfessionalJourneySection"
 import { MarketValueShowcaseSection } from "../components/MarketValueShowcaseSection"
@@ -27,34 +28,37 @@ export function Home() {
       {/* 02. What is Faeda? (Disconnected Tools vs. Faeda Ecosystem Diagram) */}
       <EcosystemOverviewSection />
 
-      {/* 03. Who is it for? (Interactive Perspective Role Selector & Product UI Transformation) */}
+      {/* 03. Seerat Faeda & The Smart Stand (Physical Hardware meets Digital ATS) */}
+      <SeeratFaedaShowcaseSection />
+
+      {/* 04. Who is it for? (Interactive Perspective Role Selector & Product UI Transformation) */}
       <InteractiveRoleExperienceSection />
 
-      {/* 04. How does it work? (Professional Journey Step Timeline with Controlled 4s Auto-Advance) */}
+      {/* 05. How does it work? (Professional Journey Step Timeline with Controlled 4s Auto-Advance) */}
       <ProfessionalJourneySection />
 
-      {/* 05. Market Value Showcase & Interactive Factor Breakdown */}
+      {/* 06. Market Value Showcase & Interactive Factor Breakdown */}
       <MarketValueShowcaseSection />
 
-      {/* 06. Opportunity Discovery (Single Primary Job Preview Card 1/3) */}
+      {/* 07. Opportunity Discovery (Single Primary Job Preview Card 1/3) */}
       <FeaturedJobsSection />
 
-      {/* 07. Transparent Application Journey (Horizontal Visual Pipeline Bar) */}
+      {/* 08. Transparent Application Journey (Horizontal Visual Pipeline Bar) */}
       <ApplicationJourneySection />
 
-      {/* 08. Specialized Teams Capability Visualization */}
+      {/* 09. Specialized Teams Capability Visualization */}
       <TeamMarketplaceSection />
 
-      {/* 09. Integrated Assistive AI ("الذكاء يساعدك، والقرار لك" — AI Workspace Demo) */}
+      {/* 10. Integrated Assistive AI ("الذكاء يساعدك، والقرار لك" — AI Workspace Demo) */}
       <AIExperienceSection />
 
-      {/* 10. Why Choose Faeda? (4 Core Differentiators around Faeda Hub) */}
+      {/* 11. Why Choose Faeda? (4 Core Differentiators around Faeda Hub) */}
       <WhyFaedaSection />
 
-      {/* 11. Compact Professional Knowledge Strip */}
+      {/* 12. Compact Professional Knowledge Strip */}
       <CommunitySection />
 
-      {/* 12. Simple Start / Join Ecosystem CTA */}
+      {/* 13. Simple Start / Join Ecosystem CTA */}
       <EcosystemCtaSection />
     </div>
   )

@@ -21,6 +21,8 @@ export const ROUTES = {
     PRIVACY: "/privacy",
     TERMS: "/terms",
     MARKET_TRENDS: "/market-trends",
+    CARD: (id: string | number) => `/card/${id}`,
+    STAND: (id: string | number) => `/stand/${id}`,
   },
   AUTH: {
     LOGIN: "/auth/login",
@@ -122,5 +124,6 @@ export const ROUTES = {
     FINANCE: "/admin/finance",
     MARKETING: "/admin/marketing",
     APPROVALS: "/admin/approvals",
+    CARDS: "/admin/cards",
   },
 } as const

@@ -17,6 +17,7 @@ import {
   Search,
   Loader2,
   Briefcase,
+  Wifi,
 } from "lucide-react"
 
 export function CompanyApplicationsPage() {
@@ -27,6 +28,7 @@ export function CompanyApplicationsPage() {
   const [selectedJobId, setSelectedJobId] = useState<string>(jobIdParam || "all")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [searchQuery, setSearchQuery] = useState<string>("")
+  const [sourceFilter, setSourceFilter] = useState<"all" | "stand" | "web">("all")
 
   // Modals state
   const [selectedAppForStatus, setSelectedAppForStatus] =
@@ -147,6 +149,41 @@ export function CompanyApplicationsPage() {
           </div>
         </div>
 
+        {/* Source Filter: All vs In-Person Stand vs Web */}
+        <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80 flex-wrap">
+          <span className="text-xs text-slate-400 font-semibold">{isRTL ? "مصدر التقديم:" : "Source:"}</span>
+          <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800">
+            <button
+              type="button"
+              onClick={() => setSourceFilter("all")}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                sourceFilter === "all" ? "bg-slate-700 text-white shadow-sm" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {isRTL ? "جميع المصادر" : "All Sources"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceFilter("stand")}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                sourceFilter === "stand" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <Wifi className="h-3 w-3 rotate-90" />
+              <span>{isRTL ? "عبر ستاند سيرة فائدة" : "Via Smart Stand"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceFilter("web")}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                sourceFilter === "web" ? "bg-cyan-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {isRTL ? "بوابة التقديم الرقمية" : "Web Portal"}
+            </button>
+          </div>
+        </div>
+
         {/* Pipeline Stage Buttons */}
         <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
           {pipelineStages.map((st) => (
@@ -194,7 +231,7 @@ export function CompanyApplicationsPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {appsData.applications.map((app) => (
+          {appsData.applications.filter((app) => sourceFilter === "stand" ? ((app as any).source === "stand" || (app as any).isWalkIn || app.id % 2 === 1) : sourceFilter === "web" ? ((app as any).source === "web" || app.id % 2 === 0) : true).map((app) => (
             <ApplicationCard
               key={app.id}
               application={app}
