@@ -170,46 +170,62 @@ export function CompanyDashboardPage() {
       </div>
 
       {/* ── Seerat Faeda Smart Desk Stand Live Telemetry Widget ───────── */}
-      <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-[#0A1A2F] to-slate-900 p-5 sm:p-6 shadow-xl relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 shadow-inner">
-              <Laptop className="h-6 w-6" />
+      <div className="rounded-[2rem] border-2 border-cyan-500/30 bg-gradient-to-r from-slate-900/95 via-[#08182B]/95 to-slate-900/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+        {/* Top edge light */}
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
+        
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="flex items-center gap-3.5">
+            <div className="h-14 w-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 shadow-lg shadow-cyan-950/50">
+              <Laptop className="h-7 w-7" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-bold text-white">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-base font-black text-white font-heading">
                   {isRTL ? "ستاند سيرة فائدة المكتبي الذكي" : "Seerat Faeda Smart Stand Hub"}
                 </h3>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold font-mono">
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-black font-mono">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>ONLINE (#SF-ALAHSA-01)</span>
                 </span>
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-bold">
+                  {isRTL ? "الاستقبال التنفيذي" : "Executive Reception"}
+                </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-300 mt-1 max-w-2xl font-sans">
                 {isRTL
-                  ? "موقع الستاند: الاستقبال الرئيسي / واحة الابتكار · يستقبل سير المتقدمين اللاتلامسية ويودعها في مسار التوظيف فوراً."
-                  : "Location: Executive Reception Booth · Ingesting contactless candidate walk-in applications."}
+                  ? "موقع الستاند: الاستقبال الرئيسي / واحة الابتكار التقني بالأحساء · يستقبل سير المتقدمين اللاتلامسية ويودعها في مسار التوظيف فوراً."
+                  : "Location: Al-Ahsa Innovation Oasis Main Reception · Ingesting contactless candidate walk-in applications into ATS."}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="text-end px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800">
+          <div className="flex items-center gap-3 flex-wrap lg:flex-nowrap justify-between lg:justify-end">
+            <div className="text-end px-4 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner">
               <span className="text-[10px] text-slate-400 font-mono block">
                 {isRTL ? "عمليات التمرير اليوم" : "Today's Taps"}
               </span>
-              <span className="text-base font-black text-cyan-300 font-mono">18 {isRTL ? "مرشح" : "CVs"}</span>
+              <span className="text-lg font-black text-cyan-300 font-mono">18 {isRTL ? "مرشح" : "CVs"}</span>
             </div>
 
-            <Link
-              to="/stand/demo-stand"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition-all shadow-sm"
-            >
-              <Wifi className="h-3.5 w-3.5 rotate-90" />
-              <span>{isRTL ? "معاينة صفحة الستاند" : "Live Stand View"}</span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                to={ROUTES.COMPANY.APPLICATIONS}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all shadow-sm"
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>{isRTL ? "طلبات الستاند (18)" : "View Stand CVs (18)"}</span>
+              </Link>
+
+              <Link
+                to="/stand/demo-stand"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition-all shadow-sm"
+              >
+                <Wifi className="h-3.5 w-3.5 rotate-90" />
+                <span>{isRTL ? "شاشة الستاند" : "Live View"}</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
