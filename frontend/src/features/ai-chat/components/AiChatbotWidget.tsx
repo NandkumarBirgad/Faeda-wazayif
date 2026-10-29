@@ -22,7 +22,11 @@ import {
   RotateCcw,
   ExternalLink,
   ChevronDown,
+  Copy,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react"
+import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/i18n"
@@ -233,6 +237,39 @@ export function AiChatbotWidget() {
                           >
                             {msg.text}
                           </div>
+
+                          {/* Interactive Bot Reply Tools */}
+                          {!isUser && (
+                            <div className="flex items-center gap-1.5 pt-0.5 px-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(msg.text)
+                                  toast.success(language === "ar" ? "تم نسخ الإجابة بنجاح" : "Answer copied!")
+                                }}
+                                className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                                title={language === "ar" ? "نسخ الإجابة" : "Copy reply"}
+                              >
+                                <Copy className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toast.success(language === "ar" ? "شكراً لتقييمك الإيجابي!" : "Thank you for your feedback!")}
+                                className="p-1 rounded-md text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                                title={language === "ar" ? "إجابة مفيدة" : "Helpful"}
+                              >
+                                <ThumbsUp className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toast.success(language === "ar" ? "تم تسجيل ملاحظتك لتطوير النموذج." : "Feedback recorded.")}
+                                className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                title={language === "ar" ? "إجابة غير دقيقة" : "Not helpful"}
+                              >
+                                <ThumbsDown className="w-3 h-3" />
+                              </button>
+                            </div>
+                          )}
 
                           {/* Quick Navigation Links if provided */}
                           {msg.quickLinks && msg.quickLinks.length > 0 && (

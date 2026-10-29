@@ -2,8 +2,8 @@
  * features/public/components/SeeratFaedaShowcaseSection.tsx
  *
  * Dedicated Showcase Section for "Seerat Faeda" NFC Smart Cards & Faeda Desktop Smart Stand.
- * Photorealistic 3D rendering matching the physical acrylic incubator stand & NFC smart cards.
- * High-end animations, glassmorphism, lighting reflections, and interactive tap simulation.
+ * Highlights the physical-to-digital bridge for in-person hiring (offices, career fairs, incubators).
+ * Features realistic 3D card/stand rendering with interactive simulation and standard pricing tags.
  */
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -19,11 +19,11 @@ import {
   Sparkles,
   ArrowRight,
   ArrowLeft,
+  ShoppingBag,
   ExternalLink,
   Laptop,
+  Briefcase,
   Zap,
-  CreditCard,
-  ShieldCheck,
 } from "lucide-react"
 
 export function SeeratFaedaShowcaseSection() {
@@ -40,15 +40,15 @@ export function SeeratFaedaShowcaseSection() {
     if (activePersona === "candidate") {
       setTapSuccessMessage(
         L(
-          "تمت قراءة بطاقة سيرة فائدة بنجاح! جاري التوجيه إلى الملف المهني الموثق.",
-          "Seerat Faeda Card tapped! Redirecting to verified ATS portfolio.",
-          "सैरत फ़ायदा कार्ड स्कैन हुआ! सत्यापित प्रोफ़ाइल पर पुनर्निर्देशित।"
+          "تم قراءة بطاقة سيرة فائدة بنجاح! تم فتح الملف المهني الموثق.",
+          "Seerat Faeda Card tapped! Verified digital portfolio opened.",
+          "सैरत फ़ायदा कार्ड स्कैन हुआ! सत्यापित प्रोफ़ाइल खुली।"
         )
       )
     } else {
       setTapSuccessMessage(
         L(
-          "تم التقاط السيرة الذاتية عبر ستاند المقر وإيداعها في مسار التوظيف الآلي فوراً!",
+          "تم إرسال السيرة الذاتية عبر ستاند الشركة إلى نظام التوظيف الآلي!",
           "Walk-in CV captured via Smart Stand into Company ATS Pipeline!",
           "कंपनी स्टैंड द्वारा नया आवेदन एटीएस में दर्ज हुआ!"
         )
@@ -63,25 +63,22 @@ export function SeeratFaedaShowcaseSection() {
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
 
   return (
-    <section className="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden bg-gradient-to-b from-[#030712] via-[#081326] to-[#030712] border-y border-slate-800/80">
-      {/* Dynamic atmospheric radial lighting */}
-      <div className="absolute top-1/4 -right-28 w-[500px] h-[500px] bg-emerald-500/12 rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute bottom-1/4 -left-28 w-[500px] h-[500px] bg-cyan-500/12 rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-blue-600/8 rounded-full blur-[180px] pointer-events-none" />
-      
-      {/* Subtle tech grid background pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b08_1px,transparent_1px),linear-gradient(to_bottom,#1e293b08_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+    <section className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden bg-gradient-to-b from-[#050D1A] via-[#081628] to-[#050D1A] border-y border-slate-800/80">
+      {/* Ambient background glows */}
+      <div className="absolute top-1/4 -right-20 w-96 h-96 bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-1/4 -left-20 w-96 h-96 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-blue-600/5 rounded-full blur-[160px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* ── Section Eyebrow & Header ────────────────────────────────────── */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-14">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold mb-5 shadow-lg shadow-emerald-950/40 backdrop-blur-xl"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-cyan-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-4 shadow-sm backdrop-blur-md"
           >
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
             <span>
               {L(
                 "جسر الواقع الملموس مع الذكاء الاصطناعي | سيرة فائدة والستاند الذكي",
@@ -96,12 +93,12 @@ export function SeeratFaedaShowcaseSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight font-heading"
+            className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight"
           >
             {L(
               "بطاقة سيرة فائدة والستاند المكتبي الذكي",
               "Seerat Faeda NFC Card & The Smart Desk Stand",
-              "सैरत फ़ायदा एनएफसी कार्ड और स्मार्ट डेस्क स्टैंड"
+              "सैरत फ़ायदा एनएफसी कार्ड एवं स्मार्ट डेस्क स्टैंड"
             )}
           </motion.h2>
 
@@ -110,132 +107,127 @@ export function SeeratFaedaShowcaseSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed font-sans"
+            className="mt-4 text-base sm:text-lg text-slate-300 font-normal leading-relaxed"
           >
             {L(
-              "من أرض الواقع إلى مسار التوظيف الآلي مباشرة. بطاقة ذكية للمرشحين وستاند مكتبي لمقرات الشركات وحاضنات الجامعات لاختصار رحلة التوظيف في تمريرة واحدة.",
-              "From physical touchpoints straight into your automated ATS pipeline. Smart NFC cards for candidates and branded desk stands for enterprise receptions and university incubators.",
-              "ऑफिस रिसेप्शन, जॉब फेयर और इनक्यूबेटर के लिए डिज़ाइन किया गया फिजिकल हार्डवेयर जो सीधे डिजिटल एटीएस से जुड़ता है।"
+              "حوّل تفاعلاتك في المعارض المهنية، ومقرات الشركات، وحاضنات الجامعات إلى فرص حقيقية ومباشرة. بطاقة ذكية برمز NFC وستاند مكتبي يربط المرشح بنظام التوظيف بثانية واحدة.",
+              "Turn face-to-face interactions at career fairs, corporate headquarters, and university incubators into instant verified applications. One tap bridges the physical card directly to the company's ATS pipeline.",
+              "जॉब फेयर, कंपनी मुख्यालय और इनक्यूबेटर्स में व्यक्तिगत मुलाकातों को सीधे वास्तविक अवसरों में बदलें। मात्र एक टैप में बायोडाटा कंपनी के एटीएस में जमा होता है।"
             )}
           </motion.p>
 
-          {/* Interactive Persona Tabs */}
-          <div className="mt-8 inline-flex p-1.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-2xl backdrop-blur-xl">
+          {/* Persona Switcher Tabs */}
+          <div className="mt-8 inline-flex p-1.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-xl backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setActivePersona("candidate")}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer ${
+              className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activePersona === "candidate"
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-950/60 scale-[1.02]"
+                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-950/50"
                   : "text-slate-400 hover:text-white"
               }`}
             >
               <UserCheck className="h-4 w-4" />
-              <span>{L("بطاقة المرشح الذكية (Seerat Faeda)", "Candidate Smart Card", "उम्मीदवार स्मार्ट कार्ड")}</span>
+              <span>
+                {L("للكوادر والباحثين عن عمل (بطاقة سيرة)", "For Candidates (NFC Card)", "उम्मीदवारों के लिए (कार्ड)")}
+              </span>
             </button>
-
             <button
               type="button"
               onClick={() => setActivePersona("employer")}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer ${
+              className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activePersona === "employer"
-                  ? "bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-950/60 scale-[1.02]"
+                  ? "bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-lg shadow-cyan-950/50"
                   : "text-slate-400 hover:text-white"
               }`}
             >
               <Building2 className="h-4 w-4" />
-              <span>{L("ستاند الشركات والمقرات (Smart Stand)", "Company Reception Stand", "कंपनी डेस्क स्टैंड")}</span>
+              <span>
+                {L("للشركات وحاضنات الأعمال (الستاند)", "For Employers & Incubators (Stand)", "कंपनियों के लिए (स्टैंड)")}
+              </span>
             </button>
           </div>
         </div>
 
         {/* ── Main Showcase Grid ──────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Photorealistic Physical Hardware Preview (7 Cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Left Column: Interactive Realistic Physical Hardware Preview (7 Cols) */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center">
             <AnimatePresence mode="wait">
               {activePersona === "candidate" ? (
                 /* ── CANDIDATE PERSPECTIVE: The "Seerat Faeda" NFC Smart Card ── */
                 <motion.div
                   key="card-view"
-                  initial={{ opacity: 0, scale: 0.94 }}
+                  initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.3 }}
                   className="w-full max-w-lg"
                 >
                   {/* Card Container with luxury 3D feel */}
                   <div className="relative group cursor-pointer" onClick={handleSimulateTap}>
-                    {/* Atmospheric Glow behind card */}
-                    <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-r from-emerald-500/40 via-teal-400/30 to-cyan-500/40 blur-2xl opacity-70 group-hover:opacity-100 transition-all duration-500" />
+                    {/* Ambient Glow behind card */}
+                    <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-emerald-500/30 via-teal-500/20 to-emerald-700/30 blur-xl opacity-75 group-hover:opacity-100 transition duration-500" />
 
-                    {/* Physical Card Mockup with luxury matte texture */}
-                    <div className={`relative rounded-3xl border-2 border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0B1E36] to-[#040C1A] p-7 sm:p-9 shadow-2xl text-white overflow-hidden aspect-[1.586/1] ${isTapped ? "ring-4 ring-emerald-400/80 scale-[1.02]" : "hover:border-emerald-500/50"} transition-all duration-300`}>
-                      {/* Holographic foil overlay & lighting sheen */}
-                      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none" />
-                      
-                      {/* Integrated NFC metallic antenna traces */}
-                      <div className="absolute -right-16 -bottom-16 w-56 h-56 rounded-full border border-emerald-500/10 pointer-events-none" />
-                      <div className="absolute -right-12 -bottom-12 w-48 h-48 rounded-full border border-emerald-500/15 pointer-events-none" />
-                      <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full border border-emerald-500/20 pointer-events-none" />
-
+                    {/* Physical Card Mockup */}
+                    <div className={`relative rounded-3xl border border-white/20 bg-gradient-to-br from-slate-900 via-[#0B1E36] to-slate-950 p-7 sm:p-9 shadow-2xl text-white overflow-hidden aspect-[1.586/1] ${isTapped ? "ring-2 ring-emerald-400 scale-[1.01]" : ""} transition-transform`}>
                       {/* Top Header with 3-hexagon Faeda digital incubator logo */}
-                      <div className="flex items-center justify-between relative z-10">
+                      <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          {/* 3 Hexagons Brand Mark with embossed look */}
-                          <div className="flex items-center gap-1.5 p-1 rounded-lg bg-black/40 border border-white/10 shadow-inner">
-                            <span className="w-4 h-5 rounded-sm bg-[#801B2B] inline-block shadow-md transform -skew-x-3" />
-                            <span className="w-4 h-5 rounded-sm bg-[#1E429F] inline-block shadow-md transform -skew-x-3" />
-                            <span className="w-4 h-5 rounded-sm bg-[#046C4E] inline-block shadow-md transform -skew-x-3" />
+                          {/* 3 Hexagons Brand Mark */}
+                          <div className="flex items-center gap-1">
+                            <span className="w-3.5 h-4.5 rounded-sm bg-[#801B2B] inline-block shadow-sm" />
+                            <span className="w-3.5 h-4.5 rounded-sm bg-[#1E429F] inline-block shadow-sm" />
+                            <span className="w-3.5 h-4.5 rounded-sm bg-[#046C4E] inline-block shadow-sm" />
                           </div>
                           <div>
-                            <div className="text-base font-black tracking-tight text-white font-heading">سيرة فائدة</div>
-                            <div className="text-[10px] font-bold text-emerald-400 tracking-wider uppercase font-mono">
+                            <div className="text-sm font-black tracking-tight text-white">سيرة فائدة</div>
+                            <div className="text-[10px] font-semibold text-emerald-400 tracking-wider uppercase">
                               SEERAT FAEDA
                             </div>
                           </div>
                         </div>
 
                         {/* Contactless / NFC Wave Icon */}
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/70 border border-emerald-500/30 shadow-inner">
-                          <Wifi className="h-4 w-4 text-emerald-400 rotate-90 animate-pulse" />
-                          <span className="text-[11px] font-mono text-emerald-300 font-black">NFC ENABLED</span>
+                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">
+                          <Wifi className="h-4 w-4 text-emerald-400 rotate-90" />
+                          <span className="text-[11px] font-mono text-emerald-300 font-bold">NFC ENABLED</span>
                         </div>
                       </div>
 
                       {/* Middle Quote - Exact from physical card */}
-                      <div className="my-6 sm:my-8 text-center px-4 relative z-10">
-                        <p className="text-lg sm:text-xl font-bold text-white leading-relaxed font-sans drop-shadow-sm">
+                      <div className="my-6 sm:my-8 text-center px-2">
+                        <p className="text-base sm:text-lg font-bold text-slate-100 leading-relaxed font-sans">
                           "البحث عن عمل هو رحلة لاكتشاف المكان الذي يستحق الهدف"
                         </p>
-                        <p className="text-xs text-slate-400 mt-1 font-mono tracking-wide">
+                        <p className="text-[11px] text-slate-400 mt-1 font-mono tracking-wide">
                           Job search is a journey to discover the place worthy of your purpose.
                         </p>
                       </div>
 
                       {/* Bottom Footer Details */}
-                      <div className="flex items-end justify-between pt-4 border-t border-white/15 relative z-10">
+                      <div className="flex items-end justify-between pt-4 border-t border-white/10">
                         <div>
-                          <div className="text-[10px] text-slate-400 uppercase font-mono tracking-wider">Cardholder / ID</div>
-                          <div className="text-sm font-bold text-emerald-300 font-mono mt-0.5 tracking-wider">
+                          <div className="text-[10px] text-slate-400 uppercase font-mono">Cardholder / ID</div>
+                          <div className="text-xs font-bold text-emerald-300 font-mono mt-0.5">
                             FAEDA-VERIFIED-9821
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5 font-mono">
+                          <div className="text-[10px] text-slate-400 mt-0.5">
                             https://faeda.sa/card/demo-candidate
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2.5">
-                          <div className="p-2 rounded-xl bg-white/10 border border-white/20 shadow-md">
-                            <QrCode className="h-8 w-8 text-white" />
+                        <div className="flex items-center gap-2">
+                          <div className="p-1.5 rounded-lg bg-white/10 border border-white/20">
+                            <QrCode className="h-7 w-7 text-white" />
                           </div>
                         </div>
                       </div>
 
                       {/* Tap Prompt Overlay */}
-                      <div className="absolute inset-0 bg-emerald-950/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                        <span className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xs shadow-2xl flex items-center gap-2 transform group-hover:scale-105 transition-transform">
-                          <Zap className="h-4 w-4 fill-slate-950" />
+                      <div className="absolute inset-0 bg-emerald-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                        <span className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shadow-xl flex items-center gap-2">
+                          <Zap className="h-4 w-4" />
                           {L("انقر لتجربة التمرير اللاتلامسي (NFC Tap)", "Click to Simulate NFC Tap", "टैप का अनुभव लें")}
                         </span>
                       </div>
@@ -247,138 +239,116 @@ export function SeeratFaedaShowcaseSection() {
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mt-4 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-between text-xs text-emerald-300 font-bold shadow-xl"
+                      className="mt-4 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between text-xs text-emerald-300 font-bold shadow-lg"
                     >
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                         <span>{tapSuccessMessage}</span>
                       </div>
                       <Link
-                        to="/card/SF-NFC-9821"
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition-colors text-xs"
+                        to="/portfolio/ahmed-alghamdi"
+                        className="inline-flex items-center gap-1 text-white underline hover:text-emerald-200 text-xs"
                       >
-                        <span>{L("معاينة السيرة المفتوحة", "Open Profile", "प्रोफ़ाइल देखें")}</span>
+                        <span>{L("معاينة السيرة المفتوحة", "View Profile", "प्रोफ़ाइल देखें")}</span>
                         <ExternalLink className="h-3 w-3" />
                       </Link>
                     </motion.div>
                   )}
                 </motion.div>
               ) : (
-                /* ── EMPLOYER PERSPECTIVE: The Desktop Smart Stand (Photorealistic Replica of Uploaded Image) ── */
+                /* ── EMPLOYER PERSPECTIVE: The Desktop Smart Stand ── */
                 <motion.div
                   key="stand-view"
-                  initial={{ opacity: 0, scale: 0.94 }}
+                  initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="w-full max-w-md"
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.3 }}
+                  className="w-full max-w-lg"
                 >
                   {/* Acrylic Desk Stand Structure with 3D Depth */}
                   <div className="relative group cursor-pointer" onClick={handleSimulateTap}>
-                    {/* Soft Desk Shadow & Ambient Glow */}
-                    <div className="absolute -inset-2 rounded-[2.5rem] bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-blue-500/20 blur-2xl opacity-60 group-hover:opacity-100 transition-all duration-500" />
+                    {/* Ambient Glow */}
+                    <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-teal-500/30 via-cyan-500/20 to-blue-700/30 blur-xl opacity-75 group-hover:opacity-100 transition duration-500" />
 
-                    {/* Acrylic Stand Body - Matching the real white acrylic stand in user photo */}
-                    <div className="relative rounded-[2.2rem] border-4 border-slate-900 bg-white shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] p-6 sm:p-7 text-slate-900 overflow-hidden">
-                      {/* Top Bevel Highlight */}
-                      <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-b from-white/90 to-transparent" />
-
-                      {/* 1. Header: 3 Hexagonal 3D Emblems */}
-                      <div className="text-center pt-2 pb-4">
-                        <div className="flex items-center justify-center gap-1.5 mb-2.5">
-                          <span className="w-5 h-6 rounded bg-[#801B2B] inline-block shadow-md transform -skew-x-2" />
-                          <span className="w-5 h-6 rounded bg-[#1E429F] inline-block shadow-md transform -skew-x-2" />
-                          <span className="w-5 h-6 rounded bg-[#046C4E] inline-block shadow-md transform -skew-x-2" />
+                    {/* Stand Panel Body */}
+                    <div className="relative rounded-3xl border-2 border-slate-700/80 bg-gradient-to-b from-slate-900 via-[#0A1A2F] to-slate-950 p-6 sm:p-8 shadow-2xl text-white">
+                      {/* Top Incubator Header */}
+                      <div className="text-center pb-5 border-b border-slate-800">
+                        {/* 3 Hexagons Brand */}
+                        <div className="flex items-center justify-center gap-1.5 mb-2">
+                          <span className="w-4 h-5 rounded bg-[#801B2B] inline-block shadow" />
+                          <span className="w-4 h-5 rounded bg-[#1E429F] inline-block shadow" />
+                          <span className="w-4 h-5 rounded bg-[#046C4E] inline-block shadow" />
                         </div>
-                        <h3 className="text-lg font-black text-slate-950 tracking-tight font-heading">
+                        <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
                           حاضنة فائدة الرقمية
                         </h3>
-                        <p className="text-[11px] font-black text-slate-800 tracking-wider uppercase font-mono">
+                        <p className="text-[11px] font-semibold text-cyan-400 tracking-wider uppercase">
                           FAEDA DIGITAL INCUBATOR
                         </p>
                       </div>
 
-                      {/* 2. Motivational Text - Exact from Physical Stand */}
-                      <div className="py-4 text-center space-y-1.5 border-t border-slate-100">
-                        <div className="text-sm font-bold text-slate-800">
+                      {/* Stand Motivation Texts (Exact from photo) */}
+                      <div className="py-6 text-center space-y-2">
+                        <div className="text-sm sm:text-base font-bold text-slate-200">
                           مكانك ليس هنا فقط
                         </div>
-                        <div className="text-base font-black text-slate-950">
+                        <div className="text-base sm:text-lg font-black text-white">
                           مكانك حيث ينمو طموحك
                         </div>
-                        <div className="pt-2 text-xs font-black text-emerald-800">
+                        <div className="pt-2 text-xs font-semibold text-emerald-400">
                           ابدأ رحلتك معنا اليوم
                         </div>
-                        <div className="text-xs font-bold text-slate-700">
+                        <div className="text-xs sm:text-sm font-bold text-slate-300">
                           ضع بطاقتك في الستاند الخاص بنا
                         </div>
                       </div>
 
-                      {/* 3. Seerat Faeda Logo with Green Badge */}
-                      <div className="flex items-center justify-center gap-2 py-2">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-black text-emerald-800 font-heading">سيرة فائدة</span>
-                          <span className="h-5 w-5 rounded bg-emerald-100 border border-emerald-400 text-emerald-800 flex items-center justify-center text-[10px] font-black">
-                            ✓
-                          </span>
+                      {/* Inserted Card Slot Area with Seerat Faeda Card docked */}
+                      <div className="relative mx-auto max-w-xs mt-3 p-4 rounded-2xl border border-emerald-500/40 bg-slate-900/90 shadow-inner flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="h-9 w-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                            <Wifi className="h-5 w-5 rotate-90" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-white">سيرة فائدة - بطاقة مرشح</div>
+                            <div className="text-[10px] text-slate-400 font-mono">SEERAT FAEDA DOCKED</div>
+                          </div>
                         </div>
-                        <span className="text-[10px] font-black text-emerald-800 font-mono tracking-wider">
-                          SEERAT FAEDA
+
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          {L("جاهز للاستقبال", "READY", "तैयार")}
                         </span>
                       </div>
 
-                      {/* 4. Docked Physical Card in the Stand's Cradle */}
-                      <div className="relative mt-2 p-3.5 rounded-2xl border-2 border-slate-200 bg-gradient-to-b from-slate-50 to-white shadow-md">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-1">
-                            <span className="text-[11px] font-bold text-emerald-800">سيرة فائدة</span>
-                            <span className="text-[9px] font-mono text-slate-500">SEERAT FAEDA</span>
-                          </div>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black font-mono">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-ping" />
-                            <span>READY FOR TAP</span>
-                          </span>
+                      {/* Stand Base Dock with USB Wire indication */}
+                      <div className="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                        <div className="flex items-center gap-2">
+                          <Laptop className="h-3.5 w-3.5 text-cyan-400" />
+                          <span>Stand Hub ID: #SF-ALAHSA-01</span>
                         </div>
-
-                        <p className="text-[10px] text-slate-600 font-bold leading-tight text-center px-1 py-1">
-                          البحث عن عمل هو رحلة لاكتشاف المكان الذي يستحق الهدف
-                        </p>
-
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 mt-1.5">
-                          <div className="flex items-center gap-1">
-                            <span className="w-2 h-2.5 rounded-xs bg-[#801B2B]" />
-                            <span className="w-2 h-2.5 rounded-xs bg-[#1E429F]" />
-                            <span className="w-2 h-2.5 rounded-xs bg-[#046C4E]" />
-                            <span className="text-[8px] text-slate-400 font-mono ml-1">حاضنة فائدة</span>
-                          </div>
-                          <Wifi className="h-3.5 w-3.5 text-slate-800 rotate-90" />
+                        <div className="flex items-center gap-1 text-emerald-400 font-mono font-bold">
+                          <span>faeda.sa/stand/demo-stand</span>
                         </div>
-                      </div>
-
-                      {/* Stand Base & USB Cable Simulation */}
-                      <div className="mt-3 pt-2 text-center">
-                        <div className="h-3 rounded-full bg-slate-900 mx-auto w-3/4 shadow-inner" />
-                        <span className="text-[9px] text-slate-400 font-mono mt-1 block">
-                          NFC Hub & USB Connected · #SF-ALAHSA-01
-                        </span>
                       </div>
 
                       {/* Tap Prompt Overlay */}
-                      <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                        <span className="px-5 py-2.5 rounded-2xl bg-cyan-500 text-slate-950 font-black text-xs shadow-2xl flex items-center gap-2 transform group-hover:scale-105 transition-transform">
-                          <Laptop className="h-4 w-4" />
-                          {L("انقر لاختبار التقديم عبر الستاند", "Simulate Stand Walk-in", "स्टैंड से आवेदन टेस्ट करें")}
+                      <div className="absolute inset-0 bg-teal-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px] rounded-3xl">
+                        <span className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs shadow-xl flex items-center gap-2">
+                          <Zap className="h-4 w-4" />
+                          {L("انقر لتجربة التقديم عبر الستاند (Walk-in Scan)", "Simulate Walk-in Card Scan", "स्कैन का अनुभव लें")}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Stand Tap Feedback */}
+                  {/* Tap simulation alert feedback */}
                   {tapSuccessMessage && (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="mt-4 p-4 rounded-2xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-between text-xs text-cyan-300 font-bold shadow-xl"
+                      className="mt-4 p-4 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-between text-xs text-cyan-300 font-bold shadow-lg"
                     >
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-cyan-400 shrink-0" />
@@ -386,9 +356,9 @@ export function SeeratFaedaShowcaseSection() {
                       </div>
                       <Link
                         to="/stand/demo-stand"
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400 transition-colors text-xs"
+                        className="inline-flex items-center gap-1 text-white underline hover:text-cyan-200 text-xs"
                       >
-                        <span>{L("معاينة شاشة الستاند", "Live Stand View", "स्टैंड देखें")}</span>
+                        <span>{L("عرض صفحة الستاند المفتوحة", "Open Stand Page", "पेज देखें")}</span>
                         <ExternalLink className="h-3 w-3" />
                       </Link>
                     </motion.div>
@@ -396,116 +366,280 @@ export function SeeratFaedaShowcaseSection() {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Instruction Tip below mockup */}
+            <p className="mt-4 text-xs text-slate-400 flex items-center gap-2 text-center">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+              <span>
+                {L(
+                  "انقر على المجسم ثلاثي الأبعاد أعلاه لمحاكاة عملية التمرير والربط السريع!",
+                  "Click the 3D card/stand above to test the instant routing simulation in real-time!",
+                  "तुरंत परिणाम देखने के लिए ऊपर दिए गए 3D मॉडल पर क्लिक करें!"
+                )}
+              </span>
+            </p>
           </div>
 
-          {/* Right Column: Key Value Pillars & Action Buttons (5 Cols) */}
+          {/* Right Column: Features, Use Cases & Standard Pricing (5 Cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="space-y-4">
-              <h3 className="text-xl sm:text-2xl font-black text-white font-heading">
-                {activePersona === "candidate"
-                  ? L(
-                      "بطاقتك الذكية.. مفتاحك لمستقبل مهني معتمد",
-                      "Your Smart Key to Verified Career Success",
-                      "सत्यापित करियर का आपका स्मार्ट माध्यम"
-                    )
-                  : L(
-                      "استقبل الكفاءات حضورياً وأودعها في الـ ATS بلمسة واحدة",
-                      "Capture In-person Talent Straight to Your ATS",
-                      "रिसेप्शन से सीधे एटीएस में आवेदन स्वीकार करें"
-                    )}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-                {activePersona === "candidate"
-                  ? L(
-                      "بمجرد تمرير بطاقتك على هاتف أي مسؤول توظيف أو وضعها في ستاند فائدة، يُفتح ملفك الموثق فوراً، مع شهاداتك وتقييم قيمتك السوقية بدون الحاجة لحمل أوراق ورقية.",
-                      "A single tap on a recruiter's phone or desktop stand instantly opens your verified digital ATS portfolio, complete with validated credentials and market valuation.",
-                      "बिना किसी कागजी रिज्यूमे के, सिर्फ एक टैप से नियोक्ताओं को अपना सत्यापित डिजिटल पोर्टफोलियो दिखाएं।"
-                    )
-                  : L(
-                      "ثبّت ستاند فائدة المكتبي في بهو شركتك أو جناح المعرض المهني، ودع المتقدمين يمررون بطاقاتهم أو يمسحون الرمز لتتحول طلباتهم فوراً إلى خطوط التقييم الذكي.",
-                      "Equip company receptions and job fair booths with the Faeda Smart Stand. Walk-in candidates tap or scan to instantly enter your ranked screening pipeline.",
-                      "अपनी कंपनी रिसेप्शन या जॉब फेयर बूथ पर स्टैंड लगाएं और वॉक-इन उम्मीदवारों के आवेदन सीधे एटीएस में पाएं।"
-                    )}
-              </p>
-            </div>
+            <AnimatePresence mode="wait">
+              {activePersona === "candidate" ? (
+                <motion.div
+                  key="cand-details"
+                  initial={{ opacity: 0, x: isRTL ? -20 : 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: isRTL ? -20 : 20 }}
+                  className="space-y-6"
+                >
+                  <div className="space-y-2">
+                    <span className="text-xs font-black uppercase tracking-wider text-emerald-400 font-mono">
+                      {L("بطاقة الكفاءات الذكية | B2C OFFERING", "Smart Talent Card | B2C Offering")}
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-black text-white">
+                      {L("بطاقة سيرة فائدة الذكية (NFC)", "Seerat Faeda Smart NFC Card")}
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {L(
+                        "بطاقتك المهنية المطبوعة بأعلى معايير الجودة مع شريحة NFC ذكية ورمز QR ديناميكي، تفتح سيرتك الذاتية المعتمدة ومحفظة أعمالك فوراً على جوال أي مسؤول توظيف بمجرد ملامستها.",
+                        "Your premium physical card embedded with a smart NFC chip and dynamic QR fallback. It instantly launches your verified ATS digital resume and portfolio on any recruiter's smartphone."
+                      )}
+                    </p>
+                  </div>
 
-            {/* Feature Bullets with Luxury Glow */}
-            <div className="space-y-3 pt-2">
-              <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-start gap-3.5 hover:border-emerald-500/40 transition-colors shadow-md">
-                <div className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-                  <Wifi className="h-4 w-4 rotate-90" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">
-                    {L("تقنية NFC اللاتلامسية + رمز QR ديناميكي", "Contactless NFC + Dynamic QR Hub")}
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {L(
-                      "تعمل على جميع الهواتف الذكية (iOS و Android) دون الحاجة لتحميل أي تطبيق إضافي.",
-                      "Zero apps required. Seamlessly works on all iOS and Android devices."
-                    )}
-                  </p>
-                </div>
-              </div>
+                  {/* Feature Highlights */}
+                  <div className="space-y-3">
+                    {[
+                      {
+                        title: L("تمرير لاتلامسي فوري (Zero-App Tap)", "Instant Zero-App Contactless Tap"),
+                        desc: L("لا يحتاج مسؤول التوظيف لتحميل أي تطبيق، يفتح في المتصفح فوراً.", "Recruiters don't need any special app; opens instantly in their browser."),
+                      },
+                      {
+                        title: L("سيرة ذاتية متوافقة مع معايير ATS", "ATS & NCAAA Compliant Digital CV"),
+                        desc: L("تحليل الذكاء الاصطناعي لمهاراتك وتقييم القيمة السوقية السعودية.", "AI analysis of your skills aligned with real Saudi market benchmarks."),
+                      },
+                      {
+                        title: L("رمز استجابة سريعة احتياطي (Dynamic QR)", "Dynamic Backup QR Code"),
+                        desc: L("للهواتف القديمة أو المسح من مسافة عبر الكاميرا المباشرة.", "For older devices or direct camera scanning across the table."),
+                      },
+                    ].map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 flex items-start gap-3 shadow-sm"
+                      >
+                        <div className="h-6 w-6 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-white">{item.title}</div>
+                          <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
 
-              <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-start gap-3.5 hover:border-cyan-500/40 transition-colors shadow-md">
-                <div className="h-9 w-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">
-                    {L("ربط فوري بمسار التوظيف والفرز الذكي (AI-ATS)", "Instant AI-ATS Matching Pipeline")}
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {L(
-                      "يتم تصنيف المتقدم وفحص توافقه مع معايير الوظيفة الشاغرة خلال ثوانٍ معدودة.",
-                      "Automatic qualification scoring and candidate parsing within seconds."
-                    )}
-                  </p>
-                </div>
-              </div>
+                  {/* Standard Pricing Card */}
+                  <div className="p-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-slate-900/80 to-teal-950/40 shadow-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 uppercase font-mono">
+                          {L("التسعير القياسي المعتمد", "Standard Pricing Model")}
+                        </span>
+                        <div className="flex items-baseline gap-2 mt-0.5">
+                          <span className="text-2xl font-black text-white">129</span>
+                          <span className="text-xs font-bold text-emerald-400 font-mono">SAR</span>
+                          <span className="text-[11px] text-slate-400">
+                            {L("رسوم لمرة واحدة (One-time)", "One-time Fee")}
+                          </span>
+                        </div>
+                      </div>
 
-              <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-start gap-3.5 hover:border-purple-500/40 transition-colors shadow-md">
-                <div className="h-9 w-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0 mt-0.5">
-                  <CreditCard className="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">
-                    {L("أسعار قياسية واضحة وفواتير ضريبية معتمدة (ZATCA)", "Standard Pricing & ZATCA Tax Invoices")}
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {L(
-                      "ستاند مكتبي بقيمة 299 ر.س (مجاني مع باقة المؤسسات) وبطاقات تبدأ من 129 ر.س.",
-                      "Transparent pricing: Stand at 299 SAR, Cards from 129 SAR, integrated via Moyasar."
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
+                      <div className="text-end">
+                        <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/30">
+                          {L("مجانية مع الباقة السنوية", "Free with Annual Tier")}
+                        </span>
+                      </div>
+                    </div>
 
-            {/* Quick CTAs */}
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <Link
-                to={ROUTES.COMPANY.BILLING}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-black shadow-xl shadow-emerald-950/60 transition-all hover:scale-[1.02]"
+                    <div className="mt-4 pt-3 border-t border-slate-800 flex items-center gap-3">
+                      <Link
+                        to="/card/demo-candidate"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs text-center shadow-lg transition-all flex items-center justify-center gap-2"
+                      >
+                        <UserCheck className="h-3.5 w-3.5" />
+                        <span>{L("تجربة رابط البطاقة (/card)", "Preview Card URL Route")}</span>
+                        <ArrowIcon className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="emp-details"
+                  initial={{ opacity: 0, x: isRTL ? -20 : 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: isRTL ? -20 : 20 }}
+                  className="space-y-6"
+                >
+                  <div className="space-y-2">
+                    <span className="text-xs font-black uppercase tracking-wider text-cyan-400 font-mono">
+                      {L("عتاد التوظيف المكتبي | B2B HARDWARE", "Employer Desk Hardware | B2B Offering")}
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-black text-white">
+                      {L("ستاند سيرة فائدة المكتبي الذكي", "Faeda Smart Desk Stand")}
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {L(
+                        "ستاند مكتبي فاخر مصنوع من الأكريليك ثلاثي الأبعاد بهوية حاضنة فائدة الرقمية، يوضع في مكاتب الاستقبال أو أجنحة المعارض المهنية لاستقبال طلبات المتقدمين وربطها فوراً بنظام الـ ATS.",
+                        "A branded acrylic desk stand displayed at corporate receptions and career fair booths. Walk-in job seekers tap their NFC cards or scan to immediately submit their CV into your ATS hiring pipeline."
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Feature Highlights */}
+                  <div className="space-y-3">
+                    {[
+                      {
+                        title: L("استقبال الكفاءات الحضورية (Walk-in Hub)", "Walk-in Talent Ingestion"),
+                        desc: L("تحويل الزوار الحضوريين إلى طلبات تقديم موثقة فورياً دون إدخال يدوي.", "Turn physical booth visitors into verified applicants without manual paperwork."),
+                      },
+                      {
+                        title: L("تكامل كامل مع نظام الشركة (Faeda ATS)", "Full Corporate ATS Integration"),
+                        desc: L("كل بطاقة توضع بالستاند ترسل السيرة الذاتية لوظيفة محددة في لوحة تحكمك.", "Every card inserted dispatches the application straight to your active vacancy."),
+                      },
+                      {
+                        title: L("هوية حاضنة فائدة المعتمدة", "Accredited Incubator & Monsha'at Branding"),
+                        desc: L("تصميم فخم يعزز العلامة التجارية لصاحب العمل وجذب الكوادر المميزة.", "Luxury desk footprint enhancing employer branding and talent conversion."),
+                      },
+                    ].map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/60 flex items-start gap-3 shadow-sm"
+                      >
+                        <div className="h-6 w-6 rounded-lg bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-white">{item.title}</div>
+                          <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Standard Pricing Card */}
+                  <div className="p-4 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-slate-900/80 to-blue-950/40 shadow-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 uppercase font-mono">
+                          {L("سعر الستاند المكتبي المنفرد", "Hardware Purchase Price")}
+                        </span>
+                        <div className="flex items-baseline gap-2 mt-0.5">
+                          <span className="text-2xl font-black text-white">299</span>
+                          <span className="text-xs font-bold text-cyan-400 font-mono">SAR</span>
+                          <span className="text-[11px] text-slate-400">
+                            {L("شراء لمرة واحدة (Hardware Unit)", "One-time Hardware Purchase")}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-end">
+                        <span className="inline-block px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-[10px] border border-cyan-500/30">
+                          {L("مجاني مع باقة المؤسسات", "Free with Enterprise Tier")}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-800 flex items-center gap-3">
+                      <Link
+                        to="/stand/demo-stand"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-bold text-xs text-center shadow-lg transition-all flex items-center justify-center gap-2"
+                      >
+                        <Building2 className="h-3.5 w-3.5" />
+                        <span>{L("تجربة رابط الستاند (/stand)", "Preview Stand Walk-in Route")}</span>
+                        <ArrowIcon className="h-3.5 w-3.5" />
+                      </Link>
+
+                      <Link
+                        to={ROUTES.COMPANY.BILLING}
+                        className="py-2.5 px-4 rounded-xl border border-slate-700 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all"
+                      >
+                        <ShoppingBag className="h-3.5 w-3.5 text-cyan-400" />
+                        <span>{L("طلب باقة الشركات", "Order Bundle")}</span>
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* ── 3-Step Physical-to-Digital Interactive Pipeline Bar ─────────── */}
+        <div className="mt-20 pt-12 border-t border-slate-800/80">
+          <div className="text-center mb-8">
+            <h4 className="text-lg font-bold text-white">
+              {L("كيف تعمل منظومة التوظيف الهجينة؟", "How the Hybrid Recruitment Pipeline Operates")}
+            </h4>
+            <p className="text-xs text-slate-400 mt-1">
+              {L(
+                "3 خطوات فورية تربط الستاند وبطاقة سيرة فائدة بنظام إدارة المرشحين السحابي",
+                "3 seamless steps bridging the physical card and stand directly to cloud ATS"
+              )}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                step: "01",
+                title: L("ملامسة البطاقة أو إدخالها بالستاند", "Tap Card on Stand"),
+                desc: L(
+                  "يضع الباحث عن عمل بطاقته في ستاند الشركة بالمعرض أو مقر الاستقبال (أو يمررها على هاتف المسؤول).",
+                  "Job seeker places their card on the company stand at a career fair or office reception."
+                ),
+                icon: Wifi,
+                color: "text-emerald-400",
+                bg: "bg-emerald-500/10 border-emerald-500/20",
+              },
+              {
+                step: "02",
+                title: L("توجيه ذكي عبر /card و /stand", "Lightweight URL & NFC Routing"),
+                desc: L(
+                  "قراءة آمنة لمعرف البطاقة دون الحاجة لأي تطبيق، مع التحقق من الهوية المهنية المعتمدة.",
+                  "Zero-app browser redirect reading the secure UID and matching credentials with Saudi standards."
+                ),
+                icon: QrCode,
+                color: "text-teal-400",
+                bg: "bg-teal-500/10 border-teal-500/20",
+              },
+              {
+                step: "03",
+                title: L("إيداع مباشر في لوحة تحكم المنشأة", "Instant ATS Pipeline Deposit"),
+                desc: L(
+                  "يظهر طلب المتقدم فوراً في قائمة المتقدمين لدى صاحب العمل مع تقييم القيمة السوقية ومطابقة المهارات.",
+                  "Applicant appears in real time on the employer dashboard labeled 'Via Seerat Faeda Stand'."
+                ),
+                icon: Briefcase,
+                color: "text-cyan-400",
+                bg: "bg-cyan-500/10 border-cyan-500/20",
+              },
+            ].map((p, idx) => (
+              <div
+                key={idx}
+                className="relative rounded-2xl border border-slate-800 bg-slate-900/50 p-6 shadow-md hover:border-slate-700 transition-all"
               >
-                <span>{L("طلب الأجهزة والاشتراكات (Pricing)", "Order Hardware & Stand", "हार्डवेयर ऑर्डर करें")}</span>
-                <ArrowIcon className="h-4 w-4" />
-              </Link>
-
-              <Link
-                to={activePersona === "candidate" ? "/card/SF-NFC-9821" : "/stand/demo-stand"}
-                target="_blank"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs sm:text-sm font-bold transition-all shadow-md"
-              >
-                <span>
-                  {activePersona === "candidate"
-                    ? L("معاينة سيرة تجريبية", "Preview Candidate CV", "डेमो सीवी देखें")
-                    : L("معاينة صفحة الستاند", "Live Stand Hub", "स्टैंड हब देखें")}
-                </span>
-                <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-              </Link>
-            </div>
+                <div className="flex items-center justify-between mb-4">
+                  <div
+                    className={`h-10 w-10 rounded-xl ${p.bg} border flex items-center justify-center ${p.color}`}
+                  >
+                    <p.icon className="h-5 w-5" />
+                  </div>
+                  <span className="text-2xl font-black text-slate-700 font-mono">{p.step}</span>
+                </div>
+                <h5 className="text-sm font-bold text-white mb-1.5">{p.title}</h5>
+                <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -85,6 +85,8 @@ export function CompanyDashboardPage() {
     }
   }
 
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -102,12 +104,16 @@ export function CompanyDashboardPage() {
   const { company, stats, profileCompleteness, recentApplications, recentJobs } = effectiveDashboard
 
   return (
-    <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── Welcome Banner ────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-r from-emerald-950/40 via-slate-900/80 to-teal-950/30 p-6 sm:p-8 shadow-xl">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 shrink-0 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center text-emerald-400 font-bold text-xl overflow-hidden shadow-inner">
+    <div className="space-y-8 pb-12" dir={isRTL ? "rtl" : "ltr"}>
+      {/* ── Welcome Executive Command Banner ──────────────────────────── */}
+      <div className="relative overflow-hidden rounded-3xl border-2 border-emerald-500/30 bg-gradient-to-r from-emerald-950/60 via-slate-900/90 to-teal-950/40 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        {/* Top edge glow line */}
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+        <div className="absolute -top-20 -right-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between relative z-10">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl border-2 border-emerald-500/40 bg-slate-950/80 flex items-center justify-center text-emerald-400 font-bold text-2xl overflow-hidden shadow-xl shadow-emerald-950/50">
               {company.logoUrl ? (
                 <img
                   src={company.logoUrl}
@@ -115,35 +121,38 @@ export function CompanyDashboardPage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <Building2 className="h-8 w-8" />
+                <Building2 className="h-9 w-9 text-emerald-400" />
               )}
             </div>
 
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-black text-white sm:text-2xl">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white font-heading">
                   {company.name}
                 </h1>
                 {company.isVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
-                    <Sparkles className="h-3 w-3" />
-                    <span>{isRTL ? "منشأة موثقة" : "Verified"}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-3 py-0.5 text-xs font-bold text-emerald-300 shadow-sm">
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                    <span>{isRTL ? "منشأة موثقة معتمدة" : "Verified Enterprise"}</span>
                   </span>
                 )}
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700">
+                  {isRTL ? "حملة الربع الحالي نشطة" : "Active Hiring Cycle"}
+                </span>
               </div>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed font-sans">
                 {isRTL
-                  ? "مرحباً بك في مركز قيادة استقطاب الكفاءات والفرق المهنية"
-                  : "Welcome to your Talent Acquisition & Team Hiring Command Center"}
+                  ? "مرحباً بك في مركز قيادة استقطاب الكفاءات، فحص السير الذاتية ومتابعة الأداء الوظيفي المباشر."
+                  : "Welcome to your Talent Acquisition & Team Hiring Command Center."}
               </p>
             </div>
           </div>
 
-          {/* Action buttons */}
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Quick Action buttons */}
+          <div className="flex flex-wrap items-center gap-3 self-start lg:self-center">
             <Link
               to={ROUTES.COMPANY.CHAT}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-white text-xs font-bold transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md hover:border-emerald-500/40 cursor-pointer"
             >
               <MessageSquare className="h-4 w-4 text-emerald-400" />
               <span>{isRTL ? "الرسائل المهنية" : "Messages"}</span>
@@ -151,16 +160,16 @@ export function CompanyDashboardPage() {
 
             <Link
               to={ROUTES.COMPANY.TALENT}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-white text-xs font-bold transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md hover:border-cyan-500/40 cursor-pointer"
             >
-              <Search className="h-4 w-4 text-emerald-400" />
+              <Search className="h-4 w-4 text-cyan-400" />
               <span>{isRTL ? "استكشاف الكفاءات" : "Discover Talent"}</span>
             </Link>
 
             <button
               type="button"
               onClick={() => setIsJobModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/40 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-xl shadow-emerald-950/60 transition-all hover:scale-[1.02] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>{isRTL ? "نشر فرصة جديدة" : "Post Opportunity"}</span>
@@ -170,7 +179,7 @@ export function CompanyDashboardPage() {
       </div>
 
       {/* ── Seerat Faeda Smart Desk Stand Live Telemetry Widget ───────── */}
-      <div className="rounded-[2rem] border-2 border-cyan-500/30 bg-gradient-to-r from-slate-900/95 via-[#08182B]/95 to-slate-900/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div className="rounded-3xl border-2 border-cyan-500/30 bg-gradient-to-r from-slate-900/95 via-[#08182B]/95 to-slate-900/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
         {/* Top edge light */}
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
         
@@ -192,7 +201,7 @@ export function CompanyDashboardPage() {
                   {isRTL ? "الاستقبال التنفيذي" : "Executive Reception"}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-1 max-w-2xl font-sans">
+              <p className="text-xs text-slate-300 mt-1 max-w-2xl font-sans leading-relaxed">
                 {isRTL
                   ? "موقع الستاند: الاستقبال الرئيسي / واحة الابتكار التقني بالأحساء · يستقبل سير المتقدمين اللاتلامسية ويودعها في مسار التوظيف فوراً."
                   : "Location: Al-Ahsa Innovation Oasis Main Reception · Ingesting contactless candidate walk-in applications into ATS."}
@@ -211,7 +220,7 @@ export function CompanyDashboardPage() {
             <div className="flex items-center gap-2">
               <Link
                 to={ROUTES.COMPANY.APPLICATIONS}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all shadow-sm cursor-pointer"
               >
                 <Users className="h-3.5 w-3.5" />
                 <span>{isRTL ? "طلبات الستاند (18)" : "View Stand CVs (18)"}</span>
@@ -220,7 +229,7 @@ export function CompanyDashboardPage() {
               <Link
                 to="/stand/demo-stand"
                 target="_blank"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition-all shadow-sm cursor-pointer"
               >
                 <Wifi className="h-3.5 w-3.5 rotate-90" />
                 <span>{isRTL ? "شاشة الستاند" : "Live View"}</span>
@@ -244,19 +253,26 @@ export function CompanyDashboardPage() {
         {/* Recent Applications Pipeline */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-emerald-400" />
-              <h2 className="text-base font-bold text-white">
-                {isRTL ? "أحدث المتقدمين للوظائف" : "Recent Applications"}
-              </h2>
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <Users className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-white font-heading">
+                  {isRTL ? "أحدث المتقدمين للوظائف" : "Recent Applications"}
+                </h2>
+                <span className="text-[11px] text-slate-400">
+                  {recentApplications.length} {isRTL ? "طلبات واردة مؤخراً" : "incoming applications"}
+                </span>
+              </div>
             </div>
 
             <Link
               to={ROUTES.COMPANY.APPLICATIONS}
-              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300"
+              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
             >
               <span>{isRTL ? "عرض كل المتقدمين" : "View Pipeline"}</span>
-              {isRTL ? <ArrowLeft className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
+              <ArrowIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -290,19 +306,26 @@ export function CompanyDashboardPage() {
         {/* Recent Company Jobs */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Briefcase className="h-5 w-5 text-emerald-400" />
-              <h2 className="text-base font-bold text-white">
-                {isRTL ? "الوظائف والفرص المعلنة" : "Your Opportunities"}
-              </h2>
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400">
+                <Briefcase className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-white font-heading">
+                  {isRTL ? "الوظائف والفرص المعلنة" : "Your Opportunities"}
+                </h2>
+                <span className="text-[11px] text-slate-400">
+                  {recentJobs.length} {isRTL ? "وظائف نشطة" : "active postings"}
+                </span>
+              </div>
             </div>
 
             <Link
               to={ROUTES.COMPANY.JOBS}
-              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300"
+              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
             >
               <span>{isRTL ? "إدارة كل الوظائف" : "Manage All Jobs"}</span>
-              {isRTL ? <ArrowLeft className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
+              <ArrowIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -315,7 +338,7 @@ export function CompanyDashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsJobModalOpen(true)}
-                className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold hover:bg-emerald-600/30"
+                className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold hover:bg-emerald-600/30 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>{isRTL ? "نشر أول فرصة وظيفية" : "Post First Job"}</span>

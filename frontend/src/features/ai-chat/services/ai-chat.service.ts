@@ -31,6 +31,20 @@ export const DEFAULT_QUICK_PROMPTS: QuickPrompt[] = [
     category: "jobs",
   },
   {
+    id: "nfc-card",
+    text_ar: "كيف أربط وأفعل بطاقة سيرة فائدة الذكية (NFC)؟",
+    text_en: "How do I activate and bind my Seerat Faeda NFC Card?",
+    text_hi: "सैरत फ़ायदा एनएफसी स्मार्ट कार्ड कैसे सक्रिय करें?",
+    category: "cv",
+  },
+  {
+    id: "smart-stand",
+    text_ar: "ما هي مميزات ستاند التوظيف المكتبي الذكي للشركات؟",
+    text_en: "What are the benefits of the Faeda Smart Stand for employers?",
+    text_hi: "कंपनियों के लिए स्मार्ट डेस्क स्टैंड के क्या लाभ हैं?",
+    category: "jobs",
+  },
+  {
     id: "team-marketplace",
     text_ar: "ما هي ميزة التوظيف الجماعي وفرق العمل (Squads)؟",
     text_en: "How does the Team Marketplace and Squad hiring work?",
