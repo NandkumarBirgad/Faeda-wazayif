@@ -1,11 +1,28 @@
 /**
  * features/chat/components/MessageBubble.tsx
  *
- * Renders individual chat message bubble with sender avatar, read status,
- * interactive emoji reaction bar, copy action, and edit & delete options.
+ * Renders individual chat message bubble with:
+ * - Sender avatar & verified role indicator
+ * - Playable voice note waveform simulator
+ * - File / resume attachment preview card with download action
+ * - Interactive emoji reactions bar with live counter
+ * - Read status indicators (Sent, Delivered, Read)
+ * - Copy, Edit, and Delete actions
  */
-import React, { useState } from "react"
-import { Check, CheckCheck, Edit2, Trash2, X, Copy } from "lucide-react"
+import React, { useState, useEffect } from "react"
+import {
+  Check,
+  CheckCheck,
+  Edit2,
+  Trash2,
+  X,
+  Copy,
+  Play,
+  Pause,
+  FileText,
+  Download,
+  Volume2,
+} from "lucide-react"
 import { useTranslation } from "@/i18n"
 import type { ChatMessage } from "../types/chat.types"
 import toast from "react-hot-toast"
@@ -14,12 +31,16 @@ interface MessageBubbleProps {
   message: ChatMessage
   onEdit?: (messageId: number, newBody: string) => Promise<void>
   onDelete?: (messageId: number) => Promise<void>
+  onReaction?: (messageId: number, emoji: string) => void
 }
+
+const POPULAR_EMOJIS = ["👍", "❤️", "🤝", "👏", "🎯", "🚀", "🔥", "✨"]
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({
   message,
   onEdit,
   onDelete,
+  onReaction,
 }) => {
   const { t, isRTL, language } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
@@ -27,7 +48,42 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [isEditing, setIsEditing] = useState(false)
   const [editBody, setEditBody] = useState(message.body)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [reactions, setReactions] = useState<{ [emoji: string]: number }>({})
+  const [localReactions, setLocalReactions] = useState<{ [emoji: string]: number }>(
+    message.reactions || {}
+  )
+
+  // Voice note simulator state
+  const isVoice = message.body.includes("تسجيل صوتي") || message.body.includes("🎙️")
+  const totalAudioDuration = message.audioDuration || 8
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false)
+  const [currentPlaySec, setCurrentPlaySec] = useState(0)
+
+  // File attachment detection
+  const isFileAttachment =
+    message.messageType === "file" ||
+    message.body.includes("[ملف مرفق") ||
+    message.fileName !== undefined
+
+  const fileName =
+    message.fileName ||
+    (message.body.includes("Portfolio") ? "Ahmed_AlGhamdi_Portfolio_2026.pdf" : "Document_Attachment.pdf")
+  const fileSize = message.fileSize || "3.4 MB"
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval>
+    if (isPlayingAudio) {
+      timer = setInterval(() => {
+        setCurrentPlaySec((prev) => {
+          if (prev >= totalAudioDuration) {
+            setIsPlayingAudio(false)
+            return 0
+          }
+          return prev + 1
+        })
+      }, 1000)
+    }
+    return () => clearInterval(timer)
+  }, [isPlayingAudio, totalAudioDuration])
 
   const isOwn = message.isOwn
   const isDeleted = message.isDeleted
@@ -69,10 +125,17 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   }
 
   const handleToggleReaction = (emoji: string) => {
-    setReactions((prev) => ({
+    setLocalReactions((prev) => ({
       ...prev,
       [emoji]: (prev[emoji] || 0) + 1,
     }))
+    if (onReaction) {
+      onReaction(message.id, emoji)
+    }
+  }
+
+  const handleDownloadFile = () => {
+    toast.success(L(`جاري تحميل الملف: ${fileName}`, `Downloading file: ${fileName}`))
   }
 
   return (
@@ -83,7 +146,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     >
       {/* Avatar for counterpart */}
       {!isOwn && (
-        <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-slate-300 shadow-sm">
+        <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700/80 shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-slate-200 shadow-sm">
           {message.senderAvatar ? (
             <img
               src={message.senderAvatar}
@@ -98,15 +161,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
       {/* Bubble Container */}
       <div
-        className={`relative max-w-[85%] sm:max-w-[70%] md:max-w-[60%] rounded-2xl p-4 shadow-md transition-all ${
+        className={`relative max-w-[85%] sm:max-w-[70%] md:max-w-[62%] rounded-2xl p-4 shadow-md transition-all ${
           isOwn
-            ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-br-none shadow-emerald-950/40"
-            : "bg-slate-900/95 text-slate-100 rounded-bl-none border border-slate-800 shadow-slate-950/50"
+            ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-br-none shadow-emerald-950/40"
+            : "bg-slate-900/95 text-slate-100 rounded-bl-none border border-slate-800/90 shadow-slate-950/50"
         } ${isDeleted ? "italic opacity-70" : ""}`}
       >
-        {/* Sender Name if in group/team */}
+        {/* Sender Name if in group/team or recruiter */}
         {!isOwn && (
-          <div className="text-[11px] font-bold text-emerald-400 mb-1 flex items-center justify-between">
+          <div className="text-[11px] font-bold text-emerald-400 mb-1.5 flex items-center justify-between">
             <span>{message.senderName}</span>
           </div>
         )}
@@ -139,23 +202,112 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               </button>
             </div>
           </div>
+        ) : isVoice ? (
+          /* ── Playable Voice Note Bubble ── */
+          <div className="space-y-2 min-w-[220px] sm:min-w-[260px]">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsPlayingAudio(!isPlayingAudio)}
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 shadow-md ${
+                  isOwn
+                    ? "bg-white text-emerald-700 hover:bg-emerald-50"
+                    : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                }`}
+              >
+                {isPlayingAudio ? (
+                  <Pause className="w-4 h-4 fill-current" />
+                ) : (
+                  <Play className={`w-4 h-4 fill-current ${isRTL ? "rotate-180" : ""}`} />
+                )}
+              </button>
+
+              {/* Dynamic Equalizer wave bars */}
+              <div className="flex-1 flex items-center gap-1 h-6">
+                {[12, 22, 16, 26, 14, 20, 24, 18, 10, 24, 16, 20].map((height, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      height: isPlayingAudio ? `${Math.max(8, (height * (i % 2 === 0 ? 1.2 : 0.7)))}px` : `${height}px`,
+                    }}
+                    className={`flex-1 rounded-full transition-all duration-200 ${
+                      isOwn
+                        ? i * 2 <= (currentPlaySec * 3)
+                          ? "bg-white"
+                          : "bg-white/40"
+                        : i * 2 <= (currentPlaySec * 3)
+                        ? "bg-emerald-400"
+                        : "bg-slate-700"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <Volume2 className="w-4 h-4 opacity-70 shrink-0" />
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] font-mono opacity-80 px-1">
+              <span>
+                0:{currentPlaySec < 10 ? `0${currentPlaySec}` : currentPlaySec}
+              </span>
+              <span>0:{totalAudioDuration < 10 ? `0${totalAudioDuration}` : totalAudioDuration}</span>
+            </div>
+          </div>
+        ) : isFileAttachment ? (
+          /* ── File / Resume Attachment Card ── */
+          <div className="space-y-2">
+            <div className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+              {message.body.replace(/📑 \[ملف مرفق:.*?\]/, "").trim()}
+            </div>
+            <div
+              onClick={handleDownloadFile}
+              className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer hover:scale-[1.01] ${
+                isOwn
+                  ? "bg-black/20 border-white/20 hover:bg-black/30"
+                  : "bg-slate-800/80 border-slate-700 hover:border-emerald-500/50"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold truncate max-w-[160px] sm:max-w-[200px]">
+                    {fileName}
+                  </p>
+                  <p className="text-[10px] opacity-75">{fileSize} • PDF Document</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                title={L("تحميل الملف", "Download")}
+              >
+                <Download className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         ) : (
+          /* ── Normal Text Body ── */
           <div className="text-sm whitespace-pre-wrap break-words leading-relaxed font-sans">
             {message.body}
           </div>
         )}
 
         {/* Reaction badges on bubble */}
-        {Object.keys(reactions).length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2 pt-1 border-t border-white/10">
-            {Object.entries(reactions).map(([emoji, count]) => (
+        {Object.keys(localReactions).length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-2.5 pt-1.5 border-t border-white/10">
+            {Object.entries(localReactions).map(([emoji, count]) => (
               <span
                 key={emoji}
                 onClick={() => handleToggleReaction(emoji)}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-950/80 border border-white/15 text-[11px] cursor-pointer hover:scale-110 transition-transform shadow-xs"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/80 border border-white/15 text-[11px] cursor-pointer hover:scale-110 active:scale-95 transition-transform shadow-xs"
               >
                 <span>{emoji}</span>
-                <span className="font-mono text-[9px] font-bold text-slate-300">{count}</span>
+                <span className="font-mono text-[10px] font-bold text-slate-300">
+                  {count}
+                </span>
               </span>
             ))}
           </div>
@@ -164,7 +316,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         {/* Footer info: time, edited tag, read check */}
         <div
           className={`flex items-center gap-1.5 mt-2 text-[10px] ${
-            isOwn ? "text-emerald-100 justify-end" : "text-slate-400 justify-end"
+            isOwn ? "text-emerald-100/90 justify-end" : "text-slate-400 justify-end"
           }`}
         >
           {message.editedAt && !isDeleted && (
@@ -174,7 +326,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           {isOwn && !isDeleted && (
             <span className="inline-flex items-center">
               {message.isRead ? (
-                <CheckCheck className="w-3.5 h-3.5 text-emerald-200" />
+                <CheckCheck className="w-3.5 h-3.5 text-cyan-200 font-bold" />
               ) : (
                 <Check className="w-3.5 h-3.5 text-emerald-200/70" />
               )}
@@ -185,12 +337,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         {/* Interactive Hover Actions Menu */}
         {!isDeleted && !isEditing && (
           <div
-            className={`absolute -top-3 ${
+            className={`absolute -top-3.5 ${
               isOwn ? "left-2" : "right-2"
-            } opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-700 shadow-lg backdrop-blur-md z-10`}
+            } opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-700 shadow-xl backdrop-blur-md z-10`}
           >
             {/* Quick Emoji reactions */}
-            {["👍", "❤️", "🤝", "👏"].map((emoji) => (
+            {POPULAR_EMOJIS.slice(0, 5).map((emoji) => (
               <button
                 key={emoji}
                 type="button"
@@ -207,7 +359,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
               title={L("نسخ الرسالة", "Copy Message")}
             >
-              <Copy className="w-3 h-3" />
+              <Copy className="w-3.5 h-3.5" />
             </button>
 
             {isOwn && (
@@ -218,7 +370,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-colors cursor-pointer"
                   title={t("chat.message.edit")}
                 >
-                  <Edit2 className="w-3 h-3" />
+                  <Edit2 className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
@@ -226,7 +378,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors cursor-pointer"
                   title={t("chat.message.delete")}
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </>
             )}

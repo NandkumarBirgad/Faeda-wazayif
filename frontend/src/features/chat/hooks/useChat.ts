@@ -26,7 +26,7 @@ export function useConversations() {
   return useQuery({
     queryKey: CHAT_QUERY_KEYS.conversations,
     queryFn: () => chatService.getConversations(),
-    refetchInterval: 8000, // Poll every 8s
+    refetchInterval: 8000,
     staleTime: 4000,
   })
 }
@@ -42,7 +42,7 @@ export function useConversation(convId: string | number | null | undefined) {
       return chatService.getConversationDetail(convId)
     },
     enabled: Boolean(convId && Number(convId) > 0),
-    refetchInterval: convId ? 3000 : false, // Fast live polling when chat is open
+    refetchInterval: convId ? 3000 : false,
     staleTime: 1500,
   })
 }
@@ -54,7 +54,7 @@ export function useUnreadCount() {
   return useQuery({
     queryKey: CHAT_QUERY_KEYS.unreadCount,
     queryFn: () => chatService.getUnreadCount(),
-    refetchInterval: 10000, // Poll every 10s
+    refetchInterval: 10000,
     staleTime: 5000,
   })
 }
@@ -65,7 +65,7 @@ export function useUnreadCount() {
 export function useChatActions() {
   const queryClient = useQueryClient()
 
-  // Send message mutation with optimistic cache update
+  // Send message mutation with optimistic cache update & counterpart simulated reply
   const sendMessageMutation = useMutation({
     mutationFn: ({
       convId,
@@ -89,6 +89,21 @@ export function useChatActions() {
       )
       queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations })
       queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversation(variables.convId) })
+
+      // Trigger automatic smart counterpart reply after 1.6s
+      chatService.triggerSimulatedReply(Number(variables.convId), variables.payload.body, (botReply) => {
+        queryClient.setQueryData(
+          CHAT_QUERY_KEYS.conversation(variables.convId),
+          (oldData: { conversation: ConversationSummary; messages: ChatMessage[] } | undefined) => {
+            if (!oldData) return oldData
+            return {
+              ...oldData,
+              messages: [...oldData.messages, botReply],
+            }
+          }
+        )
+        queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations })
+      })
     },
   })
 
@@ -106,7 +121,6 @@ export function useChatActions() {
   const markAsReadMutation = useMutation({
     mutationFn: (convId: string | number) => chatService.markAsRead(convId),
     onSuccess: (_, convId) => {
-      // Optimistically clear unread count in conversations list
       queryClient.setQueryData(
         CHAT_QUERY_KEYS.conversations,
         (oldList: ConversationSummary[] | undefined) => {
@@ -126,11 +140,12 @@ export function useChatActions() {
     mutationFn: ({
       msgId,
       body,
+      convId,
     }: {
       msgId: string | number
       body: string
       convId: string | number
-    }) => chatService.editMessage(msgId, body),
+    }) => chatService.editMessage(msgId, body, convId),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: CHAT_QUERY_KEYS.conversation(variables.convId),
@@ -142,16 +157,34 @@ export function useChatActions() {
   const deleteMessageMutation = useMutation({
     mutationFn: ({
       msgId,
+      convId,
     }: {
       msgId: string | number
       convId: string | number
-    }) => chatService.deleteMessage(msgId),
+    }) => chatService.deleteMessage(msgId, convId),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: CHAT_QUERY_KEYS.conversation(variables.convId),
       })
     },
   })
+
+  // Toggle emoji reaction
+  const toggleReaction = (convId: number, msgId: number, emoji: string) => {
+    const updated = chatService.toggleReaction(convId, msgId, emoji)
+    if (updated) {
+      queryClient.setQueryData(
+        CHAT_QUERY_KEYS.conversation(convId),
+        (oldData: { conversation: ConversationSummary; messages: ChatMessage[] } | undefined) => {
+          if (!oldData) return oldData
+          return {
+            ...oldData,
+            messages: oldData.messages.map((m) => (m.id === msgId ? updated : m)),
+          }
+        }
+      )
+    }
+  }
 
   return {
     sendMessage: sendMessageMutation.mutateAsync,
@@ -161,5 +194,6 @@ export function useChatActions() {
     markAsRead: markAsReadMutation.mutateAsync,
     editMessage: editMessageMutation.mutateAsync,
     deleteMessage: deleteMessageMutation.mutateAsync,
+    toggleReaction,
   }
 }

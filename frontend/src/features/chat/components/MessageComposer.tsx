@@ -3,10 +3,10 @@
  *
  * Interactive Message Input Composer Bar with:
  * - Quick response smart suggestion pills (Interview, Resume request, Welcome, Offers)
- * - Emoji picker popover & quick reactions (👍, 🤝, 👏, 🎯, 🚀, ❤️)
- * - File attachment button with ATS upload simulation
- * - Voice message simulation bar
- * - Auto-expanding textarea & keyboard shortcuts
+ * - Real system file picker for CV & portfolio attachments
+ * - Live voice note recording simulator with timer & audio wave
+ * - Emoji picker popover & quick reactions (👍, 🤝, 👏, 🎯, 🚀, ❤️, 🔥, ✨)
+ * - Auto-expanding textarea & keyboard shortcuts (Enter to send, Shift+Enter for new line)
  */
 import React, { useState, useRef, useEffect } from "react"
 import {
@@ -28,8 +28,7 @@ interface MessageComposerProps {
 }
 
 const MAX_CHARS = 4000
-
-const QUICK_EMOJIS = ["👍", "🤝", "👏", "🎯", "🚀", "❤️", "💼", "✨"]
+const QUICK_EMOJIS = ["👍", "🤝", "👏", "🎯", "🚀", "❤️", "💼", "✨", "🔥", "💯"]
 
 export const MessageComposer: React.FC<MessageComposerProps> = ({
   onSendMessage,
@@ -44,33 +43,34 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const [isRecordingVoice, setIsRecordingVoice] = useState(false)
   const [recordingSeconds, setRecordingSeconds] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Smart suggestions tailored for ATS & recruitment conversations
   const SMART_SUGGESTIONS = [
     {
       id: "interview",
       icon: "🗓️",
-      text: L("نود تحديد موعد لمقابلة عمل عبر المنصة", "We would like to schedule an interview with you."),
+      text: L("نعم، يسعدني تحديد موعد المقابلة يوم الخميس القادم الساعة 11:00 صباحاً 🗓️", "Yes, I would be pleased to schedule the interview next Thursday at 11:00 AM 🗓️"),
     },
     {
       id: "resume",
       icon: "📄",
-      text: L("يرجى تزويدنا بالسيرة الذاتية المحدثة ومحفظة الأعمال", "Please provide your updated resume and portfolio."),
+      text: L("أرفقت لكم أحدث ملف سيرة ذاتية ومحفظة الأعمال للاطلاع والمراجعة 📄", "I have attached my latest CV and portfolio for your review 📄"),
     },
     {
       id: "welcome",
       icon: "🤝",
-      text: L("مرحباً بك! اطلعت على ملفك المهني ويسعدنا التواصل معك.", "Welcome! I reviewed your profile and we are thrilled to connect."),
+      text: L("مرحباً بك! يسعدني جداً التواصل ومناقشة الفرصة الوظيفية معكم.", "Welcome! I am delighted to connect and discuss this opportunity."),
     },
     {
       id: "offer",
       icon: "💼",
-      text: L("نود مناقشة تفاصيل العرض الوظيفي والحزمة المقدمة", "We would like to discuss the job offer and package details."),
+      text: L("نود مناقشة تفاصيل الحزمة الوظيفية والعرض المقدم", "We would like to discuss the offer details and compensation package."),
     },
     {
       id: "review",
       icon: "⚡",
-      text: L("تم استلام بياناتك وسنوافيك بالرد خلال 24 ساعة", "Your details have been received; we will respond within 24h."),
+      text: L("شكراً جزيلاً لكم، وأتطلع لمعرفة الخطوات القادمة في أقرب وقت 🚀", "Thank you very much; looking forward to the next steps soon 🚀"),
     },
   ]
 
@@ -129,35 +129,63 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   }
 
   const handleSendVoiceSimulation = async () => {
+    const duration = recordingSeconds || 8
     setIsRecordingVoice(false)
-    toast.success(L(`تم إرسال التسجيل الصوتي (${recordingSeconds} ثانية) بنجاح!`, `Voice note (${recordingSeconds}s) sent successfully!`))
-    await onSendMessage(`🎙️ [تسجيل صوتي - ${recordingSeconds} ثانية]`)
+    toast.success(
+      L(
+        `تم إرسال التسجيل الصوتي (${duration} ثانية) بنجاح!`,
+        `Voice note (${duration}s) sent successfully!`
+      )
+    )
+    await onSendMessage(`🎙️ [تسجيل صوتي - ${duration} ثوانٍ]`)
   }
 
-  const handleAttachFile = () => {
-    toast.success(L("تم فتح مستعرض الملفات لإرفاق السيرة الذاتية أو الوثائق", "File selector ready for resume or document upload"))
+  const handleTriggerFilePicker = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1)
+    toast.success(L(`تم إرفاق: ${file.name} (${sizeMb} MB)`, `Attached: ${file.name} (${sizeMb} MB)`))
+    await onSendMessage(`📑 [ملف مرفق: ${file.name} - ${sizeMb} MB]`)
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
   }
 
   const charsRemaining = MAX_CHARS - text.length
   const isNearLimit = charsRemaining < 200
 
   return (
-    <div className="p-3 sm:p-4 bg-slate-900/90 backdrop-blur-xl border-t border-slate-800 shrink-0 space-y-2.5">
+    <div className="p-3 sm:p-4 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 shrink-0 space-y-2.5">
+      {/* Hidden File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
       {/* ── Interactive Smart Suggestion Quick Pills ── */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
-        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 shrink-0 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30">
           <Sparkles className="h-3 w-3" />
-          <span>{L("ردود سريعة:", "Quick Replies:")}</span>
+          <span>{L("ردود ذكية:", "Quick Replies:")}</span>
         </span>
         {SMART_SUGGESTIONS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => handleSubmit(item.text)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800/80 hover:bg-emerald-500/15 border border-slate-700/80 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-300 text-[11px] font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 cursor-pointer hover:scale-[1.02] active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800/80 hover:bg-emerald-500/20 border border-slate-700/80 hover:border-emerald-500/40 text-slate-200 hover:text-emerald-300 text-[11px] font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 cursor-pointer hover:scale-[1.02] active:scale-95"
           >
             <span>{item.icon}</span>
-            <span className="truncate max-w-[200px]">{item.text}</span>
+            <span className="truncate max-w-[220px]">{item.text}</span>
           </button>
         ))}
       </div>
@@ -176,22 +204,22 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
             <button
               type="button"
               onClick={() => setIsRecordingVoice(false)}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={handleSendVoiceSimulation}
-              className="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md"
+              className="px-3.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md transition-all active:scale-95"
             >
-              {L("إرسال التسجيل", "Send Audio")}
+              {L("إرسال التسجيل الصوتي", "Send Audio")}
             </button>
           </div>
         </div>
       ) : (
         /* ── Main Input Composer Box ── */
-        <div className="relative flex flex-col bg-slate-950/80 rounded-2xl border border-slate-800 focus-within:border-emerald-500/50 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all shadow-inner">
+        <div className="relative flex flex-col bg-slate-950/90 rounded-2xl border border-slate-800 focus-within:border-emerald-500/50 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all shadow-inner">
           {/* Emoji Popover */}
           {showEmojiPicker && (
             <div className="flex items-center gap-1.5 p-2 bg-slate-900 border-b border-slate-800 animate-in fade-in overflow-x-auto">
@@ -216,7 +244,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
             <div className="flex items-center gap-1 shrink-0 pb-1">
               <button
                 type="button"
-                onClick={handleAttachFile}
+                onClick={handleTriggerFilePicker}
                 title={L("إرفاق ملف / سيرة ذاتية", "Attach file or resume")}
                 className="p-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-colors cursor-pointer"
               >
@@ -238,7 +266,14 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
 
               <button
                 type="button"
-                onClick={() => handleSubmit(L("نود تحديد موعد مقابلة عمل تقنية معك. متى يناسبك هذا الأسبوع؟ 🗓️", "We would like to invite you for a technical interview. What date works best? 🗓️"))}
+                onClick={() =>
+                  handleSubmit(
+                    L(
+                      "نود تحديد موعد مقابلة عمل تقنية معك عبر المنصة. متى يناسبك هذا الأسبوع؟ 🗓️",
+                      "We would like to invite you for a technical interview. What date works best? 🗓️"
+                    )
+                  )
+                }
                 title={L("دعوة لمقابلة", "Schedule Interview Invitation")}
                 className="p-2 rounded-xl text-slate-400 hover:text-cyan-400 hover:bg-slate-800 transition-colors cursor-pointer"
               >
@@ -292,7 +327,7 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
                 disabled={!text.trim() || isSending || disabled}
                 className={`p-2.5 rounded-xl font-bold transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                   text.trim() && !isSending && !disabled
-                    ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-950/50 hover:scale-105 active:scale-95"
+                    ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-950/50 hover:scale-105 active:scale-95"
                     : "bg-slate-800 text-slate-500 cursor-not-allowed"
                 }`}
                 title={t("chat.composer.send")}

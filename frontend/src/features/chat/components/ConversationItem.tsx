@@ -1,10 +1,14 @@
 /**
  * features/chat/components/ConversationItem.tsx
  *
- * Conversation item card in the chat list.
+ * Conversation item card in the chat list with:
+ * - Counterpart avatar & online presence pulse
+ * - Verified recruitment badge
+ * - Time and unread message counter
+ * - Read receipt checkmarks on last message preview
  */
 import React from "react"
-import { Building2, Users, User, Check, CheckCheck } from "lucide-react"
+import { Building2, Users, User, Check, CheckCheck, ShieldCheck } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { UnreadBadge } from "./UnreadBadge"
 import type { ConversationSummary } from "../types/chat.types"
@@ -51,13 +55,13 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
   return (
     <button
       onClick={onClick}
-      className={`w-full text-start p-3.5 sm:p-4 flex items-start gap-3 transition-all border-b border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40 relative ${
+      className={`w-full text-start p-3.5 sm:p-4 flex items-start gap-3 transition-all border-b border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/50 relative cursor-pointer ${
         isActive
-          ? "bg-emerald-50/70 dark:bg-emerald-950/20 border-l-4 rtl:border-l-0 rtl:border-r-4 border-emerald-600"
+          ? "bg-emerald-50/80 dark:bg-emerald-950/30 border-l-4 rtl:border-l-0 rtl:border-r-4 border-emerald-500 shadow-xs"
           : ""
       }`}
     >
-      {/* Avatar */}
+      {/* Avatar with live online dot */}
       <div className="relative shrink-0 mt-0.5">
         <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center overflow-hidden font-bold text-slate-600 dark:text-slate-300">
           {counterpart.avatar ? (
@@ -74,27 +78,35 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
             <User className="w-5 h-5 text-slate-500" />
           )}
         </div>
+        {counterpart.online !== false && (
+          <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+        )}
       </div>
 
       {/* Main Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-1 mb-1">
-          <h4
-            className={`text-sm font-bold truncate ${
-              conversation.unreadCount > 0
-                ? "text-slate-900 dark:text-white font-extrabold"
-                : "text-slate-800 dark:text-slate-200"
-            }`}
-          >
-            {counterpart.name}
-          </h4>
-          <span className="text-[11px] text-slate-400 shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h4
+              className={`text-sm font-bold truncate ${
+                conversation.unreadCount > 0
+                  ? "text-slate-900 dark:text-white font-extrabold"
+                  : "text-slate-800 dark:text-slate-200"
+              }`}
+            >
+              {counterpart.name}
+            </h4>
+            {counterpart.badge && (
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            )}
+          </div>
+          <span className="text-[11px] text-slate-400 shrink-0 font-mono">
             {formatTime(conversation.lastMessageAt)}
           </span>
         </div>
 
         {/* Subject or context tag */}
-        <div className="text-xs text-emerald-700 dark:text-emerald-400/90 font-medium truncate mb-1">
+        <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate mb-1">
           {conversation.subject}
         </div>
 
@@ -110,7 +122,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
             {lastMsg?.isOwn && (
               <span className="shrink-0 text-slate-400">
                 {lastMsg.isRead ? (
-                  <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
                 ) : (
                   <Check className="w-3.5 h-3.5" />
                 )}

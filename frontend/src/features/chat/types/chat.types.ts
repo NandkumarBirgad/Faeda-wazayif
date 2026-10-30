@@ -26,6 +26,12 @@ export interface CounterpartMeta {
   avatar: string | null
   badge?: string
   badgeEn?: string
+  online?: boolean
+  atsScore?: number
+  marketValue?: string
+  hardwareUid?: string
+  roleTitle?: string
+  department?: string
 }
 
 export interface ChatMessage {
@@ -42,6 +48,10 @@ export interface ChatMessage {
   editedAt?: string | null
   isDeleted: boolean
   isRead: boolean
+  reactions?: { [emoji: string]: number }
+  audioDuration?: number
+  fileName?: string
+  fileSize?: string
 }
 
 export interface ConversationSummary {
