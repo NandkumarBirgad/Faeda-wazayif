@@ -31,6 +31,9 @@ import {
   TrendingUp,
   UserCheck,
   GraduationCap,
+  ExternalLink,
+  ShieldCheck,
+  Info,
 } from "lucide-react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "@/i18n"
@@ -44,6 +47,10 @@ import { ROUTES } from "@/config/routes"
 const CANDIDATE_CAMPAIGN_CATEGORIES = ACCOUNT_POST_TYPES.candidate
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
+  coop_seeking: GraduationCap,
+  capstone_project: Sparkles,
+  academic_skills: BookOpen,
+  supervisor_endorsement: ShieldCheck,
   portfolio_showcase: Briefcase,
   seeking_work: UserCheck,
   certifications: Award,
@@ -54,20 +61,24 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
+  coop_seeking: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
+  capstone_project: "text-cyan-400 bg-cyan-500/10 border-cyan-500/30",
+  academic_skills: "text-teal-400 bg-teal-500/10 border-teal-500/30",
+  supervisor_endorsement: "text-purple-400 bg-purple-500/10 border-purple-500/30",
   portfolio_showcase: "text-violet-400 bg-violet-500/10 border-violet-500/20",
-  seeking_work: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+  seeking_work: "text-amber-400 bg-amber-500/10 border-amber-500/20",
   certifications: "text-amber-400 bg-amber-500/10 border-amber-500/20",
   career_tips: "text-sky-400 bg-sky-500/10 border-sky-500/20",
   research_thesis: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
   achievements: "text-rose-400 bg-rose-500/10 border-rose-500/20",
-  internship_seeking: "text-teal-400 bg-teal-500/10 border-teal-500/20",
+  internship_seeking: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
 }
 
 const STATUS_CONFIG = {
-  active: { label_ar: "نشطة", label_en: "Active", cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
-  paused: { label_ar: "موقوفة", label_en: "Paused", cls: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
-  draft: { label_ar: "مسودة", label_en: "Draft", cls: "text-slate-400 bg-slate-500/10 border-slate-500/20" },
-  completed: { label_ar: "منتهية", label_en: "Completed", cls: "text-sky-400 bg-sky-500/10 border-sky-500/20" },
+  active: { label_ar: "نشطة", label_en: "Active", label_hi: "सक्रिय", cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
+  paused: { label_ar: "موقوفة", label_en: "Paused", label_hi: "रोकी गई", cls: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
+  draft: { label_ar: "مسودة", label_en: "Draft", label_hi: "प्रारूप", cls: "text-slate-400 bg-slate-500/10 border-slate-500/20" },
+  completed: { label_ar: "منتهية", label_en: "Completed", label_hi: "पूर्ण", cls: "text-sky-400 bg-sky-500/10 border-sky-500/20" },
 }
 
 /* ── Stat Card ───────────────────────────────────────────────────────── */
@@ -97,7 +108,11 @@ function CampaignCard({
   onDelete: (id: number) => void
   onTogglePause: (id: number) => void
 }) {
-  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const L = (ar: string, en: string, hi?: string) => {
+    if (language === "ar") return ar
+    if (language === "hi") return hi || en
+    return en
+  }
   const postType = post.postType || "portfolio_showcase"
   const Icon = CATEGORY_ICONS[postType] || Briefcase
   const colorClass = CATEGORY_COLORS[postType] || "text-primary bg-primary/10 border-primary/20"
@@ -105,16 +120,21 @@ function CampaignCard({
   const statusCfg = STATUS_CONFIG[status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.active
 
   const cat = CANDIDATE_CAMPAIGN_CATEGORIES.find((c) => c.key === postType)
-  const catLabel = cat ? (language === "ar" ? cat.labels.ar : cat.labels.en) : postType
+  const catLabel = cat ? (cat.labels[language as "ar" | "en" | "hi"] || cat.labels.en) : postType
+  const isCoop = ["coop_seeking", "capstone_project", "academic_skills", "supervisor_endorsement", "internship_seeking"].includes(postType)
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="group rounded-2xl border border-border bg-card/60 backdrop-blur-md overflow-hidden hover:border-primary/30 transition-all duration-300 shadow-md"
+      className={`group rounded-2xl border bg-card/60 backdrop-blur-md overflow-hidden transition-all duration-300 shadow-md ${
+        isCoop
+          ? "border-emerald-500/30 hover:border-emerald-500/50 shadow-emerald-950/20"
+          : "border-border hover:border-primary/30"
+      }`}
     >
       {/* Banner */}
-      {post.coverImage && (
+      {post.coverImage ? (
         <div className="relative h-36 overflow-hidden">
           <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#081628]/90 via-transparent to-transparent" />
@@ -126,13 +146,41 @@ function CampaignCard({
           </div>
           <div className="absolute top-3 end-3">
             <span className={`text-[10px] font-bold px-2 py-1 rounded-full border ${statusCfg.cls}`}>
-              {language === "ar" ? statusCfg.label_ar : statusCfg.label_en}
+              {L(statusCfg.label_ar, statusCfg.label_en, statusCfg.label_hi)}
             </span>
           </div>
+        </div>
+      ) : (
+        <div className="p-3 bg-white/[0.02] border-b border-border/60 flex items-center justify-between">
+          <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${colorClass}`}>
+            <Icon className="w-3 h-3" />
+            {catLabel}
+          </span>
+          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCfg.cls}`}>
+            {L(statusCfg.label_ar, statusCfg.label_en, statusCfg.label_hi)}
+          </span>
         </div>
       )}
 
       <div className="p-4 space-y-3">
+        {/* Co-op Trainee Identity Badge & Academic Portal Link */}
+        {isCoop && (
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+              <GraduationCap className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>{L("مسار التدريب التعاوني (لم يتخرج بعد)", "Co-op Trainee Track (Undergrad)", "सहकारी प्रशिक्षु ट्रैक (अंडरग्रेजुएट)")}</span>
+            </span>
+            <Link
+              to="/candidate/coop-training"
+              className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold transition-colors shrink-0"
+              title={L("الانتقال إلى لوحة التدريب والإشراف", "Go to Co-op Portal", "को-ऑप पोर्टल पर जाएं")}
+            >
+              <span>{L("الإشراف الأكاديمي", "Supervision", "पर्यवेक्षण")}</span>
+              <ExternalLink className="w-3 h-3" />
+            </Link>
+          </div>
+        )}
+
         <h3 className="text-sm font-bold text-white leading-snug line-clamp-2 group-hover:text-secondary transition-colors">
           {post.title}
         </h3>
@@ -165,12 +213,12 @@ function CampaignCard({
             className="flex-1 flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-secondary border border-primary/20 transition-all"
           >
             <BarChart2 className="w-3.5 h-3.5" />
-            {L("التحليلات", "Analytics")}
+            {L("التحليلات", "Analytics", "एनालिटिक्स")}
           </Link>
           <button
             type="button"
             onClick={() => onTogglePause(post.id)}
-            title={status === "paused" ? L("استئناف", "Resume") : L("إيقاف مؤقت", "Pause")}
+            title={status === "paused" ? L("استئناف", "Resume", "पुनः आरंभ करें") : L("إيقاف مؤقت", "Pause", "रोकें")}
             className="p-2 rounded-xl text-amber-400 hover:bg-amber-500/10 border border-transparent hover:border-amber-500/20 transition-all"
           >
             {status === "paused" ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
@@ -178,7 +226,7 @@ function CampaignCard({
           <button
             type="button"
             onClick={() => onDelete(post.id)}
-            title={L("حذف", "Delete")}
+            title={L("حذف", "Delete", "हटाएं")}
             className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all"
           >
             <Trash2 className="w-4 h-4" />
@@ -195,12 +243,22 @@ export function CandidateCampaignsPage() {
   const queryClient = useQueryClient()
 
   const [wizardOpen, setWizardOpen] = useState(false)
+  const [personaTrack, setPersonaTrack] = useState<"all" | "coop" | "graduate">("all")
   const [search, setSearch] = useState("")
   const [filterType, setFilterType] = useState("all")
   const [, setDeletingId] = useState<number | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
-  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const L = (ar: string, en: string, hi?: string) => {
+    if (language === "ar") return ar
+    if (language === "hi") return hi || en
+    return en
+  }
+
+  const coopCategories = useMemo(
+    () => ["coop_seeking", "capstone_project", "academic_skills", "supervisor_endorsement", "internship_seeking"],
+    []
+  )
 
   /* ── Fetch: candidate posts from the global feed filtered by author ── */
   const { data: allPosts, isLoading } = useQuery({
@@ -217,9 +275,15 @@ export function CandidateCampaignsPage() {
 
   /* ── Filtered list ───────────────────────────────────────────────── */
   const myCampaigns = useMemo(() => {
-    let list = (allPosts || []).filter(
-      (p) => p.accountType === "candidate"
-    )
+    let list = (allPosts || []).filter((p) => p.accountType === "candidate")
+
+    // Persona Track Filtering
+    if (personaTrack === "coop") {
+      list = list.filter((p) => coopCategories.includes(p.postType || ""))
+    } else if (personaTrack === "graduate") {
+      list = list.filter((p) => !coopCategories.includes(p.postType || ""))
+    }
+
     if (search.trim()) {
       const q = search.toLowerCase()
       list = list.filter((p) => p.title?.toLowerCase().includes(q) || p.summary?.toLowerCase().includes(q))
@@ -228,7 +292,18 @@ export function CandidateCampaignsPage() {
       list = list.filter((p) => p.postType === filterType)
     }
     return list
-  }, [allPosts, search, filterType])
+  }, [allPosts, personaTrack, coopCategories, search, filterType])
+
+  /* ── Filtered Categories by Track ────────────────────────────────── */
+  const visibleCategories = useMemo(() => {
+    if (personaTrack === "coop") {
+      return CANDIDATE_CAMPAIGN_CATEGORIES.filter((c) => coopCategories.includes(c.key))
+    }
+    if (personaTrack === "graduate") {
+      return CANDIDATE_CAMPAIGN_CATEGORIES.filter((c) => !coopCategories.includes(c.key))
+    }
+    return CANDIDATE_CAMPAIGN_CATEGORIES
+  }, [personaTrack, coopCategories])
 
   /* ── Stats ───────────────────────────────────────────────────────── */
   const totalViews = myCampaigns.reduce((s, p) => s + (p.views || 0), 0)
@@ -240,20 +315,20 @@ export function CandidateCampaignsPage() {
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["candidate", "my-campaigns"] })
       setDeletingId(null)
-      setSuccessMsg(L("تم حذف الحملة بنجاح", "Campaign deleted"))
+      setSuccessMsg(L("تم حذف الحملة بنجاح", "Campaign deleted", "अभियान हटाया गया"))
       setTimeout(() => setSuccessMsg(null), 3000)
     }, 800)
   }
 
   const handleTogglePause = (_id: number) => {
-    setSuccessMsg(L("تم تحديث حالة الحملة", "Campaign status updated"))
+    setSuccessMsg(L("تم تحديث حالة الحملة", "Campaign status updated", "अभियान स्थिति अद्यतित की गई"))
     setTimeout(() => setSuccessMsg(null), 3000)
   }
 
   const handleWizardSuccess = (_newPost?: any) => {
     setWizardOpen(false)
     queryClient.invalidateQueries({ queryKey: ["candidate", "my-campaigns"] })
-    setSuccessMsg(L("تم نشر حملتك بنجاح! 🎉", "Campaign published successfully! 🎉"))
+    setSuccessMsg(L("تم نشر حملتك بنجاح! 🎉", "Campaign published successfully! 🎉", "अभियान सफलतापूर्वक प्रकाशित हुआ! 🎉"))
     setTimeout(() => setSuccessMsg(null), 5000)
   }
 
@@ -264,23 +339,66 @@ export function CandidateCampaignsPage() {
         <div>
           <h1 className="text-xl font-bold text-white font-heading flex items-center gap-2">
             <Rocket className="w-5 h-5 text-primary" />
-            {L("حملاتي التسويقية", "My Marketing Campaigns")}
+            {L("حملاتي التسويقية ومسارات الاستقطاب", "My Campaigns & Recruitment Tracks", "मेरे अभियान और भर्ती ट्रैक")}
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
             {L(
-              "أطلق حملات لعرض مهاراتك ومشاريعك وابحث عن فرص العمل والتدريب.",
-              "Launch campaigns to showcase your skills, projects, and find job or internship opportunities."
+              "أطلق حملات لعرض مهاراتك ومشاريع تخرجك أو ابحث عن فرص التدريب التعاوني والتوظيف.",
+              "Launch campaigns to showcase your skills, capstone projects, or seek co-op training and full-time hiring.",
+              "कौशल, कैपस्टोन प्रोजेक्ट दिखाने या प्रशिक्षण और पूर्णकालिक रोजगार खोजने के लिए अभियान शुरू करें।"
             )}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setWizardOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 text-secondary border border-primary/30 text-xs font-bold transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          {L("إنشاء حملة جديدة", "New Campaign")}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/candidate/coop-training"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold transition-all"
+          >
+            <GraduationCap className="w-4 h-4 text-emerald-400" />
+            <span>{L("بوابة التدريب التعاوني", "Co-op Portal", "सहकारी प्रशिक्षण पोर्टल")}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setWizardOpen(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold shadow-lg shadow-primary/25 transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            {L("إنشاء حملة جديدة", "New Campaign", "नया अभियान")}
+          </button>
+        </div>
+      </div>
+
+      {/* ── Educational Co-op vs Graduate Track Notice ── */}
+      <div className="p-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-emerald-950/40 via-card/50 to-primary/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0 mt-0.5">
+            <Info className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-white flex items-center gap-2">
+              <span>{L("التفريق الذكي: طالب متدرب تعاوني مقابل خريج باحث عن عمل", "Smart Distinction: Co-op Trainee vs Graduate Job Seeker", "स्मार्ट भेद: सहकारी प्रशिक्षु बनाम स्नातक")}</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                {L("معتمد أكاديمياً", "Accredited", "मान्यता प्राप्त")}
+              </span>
+            </h4>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              {L(
+                "طالب التدريب التعاوني (لم يتخرج بعد) يحتاج إتمام 400 ساعة ميدانية معتمدة لإيفاء متطلبات التخرج بالجامعة وربطها بالمشرف الأكاديمي، بينما الخريج الباحث عن عمل حاصل على المؤهل ومستعد للتوظيف المباشر وتقييم القيمة السوقية.",
+                "Co-op trainees (undergraduates) require 400 accredited field hours to fulfill university graduation requirements linked to faculty supervisors, while graduate job seekers hold completed degrees ready for full-time contracts.",
+                "सहकारी प्रशिक्षु (अंडरग्रेजुएट) को स्नातक क्रेडिट के लिए 400 घंटे पूरे करने होते हैं, जबकि स्नातक नौकरी चाहने वाले पूर्णकालिक रोजगार के लिए तैयार होते हैं।"
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            to="/candidate/coop-training"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1.5 transition-all"
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            <span>{L("ساعات التدريب والإشراف", "Supervision & Hours", "पर्यवेक्षण और घंटे")}</span>
+          </Link>
+        </div>
       </div>
 
       {/* ── Success Toast ── */}
@@ -300,10 +418,60 @@ export function CandidateCampaignsPage() {
 
       {/* ── Stats Row ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard icon={Rocket} value={myCampaigns.length} label={L("الحملات", "Campaigns")} color="text-primary bg-primary/10 border-primary/20" />
-        <StatCard icon={Eye} value={totalViews.toLocaleString()} label={L("المشاهدات", "Total Views")} color="text-sky-400 bg-sky-500/10 border-sky-500/20" />
-        <StatCard icon={Heart} value={totalLikes.toLocaleString()} label={L("التفاعلات", "Interactions")} color="text-rose-400 bg-rose-500/10 border-rose-500/20" />
-        <StatCard icon={TrendingUp} value={`${myCampaigns.filter((p) => (p as any).status !== "paused").length}`} label={L("حملات نشطة", "Active")} color="text-emerald-400 bg-emerald-500/10 border-emerald-500/20" />
+        <StatCard icon={Rocket} value={myCampaigns.length} label={L("الحملات", "Campaigns", "अभियान")} color="text-primary bg-primary/10 border-primary/20" />
+        <StatCard icon={Eye} value={totalViews.toLocaleString()} label={L("المشاهدات", "Total Views", "कुल दृश्य")} color="text-sky-400 bg-sky-500/10 border-sky-500/20" />
+        <StatCard icon={Heart} value={totalLikes.toLocaleString()} label={L("التفاعلات", "Interactions", "प्रतिक्रियाएं")} color="text-rose-400 bg-rose-500/10 border-rose-500/20" />
+        <StatCard icon={TrendingUp} value={`${myCampaigns.filter((p) => (p as any).status !== "paused").length}`} label={L("حملات نشطة", "Active", "सक्रिय अभियान")} color="text-emerald-400 bg-emerald-500/10 border-emerald-500/20" />
+      </div>
+
+      {/* ── Track Segmented Switcher (Co-op Trainee vs Graduate Seeker) ── */}
+      <div className="p-1.5 rounded-2xl bg-black/40 border border-white/10 flex flex-wrap gap-1.5 w-fit">
+        <button
+          type="button"
+          onClick={() => {
+            setPersonaTrack("all")
+            setFilterType("all")
+          }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            personaTrack === "all"
+              ? "bg-white/15 text-white shadow-sm"
+              : "text-muted-foreground hover:text-white"
+          }`}
+        >
+          {L("الكل (جميع المسارات)", "All Tracks", "सभी ट्रैक")}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setPersonaTrack("coop")
+            setFilterType("all")
+          }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+            personaTrack === "coop"
+              ? "bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 shadow-md shadow-emerald-950/40"
+              : "text-muted-foreground hover:text-emerald-300"
+          }`}
+        >
+          <GraduationCap className="w-4 h-4 text-emerald-400" />
+          <span>{L("🎓 مسار التدريب التعاوني (لم يتخرج بعد)", "🎓 Co-op Trainee Track (Undergrad)", "🎓 सहकारी प्रशिक्षु ट्रैक (अंडरग्रेजुएट)")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setPersonaTrack("graduate")
+            setFilterType("all")
+          }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+            personaTrack === "graduate"
+              ? "bg-primary/25 text-primary-foreground border border-primary/40 shadow-md shadow-primary/25"
+              : "text-muted-foreground hover:text-white"
+          }`}
+        >
+          <Briefcase className="w-4 h-4 text-amber-400" />
+          <span>{L("💼 مسار التوظيف والكفاءات (خريجون)", "💼 Graduate & Career Track", "💼 स्नातक और करियर ट्रैक")}</span>
+        </button>
       </div>
 
       {/* ── Category Quick-Select ── */}
@@ -311,11 +479,15 @@ export function CandidateCampaignsPage() {
         <button
           type="button"
           onClick={() => setFilterType("all")}
-          className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all ${filterType === "all" ? "bg-primary/20 text-secondary border-primary/30" : "text-muted-foreground border-border hover:text-white hover:bg-card/50"}`}
+          className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all ${
+            filterType === "all"
+              ? "bg-primary/20 text-secondary border-primary/30"
+              : "text-muted-foreground border-border hover:text-white hover:bg-card/50"
+          }`}
         >
-          {L("الكل", "All")}
+          {L("كل التصنيفات", "All Categories", "सभी श्रेणियां")}
         </button>
-        {CANDIDATE_CAMPAIGN_CATEGORIES.map((cat) => {
+        {visibleCategories.map((cat) => {
           const Icon = CATEGORY_ICONS[cat.key] || Briefcase
           const colorClass = CATEGORY_COLORS[cat.key] || ""
           const isActive = filterType === cat.key
@@ -324,10 +496,12 @@ export function CandidateCampaignsPage() {
               key={cat.key}
               type="button"
               onClick={() => setFilterType(cat.key)}
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all ${isActive ? `${colorClass} opacity-100` : "text-muted-foreground border-border hover:text-white hover:bg-card/50"}`}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all ${
+                isActive ? `${colorClass} opacity-100 shadow-sm` : "text-muted-foreground border-border hover:text-white hover:bg-card/50"
+              }`}
             >
               <Icon className="w-3 h-3" />
-              {language === "ar" ? cat.labels.ar : cat.labels.en}
+              {cat.labels[language as "ar" | "en" | "hi"] || cat.labels.en}
             </button>
           )
         })}
@@ -338,7 +512,7 @@ export function CandidateCampaignsPage() {
         <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
-          placeholder={L("ابحث في حملاتك...", "Search your campaigns...")}
+          placeholder={L("ابحث في عنوان الحملة أو الملخص...", "Search campaign title or summary...", "अभियान शीर्षक या सारांश खोजें...")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full ps-10 pe-4 py-2.5 bg-card/60 border border-border text-sm text-foreground placeholder-muted-foreground rounded-xl focus:outline-none focus:border-primary/60 transition-colors"
@@ -354,32 +528,42 @@ export function CandidateCampaignsPage() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center min-h-[30vh] gap-3">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <p className="text-xs text-muted-foreground">{L("جاري تحميل حملاتك...", "Loading your campaigns...")}</p>
+          <p className="text-xs text-muted-foreground">{L("جاري تحميل حملاتك...", "Loading your campaigns...", "आपके अभियान लोड हो रहे हैं...")}</p>
         </div>
       ) : myCampaigns.length === 0 ? (
         /* Empty State */
-        <div className="flex flex-col items-center justify-center min-h-[35vh] gap-5 text-center">
+        <div className="flex flex-col items-center justify-center min-h-[35vh] gap-5 text-center p-8 rounded-3xl border border-dashed border-border bg-card/30">
           <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-            <Rocket className="w-8 h-8 text-primary" />
+            {personaTrack === "coop" ? (
+              <GraduationCap className="w-8 h-8 text-emerald-400" />
+            ) : (
+              <Rocket className="w-8 h-8 text-primary" />
+            )}
           </div>
           <div>
             <p className="text-base font-bold text-white mb-1">
-              {search ? L("لا توجد نتائج", "No results found") : L("لم تطلق أي حملة بعد", "No campaigns yet")}
-            </p>
-            <p className="text-xs text-muted-foreground max-w-sm">
               {search
-                ? L("جرّب كلمة بحث مختلفة", "Try a different search term")
-                : L("ابدأ بإطلاق حملتك الأولى لعرض مهاراتك ومشاريعك للمجندين وأصحاب العمل.", "Start by launching your first campaign to showcase your skills and projects to recruiters and employers.")}
+                ? L("لا توجد نتائج تطابق بحثك", "No results found", "कोई परिणाम नहीं मिला")
+                : personaTrack === "coop"
+                ? L("لم تنشئ أي حملة تدريب تعاوني بعد", "No Co-op campaigns yet", "अभी तक कोई सहकारी प्रशिक्षण अभियान नहीं")
+                : L("لم تطلق أي حملة تسويقية بعد", "No campaigns yet", "अभी तक कोई अभियान नहीं")}
+            </p>
+            <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
+              {search
+                ? L("جرّب كلمة بحث مختلفة أو أزل تصنيف الفلترة.", "Try a different search term or clear the filter.", "कोई अन्य खोज शब्द आज़माएं।")
+                : personaTrack === "coop"
+                ? L("أطلق حملتك كطالب متدرب تعاوني لعرض مشروع التخرج واستقطاب مسؤولي التدريب في الشركات الرائدة.", "Launch your co-op campaign to showcase your capstone project and attract training coordinators.", "कैपस्टोन प्रोजेक्ट प्रदर्शित करने के लिए अभियान शुरू करें।")
+                : L("ابدأ بإطلاق حملتك الأولى لعرض مهاراتك ومشاريعك للمجندين وأصحاب العمل.", "Start by launching your first campaign to showcase your skills and projects to recruiters.", "भर्तीकर्ताओं को अपने कौशल और परियोजनाएं दिखाने के लिए पहला अभियान शुरू करें।")}
             </p>
           </div>
           {!search && (
             <button
               type="button"
               onClick={() => setWizardOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 text-secondary border border-primary/30 text-xs font-bold transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold shadow-lg shadow-primary/25 transition-all"
             >
               <Plus className="w-4 h-4" />
-              {L("إنشاء أول حملة", "Create Your First Campaign")}
+              {L("إنشاء حملة تسويقية الآن", "Create Campaign Now", "अभी अभियान बनाएं")}
             </button>
           )}
         </div>
@@ -402,10 +586,10 @@ export function CandidateCampaignsPage() {
       <div className="rounded-2xl border border-border bg-card/40 backdrop-blur-md p-5 space-y-4">
         <h2 className="text-sm font-bold text-white flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-secondary" />
-          {L("أنواع الحملات المتاحة لك", "Available Campaign Types")}
+          {L("أنواع الحملات المتاحة لك (اضغط للبدء السريع)", "Available Campaign Types (Click to start)", "उपलब्ध अभियान प्रकार (शुरू करने के लिए क्लिक करें)")}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-          {CANDIDATE_CAMPAIGN_CATEGORIES.map((cat) => {
+          {visibleCategories.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.key] || Briefcase
             const colorClass = CATEGORY_COLORS[cat.key] || ""
             return (
@@ -420,11 +604,11 @@ export function CandidateCampaignsPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white group-hover:text-secondary transition-colors truncate">
-                    {language === "ar" ? cat.labels.ar : cat.labels.en}
+                    {cat.labels[language as "ar" | "en" | "hi"] || cat.labels.en}
                   </p>
                   {cat.description && (
                     <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">
-                      {language === "ar" ? cat.description.ar : cat.description.en}
+                      {cat.description[language as "ar" | "en" | "hi"] || cat.description.en}
                     </p>
                   )}
                 </div>
@@ -440,6 +624,7 @@ export function CandidateCampaignsPage() {
         onClose={() => setWizardOpen(false)}
         onSuccess={handleWizardSuccess}
         initialAccountType="candidate"
+        initialCandidateMode={personaTrack === "graduate" ? "graduate" : "coop_trainee"}
       />
     </div>
   )

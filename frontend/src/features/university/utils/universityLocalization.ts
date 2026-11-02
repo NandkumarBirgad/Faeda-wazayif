@@ -789,3 +789,230 @@ export function getLocalizedStudents(
     department: deptMap[s.department]?.[isHi ? "hi" : "en"] || s.department,
   }))
 }
+
+/**
+ * Localizes Cohort Announcements
+ */
+export function getLocalizedCohortAnnouncements(
+  announcements: any[],
+  lang: Language
+): any[] {
+  if (lang === "ar") return announcements
+  const isHi = lang === "hi"
+
+  const dict: Record<
+    string,
+    {
+      title: { en: string; hi: string }
+      content: { en: string; hi: string }
+      author: { en: string; hi: string }
+      authorRole: { en: string; hi: string }
+      createdAt: { en: string; hi: string }
+    }
+  > = {
+    "ann-1": {
+      title: {
+        en: "📌 Urgent Academic Notice: Week 6 On-Site Supervision Visits Schedule Approved",
+        hi: "📌 महत्वपूर्ण सूचना: सप्ताह 6 ऑन-साइट पर्यवेक्षण दौरों का कार्यक्रम स्वीकृत",
+      },
+      content: {
+        en: "Dear trainees, I will conduct official on-site supervision visits to Saudi Aramco and Elm next Tuesday and Wednesday. Please coordinate with your company mentors to have your weekly logbooks ready and discuss 400-hour milestone progress.",
+        hi: "प्रिय प्रशिक्षुओं, मैं अगले मंगलवार और बुधवार को सऊदी अरामको और एल्म में आधिकारिक पर्यवेक्षण दौरा करूंगा। कृपया अपने मेंटर्स के साथ समन्वय करें और 400 घंटे की प्रगति पुस्तिका तैयार रखें।",
+      },
+      author: {
+        en: "Dr. Khalid Al-Sulaiman",
+        hi: "डॉ. खालिद अल-सुलेमान",
+      },
+      authorRole: {
+        en: "Academic Co-op Supervisor",
+        hi: "सहकारी शैक्षणिक पर्यवेक्षक",
+      },
+      createdAt: {
+        en: "2 hours ago",
+        hi: "2 घंटे पहले",
+      },
+    },
+    "ann-2": {
+      title: {
+        en: "📄 Midterm Co-op Report Official Accreditation Template (2026)",
+        hi: "📄 मध्यावधि सहकारी प्रशिक्षण रिपोर्ट आधिकारिक प्रारूप (2026)",
+      },
+      content: {
+        en: "All trainees must download the attached official template, document their first 6-week deliverables and skill matrix, obtain company mentor stamping, and submit via the portal.",
+        hi: "सभी प्रशिक्षु संलग्न प्रारूप डाउनलोड करें, पहले 6 सप्ताह के परिणाम दर्ज करें, कंपनी मेंटर की मुहर लगवाएं और पोर्टल पर अपलोड करें।",
+      },
+      author: {
+        en: "Dr. Khalid Al-Sulaiman",
+        hi: "डॉ. खालिद अल-सुलेमान",
+      },
+      authorRole: {
+        en: "Academic Co-op Supervisor",
+        hi: "सहकारी शैक्षणिक पर्यवेक्षक",
+      },
+      createdAt: {
+        en: "Yesterday",
+        hi: "कल",
+      },
+    },
+    "ann-3": {
+      title: {
+        en: "💡 Academic Directive: Aligning Field Training with Capstone Graduation Project",
+        hi: "💡 शैक्षणिक मार्गदर्शन: प्रशिक्षण और स्नातक कैपस्टोन परियोजना का समन्वय",
+      },
+      content: {
+        en: "Students are strongly encouraged to leverage real-world software & cloud challenges encountered during training as live case studies in their final capstone graduation project.",
+        hi: "छात्रों को कार्यस्थल पर आने वाली सॉफ़्टवेयर और क्लाउड चुनौतियों को अपनी अंतिम कैपस्टोन परियोजना में केस स्टडी के रूप में शामिल करने की सलाह दी जाती है।",
+      },
+      author: {
+        en: "Dr. Khalid Al-Sulaiman",
+        hi: "डॉ. खालिद अल-सुलेमान",
+      },
+      authorRole: {
+        en: "Academic Co-op Supervisor",
+        hi: "सहकारी शैक्षणिक पर्यवेक्षक",
+      },
+      createdAt: {
+        en: "3 days ago",
+        hi: "3 दिन पहले",
+      },
+    },
+  }
+
+  return announcements.map((ann) => {
+    const loc = dict[ann.id]
+    if (!loc) return ann
+    return {
+      ...ann,
+      title: loc.title[isHi ? "hi" : "en"],
+      content: loc.content[isHi ? "hi" : "en"],
+      author: loc.author[isHi ? "hi" : "en"],
+      authorRole: loc.authorRole[isHi ? "hi" : "en"],
+      createdAt: loc.createdAt[isHi ? "hi" : "en"],
+    }
+  })
+}
+
+/**
+ * Localizes Cohort Group Discussion Messages
+ */
+export function getLocalizedCohortMessages(
+  messages: any[],
+  lang: Language
+): any[] {
+  if (lang === "ar") return messages
+  const isHi = lang === "hi"
+
+  const dict: Record<
+    string,
+    {
+      senderName: { en: string; hi: string }
+      companyOrDept: { en: string; hi: string }
+      content: { en: string; hi: string }
+      createdAt: { en: string; hi: string }
+    }
+  > = {
+    "msg-1": {
+      senderName: {
+        en: "Dr. Khalid Al-Sulaiman",
+        hi: "डॉ. खालिद अल-सुलेमान",
+      },
+      companyOrDept: {
+        en: "Academic Supervisor • King Faisal University",
+        hi: "शैक्षणिक पर्यवेक्षक • किंग फैसल विश्वविद्यालय",
+      },
+      content: {
+        en: "Greetings to everyone. Welcome to the Academic Guidance Cohort Room for this semester's co-op training. Wishing you an outstanding, productive experience at your host companies.",
+        hi: "आप सभी का स्वागत है। इस सत्र के सहकारी प्रशिक्षण मार्गदर्शन केंद्र में आपका स्वागत है। आपके प्रशिक्षण के लिए शुभकामनाएं।",
+      },
+      createdAt: {
+        en: "10:00 AM",
+        hi: "10:00 पूर्वाह्न",
+      },
+    },
+    "msg-2": {
+      senderName: {
+        en: "Ahmed Al-Mansour",
+        hi: "अहमद अल-मंसूर",
+      },
+      companyOrDept: {
+        en: "Co-op Trainee • Saudi Aramco (Dhahran)",
+        hi: "प्रशिक्षु • सऊदी अरामको (धहरान)",
+      },
+      content: {
+        en: "Greetings Dr. Khalid. The weekly sprint tasks were approved with my company mentor Eng. Fahad at the Innovation Center. We will submit the weekly report on schedule.",
+        hi: "नमस्ते डॉ. खालिद। इनोवेशन सेंटर में मेंटर इंजीनियर फहद के साथ आगामी कार्य योजना स्वीकृत हो गई है, हम समय पर रिपोर्ट जमा करेंगे।",
+      },
+      createdAt: {
+        en: "10:15 AM",
+        hi: "10:15 पूर्वाह्न",
+      },
+    },
+    "msg-3": {
+      senderName: {
+        en: "Sarah Al-Otaibi",
+        hi: "सारा अल-ओतैबी",
+      },
+      companyOrDept: {
+        en: "Co-op Trainee • SABIC (Jubail)",
+        hi: "प्रशिक्षु • सबिक (जुबैल)",
+      },
+      content: {
+        en: "Hello Dr. Khalid, regarding the cybersecurity skills evaluation form attached above, does it require the department head's stamp or is the direct mentor's sign-off sufficient?",
+        hi: "नमस्ते डॉ. खालिद, साइबर सुरक्षा कौशल मूल्यांकन प्रपत्र के संबंध में, क्या विभाग प्रमुख की मुहर आवश्यक है या प्रत्यक्ष मेंटर का हस्ताक्षर पर्याप्त है?",
+      },
+      createdAt: {
+        en: "10:28 AM",
+        hi: "10:28 पूर्वाह्न",
+      },
+    },
+    "msg-4": {
+      senderName: {
+        en: "Dr. Khalid Al-Sulaiman",
+        hi: "डॉ. खालिद अल-सुलेमान",
+      },
+      companyOrDept: {
+        en: "Academic Supervisor • King Faisal University",
+        hi: "शैक्षणिक पर्यवेक्षक • किंग फैसल विश्वविद्यालय",
+      },
+      content: {
+        en: "Hello Sarah. The signature of your designated mentor in the placement roster is academically recognized and sufficient, provided the official company stamp is affixed.",
+        hi: "नमस्ते सारा। नामांकन फॉर्म में अनुमोदित प्रत्यक्ष मेंटर का हस्ताक्षर पर्याप्त है, बस कंपनी की आधिकारिक मुहर होनी चाहिए।",
+      },
+      createdAt: {
+        en: "10:35 AM",
+        hi: "10:35 पूर्वाह्न",
+      },
+    },
+    "msg-5": {
+      senderName: {
+        en: "Omar Al-Shammari",
+        hi: "उमर अल-शम्मरी",
+      },
+      companyOrDept: {
+        en: "Co-op Trainee • Elm Company (Riyadh)",
+        hi: "प्रशिक्षु • एल्म कंपनी (रियाद)",
+      },
+      content: {
+        en: "Dr. Khalid, we delivered the cloud case study draft to our company mentor, and we look forward to presenting it to you during Wednesday's on-site visit.",
+        hi: "डॉ. खालिद, हमने क्लाउड केस स्टडी का मसौदा मेंटर को सौंप दिया है और बुधवार के दौरे पर आपको प्रस्तुत करेंगे।",
+      },
+      createdAt: {
+        en: "10:42 AM",
+        hi: "10:42 पूर्वाह्न",
+      },
+    },
+  }
+
+  return messages.map((msg) => {
+    const loc = dict[msg.id]
+    if (!loc) return msg
+    return {
+      ...msg,
+      senderName: loc.senderName[isHi ? "hi" : "en"],
+      companyOrDept: loc.companyOrDept[isHi ? "hi" : "en"],
+      content: loc.content[isHi ? "hi" : "en"],
+      createdAt: loc.createdAt[isHi ? "hi" : "en"],
+    }
+  })
+}
+

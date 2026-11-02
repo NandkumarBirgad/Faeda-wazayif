@@ -5,7 +5,7 @@
  */
 
 export type ConversationType = 'CANDIDATE_COMPANY' | 'TEAM_INTERNAL' | 'TEAM_COMPANY' | 'DIRECT'
-export type ParticipantType = 'candidate' | 'company' | 'team' | 'admin'
+export type ParticipantType = 'candidate' | 'company' | 'team' | 'admin' | 'university'
 export type MessageType = 'text' | 'system' | 'file'
 
 export interface Participant {

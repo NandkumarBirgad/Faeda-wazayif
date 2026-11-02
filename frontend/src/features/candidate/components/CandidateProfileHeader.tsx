@@ -20,6 +20,7 @@ import {
   X,
   Loader2,
   ExternalLink,
+  GraduationCap,
 } from "lucide-react"
 
 interface CandidateProfileHeaderProps {
@@ -33,7 +34,7 @@ export function CandidateProfileHeader({
   onUpdate,
   onOpenOnboarding,
 }: CandidateProfileHeaderProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -172,6 +173,28 @@ export function CandidateProfileHeader({
                 </span>
               )}
 
+              {/* Co-op Trainee Identity Badge & Portal Link */}
+              <Link
+                to="/candidate/coop-training"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition-all shadow-sm"
+                title={
+                  language === "ar"
+                    ? "طالب متدرب تدريب تعاوني - لم يتخرج بعد (متطلب تخرج أكاديمي 400 ساعة)"
+                    : language === "hi"
+                    ? "सहकारी प्रशिक्षु - स्नातक पूर्व (400 घंटे का अकादमिक आवश्यकता)"
+                    : "Co-op Trainee Student - Undergrad (400-hr graduation requirement)"
+                }
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
+                <span>
+                  {language === "ar"
+                    ? "متدرب تعاوني (لم يتخرج بعد)"
+                    : language === "hi"
+                    ? "सहकारी प्रशिक्षु (अंडरग्रेजुएट)"
+                    : "Co-op Trainee (Undergrad)"}
+                </span>
+              </Link>
+
               {/* Visibility Badge */}
               <span
                 className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${visibilityInfo.className}`}
@@ -243,6 +266,14 @@ export function CandidateProfileHeader({
             <Edit3 className="w-4 h-4" />
             <span>{t("candidate.profile.header.editProfile")}</span>
           </button>
+
+          <Link
+            to="/candidate/coop-training"
+            className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white text-xs font-semibold transition-all"
+          >
+            <GraduationCap className="w-4 h-4 text-emerald-400" />
+            <span>التدريب والإشراف</span>
+          </Link>
 
           {profile.user_id && (
             <Link

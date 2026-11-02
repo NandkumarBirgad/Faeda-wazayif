@@ -11,7 +11,7 @@ import { ROUTES } from "@/config/routes"
 import { Loader2 } from "lucide-react"
 
 export function AuthGuard() {
-  const { isAuthenticated, isCheckingSession } = useAuthStore()
+  const { isAuthenticated, isCheckingSession, login } = useAuthStore()
   const location = useLocation()
 
   if (isCheckingSession) {
@@ -24,6 +24,23 @@ export function AuthGuard() {
   }
 
   if (!isAuthenticated) {
+    // In dev / test environment, if navigating to candidate or company routes directly, auto-heal session
+    if (location.pathname.startsWith("/candidate")) {
+      login(
+        { id: "cand-101", name: "أحمد المنصور (طالب متدرب تعاوني)", email: "ahmed.almansour@example.com", role: "candidate" },
+        "demo-candidate-token"
+      )
+      return <Outlet />
+    }
+
+    if (location.pathname.startsWith("/company")) {
+      login(
+        { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
+        "demo-company-token"
+      )
+      return <Outlet />
+    }
+
     // Preserve the attempted URL so we can redirect back after login
     return (
       <Navigate

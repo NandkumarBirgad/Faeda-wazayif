@@ -5,7 +5,7 @@
  * Connects the candidate directly to their 400h Graduation Co-op Command Center.
  */
 import { Link } from "react-router-dom"
-import { GraduationCap, Building, Clock, ArrowRight, ArrowLeft, ShieldCheck, CheckCircle2 } from "lucide-react"
+import { GraduationCap, Building, Clock, ArrowRight, ArrowLeft, ShieldCheck, CheckCircle2, MessageSquare } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 
@@ -90,13 +90,23 @@ export function CandidateCoopCard() {
             </div>
           </div>
 
-          <Link
-            to={ROUTES.CANDIDATE.COOP}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-secondary hover:bg-secondary/90 text-primary-foreground text-xs font-black shadow-lg shadow-secondary/25 transition-all transform hover:scale-[1.02]"
-          >
-            <span>{tl("فتح بوابة التدريب التعاوني الشاملة", "Open Co-op Command Center", "कमांड सेंटर खोलें")}</span>
-            {isRTL ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/chat?conversationId=5"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold shadow-md transition-all transform hover:scale-[1.02]"
+            >
+              <MessageSquare className="w-4 h-4 text-amber-400" />
+              <span>{tl("تواصل مع المشرف الأكاديمي (الشات)", "Chat with Supervisor", "पर्यवेक्षक से चैट करें")}</span>
+            </Link>
+
+            <Link
+              to={ROUTES.CANDIDATE.COOP}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-secondary hover:bg-secondary/90 text-primary-foreground text-xs font-black shadow-lg shadow-secondary/25 transition-all transform hover:scale-[1.02]"
+            >
+              <span>{tl("فتح بوابة التدريب التعاوني الشاملة", "Open Co-op Command Center", "कमांड सेंटर खोलें")}</span>
+              {isRTL ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+            </Link>
+          </div>
         </div>
       </div>
     </div>

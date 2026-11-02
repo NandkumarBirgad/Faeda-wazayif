@@ -35,6 +35,7 @@ export type UniversityPostType =
   | "achievement"
   | "innovation"
   | "awards"
+  | "coop_partnerships"
 
 export type CompanyPostType =
   | "hiring_general"
@@ -44,12 +45,17 @@ export type CompanyPostType =
   | "team_spotlight"
   | "company_innovation"
   | "thought_leadership"
+  | "coop_opportunity"
 
 export type CandidatePostType =
   | "portfolio_showcase"
   | "seeking_work"
   | "certifications"
   | "career_tips"
+  | "coop_seeking"
+  | "capstone_project"
+  | "academic_skills"
+  | "supervisor_endorsement"
 
 export type PostType = UniversityPostType | CompanyPostType | CandidatePostType | string
 
@@ -144,6 +150,21 @@ export const ACCOUNT_POST_TYPES: Record<"university" | "company" | "candidate", 
         ar: "حصد المراكز المتقدمة في التصنيفات العالمية والمسابقات الدولية",
         en: "Global university rankings (QS/THE) and international student awards",
         hi: "वैश्विक विश्वविद्यालय रैंकिंग और अंतर्राष्ट्रीय पुरस्कार",
+      },
+    },
+    {
+      key: "coop_partnerships",
+      accountType: "university",
+      iconName: "GraduationCap",
+      labels: {
+        ar: "شراكات التدريب التعاوني والإشراف الميداني",
+        en: "Co-op Corporate Partnerships & Supervision",
+        hi: "सहकारी कॉर्पोरेट भागीदारी और पर्यवेक्षण",
+      },
+      description: {
+        ar: "تنسيق الشراكات مع كبرى الشركات لرعاية وتدريب الطلاب المتوقع تخرجهم ومتابعة تقييمهم الأكاديمي",
+        en: "Partnering with leading employers to sponsor and supervise graduating seniors for graduation credit",
+        hi: "स्नातक होने वाले छात्रों को प्रायोजित और पर्यवेक्षण करने के लिए कंपनियों से साझेदारी",
       },
     },
   ],
@@ -254,21 +275,96 @@ export const ACCOUNT_POST_TYPES: Record<"university" | "company" | "candidate", 
         hi: "उद्योग के भविष्य और नवाचार पर रणनीतिक अंतर्दृष्टि",
       },
     },
+    {
+      key: "coop_opportunity",
+      accountType: "company",
+      iconName: "GraduationCap",
+      labels: {
+        ar: "طرح برامج التدريب التعاوني للطلاب",
+        en: "University Co-op Training Program",
+        hi: "विश्वविद्यालय सहकारी प्रशिक्षण कार्यक्रम",
+      },
+      description: {
+        ar: "استقطاب طلاب الجامعات قبل التخرج لبرامج التدريب التعاوني والإشراف الميداني في الشركة",
+        en: "Recruiting university undergraduate seniors for semester-long co-op and field supervision programs",
+        hi: "सेमेस्टर-लंबे सहकारी प्रशिक्षण और पर्यवेक्षण के लिए स्नातक पूर्व छात्रों की भर्ती",
+      },
+    },
   ],
 
   candidate: [
+    {
+      key: "coop_seeking",
+      accountType: "candidate",
+      iconName: "GraduationCap",
+      labels: {
+        ar: "طلب فرصة تدريب تعاوني (متطلب تخرج)",
+        en: "Co-op Training Request (Graduation Requirement)",
+        hi: "सहकारी प्रशिक्षण अनुरोध (स्नातक आवश्यकता)",
+      },
+      description: {
+        ar: "طالب جامعي قيد التخرج يبحث عن فرصة تدريب تعاوني معتمدة لإتمام الساعات الأكاديمية المطلوبة للتخرج (لم يتخرج بعد)",
+        en: "Undergraduate student seeking verified cooperative training placement to fulfill graduation credit (not graduated yet)",
+        hi: "स्नातक क्रेडिट पूरा करने के लिए सत्यापित सहकारी प्रशिक्षण इंटर्नशिप की तलाश (अभी स्नातक नहीं हुआ)",
+      },
+    },
+    {
+      key: "capstone_project",
+      accountType: "candidate",
+      iconName: "Rocket",
+      labels: {
+        ar: "استعراض مشروع التخرج الأكاديمي",
+        en: "Senior Capstone & Graduation Project",
+        hi: "कैपस्टोन और स्नातक प्रोजेक्ट",
+      },
+      description: {
+        ar: "مشاركة أفكار وحلول مشروع التخرج الأكاديمي، إشراف الدكاترة، والنموذج الأولي للابتكار التقني",
+        en: "Showcasing senior capstone design, academic supervisor, and real-world problem solving",
+        hi: "सीनियर कैपस्टोन डिज़ाइन, अकादमिक सुपरवाइजर और समाधानों का प्रदर्शन",
+      },
+    },
+    {
+      key: "academic_skills",
+      accountType: "candidate",
+      iconName: "Award",
+      labels: {
+        ar: "سجل المقررات والمهارات الجامعية (GPA)",
+        en: "Coursework & Academic Skills (GPA)",
+        hi: "कोर्सवर्क और अकादमिक कौशल (जीपीए)",
+      },
+      description: {
+        ar: "استعراض المعدل التراكمي المتميز، المقررات المتفوق بها، والمهارات المكتسبة في المعامل الجامعية",
+        en: "Highlighting GPA, standout university coursework, and laboratory competencies",
+        hi: "जीपीए, प्रमुख विश्वविद्यालय कोर्सवर्क और प्रयोगशाला क्षमताओं को प्रदर्शित करना",
+      },
+    },
+    {
+      key: "supervisor_endorsement",
+      accountType: "candidate",
+      iconName: "BookOpen",
+      labels: {
+        ar: "خطاب التزكية والإشراف الأكاديمي",
+        en: "Academic Recommendation & Supervision",
+        hi: "अकादमिक सिफारिश और पर्यवेक्षण",
+      },
+      description: {
+        ar: "توثيق التوصيات الرسمية من المشرف الأكاديمي بالجامعة وإثبات الجاهزية للتدريب الميداني بالشركة",
+        en: "Faculty advisor recommendation letters and university verification for workplace entry",
+        hi: "संकाय सलाहकार सिफारिश पत्र और कार्यस्थल प्रवेश सत्यापन",
+      },
+    },
     {
       key: "portfolio_showcase",
       accountType: "candidate",
       iconName: "Briefcase",
       labels: {
-        ar: "استعراض مشاريع وأعمال",
-        en: "Project & Portfolio Showcase",
-        hi: "प्रोजेक्ट और पोर्टफोलियो प्रदर्शन",
+        ar: "استعراض مشاريع وأعمال مهنية",
+        en: "Professional Portfolio Showcase",
+        hi: "व्यावसायिक पोर्टफोलियो प्रदर्शन",
       },
       description: {
-        ar: "مشاركة المشاريع العملية وحلول المشاكل الواقعية والروابط البرمجية",
-        en: "Showcase real-world projects, GitHub repositories, and case studies",
+        ar: "مشاركة المشاريع العملية السابقة، روابط البرمجة، والحلول المنفذة للشركات والعملاء",
+        en: "Showcase real-world projects, GitHub repositories, and client case studies",
         hi: "वास्तविक दुनिया की परियोजनाओं और कोड का प्रदर्शन",
       },
     },
@@ -277,14 +373,14 @@ export const ACCOUNT_POST_TYPES: Record<"university" | "company" | "candidate", 
       accountType: "candidate",
       iconName: "Search",
       labels: {
-        ar: "متاح لفرص العمل",
-        en: "Open to Work",
-        hi: "काम के अवसर के लिए उपलब्ध",
+        ar: "متاح لفرص العمل والتوظيف الفوري",
+        en: "Open to Full-Time Work",
+        hi: "फुल-टाइम काम के अवसर के लिए उपलब्ध",
       },
       description: {
-        ar: "إعلان الجاهزية الوظيفية واستعراض التخصص وسنوات الخبرة",
-        en: "Announcing job readiness, target role preferences, and availability",
-        hi: "उपलब्धता और लक्षित भूमिका प्राथमिकताओं की घोषणा",
+        ar: "إعلان الجاهزية الوظيفية للخريجين وأصحاب الخبرات واستعراض التخصص وسنوات الخبرة",
+        en: "Announcing full-time job readiness for graduates, target role preferences, and availability",
+        hi: "स्नातकों के लिए पूर्णकालिक नौकरी की तत्परता और उपलब्धता की घोषणा",
       },
     },
     {
@@ -292,12 +388,12 @@ export const ACCOUNT_POST_TYPES: Record<"university" | "company" | "candidate", 
       accountType: "candidate",
       iconName: "ShieldCheck",
       labels: {
-        ar: "شهادات وإنجازات مهنية",
-        en: "Certifications & Milestones",
+        ar: "شهادات مهنية وإنجازات معتمدة",
+        en: "Professional Certifications & Milestones",
         hi: "प्रमाणपत्र और मील के पत्थर",
       },
       description: {
-        ar: "توثيق الشهادات الاحترافية (AWS, PMP, CFA) ومسابقات الهاكاثون",
+        ar: "توثيق الشهادات التخصصية العالمية (AWS, PMP, CFA) ومسابقات الهاكاثون",
         en: "Professional certifications, hackathon wins, and verified credentials",
         hi: "पेशेवर प्रमाणपत्र और हैकथॉन जीत का सत्यापन",
       },
@@ -307,12 +403,12 @@ export const ACCOUNT_POST_TYPES: Record<"university" | "company" | "candidate", 
       accountType: "candidate",
       iconName: "BookOpen",
       labels: {
-        ar: "مقالات وتجارب مهنية",
-        en: "Career Insights & Tips",
+        ar: "مقالات وتجارب مهنية متقدمة",
+        en: "Career Insights & Thought Leadership",
         hi: "करियर सुझाव और अनुभव",
       },
       description: {
-        ar: "مشاركة الدروس المستفادة، نصائح المقابلات، وتجارب التعلم الذاتي",
+        ar: "مشاركة الدروس المستفادة، نصائح المقابلات، وحلول المشاكل التقنية في الميدان",
         en: "Sharing interview lessons, learning journeys, and technical guides",
         hi: "इंटरव्यू टिप्स और सीखने के अनुभवों को साझा करना",
       },
@@ -392,6 +488,31 @@ export interface PostArticle {
   status?: string
   author: PostAuthor
   comments?: PostComment[]
+  // Role-Specific High-Impact Dwell Time Artifacts
+  coopDetails?: {
+    completedHours: number
+    totalHours: number
+    supervisorName: string
+    supervisorTitle?: string
+    supervisorDepartment?: string
+    universityName: string
+    hostCompanyName: string
+  }
+  marketDetails?: {
+    valuationRange: string
+    atsScore: number
+    readiness: string
+  }
+  doctorDetails?: {
+    facultySeal: string
+    department: string
+    supervisedStudentsCount: number
+  }
+  companyDetails?: {
+    jobRole: string
+    placementType: string
+    location: string
+  }
   // ── Budget & Estimated Reach ──
   budget?: BudgetConfig
   proposedReach?: ProposedReach

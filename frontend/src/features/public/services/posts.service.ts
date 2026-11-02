@@ -19,6 +19,280 @@ import type {
 } from "../types/posts.types"
 
 const FALLBACK_ARTICLES: PostArticle[] = [
+  // ── SEERAT FAEDA Flagship Post (Matches Screenshot) ─────────────────
+  {
+    id: 1,
+    title: "دليلك الشامل لتحسين وتكييف السيرة الذاتية لأنظمة الفرز الآلي (ATS) في المملكة العربية السعودية 🇸🇦",
+    slug: "ats-resume-optimization-saudi-arabia-2026",
+    summary:
+      "Just published a new guide on how to optimize your resume for ATS systems in Saudi Arabia! The landscape is changing rapidly with AI screening.",
+    content: `Just published a new guide on how to optimize your resume for ATS systems in Saudi Arabia! 🇸🇦 The landscape is changing rapidly with AI screening. Make sure your keywords are perfectly aligned with the job description.
+
+Key takeaways:
+1. Avoid complex formatting and tables
+2. Use standard job titles recognized by Saudi recruitment databases
+3. Quantify your achievements using the STAR methodology
+
+What's your biggest struggle with resume writing in the Saudi market?`,
+    category: "السيرة الذاتية وATS",
+    accountType: "candidate",
+    postType: "career_tips",
+    tags: ["ATS", "السيرة_الذاتية", "سوق_العمل_السعودي", "التوظيف_الذكي"],
+    coverImage:
+      "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1200&h=600&fit=crop",
+    publishedAt: "2026-10-31T14:30:00Z",
+    readTime: "2h ago",
+    views: 5410,
+    likes: 1245,
+    commentsCount: 84,
+    sharesCount: 32,
+    savesCount: 190,
+    isLiked: false,
+    author: {
+      name: "Ahmed Al-Farsi",
+      title: "Senior Product Designer at Google",
+      avatar:
+        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "ahmed-alfarsi",
+      accountType: "candidate",
+      organizationName: "Google",
+      badge: "⭐ Verified Expert",
+    },
+    comments: [
+      {
+        id: 11,
+        author: "سارة الشمري",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop",
+        text: "نصائح ممتازة يا أحمد! أنظمة الفرز الجديدة أصبحت تدقق كثيراً في الكلمات المفتاحية باللغتين العربية والإنجليزية.",
+        time: "1h ago",
+      },
+      {
+        id: 12,
+        author: "م. طارق العتيبي",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
+        text: "بالفعل، استخدام نموذج STAR يضاعف فرص الوصول للمقابلة الشخصية بنسبة تفوق 70%.",
+        time: "45m ago",
+      },
+    ],
+  },
+
+  // ── Co-op Trainee Student Post (طالب متدرب تعاوني - 400 ساعة) ───────
+  {
+    id: 2,
+    title: "توثيق إنجاز 310 ساعات من أصل 400 ساعة في برنامج التدريب التعاوني المعتمد لدى أرامكو السعودية 🎓",
+    slug: "coop-student-omar-almansour-aramco-milestone",
+    summary:
+      "مشاركة مسيرة التدريب الميداني للفصل الحالي: توثيق الساعات، التقييم النصفي، ونماذج العمل بالتعاون مع المشرف الأكاديمي والمدرب الصناعي.",
+    content: `يسعدني مشاركة تقدمي في برنامج التدريب التعاوني (400 ساعة معتمدة) لدى أرامكو السعودية (Saudi Aramco). 
+
+تم بنجاح إنجاز 310 ساعات واجتياز التقييم النصفي بدرجة 28 من أصل 30 تحت إشراف سعادة المشرف الأكاديمي د. خالد بن إبراهيم السليمان من جامعة الملك فيصل، والمدرب الميداني م. فيصل الشمري من الشركة.
+
+📌 أبرز المهام والمشاريع المنجزة:
+1. بناء لوحة تحكم سحابية لمراقبة أمان المنشآت الصناعية.
+2. أتمتة خطوط الاختبار المستمر CI/CD وتقليص زمن الإطلاق بنسبة 35%.
+3. تقديم تقارير التدريب الأسبوعية وسجل المتابعة الأكاديمية بنجاح.
+
+نتطلع بإذن الله للزيارة الميدانية المقررة الأربعاء القادم لاستعراض مشروع التخرج النهائي!`,
+    category: "التدريب التعاوني والإشراف",
+    accountType: "candidate",
+    postType: "coop_seeking",
+    tags: ["التدريب_التعاوني", "جامعة_الملك_فيصل", "أرامكو_السعودية", "400_ساعة"],
+    coverImage:
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&h=600&fit=crop",
+    publishedAt: "2026-10-31T11:00:00Z",
+    readTime: "4h ago",
+    views: 3890,
+    likes: 940,
+    commentsCount: 36,
+    sharesCount: 18,
+    savesCount: 110,
+    isLiked: true,
+    coopDetails: {
+      completedHours: 310,
+      totalHours: 400,
+      supervisorName: "د. خالد بن إبراهيم السليمان",
+      supervisorTitle: "أستاذ مشارك - المشرف الأكاديمي للتدريب التعاوني",
+      supervisorDepartment: "كلية علوم الحاسب وتقنية المعلومات",
+      universityName: "جامعة الملك فيصل",
+      hostCompanyName: "أرامكو السعودية (مركز الأبحاث المتقدمة)",
+    },
+    author: {
+      name: "عمر بن خالد المنصور",
+      title: "طالب متدرب تعاوني - هندسة برمجيات | جامعة الملك فيصل",
+      avatar:
+        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "omar-almansour",
+      accountType: "candidate",
+      organizationName: "KFU & Aramco",
+      badge: "🎓 طالب متدرب تعاوني (400 ساعة)",
+    },
+    comments: [
+      {
+        id: 21,
+        author: "د. خالد بن إبراهيم السليمان",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+        text: "بارك الله فيك يا عمر، أداء مشرف ومتميز يمثل كلية علوم الحاسب بجامعة الملك فيصل خير تمثيل. موعدنا الأربعاء القادم في الزيارة الميدانية بإذن الله.",
+        time: "3h ago",
+      },
+    ],
+  },
+
+  // ── Academic Supervisor Doctor Post (المشرف الأكاديمي) ─────────────
+  {
+    id: 3,
+    title: "توجيهات المشرف الأكاديمي: انطلاق الجولة الإشرافية الميدانية لطلاب التدريب التعاوني (خريف 2026)",
+    slug: "academic-doctor-khalid-sulaiman-supervision-tour",
+    summary:
+      "إرشادات أكاديمية معتمدة لطلبة التدريب التعاوني في كبرى الشركات الوطنية: توثيق ساعات الـ 400 ساعة، التقييم النهائي، ومواعيد الزيارات الميدانية.",
+    content: `أبنائي وبناتي طلبة التدريب التعاوني في كلية علوم الحاسب وتقنية المعلومات (جامعة الملك فيصل):
+
+مع وصولنا للأسبوع التاسع من التدريب، يسرنا الإعلان عن جدول الزيارات الميدانية التفقدية لمقرات الشركات الشريكة (أرامكو السعودية، عِلم، حلول stc، والمراعي).
+
+📌 تنبيهات هامة لجميع الطلاب المتدربين:
+1. التأكد من اعتماد الساعات المنجزة أسبوعياً (الهدف: استكمال 400 ساعة معتمدة).
+2. تجهيز العرض التقديمي لمشروع التخرج الميداني لمناقشته مع المشرف الميداني بالشركة.
+3. التفاعل عبر قناة الشات الجماعي المخصصة للدفعة في المنصة لأي استفسار طارئ.
+
+نسأل الله لكم دوام التوفيق والتميز المهني!`,
+    category: "الإشراف الأكاديمي والجامعات",
+    accountType: "university",
+    postType: "coop_partnerships",
+    tags: ["المشرف_الأكاديمي", "التدريب_التعاوني", "جامعة_الملك_فيصل", "الزيارات_الميدانية"],
+    coverImage:
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&h=600&fit=crop",
+    publishedAt: "2026-10-30T09:00:00Z",
+    readTime: "1d ago",
+    views: 6410,
+    likes: 1120,
+    commentsCount: 52,
+    sharesCount: 45,
+    savesCount: 310,
+    isLiked: false,
+    doctorDetails: {
+      facultySeal: "الاعتماد الأكاديمي والبحثي المعتمد - جامعة الملك فيصل",
+      department: "قسم علوم الحاسب ونظم المعلومات",
+      supervisedStudentsCount: 5,
+    },
+    author: {
+      name: "د. خالد بن إبراهيم السليمان",
+      title: "أستاذ مشارك - المشرف الأكاديمي للتدريب التعاوني (400 ساعة)",
+      avatar:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "dr-khalid-sulaiman",
+      accountType: "university",
+      organizationName: "جامعة الملك فيصل",
+      badge: "🏛️ المشرف الأكاديمي المعتمد",
+    },
+    comments: [
+      {
+        id: 31,
+        author: "سارة العتيبي (طالبة متدربة)",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+        text: "شكراً جزيلاً دكتورنا الفاضل على المتابعة الحثيثة، تم رفع تقرير شركة عِلم بانتظار تشريفكم.",
+        time: "18h ago",
+      },
+    ],
+  },
+
+  // ── Job Seeker Independent Post (باحث عن عمل مستقل / خريج) ─────────
+  {
+    id: 4,
+    title: "باحثة عن عمل مستقلة: مهندسة أمن سيبراني واختبار اختراق معتمدة (OSCP, CEH) جاهزة للتوظيف الفوري 💼",
+    slug: "candidate-renad-aldawsari-cybersecurity-profile",
+    summary:
+      "خريجة معتمدة تبحث عن فرص وظيفية: تقييم القيمة السوقية 20,000 - 25,000 ر.س مع جاهزية سيرة ذاتية 96% ومشاريع أمنية واقعية.",
+    content: `السلام عليكم ورحمة الله،
+يسعدني الإعلان عن جاهزيتي للانضمام إلى فرق الأمن السيبراني والدفاع الرقمي في المملكة العربية السعودية (الرياض أو عن بُعد).
+
+📌 نبذة مهنية وسجل الإنجازات:
+- حاصلة على اعتمادات عالمية: OSCP و CEH و Security+.
+- خبرة عملية في اختبار الاختراق لتطبيقات الويب والأنظمة السحابية والامتثال لضوابط الهيئة الوطنية للأمن السيبراني (NCA).
+- جاهزية السيرة الذاتية عبر نظام الفرز الذكي (ATS) بنسبة 96%، والقيمة السوقية التقديرية: 20,000 - 25,000 ر.س.
+
+الملف المهني ونماذج الأعمال متاحة مباشرة عبر المنصة، ومستعدة للمقابلات الفورية!`,
+    category: "متاح لفرص العمل",
+    accountType: "candidate",
+    postType: "seeking_work",
+    tags: ["متاح_للعمل", "أمن_سيبراني", "OSCP", "وظائف_الرياض", "خريج_معتمد"],
+    coverImage:
+      "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200&h=600&fit=crop",
+    publishedAt: "2026-10-29T16:00:00Z",
+    readTime: "2d ago",
+    views: 7200,
+    likes: 1450,
+    commentsCount: 92,
+    sharesCount: 56,
+    savesCount: 280,
+    isLiked: true,
+    marketDetails: {
+      valuationRange: "20,000 - 25,000 ر.س",
+      atsScore: 96,
+      readiness: "جاهزة للتوظيف الفوري (Full-time Immediate)",
+    },
+    author: {
+      name: "ريناد الدوسري",
+      title: "مهندسة أمن سيبراني واختبار اختراق معتمدة | باحثة عن عمل مستقلة",
+      avatar:
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "renad-aldawsari",
+      accountType: "candidate",
+      badge: "💼 باحث عن عمل مستقل (خريج)",
+    },
+    comments: [],
+  },
+
+  // ── Company Verified Co-op & Career Opening (الشركات) ──────────────
+  {
+    id: 5,
+    title: "أرامكو الرقمية تعلن عن فتح باب التقديم لبرنامج التدريب التعاوني المعتمد ووظائف هندسة الذكاء الاصطناعي 🇸🇦",
+    slug: "aramco-digital-coop-hiring-campaign-2026",
+    summary:
+      "استقطاب طلبة التدريب التعاوني المتميزين والكفاءات الوطنية لخوض تجربة عملية فريدة في أحدث مراكز الحوسبة السحابية وهندسة النماذج الذكية.",
+    content: `تعلن أرامكو الرقمية (Aramco Digital) عن إطلاق حملة الاستقطاب السنوية لطلبة الجامعات السعودية (التدريب التعاوني 400 ساعة) والخريجين المتميزين.
+
+📌 مسارات البرنامج المتاحة:
+- هندسة النماذج اللغوية الضخمة والذكاء الاصطناعي (LLMOps)
+- الحوسبة السحابية وهندسة البنية التحتية (Cloud Platform Engineering)
+- أمن المعلومات والاستجابة للحوادث السيبرانية
+
+نقدم مكافآت تنافسية، وإشرافاً مهنياً رفيع المستوى بالشراكة مع الجامعات، مع إمكانية التثبيت الوظيفي المباشر بعد انتهاء فترة التدريب.`,
+    category: "استقطاب كفاءات وتدريب تعاوني",
+    accountType: "company",
+    postType: "coop_opportunity",
+    tags: ["أرامكو_الرقمية", "تدريب_تعاوني", "وظائف_ذكاء_اصطناعي", "فرص_التخرج"],
+    coverImage:
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=600&fit=crop",
+    publishedAt: "2026-10-28T10:00:00Z",
+    readTime: "3d ago",
+    views: 9800,
+    likes: 2310,
+    commentsCount: 148,
+    sharesCount: 120,
+    savesCount: 650,
+    isLiked: false,
+    companyDetails: {
+      jobRole: "مهندس ذكاء اصطناعي وتدريب تعاوني (AI & Cloud Co-op)",
+      placementType: "تدريب تعاوني 400 ساعة معتمد / قابل للتوظيف المباشر",
+      location: "الظهران - الرياض",
+    },
+    author: {
+      name: "أرامكو الرقمية (Aramco Digital)",
+      title: "فريق استقطاب الكفاءات والتدريب الميداني",
+      avatar:
+        "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "aramco-digital",
+      accountType: "company",
+      organizationName: "Aramco Digital",
+      badge: "🏢 شريك وطني موثق",
+    },
+    comments: [],
+  },
+
   // ── University Posts ──────────────────────────────────────────────
   {
     id: 101,

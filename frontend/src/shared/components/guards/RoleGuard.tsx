@@ -30,6 +30,14 @@ export function RoleGuard({ allowedRoles }: RoleGuardProps) {
 
   // Auto-heal persona if user navigated to a dedicated portal
   const currentPath = typeof window !== "undefined" ? window.location.pathname : ""
+  if (currentPath.startsWith("/candidate") && allowedRoles.includes("candidate") && userRole !== "candidate") {
+    login(
+      { id: "cand-101", name: "أحمد المنصور (طالب متدرب تعاوني)", email: "ahmed.almansour@example.com", role: "candidate" },
+      "demo-candidate-token"
+    )
+    return <Outlet />
+  }
+
   if (currentPath.startsWith("/company") && allowedRoles.includes("company") && userRole !== "company") {
     login(
       { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },

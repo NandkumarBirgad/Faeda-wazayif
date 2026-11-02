@@ -9,6 +9,7 @@
  * - Academic evaluation scoring and progress tracking
  */
 import { useState, useEffect } from "react"
+import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
 import { universityService } from "../services/university.service"
@@ -22,7 +23,13 @@ import type {
   CreateCoopSchedulePayload,
 } from "../types/university.types"
 import { CoopStudentDetailModal } from "../components/CoopStudentDetailModal"
-import { getLocalizedCoopStudents, getLocalizedSchedules, tl } from "../utils/universityLocalization"
+import {
+  getLocalizedCoopStudents,
+  getLocalizedSchedules,
+  getLocalizedCohortAnnouncements,
+  getLocalizedCohortMessages,
+  tl,
+} from "../utils/universityLocalization"
 import { useAuthStore } from "@/store/auth.store"
 import {
   UserCheck,
@@ -55,6 +62,13 @@ import {
   User,
   Navigation,
   ExternalLink,
+  Megaphone,
+  Send,
+  Paperclip,
+  Pin,
+  MessageSquare,
+  FileText,
+  CheckCheck,
 } from "lucide-react"
 
 
@@ -284,6 +298,30 @@ const DEFAULT_SCHEDULES: ProfessorSupervisionScheduleItem[] = [
   }
 ]
 
+interface CohortAnnouncement {
+  id: string
+  title: string
+  content: string
+  priority: "urgent" | "guidance" | "form"
+  author: string
+  authorRole: string
+  createdAt: string
+  attachmentName?: string
+  attachmentUrl?: string
+  isPinned: boolean
+}
+
+interface CohortGroupMessage {
+  id: string
+  senderId: string | number
+  senderName: string
+  senderRole: "doctor" | "student"
+  companyOrDept: string
+  content: string
+  attachmentName?: string
+  createdAt: string
+}
+
 interface UniversityCoopSupervisionPageProps {
   initialPersona?: "doctor" | "student"
 }
@@ -296,7 +334,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
   const [schedules, setSchedules] = useState<ProfessorSupervisionScheduleItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
-  const [activeTab, setActiveTab] = useState<"table" | "cards" | "schedule">("table")
+  const [activeTab, setActiveTab] = useState<"table" | "cards" | "schedule" | "group_hub">("table")
   const [companyFilter, setCompanyFilter] = useState<string>("all")
   const [specializationFilter, setSpecializationFilter] = useState<string>("all")
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -307,6 +345,110 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
   )
   const [selectedStudentId, setSelectedStudentId] = useState<number>(1)
   const [showLegend, setShowLegend] = useState(true)
+
+  // ── Cohort Group Communication State (Doctor <-> Trainee Students Group) ──
+  const [announcements, setAnnouncements] = useState<CohortAnnouncement[]>([
+    {
+      id: "ann-1",
+      title: "📌 إعلان هام وعاجل: اعتماد مواعيد الزيارات الميدانية الإشرافية للأسبوع السادس",
+      content:
+        "أبنائي وبناتي المتدربين، سأقوم بزيارة مقرات التدريب في أرامكو السعودية وشركة علم يومي الثلاثاء والأربعاء القادمين. يرجى التنسيق مع المدربين الميدانيين لتجهيز سجل الحضور الأسبوعي ومناقشة تقدم الـ 400 ساعة.",
+      priority: "urgent",
+      author: "د. خالد بن إبراهيم السليمان",
+      authorRole: "المشرف الأكاديمي للتدريب التعاوني",
+      createdAt: "منذ ساعتين",
+      isPinned: true,
+    },
+    {
+      id: "ann-2",
+      title: "📄 نموذج تقرير التدريب النصف فصلي المعتمد لعام 2026 (Midterm Co-op Report Template)",
+      content:
+        "يرجى من جميع المتدربين تحميل النموذج المرفق وتعبئة مخرجات الأسابيع الستة الأولى وخطة المهارات المكتسبة وختمه من المدرب الميداني بالشركة قبل رفعه عبر المنصة.",
+      priority: "form",
+      author: "د. خالد بن إبراهيم السليمان",
+      authorRole: "المشرف الأكاديمي للتدريب التعاوني",
+      createdAt: "أمس",
+      attachmentName: "Midterm_Coop_Report_Template_KFU_2026.pdf",
+      attachmentUrl: "#",
+      isPinned: true,
+    },
+    {
+      id: "ann-3",
+      title: "💡 توجيه أكاديمي: ربط مخرجات التدريب الميداني بمشروع التخرج (Capstone Project Alignment)",
+      content:
+        "نحث جميع الطلاب على الاستفادة من المشاكل البرمجية والحلول السحابية في بيئة العمل لتضمينها كدراسة حالة في مشروع التخرج النهائي واستشارة المشرف الأكاديمي عند الحاجة.",
+      priority: "guidance",
+      author: "د. خالد بن إبراهيم السليمان",
+      authorRole: "المشرف الأكاديمي للتدريب التعاوني",
+      createdAt: "منذ 3 أيام",
+      isPinned: false,
+    },
+  ])
+
+  // New announcement composer form
+  const [newAnnTitle, setNewAnnTitle] = useState("")
+  const [newAnnContent, setNewAnnContent] = useState("")
+  const [newAnnPriority, setNewAnnPriority] = useState<"urgent" | "guidance" | "form">("urgent")
+  const [newAnnAttachment, setNewAnnAttachment] = useState("")
+  const [isComposingAnn, setIsComposingAnn] = useState(false)
+
+  // Cohort Group Interactive Messages
+  const [groupMessages, setGroupMessages] = useState<CohortGroupMessage[]>([
+    {
+      id: "msg-1",
+      senderId: "prof-khalid",
+      senderName: "د. خالد بن إبراهيم السليمان",
+      senderRole: "doctor",
+      companyOrDept: "المشرف الأكاديمي • جامعة الملك فيصل",
+      content:
+        "السلام عليكم ورحمة الله وبركاته، أهلاً بكم جميعاً يا شباب في غرفة التوجيه الأكاديمي لشعبة التدريب التعاوني لهذا الفصل. أتمنى لكم فصلاً تدريبياً متميزاً ومثمراً في جهات عملكم.",
+      createdAt: "10:00 ص",
+    },
+    {
+      id: "msg-2",
+      senderId: 1,
+      senderName: "أحمد المنصور",
+      senderRole: "student",
+      companyOrDept: "طالب متدرب • أرامكو السعودية (الظهران)",
+      content:
+        "وعليكم السلام ورحمة الله دكتور خالد. تم اعتماد خطة العمل والمهام للأسبوع القادم مع المدرب الميداني المهندس فهد بمركز الابتكار، وسنوافيكم بتقرير الأسبوع في الموعد المحدد بإذن الله.",
+      createdAt: "10:15 ص",
+    },
+    {
+      id: "msg-3",
+      senderId: 2,
+      senderName: "سارة العتيبي",
+      senderRole: "student",
+      companyOrDept: "طالبة متدربة • شركة سابك (الجبيل)",
+      content:
+        "أهلاً دكتور خالد، بخصوص نموذج تقييم مهارات الأمن السيبراني المرفق في الإعلان، هل يلزم ختمه وتوقيعه من مدير القسم أم يكتفى بتوقيع المدرب المباشر؟",
+      createdAt: "10:28 ص",
+    },
+    {
+      id: "msg-4",
+      senderId: "prof-khalid",
+      senderName: "د. خالد بن إبراهيم السليمان",
+      senderRole: "doctor",
+      companyOrDept: "المشرف الأكاديمي • جامعة الملك فيصل",
+      content:
+        "أهلاً يا سارة. توقيع المدرب المباشر المعتمد في استمارة التسكين كافٍ ومعتمد أكاديمياً، المهم أن يكون الختم الرسمي للشركة موجوداً لضمان الاعتماد.",
+      createdAt: "10:35 ص",
+    },
+    {
+      id: "msg-5",
+      senderId: 3,
+      senderName: "عمر الشمري",
+      senderRole: "student",
+      companyOrDept: "طالب متدرب • شركة علم (الرياض)",
+      content:
+        "دكتور خالد، قمنا بتسليم مسودة دراسة الحالة السحابية للمدرب الميداني، وإن شاء الله سنعرضها عليكم خلال الزيارة الميدانية المقررة يوم الأربعاء القادم.",
+      createdAt: "10:42 ص",
+    },
+  ])
+
+  // New message input state
+  const [chatInputText, setChatInputText] = useState("")
+  const [chatAttachmentName, setChatAttachmentName] = useState("")
 
   // Modals state
   const [isEnrollOpen, setIsEnrollOpen] = useState(false)
@@ -594,8 +736,62 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
     }
   }
 
+  // ── Cohort Group Communication Handlers ──
+  const handlePublishAnnouncement = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newAnnTitle.trim() || !newAnnContent.trim()) return
+
+    const newAnn: CohortAnnouncement = {
+      id: `ann-${Date.now()}`,
+      title: newAnnTitle.trim(),
+      content: newAnnContent.trim(),
+      priority: newAnnPriority,
+      author: professor?.name || "د. خالد بن إبراهيم السليمان",
+      authorRole: "المشرف الأكاديمي للتدريب التعاوني",
+      createdAt: tl(language, "الآن", "Just now", "अभी"),
+      attachmentName: newAnnAttachment.trim() || undefined,
+      attachmentUrl: newAnnAttachment.trim() ? "#" : undefined,
+      isPinned: true,
+    }
+
+    setAnnouncements((prev) => [newAnn, ...prev])
+    setNewAnnTitle("")
+    setNewAnnContent("")
+    setNewAnnAttachment("")
+    setIsComposingAnn(false)
+    setSuccessMessage(tl(language, "تم نشر التوجيه والإعلان لكافة المتدربين بنجاح! 📢", "Announcement broadcasted to all trainees successfully! 📢", "घोषणा सफलतापूर्वक प्रसारित की गई!"))
+    setTimeout(() => setSuccessMessage(null), 4000)
+  }
+
+  const handleSendGroupMessage = (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (!chatInputText.trim() && !chatAttachmentName) return
+
+    const isDoc = persona === "doctor"
+    const currentStudentObj = students.find((s) => s.id === selectedStudentId) || students[0] || DEFAULT_STUDENTS[0]
+
+    const newMsg: CohortGroupMessage = {
+      id: `msg-${Date.now()}`,
+      senderId: isDoc ? "prof-khalid" : currentStudentObj.id,
+      senderName: isDoc ? (professor?.name || "د. خالد بن إبراهيم السليمان") : currentStudentObj.student_name,
+      senderRole: isDoc ? "doctor" : "student",
+      companyOrDept: isDoc
+        ? "المشرف الأكاديمي • جامعة الملك فيصل"
+        : `طالب متدرب • ${currentStudentObj.company_name}`,
+      content: chatInputText.trim(),
+      attachmentName: chatAttachmentName || undefined,
+      createdAt: new Date().toLocaleTimeString(language === "ar" ? "ar-SA" : "en-US", { hour: "2-digit", minute: "2-digit" }),
+    }
+
+    setGroupMessages((prev) => [...prev, newMsg])
+    setChatInputText("")
+    setChatAttachmentName("")
+  }
+
   const localizedStudents = getLocalizedCoopStudents(students, language)
   const localizedSchedules = getLocalizedSchedules(schedules, language)
+  const localizedAnnouncements = getLocalizedCohortAnnouncements(announcements, language)
+  const localizedGroupMessages = getLocalizedCohortMessages(groupMessages, language)
 
   // Dynamic filter options
   const uniqueCompanies = Array.from(new Set(students.map((s) => s.company_name).filter(Boolean)))
@@ -630,6 +826,447 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
   const completedTrainingCount = students.filter((s) => s.status.includes("مكتمل") || s.status.includes("ناجح") || s.status.includes("Completed")).length || 3
   const pendingEvaluationsCount = students.filter((s) => !s.final_score).length || 2
   const upcomingVisitsCount = schedules.filter((sch) => !sch.status.includes("منجزة") && !sch.status.includes("Completed")).length || 4
+
+  // ── Render Cohort Group Communication Hub (Doctor <-> All Supervised Students) ──
+  const renderCohortGroupHub = (isDoctorView: boolean) => {
+    return (
+      <div className="space-y-6 animate-in fade-in duration-300">
+        {/* Cohort Header & Live Banner */}
+        <div className="relative overflow-hidden rounded-3xl border border-emerald-500/35 bg-gradient-to-r from-emerald-950/40 via-card/85 to-[#0b1728] p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-secondary to-primary opacity-90" />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+                  <Users className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{tl(language, "شعبة التدريب التعاوني والمتابعة الأكاديمية", "Academic Co-op Cohort Hub", "सहकारी समूह शैक्षणिक हब")}</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-white/5 text-slate-300 border border-white/10">
+                  CODE: KFU-CCIT-COOP-01
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>{tl(language, "شعبة نشطة • إشراف مباشر", "Active Cohort • Live Supervision", "सक्रिय")}</span>
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-xl md:text-2xl font-black text-white tracking-tight font-heading flex items-center gap-2">
+                  <span>{tl(language, "غرفة التواصل والتوجيه الجماعي للطلاب المتدربين", "Cohort Group Guidance & Communication Hub", "समूह मार्गदर्शन और संचार केंद्र")}</span>
+                </h2>
+                <p className="text-xs text-slate-300 font-medium leading-relaxed pt-1">
+                  {tl(
+                    language,
+                    "منصة تواصل جماعية موحدة تربط المشرف الأكاديمي (د. خالد بن إبراهيم السليمان) بكافة الطلاب المتدربين لإصدار التوجيهات الرسمية، مشاركة نماذج التقييم، وتنسيق تقارير الـ 400 ساعة.",
+                    "Unified cohort communication linking Academic Supervisor (Dr. Khalid Al-Sulaiman) with all trainee students for official directives, report templates, and 400-hour progress coordination.",
+                    "शैक्षणिक पर्यवेक्षक और सभी छात्रों के बीच एकीकृत संचार मंच।"
+                  )}
+                </p>
+              </div>
+
+              {/* Quick Info Badges */}
+              <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-300">
+                <div className="flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                  <GraduationCap className="w-4 h-4 text-secondary shrink-0" />
+                  <span>
+                    <strong className="text-white">{tl(language, "المشرف الأكاديمي:", "Supervisor:", "पर्यवेक्षक:")}</strong>{" "}
+                    {professor?.name || "د. خالد بن إبراهيم السليمان"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                  <Building className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>
+                    <strong className="text-white">{tl(language, "الكلية:", "Faculty:", "संकाय:")}</strong>{" "}
+                    {tl(language, "علوم الحاسب وتقنية المعلومات", "Computer Science & IT", "कंप्यूटर विज्ञान")}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                  <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>
+                    <strong className="text-white">{tl(language, "المتطلب:", "Requirement:", "आवश्यकता:")}</strong> 400 {tl(language, "ساعة معتمدة", "Accredited Hours", "घंटे")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Cohort Stats & Compose Button for Doctor */}
+            <div className="flex flex-col sm:flex-row md:flex-col items-end gap-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="p-3 rounded-2xl bg-black/50 border border-white/10 text-center min-w-[85px]">
+                  <div className="text-xl font-black text-emerald-400">{students.length}</div>
+                  <div className="text-[10px] text-muted-foreground">{tl(language, "طلاب الشعبة", "Trainees", "छात्र")}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-black/50 border border-white/10 text-center min-w-[85px]">
+                  <div className="text-xl font-black text-secondary">{localizedAnnouncements.length}</div>
+                  <div className="text-[10px] text-muted-foreground">{tl(language, "توجيهات معتمدة", "Directives", "निर्देश")}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-black/50 border border-white/10 text-center min-w-[85px]">
+                  <div className="text-xl font-black text-cyan-400">{localizedGroupMessages.length}</div>
+                  <div className="text-[10px] text-muted-foreground">{tl(language, "مناقشات", "Messages", "चर्चा")}</div>
+                </div>
+              </div>
+
+              {isDoctorView && (
+                <button
+                  type="button"
+                  onClick={() => setIsComposingAnn(!isComposingAnn)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-primary hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-emerald-950/40 transition-all cursor-pointer"
+                >
+                  <Megaphone className="w-4 h-4" />
+                  <span>
+                    {isComposingAnn
+                      ? tl(language, "إغلاق نافذة النشر", "Close Composer", "बंद करें")
+                      : tl(language, "نشر توجيه جماعي رسمي للشعبة", "Broadcast Announcement", "आधिकारिक घोषणा पोस्ट करें")}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Doctor Announcement Composer (Expandable) */}
+        {isDoctorView && isComposingAnn && (
+          <form
+            onSubmit={handlePublishAnnouncement}
+            className="rounded-3xl border border-emerald-500/40 bg-card/95 p-6 backdrop-blur-xl shadow-2xl space-y-4 animate-in fade-in"
+          >
+            <div className="flex items-center justify-between border-b border-border/80 pb-3">
+              <div className="flex items-center gap-2">
+                <Megaphone className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-sm font-bold text-white font-heading">
+                  {tl(language, "صياغة إعلان وتوجيه أكاديمي لكافة الطلاب المتدربين بالشعبة", "Broadcast New Directive to All Trainees", "सभी छात्रों के लिए नया निर्देश")}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsComposingAnn(false)}
+                className="text-xs text-muted-foreground hover:text-white"
+              >
+                {tl(language, "إلغاء", "Cancel", "रद्द करें")}
+              </button>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2 space-y-1">
+                <label className="text-xs font-bold text-slate-300 block">
+                  {tl(language, "عنوان الإعلان / التوجيه الأكاديمي *", "Announcement Title *", "शीर्षक *")}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newAnnTitle}
+                  onChange={(e) => setNewAnnTitle(e.target.value)}
+                  placeholder={tl(language, "مثال: موعد تسليم تقرير الأسبوع السادس لجميع جهات التدريب", "E.g. Week 6 Report Submission Deadline", "शीर्षक दर्ज करें")}
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-300 block">
+                  {tl(language, "تصنيف التوجيه / الأولوية", "Category & Priority", "श्रेणी")}
+                </label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { key: "urgent" as const, label: tl(language, "عاجل وهام", "Urgent", "अति आवश्यक"), color: "bg-rose-500/20 text-rose-300 border-rose-500/40" },
+                    { key: "form" as const, label: tl(language, "نماذج وملفات", "Form/File", "फॉर्म"), color: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+                    { key: "guidance" as const, label: tl(language, "توجيه عام", "Guidance", "मार्गदर्शन"), color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
+                  ].map((p) => (
+                    <button
+                      key={p.key}
+                      type="button"
+                      onClick={() => setNewAnnPriority(p.key)}
+                      className={`px-2 py-2 rounded-xl text-[10px] font-bold border transition-all ${
+                        newAnnPriority === p.key ? p.color : "bg-white/5 border-white/5 text-muted-foreground hover:text-white"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-300 block">
+                {tl(language, "نص التوجيه والتعليمات التفصيلية للمتدربين *", "Instructions & Guidance Content *", "निर्देश सामग्री *")}
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={newAnnContent}
+                onChange={(e) => setNewAnnContent(e.target.value)}
+                placeholder={tl(
+                  language,
+                  "اشرح بالتفصيل الشروط الأكاديمية، مواعيد التسليم، آلية ختم السجلات من المدرب الميداني بالشركة...",
+                  "Detail requirements, deadlines, mentor signature steps...",
+                  "विस्तृत निर्देश लिखें..."
+                )}
+                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400 resize-none"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-300 block">
+                  {tl(language, "اسم الملف أو النموذج المرفق (اختياري)", "Attached File / Template Name", "संलग्न फ़ाइल")}
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={newAnnAttachment}
+                    onChange={(e) => setNewAnnAttachment(e.target.value)}
+                    placeholder="Midterm_Coop_Report_Template_2026.pdf"
+                    className="w-full px-4 py-2.5 ps-10 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400 font-mono"
+                  />
+                  <Paperclip className="w-4 h-4 text-muted-foreground absolute start-3 top-3" />
+                </div>
+              </div>
+
+              <div className="flex items-end justify-end gap-2 pt-2 sm:pt-0">
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{tl(language, "نشر الإعلان والتوجيه الآن", "Publish Directive Now", "अभी प्रकाशित करें")}</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+
+        {/* Main Grid: Left = Pinned Directives & Resources | Right = Interactive Cohort Discussion */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left Column: Official Announcements & Resources (5 cols) */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2 font-heading">
+                <Pin className="w-4 h-4 text-amber-400" />
+                <span>{tl(language, "التوجيهات والإعلانات الأكاديمية المثبتة", "Pinned Academic Directives", "आधिकारिक निर्देश")}</span>
+              </h3>
+              <span className="text-[11px] font-bold text-muted-foreground">
+                {localizedAnnouncements.length} {tl(language, "إعلانات", "Directives", "घोषणाएं")}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {localizedAnnouncements.map((ann) => {
+                const isUrgent = ann.priority === "urgent"
+                const isForm = ann.priority === "form"
+                return (
+                  <div
+                    key={ann.id}
+                    className={`rounded-2xl border p-4.5 space-y-3 transition-all ${
+                      isUrgent
+                        ? "bg-rose-950/20 border-rose-500/35 hover:border-rose-500/50 shadow-md shadow-rose-950/30"
+                        : isForm
+                        ? "bg-amber-950/20 border-amber-500/35 hover:border-amber-500/50 shadow-md shadow-amber-950/30"
+                        : "bg-card/75 border-border hover:border-primary/40"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            isUrgent
+                              ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                              : isForm
+                              ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                              : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                          }`}
+                        >
+                          {isUrgent
+                            ? tl(language, "عاجل وهام", "Urgent", "अति आवश्यक")
+                            : isForm
+                            ? tl(language, "نماذج رسمية", "Official Form", "आधिकारिक फॉर्म")
+                            : tl(language, "توجيه إرشادي", "Guidance", "मार्गदर्शन")}
+                        </span>
+                        {ann.isPinned && (
+                          <span className="text-[10px] text-amber-400 font-bold flex items-center gap-1">
+                            <Pin className="w-3 h-3" />
+                            <span>{tl(language, "مثبت", "Pinned", "पिन")}</span>
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[10px] font-mono text-muted-foreground">{ann.createdAt}</span>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">
+                        {ann.title}
+                      </h4>
+                      <p className="text-[11px] text-slate-300 leading-relaxed mt-1.5 whitespace-pre-line">
+                        {ann.content}
+                      </p>
+                    </div>
+
+                    {/* Attachment preview / download button if exists */}
+                    {ann.attachmentName && (
+                      <div className="p-2.5 rounded-xl bg-background/60 border border-white/10 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <FileText className="w-4 h-4 text-amber-400 shrink-0" />
+                          <span className="text-xs text-white font-mono truncate">{ann.attachmentName}</span>
+                        </div>
+                        <a
+                          href={ann.attachmentUrl || "#"}
+                          download
+                          className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold border border-amber-500/30 flex items-center gap-1 shrink-0 transition-colors"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>{tl(language, "تحميل النموذج", "Download", "डाउनलोड")}</span>
+                        </a>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[10px] text-muted-foreground">
+                      <span className="flex items-center gap-1 text-slate-300">
+                        <GraduationCap className="w-3.5 h-3.5 text-primary" />
+                        <span>{ann.author}</span>
+                      </span>
+                      <span className="text-emerald-400 flex items-center gap-1 font-bold">
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>{tl(language, "تم استلام التوجيه (100%)", "Delivered (100%)", "प्राप्त")}</span>
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: Live Interactive Cohort Discussion Stream (7 cols) */}
+          <div className="lg:col-span-7 flex flex-col rounded-3xl border border-border bg-card/85 backdrop-blur-xl shadow-xl overflow-hidden min-h-[580px]">
+            {/* Chat Room Top Bar */}
+            <div className="p-4 border-b border-border/80 bg-background/60 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-primary/30 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2 font-heading">
+                    <span>{tl(language, "غرفة المناقشة والاستفسارات الجماعية للشعبة", "Live Cohort Q&A & Group Chat", "लाइव समूह चर्चा")}</span>
+                  </h4>
+                  <p className="text-[11px] text-muted-foreground">
+                    {tl(language, "محادثة جماعية مفتوحة بين الدكتور المشرف والمتدربين لمناقشة تحديات التدريب", "Open group discussion between academic supervisor & trainees", "खुली समूह चर्चा")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>{students.length + 1} {tl(language, "أعضاء", "members", "सदस्य")}</span>
+              </div>
+            </div>
+
+            {/* Chat Messages Stream */}
+            <div className="flex-1 p-4 md:p-6 overflow-y-auto space-y-4 max-h-[460px]">
+              {localizedGroupMessages.map((msg) => {
+                const isDoc = msg.senderRole === "doctor"
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col gap-1 max-w-[85%] ${
+                      isDoc
+                        ? "ms-0 me-auto items-start"
+                        : "ms-auto me-0 items-end"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 px-1">
+                      <span className="text-[11px] font-bold text-white">{msg.senderName}</span>
+                      <span
+                        className={`px-2 py-0.2 rounded-full text-[9px] font-bold border ${
+                          isDoc
+                            ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                            : "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                        }`}
+                      >
+                        {msg.companyOrDept}
+                      </span>
+                      <span className="text-[10px] font-mono text-muted-foreground">{msg.createdAt}</span>
+                    </div>
+
+                    <div
+                      className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-md ${
+                        isDoc
+                          ? "bg-gradient-to-r from-[#0F2247] to-card border border-primary/40 text-slate-100 rounded-ss-sm"
+                          : "bg-gradient-to-r from-emerald-950/40 to-card border border-emerald-500/35 text-slate-100 rounded-se-sm"
+                      }`}
+                    >
+                      <p className="whitespace-pre-line">{msg.content}</p>
+
+                      {msg.attachmentName && (
+                        <div className="mt-2 pt-2 border-t border-white/10 flex items-center gap-2 text-[11px] text-amber-300">
+                          <Paperclip className="w-3.5 h-3.5" />
+                          <span className="font-mono">{msg.attachmentName}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Chat Input Bar */}
+            <form onSubmit={handleSendGroupMessage} className="p-3 md:p-4 border-t border-border/80 bg-background/80 space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={chatInputText}
+                  onChange={(e) => setChatInputText(e.target.value)}
+                  placeholder={
+                    isDoctorView
+                      ? tl(language, "اكتب توجيهاً أو رداً لكافة الطلاب المتدربين بالشعبة...", "Type guidance or reply to all trainees...", "सभी छात्रों को निर्देश लिखें...")
+                      : tl(language, `اطرح سؤالاً أو استفساراً بصفتك (${activeStudent.student_name})...`, `Ask a question as (${activeStudent.student_name})...`, "प्रश्न पूछें...")
+                  }
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-card border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const sample = "Coop_Weekly_Log_Signed.pdf"
+                    setChatAttachmentName(chatAttachmentName ? "" : sample)
+                  }}
+                  title={tl(language, "إرفاق ملف تدريب أو تقرير", "Attach Report PDF", "संलग्न करें")}
+                  className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
+                    chatAttachmentName
+                      ? "bg-amber-500/25 border-amber-500/40 text-amber-300"
+                      : "bg-card border-border text-muted-foreground hover:text-white"
+                  }`}
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={!chatInputText.trim() && !chatAttachmentName}
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-primary/25 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{tl(language, "إرسال", "Send", "भेजें")}</span>
+                </button>
+              </div>
+
+              {chatAttachmentName && (
+                <div className="flex items-center justify-between text-[11px] px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300">
+                  <span className="flex items-center gap-1.5">
+                    <Paperclip className="w-3 h-3" />
+                    <span>{tl(language, "مرفق جاهز للإرسال:", "Attachment ready to send:", "संलग्न फ़ाइल तैयार:")} {chatAttachmentName}</span>
+                  </span>
+                  <button type="button" onClick={() => setChatAttachmentName("")} className="hover:text-white font-bold">
+                    ×
+                  </button>
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
@@ -777,6 +1414,14 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
               {/* Student Action Buttons */}
               <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/chat?conversationId=5"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold shadow-lg shadow-amber-500/10 transition-all transform hover:scale-[1.02]"
+                >
+                  <MessageSquare className="w-4 h-4 text-amber-400" />
+                  <span>{tl(language, "تواصل مع المشرف الأكاديمي (الشات)", "Chat with Supervisor Doctor", "डॉक्टर पर्यवेक्षक से चैट करें")}</span>
+                </Link>
+
                 <button
                   type="button"
                   onClick={() => setStudentDetailTarget(activeStudent)}
@@ -1082,6 +1727,11 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </button>
             </div>
           </div>
+
+          {/* ── Trainee Student Cohort Guidance & Group Room ── */}
+          <div className="pt-2">
+            {renderCohortGroupHub(false)}
+          </div>
         </div>
       )}
 
@@ -1367,6 +2017,22 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           >
             <Calendar className="w-4 h-4" />
             <span>{tl(language, "جدول المشرف الأكاديمي والزيارات الميدانية", "Professor Supervision Schedule", "पर्यवेक्षण और विज़िट शेड्यूल")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("group_hub")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === "group_hub"
+                ? "bg-gradient-to-r from-emerald-500/30 to-primary/30 border border-emerald-500/50 text-emerald-300 shadow-md shadow-emerald-950/40"
+                : "text-muted-foreground hover:text-white"
+            }`}
+          >
+            <Users className="w-4 h-4 text-emerald-400" />
+            <span>{tl(language, "غرفة التواصل والتوجيه الجماعي للشعبة (Cohort Hub)", "Cohort Group Guidance & Chat", "समूह मार्गदर्शन और चैट")}</span>
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              {students.length}
+            </span>
           </button>
         </div>
 
@@ -1753,6 +2419,15 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                             <span className="hidden xl:inline">{tl(language, "معاينة كطالب", "View as Student", "छात्र देखें")}</span>
                           </button>
 
+                          <Link
+                            to="/chat?conversationId=5"
+                            onClick={(e) => e.stopPropagation()}
+                            className="p-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 transition-all shadow-sm"
+                            title={tl(language, "مراسلة الطالب في الشات فوراً", "Chat with Student", "छात्र से चैट करें")}
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                          </Link>
+
                           <button
                             type="button"
                             onClick={(e) => {
@@ -2088,6 +2763,9 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           </div>
         </div>
       )}
+
+      {/* ── TAB 4: Cohort Group Hub (غرفة الإشراف والتواصل الجماعي للشعبة) ── */}
+      {activeTab === "group_hub" && renderCohortGroupHub(true)}
         </>
       )}
 

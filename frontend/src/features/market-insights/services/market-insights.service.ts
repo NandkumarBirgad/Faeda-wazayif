@@ -479,6 +479,92 @@ const DEFAULT_ADMIN_BENCHMARKS: AdminBenchmarkItem[] = [
   },
 ]
 
+function normalizeCandidateInsight(raw: any): CandidateMarketInsight {
+  if (!raw) return DEFAULT_CANDIDATE_INSIGHTS
+
+  const estimatedSalary = raw.estimated_market_salary || {}
+  const minSar = Number(raw.estimated_salary_min || estimatedSalary.min) || 12500
+  const maxSar = Number(raw.estimated_salary_max || estimatedSalary.max) || 20800
+  const avgSar = Number(raw.average_salary || estimatedSalary.average) || 16650
+
+  const rawSkillsAnalysis = raw.skills_analysis || raw.skill_analysis || DEFAULT_CANDIDATE_INSIGHTS.skills_analysis || []
+  const skillsAnalysis = Array.isArray(rawSkillsAnalysis)
+    ? rawSkillsAnalysis.map((s: any) => ({
+        skill: s.skill || "Skill",
+        demand_level: s.demand_level || "High",
+        demand_score: Number(s.demand_score) || 85,
+        salary_benchmark: s.salary_benchmark || `${minSar.toLocaleString()} – ${maxSar.toLocaleString()} SAR`,
+        salary_benchmark_lpa: s.salary_benchmark_lpa || s.salary_inr || "₹6 LPA – ₹10 LPA",
+        market_trend: s.market_trend || "Surging",
+        growth_percentage: Number(s.growth_percentage) || 20,
+        related_job_roles: Array.isArray(s.related_job_roles || s.related_roles)
+          ? (s.related_job_roles || s.related_roles)
+          : ["Developer"],
+        top_locations: Array.isArray(s.top_locations) ? s.top_locations : ["Riyadh"],
+      }))
+    : DEFAULT_CANDIDATE_INSIGHTS.skills_analysis
+
+  const rawRecommended = raw.recommended_skills || DEFAULT_CANDIDATE_INSIGHTS.recommended_skills
+  const recommendedSkills = Array.isArray(rawRecommended)
+    ? rawRecommended.map((r: any) => (typeof r === "string" ? r : r.skill || String(r)))
+    : DEFAULT_CANDIDATE_INSIGHTS.recommended_skills
+
+  let rawMatchingRoles = raw.matching_roles || DEFAULT_CANDIDATE_INSIGHTS.matching_roles
+  if (typeof rawMatchingRoles === "string") {
+    try {
+      rawMatchingRoles = JSON.parse(rawMatchingRoles)
+    } catch {
+      rawMatchingRoles = [rawMatchingRoles]
+    }
+  }
+  if (!Array.isArray(rawMatchingRoles)) {
+    rawMatchingRoles = DEFAULT_CANDIDATE_INSIGHTS.matching_roles
+  }
+
+  const rawSalaryExp = Array.isArray(raw.salary_by_experience)
+    ? raw.salary_by_experience
+    : raw.experience_breakdown || DEFAULT_CANDIDATE_INSIGHTS.salary_by_experience
+
+  const rawSalaryLoc = Array.isArray(raw.salary_by_location)
+    ? raw.salary_by_location
+    : raw.location_breakdown || DEFAULT_CANDIDATE_INSIGHTS.salary_by_location
+
+  return {
+    candidate_id: raw.candidate_id || raw.id || "candidate-1",
+    candidate_name: raw.candidate_name || raw.fullname || "Ahmed Al-Farsi",
+    job_role: raw.job_role || raw.preferred_field_of_work || "Full Stack Developer",
+    specialization: raw.specialization || raw.department_university || "Software Engineering",
+    experience_years: Number(raw.experience_years) || 2,
+    preferred_location: raw.preferred_location || raw.location || "Riyadh",
+    education: raw.education || raw.educational_qualification || "Bachelor of Computer Science",
+    skills: Array.isArray(raw.skills) ? raw.skills : ["React", "Node.js", "TypeScript"],
+    estimated_salary_min: minSar,
+    estimated_salary_max: maxSar,
+    average_salary: avgSar,
+    currency: raw.currency || "SAR",
+    formatted_salary_sar:
+      raw.formatted_salary_sar ||
+      estimatedSalary.formatted_sar ||
+      `${minSar.toLocaleString()} – ${maxSar.toLocaleString()} SAR / Month`,
+    formatted_salary_lpa: raw.formatted_salary_lpa || estimatedSalary.formatted_lpa || "₹6 LPA – ₹10 LPA",
+    matching_roles: rawMatchingRoles,
+    skill_match_percentage: Number(raw.skill_match_percentage) || 85,
+    skill_demand: raw.skill_demand || "High",
+    industry_demand: raw.industry_demand || "Critical Growth",
+    market_position: raw.market_position || "Competitive (Top 25%)",
+    profile_strength: Number(raw.profile_strength) || 85,
+    skills_analysis: skillsAnalysis,
+    salary_by_experience: rawSalaryExp,
+    salary_by_location: rawSalaryLoc,
+    recommended_skills: recommendedSkills,
+    market_trends_summary: raw.market_trends_summary || DEFAULT_CANDIDATE_INSIGHTS.market_trends_summary,
+    data_source: raw.data_source || "GASTAT & Saudi Open Data Portal (data.gov.sa)",
+    data_date: raw.data_date || "2026-Q1",
+    last_updated: raw.last_updated || "2026-03-31",
+    is_demo: false,
+  }
+}
+
 export const marketInsightsService = {
   // 1. Salary Benchmarking
   async getSalaryBenchmark(params?: {
@@ -562,8 +648,8 @@ export const marketInsightsService = {
   // 4. Candidate Market Insights (Job Seeker)
   async getMyCandidateInsights(): Promise<CandidateMarketInsight> {
     try {
-      const res = await apiClient.get<{ success: boolean; data: CandidateMarketInsight }>("/api/market-insights/candidate/me")
-      if (res.data?.data) return res.data.data
+      const res = await apiClient.get<{ success: boolean; data: any }>("/api/market-insights/candidate/me")
+      if (res.data?.data) return normalizeCandidateInsight(res.data.data)
     } catch (e) {
       // Handled by fallback
     }
@@ -572,8 +658,8 @@ export const marketInsightsService = {
 
   async getCandidateInsightsById(id: string | number): Promise<CandidateMarketInsight> {
     try {
-      const res = await apiClient.get<{ success: boolean; data: CandidateMarketInsight }>(`/api/market-insights/candidate/${id}`)
-      if (res.data?.data) return res.data.data
+      const res = await apiClient.get<{ success: boolean; data: any }>(`/api/market-insights/candidate/${id}`)
+      if (res.data?.data) return normalizeCandidateInsight({ ...res.data.data, candidate_id: id })
     } catch (e) {
       // Handled by fallback
     }

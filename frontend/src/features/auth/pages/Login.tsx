@@ -7,7 +7,7 @@
 import { useState } from "react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
 import { motion } from "framer-motion"
-import { Lock, Mail, Eye, EyeOff, ArrowLeft, ArrowRight, AlertCircle, Loader2, Sparkles, GraduationCap, UserCheck, Building2, Database, TrendingUp } from "lucide-react"
+import { Lock, Mail, Eye, EyeOff, ArrowLeft, ArrowRight, AlertCircle, Loader2, GraduationCap, UserCheck, Building2, Database, TrendingUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
@@ -23,8 +23,8 @@ export function Login() {
   const loginStore = useAuthStore((state) => state.login)
   const { t, language, isRTL } = useTranslation()
 
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [email, setEmail] = useState("ahmed.almansour@example.com")
+  const [password, setPassword] = useState("Password123!")
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
 
@@ -137,14 +137,15 @@ export function Login() {
       return
     }
 
+    const rawFrom = (location.state as { from?: string })?.from
     const demoUser = {
-      id: "candidate-demo-1",
-      email: "ahmed.alfarsi@faeda.sa",
-      name: "Ahmed Al-Farsi",
+      id: "cand-101",
+      email: "ahmed.almansour@example.com",
+      name: "أحمد المنصور (طالب متدرب تعاوني)",
       role: "candidate" as const,
     }
     loginStore(demoUser, "demo-candidate-token")
-    navigate(ROUTES.CANDIDATE.DASHBOARD, { replace: true })
+    navigate(rawFrom && rawFrom.startsWith("/candidate") ? rawFrom : ROUTES.CANDIDATE.PROFILE, { replace: true })
   }
 
   return (
@@ -330,18 +331,18 @@ export function Login() {
               </span>
             </Button>
 
-            {/* 1. Job Seeker (Candidate) */}
+            {/* 1. Job Seeker & Co-op Trainee (Candidate) */}
             <Button
               type="button"
               variant="outline"
               onClick={() => handleQuickDemoLogin("candidate")}
-              className="w-full rounded-xl border-cyan-500/30 bg-cyan-950/20 hover:bg-cyan-900/40 text-cyan-300 hover:text-white font-bold text-xs h-10 gap-2"
+              className="w-full rounded-xl border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-900/50 text-emerald-300 hover:text-white font-bold text-xs h-11 gap-2 shadow-lg shadow-emerald-950/30"
             >
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              <GraduationCap className="w-4 h-4 text-emerald-400" />
               <span>
                 {language === "ar"
-                  ? "👤 باحث عن عمل: رؤى السوق والرواتب (Job Seeker)"
-                  : "👤 Job Seeker: Talent & Market Insights Dashboard"}
+                  ? "🎓 دخول فوري: طالب متدرب تعاوني / باحث عن عمل (Ahmed Al-Mansour)"
+                  : "🎓 Instant Access: Co-op Trainee & Candidate (Ahmed Al-Mansour)"}
               </span>
             </Button>
 

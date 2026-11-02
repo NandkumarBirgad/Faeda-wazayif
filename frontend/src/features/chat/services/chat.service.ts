@@ -190,6 +190,46 @@ const INITIAL_DEMO_CONVERSATIONS: ConversationSummary[] = [
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString(),
     updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
   },
+  {
+    id: 5,
+    type: "DIRECT",
+    subject: "الإشراف الأكاديمي والتدريب التعاوني (400 ساعة) - د. خالد السليمان",
+    context: {
+      type: "coop_supervision",
+      id: "501",
+    },
+    counterpart: {
+      type: "university",
+      id: 501,
+      name: "د. خالد بن إبراهيم السليمان (المشرف الأكاديمي)",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+      badge: "🎓 المشرف الأكاديمي المعتمد",
+      badgeEn: "Accredited Academic Supervisor",
+      online: true,
+      roleTitle: "أستاذ مشارك - المشرف الأكاديمي للتدريب التعاوني (400 ساعة)",
+      department: "كلية علوم الحاسب وتقنية المعلومات - جامعة الملك فيصل",
+    },
+    participants: [],
+    lastMessage: {
+      id: 502,
+      conversationId: 5,
+      senderType: "university",
+      senderId: 501,
+      senderName: "د. خالد السليمان",
+      senderAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+      isOwn: false,
+      body: "السلام عليكم يا عمر، اطلعت على تقريرك للأسبوع التاسع في أرامكو وتم اعتماد 310 ساعات من أصل 400 ساعة. موعد زيارتنا الميدانية الأربعاء القادم الساعة 10:00 صباحاً بإذن الله 🎓",
+      messageType: "text",
+      createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+      isDeleted: false,
+      isRead: false,
+      reactions: { "👍": 2, "🎓": 1 },
+    },
+    lastMessageAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+    unreadCount: 1,
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
+    updatedAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+  },
 ]
 
 const INITIAL_DEMO_MESSAGES: Record<number, ChatMessage[]> = {
@@ -380,13 +420,55 @@ const INITIAL_DEMO_MESSAGES: Record<number, ChatMessage[]> = {
       reactions: { "💼": 1 },
     },
   ],
+  5: [
+    {
+      id: 501,
+      conversationId: 5,
+      senderType: "candidate",
+      senderId: 101,
+      senderName: "عمر المنصور (طالب متدرب)",
+      senderAvatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop",
+      isOwn: true,
+      body: "السلام عليكم دكتور خالد، تم رفع التقرير الميداني الأسبوعي ونموذج تقييم المشرف الصناعي م. فيصل الشمري للأسبوع التاسع عبر المنصة.",
+      messageType: "text",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+      isDeleted: false,
+      isRead: true,
+    },
+    {
+      id: 502,
+      conversationId: 5,
+      senderType: "university",
+      senderId: 501,
+      senderName: "د. خالد السليمان",
+      senderAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+      isOwn: false,
+      body: "السلام عليكم يا عمر، اطلعت على تقريرك للأسبوع التاسع في أرامكو وتم اعتماد 310 ساعات من أصل 400 ساعة. موعد زيارتنا الميدانية الأربعاء القادم الساعة 10:00 صباحاً بإذن الله 🎓",
+      messageType: "text",
+      createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+      isDeleted: false,
+      isRead: false,
+      reactions: { "👍": 2, "🎓": 1 },
+    },
+  ],
 }
 
 // Local storage helper
 function getLocalThreads(): ConversationSummary[] {
   try {
     const raw = localStorage.getItem(STORAGE_THREADS_KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) {
+      const threads: ConversationSummary[] = JSON.parse(raw)
+      const hasSupervisor = threads.some((t) => t.id === 5)
+      if (!hasSupervisor) {
+        const supervisorThread = INITIAL_DEMO_CONVERSATIONS.find((t) => t.id === 5)
+        if (supervisorThread) {
+          threads.push(supervisorThread)
+          localStorage.setItem(STORAGE_THREADS_KEY, JSON.stringify(threads))
+        }
+      }
+      return threads
+    }
   } catch {}
   localStorage.setItem(STORAGE_THREADS_KEY, JSON.stringify(INITIAL_DEMO_CONVERSATIONS))
   return INITIAL_DEMO_CONVERSATIONS
@@ -401,7 +483,14 @@ function saveLocalThreads(threads: ConversationSummary[]) {
 function getLocalMessages(): Record<number, ChatMessage[]> {
   try {
     const raw = localStorage.getItem(STORAGE_MESSAGES_KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) {
+      const msgs = JSON.parse(raw)
+      if (!msgs[5] && INITIAL_DEMO_MESSAGES[5]) {
+        msgs[5] = INITIAL_DEMO_MESSAGES[5]
+        localStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(msgs))
+      }
+      return msgs
+    }
   } catch {}
   localStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(INITIAL_DEMO_MESSAGES))
   return INITIAL_DEMO_MESSAGES

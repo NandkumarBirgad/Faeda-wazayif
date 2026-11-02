@@ -305,7 +305,7 @@ export const TalentMarketInsightsSection: React.FC<TalentMarketInsightsSectionPr
             <span className="text-xs font-semibold text-white/70 flex items-center gap-1 mr-1">
               <Briefcase className="w-3.5 h-3.5 text-cyan-400" /> Matching Roles:
             </span>
-            {insights.matching_roles.map((role, idx) => (
+            {(insights.matching_roles || []).map((role, idx) => (
               <span
                 key={idx}
                 className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-white/90"
@@ -357,7 +357,7 @@ export const TalentMarketInsightsSection: React.FC<TalentMarketInsightsSectionPr
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {insights.skills_analysis.map((item, idx) => (
+          {(insights.skills_analysis || []).map((item, idx) => (
             <button
               key={idx}
               type="button"
@@ -399,7 +399,7 @@ export const TalentMarketInsightsSection: React.FC<TalentMarketInsightsSectionPr
               </div>
 
               <div className="mt-2 text-[10px] text-white/40 flex items-center justify-between">
-                <span>{item.related_job_roles.length} Related Roles</span>
+                <span>{(item.related_job_roles || []).length} Related Roles</span>
                 <span className="text-cyan-400/80 group-hover:translate-x-0.5 transition-transform flex items-center">
                   View <ChevronRight className="w-3 h-3" />
                 </span>
@@ -418,7 +418,7 @@ export const TalentMarketInsightsSection: React.FC<TalentMarketInsightsSectionPr
             <h3 className="text-base font-bold text-white">Salary Range by Experience</h3>
           </div>
           <div className="space-y-3">
-            {insights.salary_by_experience.map((exp, idx) => (
+            {(insights.salary_by_experience || []).map((exp, idx) => (
               <div
                 key={idx}
                 className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between"
@@ -447,7 +447,7 @@ export const TalentMarketInsightsSection: React.FC<TalentMarketInsightsSectionPr
             <h3 className="text-base font-bold text-white">Salary Range by Location</h3>
           </div>
           <div className="space-y-3">
-            {insights.salary_by_location.map((loc, idx) => (
+            {(insights.salary_by_location || []).map((loc, idx) => (
               <div
                 key={idx}
                 className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between"
@@ -480,14 +480,17 @@ export const TalentMarketInsightsSection: React.FC<TalentMarketInsightsSectionPr
             Acquiring these skills moves your market benchmark toward the top 10th percentile:
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
-            {insights.recommended_skills.map((rec, idx) => (
-              <span
-                key={idx}
-                className="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-xs font-medium text-cyan-300"
-              >
-                + {rec}
-              </span>
-            ))}
+            {(insights.recommended_skills || []).map((rec, idx) => {
+              const label = typeof rec === "string" ? rec : (rec as any)?.skill || String(rec)
+              return (
+                <span
+                  key={idx}
+                  className="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-xs font-medium text-cyan-300"
+                >
+                  + {label}
+                </span>
+              )
+            })}
           </div>
         </div>
 
