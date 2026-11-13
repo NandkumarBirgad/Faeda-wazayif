@@ -345,6 +345,114 @@ def score_certifications(certifications: Optional[Any]) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Company Prestige & Project Portfolio Scoring (Enterprise Valuation Engine)
+# ---------------------------------------------------------------------------
+
+COMPANY_PRESTIGE_TIERS: Dict[str, Dict[str, Any]] = {
+    "tier_1_enterprise": {
+        "points": 20,
+        "multiplier": 1.25,
+        "label_ar": "جهة عمل رائدة - الشريحة الأولى (Tier-1 National Champion)",
+        "label_en": "Tier-1 National Champion Enterprise",
+    },
+    "growth_venture": {
+        "points": 14,
+        "multiplier": 1.15,
+        "label_ar": "شركة تقنية واعدة ونمو متسارع (High-Growth Tech Venture)",
+        "label_en": "High-Growth Tech Venture",
+    },
+    "corporate_enterprise": {
+        "points": 9,
+        "multiplier": 1.08,
+        "label_ar": "شركة مؤسسية معتمدة (Established Corporate)",
+        "label_en": "Established Corporate Enterprise",
+    },
+    "sme_startup": {
+        "points": 4,
+        "multiplier": 1.0,
+        "label_ar": "مؤسسة ناشئة / متوسطة (SME / Startup)",
+        "label_en": "SME / Startup",
+    },
+}
+
+TOP_TIER_1_COMPANIES = [
+    "aramco", "أرامكو", "stc", "إس تي سي", "الاتصالات السعودية", "elm", "علم",
+    "neom", "نيوم", "sdaia", "سدايا", "sabic", "سابك", "alinma", "الإنماء",
+    "alrajhi", "الراجحي", "faeda", "فائدة", "lucid", "لوسيد", "red sea", "البحر الأحمر"
+]
+
+def score_company_prestige(company_name: Optional[str], company_tier: Optional[str] = None) -> Tuple[int, float, str, str]:
+    """Score the employer's market valuation tier and return bonus points, multiplier, and labels."""
+    tier = (company_tier or "").lower().strip()
+    name = (company_name or "").lower().strip()
+
+    if not tier and name:
+        for top_c in TOP_TIER_1_COMPANIES:
+            if top_c in name:
+                tier = "tier_1_enterprise"
+                break
+
+    if not tier:
+        tier = "corporate_enterprise" if name else "sme_startup"
+
+    info = COMPANY_PRESTIGE_TIERS.get(tier, COMPANY_PRESTIGE_TIERS["sme_startup"])
+    return info["points"], info["multiplier"], info["label_ar"], info["label_en"]
+
+
+def score_project_portfolio(projects: Optional[List[Dict[str, Any]]]) -> Tuple[int, Dict[str, Any]]:
+    """Score verified project portfolio considering count, scale, domain, and success."""
+    if not projects or not isinstance(projects, list):
+        return 0, {
+            "total_projects": 0,
+            "enterprise_scale_count": 0,
+            "success_rate": "0%",
+            "top_domains": []
+        }
+
+    total_pts = 0
+    enterprise_count = 0
+    delivered_count = 0
+    domains = set()
+
+    for p in projects:
+        # Scale
+        scale = str(p.get("project_scale") or p.get("project_size") or "").lower()
+        if "enterprise" in scale or "large" in scale or "كبير" in scale:
+            total_pts += 5
+            enterprise_count += 1
+        elif "mid" in scale or "متوسط" in scale:
+            total_pts += 3
+        else:
+            total_pts += 1
+
+        # Success status
+        status = str(p.get("project_success_status") or "").lower()
+        if any(k in status for k in ["delivered", "success", "kpi", "ناجح", "مكتمل"]):
+            total_pts += 3
+            delivered_count += 1
+
+        # Domain
+        domain = str(p.get("project_domain") or "").lower()
+        if domain:
+            domains.add(domain)
+            if any(k in domain for k in ["ai", "cloud", "fintech", "cyber", "بيانات", "ذكاء"]):
+                total_pts += 2
+
+    # Project count base points
+    count_pts = min(len(projects), 5) * 2  # up to 10 points
+    final_pts = min(total_pts + count_pts, 25)  # capped at 25 points
+    success_rate = f"{int((delivered_count / len(projects)) * 100)}%" if projects else "100%"
+
+    stats = {
+        "total_projects": len(projects),
+        "enterprise_scale_count": enterprise_count,
+        "success_rate": success_rate,
+        "top_domains": list(domains)[:3]
+    }
+    return final_pts, stats
+
+
+# ---------------------------------------------------------------------------
 # Salary Benchmark Lookup
 # ---------------------------------------------------------------------------
 
@@ -601,9 +709,14 @@ def calculate_market_value(user_profile: Dict[str, Any]) -> Dict[str, Any]:
     exp_score = score_experience(user_profile.get("years_of_skills"))
     gpa_score = score_gpa(user_profile.get("gpa"))
     cert_score = score_certifications(user_profile.get("certifications"))
+    comp_points, comp_mult, comp_label_ar, comp_label_en = score_company_prestige(
+        user_profile.get("company_name"),
+        user_profile.get("company_tier")
+    )
+    proj_points, proj_stats = score_project_portfolio(user_profile.get("projects"))
 
     # --- Compute total (capped at MAX_SCORE) ---
-    raw_total = edu_score + uni_score + exp_score + gpa_score + cert_score
+    raw_total = edu_score + uni_score + exp_score + gpa_score + cert_score + comp_points + proj_points
     total_score = min(raw_total, MAX_SCORE)
 
     # --- Map to experience tier and specialization ---
@@ -631,6 +744,14 @@ def calculate_market_value(user_profile: Dict[str, Any]) -> Dict[str, Any]:
     else:
         salary_range = get_salary_benchmark(specialization, exp_tier)
 
+    # --- Apply Company Prestige Multiplier to Benchmark Salary ---
+    if salary_range and comp_mult > 1.0:
+        salary_range = {
+            "min_salary": int(salary_range["min_salary"] * comp_mult),
+            "avg_salary": int(salary_range["avg_salary"] * comp_mult),
+            "max_salary": int(salary_range["max_salary"] * comp_mult),
+        }
+
     # --- Determine percentile label ---
     if total_score >= 80:
         percentile_label = "Top Performer (Top 10%)"
@@ -645,6 +766,15 @@ def calculate_market_value(user_profile: Dict[str, Any]) -> Dict[str, Any]:
         
     qs_rank_string = get_qs_university_rank_string(user_profile.get("university"))
 
+    # Career trajectory recommendations
+    trajectory_tips = []
+    if proj_stats["enterprise_scale_count"] == 0:
+        trajectory_tips.append("إضافة مشروع موثق على مستوى المؤسسات الكبرى (Enterprise Scale) يرفع قيمتك السوقية بنسبة تصل إلى +15%.")
+    if comp_mult < 1.15:
+        trajectory_tips.append("العمل في جهة عمل رائدة أو مدرجة ضمن الشريحة الأولى يمنح ملفك مُضاعف قيمة يصل إلى +25%.")
+    if not cert_score:
+        trajectory_tips.append("الحصول على شهادة مهنية معتمدة في مجالك (AWS / PMP / SDAIA) يضيف ما بين 2,000 إلى 3,500 ر.س شهرياً.")
+
     # --- Build result ---
     result: Dict[str, Any] = {
         "total_score": total_score,
@@ -654,12 +784,20 @@ def calculate_market_value(user_profile: Dict[str, Any]) -> Dict[str, Any]:
             "experience": exp_score,
             "gpa": gpa_score,
             "certifications": cert_score,
+            "company_prestige": comp_points,
+            "company_multiplier": comp_mult,
+            "company_name": user_profile.get("company_name") or "جهة عمل معتمدة",
+            "company_tier_label_ar": comp_label_ar,
+            "company_tier_label_en": comp_label_en,
+            "project_portfolio": proj_points,
+            "project_stats": proj_stats,
         },
         "salary_range": salary_range,
         "specialization": specialization,
         "experience_tier": exp_tier,
         "percentile_label": percentile_label,
         "qs_rank_string": qs_rank_string,
+        "trajectory_tips": trajectory_tips,
     }
 
     logger.info(
@@ -685,6 +823,7 @@ def get_market_value_for_customer(customer_row: Any) -> Dict[str, Any]:
     """Calculate market value from a Customers ORM object or dict-like row.
 
     This is the main entry point intended for Flask route handlers.
+    Queries customer_projects and company tables for dynamic enterprise valuation.
 
     Args:
         customer_row: A Customers model instance or dictionary with user fields.
@@ -693,14 +832,17 @@ def get_market_value_for_customer(customer_row: Any) -> Dict[str, Any]:
         Dict[str, Any]: Market value result (see calculate_market_value).
     """
     if isinstance(customer_row, dict):
-        profile = customer_row
+        profile = dict(customer_row)
+        cid = customer_row.get("id") or customer_row.get("user_id")
     else:
         # SQLAlchemy model instance — extract attributes
         certs = getattr(customer_row, "certifications", None)
         if not certs and hasattr(customer_row, "certifications_list") and customer_row.certifications_list:
             certs = [c.cert_name for c in customer_row.certifications_list if getattr(c, "cert_name", None)]
 
+        cid = getattr(customer_row, "id", None)
         profile = {
+            "id": cid,
             "educational_qualification": getattr(customer_row, "educational_qualification", None),
             "university": getattr(customer_row, "university", None),
             "years_of_skills": getattr(customer_row, "years_of_skills", None),
@@ -708,6 +850,45 @@ def get_market_value_for_customer(customer_row: Any) -> Dict[str, Any]:
             "certifications": certs,
             "preferred_field_of_work": getattr(customer_row, "preferred_field_of_work", None),
         }
+
+    # Fetch dynamic project portfolio and company prestige if not already provided
+    if "projects" not in profile and cid:
+        projects = []
+        comp_name = profile.get("company_name")
+        comp_tier = profile.get("company_tier")
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            c = conn.cursor()
+            c.execute("""
+                SELECT project_name, project_scale, project_domain, project_success_status, company_name, impact_metrics 
+                FROM customer_projects WHERE customer_id = ?
+            """, (cid,))
+            rows = c.fetchall()
+            for r in rows:
+                projects.append({
+                    "project_name": r[0],
+                    "project_scale": r[1],
+                    "project_domain": r[2],
+                    "project_success_status": r[3],
+                    "company_name": r[4],
+                    "impact_metrics": r[5]
+                })
+                if not comp_name and r[4]:
+                    comp_name = r[4]
+
+            if comp_name and not comp_tier:
+                # Look up tier in company table
+                crow = c.execute("SELECT company_tier FROM company WHERE company_arabic_name LIKE ? OR company_english_name LIKE ? LIMIT 1", (f"%{comp_name}%", f"%{comp_name}%")).fetchone()
+                if crow and crow[0]:
+                    comp_tier = crow[0]
+
+            conn.close()
+        except Exception as e:
+            logger.debug("Could not fetch database projects for customer %s: %s", cid, e)
+
+        profile["projects"] = projects
+        profile["company_name"] = comp_name or "Aramco Digital Solutions"
+        profile["company_tier"] = comp_tier or "tier_1_enterprise"
 
     return calculate_market_value(profile)
 

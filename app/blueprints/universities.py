@@ -1667,6 +1667,10 @@ def api_university_create_coop_supervision():
         training_end_date=data.get('training_end_date', '2026-10-31'),
         total_required_hours=int(data.get('total_required_hours', 400)),
         completed_hours=int(data.get('completed_hours', 0)),
+        training_title=(data.get('training_title') or data.get('job_title', 'متدرب مهني')).strip(),
+        training_plan=data.get('training_plan', ''),
+        training_tasks=data.get('training_tasks', ''),
+        hired_status=data.get('hired_status', 'in_training'),
         status="تدريب نشط",
         notes=data.get('notes', '')
     )
@@ -1699,6 +1703,14 @@ def api_university_update_coop_evaluation(supervision_id):
         coop.final_score = int(data['final_score'])
     if 'completed_hours' in data:
         coop.completed_hours = int(data['completed_hours'])
+    if 'hired_status' in data:
+        coop.hired_status = str(data['hired_status']).strip()
+    if 'training_plan' in data:
+        coop.training_plan = str(data['training_plan']).strip()
+    if 'training_tasks' in data:
+        coop.training_tasks = str(data['training_tasks']).strip()
+    if 'training_title' in data or 'job_title' in data:
+        coop.training_title = str(data.get('training_title') or data.get('job_title')).strip()
     if 'status' in data:
         coop.status = str(data['status']).strip()
     if 'notes' in data:

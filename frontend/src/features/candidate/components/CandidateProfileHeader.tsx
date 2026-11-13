@@ -21,6 +21,7 @@ import {
   Loader2,
   ExternalLink,
   GraduationCap,
+  TrendingUp,
 } from "lucide-react"
 
 interface CandidateProfileHeaderProps {
@@ -35,6 +36,7 @@ export function CandidateProfileHeader({
   onOpenOnboarding,
 }: CandidateProfileHeaderProps) {
   const { t, language } = useTranslation()
+  const isGraduated = profile.education_statue === "خريج" || profile.education_statue === "graduate" || Boolean(profile.graduation_date)
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -173,27 +175,45 @@ export function CandidateProfileHeader({
                 </span>
               )}
 
-              {/* Co-op Trainee Identity Badge & Portal Link */}
-              <Link
-                to="/candidate/coop-training"
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition-all shadow-sm"
-                title={
-                  language === "ar"
-                    ? "طالب متدرب تدريب تعاوني - لم يتخرج بعد (متطلب تخرج أكاديمي 400 ساعة)"
-                    : language === "hi"
-                    ? "सहकारी प्रशिक्षु - स्नातक पूर्व (400 घंटे का अकादमिक आवश्यकता)"
-                    : "Co-op Trainee Student - Undergrad (400-hr graduation requirement)"
-                }
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>
-                  {language === "ar"
-                    ? "متدرب تعاوني (لم يتخرج بعد)"
-                    : language === "hi"
-                    ? "सहकारी प्रशिक्षु (अंडरग्रेजुएट)"
-                    : "Co-op Trainee (Undergrad)"}
+              {/* Graduation-based Cooperative Training Visibility (Section 8 Workflow) */}
+              {!isGraduated ? (
+                <Link
+                  to="/candidate/coop-training"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition-all shadow-sm"
+                  title={
+                    language === "ar"
+                      ? "طالب متدرب تدريب تعاوني - لم يتخرج بعد (متطلب تخرج أكاديمي 400 ساعة)"
+                      : "Co-op Trainee Student - Undergrad (400-hr requirement)"
+                  }
+                >
+                  <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>
+                    {language === "ar"
+                      ? "متدرب تعاوني (لم يتخرج بعد)"
+                      : language === "hi"
+                      ? "सहकारी प्रशिक्षु (अंडरग्रेजुएट)"
+                      : "Co-op Trainee (Undergrad)"}
+                  </span>
+                </Link>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-secondary/15 text-secondary border border-secondary/35 shadow-sm"
+                  title={
+                    language === "ar"
+                      ? "خريج أكاديمي معتمد - باحث عن عمل مستقل"
+                      : "Graduated Alum - Active Professional Job Seeker"
+                  }
+                >
+                  <GraduationCap className="w-3.5 h-3.5 text-secondary" />
+                  <span>
+                    {language === "ar"
+                      ? "خريج معتمد (باحث عن عمل)"
+                      : language === "hi"
+                      ? "सत्यापित स्नातक"
+                      : "Verified Graduate (Job Seeker)"}
+                  </span>
                 </span>
-              </Link>
+              )}
 
               {/* Visibility Badge */}
               <span
@@ -267,13 +287,23 @@ export function CandidateProfileHeader({
             <span>{t("candidate.profile.header.editProfile")}</span>
           </button>
 
-          <Link
-            to="/candidate/coop-training"
-            className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white text-xs font-semibold transition-all"
-          >
-            <GraduationCap className="w-4 h-4 text-emerald-400" />
-            <span>التدريب والإشراف</span>
-          </Link>
+          {!isGraduated ? (
+            <Link
+              to="/candidate/coop-training"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white text-xs font-semibold transition-all"
+            >
+              <GraduationCap className="w-4 h-4 text-emerald-400" />
+              <span>التدريب والإشراف</span>
+            </Link>
+          ) : (
+            <Link
+              to="/candidate/market-value"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-secondary/30 bg-secondary/10 hover:bg-secondary/20 text-secondary hover:text-white text-xs font-semibold transition-all"
+            >
+              <TrendingUp className="w-4 h-4 text-secondary" />
+              <span>{language === "ar" ? "القيمة السوقية" : "Market Value"}</span>
+            </Link>
+          )}
 
           {profile.user_id && (
             <Link

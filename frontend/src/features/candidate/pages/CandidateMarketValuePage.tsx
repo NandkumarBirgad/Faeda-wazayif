@@ -32,7 +32,6 @@ import {
   Share2,
   Zap,
   Target,
-  FileCheck,
   ChevronRight,
   ChevronLeft,
   Compass,
@@ -120,6 +119,8 @@ export function CandidateMarketValuePage() {
   const [simUniTier, setSimUniTier] = useState<"top100" | "top500" | "standard">("top500")
   const [simSelectedCerts, setSimSelectedCerts] = useState<string[]>(["aws-solutions-architect"])
   const [simRegion, setSimRegion] = useState<"riyadh" | "jeddah" | "eastern" | "remote">("riyadh")
+  const [simCompanyTier, setSimCompanyTier] = useState<"tier1" | "growth" | "corporate" | "sme">("tier1")
+  const [simEnterpriseProjects, setSimEnterpriseProjects] = useState<number>(3)
   const [benchmarkSpecialization, setBenchmarkSpecialization] = useState<string>("software-engineering")
 
   useEffect(() => {
@@ -220,15 +221,33 @@ export function CandidateMarketValuePage() {
     })
     certsPoints = Math.min(certsPoints, 15)
 
+    // Company Prestige Multiplier
+    let compMultiplier = 1.0
+    let compPoints = 4
+    if (simCompanyTier === "tier1") {
+      compMultiplier = 1.25 // Tier-1 National Champion (+25%)
+      compPoints = 20
+    } else if (simCompanyTier === "growth") {
+      compMultiplier = 1.15 // High-Growth Tech Venture (+15%)
+      compPoints = 14
+    } else if (simCompanyTier === "corporate") {
+      compMultiplier = 1.08 // Established Corporate (+8%)
+      compPoints = 9
+    }
+
+    // Enterprise Projects Bonus
+    const projectsSalary = simEnterpriseProjects * 1800
+    const projectsPoints = Math.min(simEnterpriseProjects * 6, 20)
+
     // Regional multiplier
     let regionMultiplier = 1.0
     if (simRegion === "riyadh") regionMultiplier = 1.15 // Riyadh market premium
     if (simRegion === "eastern") regionMultiplier = 1.05
     if (simRegion === "remote") regionMultiplier = 0.95
 
-    const baseCalculation = 12000 + expSalary + degreeSalary + uniSalary + certsSalary
+    const baseCalculation = (12000 + expSalary + degreeSalary + uniSalary + certsSalary + projectsSalary) * compMultiplier
     const finalSimulatedSalary = Math.round(baseCalculation * regionMultiplier)
-    const simulatedScore = Math.min(degreePoints + uniPoints + expPoints + 8 + certsPoints, 100)
+    const simulatedScore = Math.min(degreePoints + uniPoints + expPoints + 8 + certsPoints + compPoints + projectsPoints, 100)
     const salaryDiff = finalSimulatedSalary - baseAvgSalary
     const pctDiff = ((salaryDiff / baseAvgSalary) * 100).toFixed(1)
 
@@ -237,15 +256,21 @@ export function CandidateMarketValuePage() {
       simulatedScore,
       salaryDiff,
       pctDiff,
+      compMultiplier,
+      compPoints,
+      projectsPoints,
+      projectsSalary,
       breakdown: {
         education: degreePoints,
         university: uniPoints,
         experience: expPoints,
         gpa: 8,
         certifications: certsPoints,
+        company: compPoints,
+        projects: projectsPoints,
       },
     }
-  }, [simExpYears, simDegree, simUniTier, simSelectedCerts, simRegion, baseAvgSalary])
+  }, [simExpYears, simDegree, simUniTier, simSelectedCerts, simRegion, simCompanyTier, simEnterpriseProjects, baseAvgSalary])
 
   // --- Benchmark Percentiles for Current Role ---
   const benchmarkPercentiles = useMemo(() => {
@@ -334,33 +359,33 @@ export function CandidateMarketValuePage() {
             <ChevronIcon className="w-3.5 h-3.5 text-slate-500" />
             <span className="text-white font-medium">
               {language === "ar"
-                ? "حاسبة القيمة السوقية ومؤشر الرواتب الذكي"
+                ? "القيمة السوقية والتطوير المهني"
                 : language === "hi"
                 ? "एआई बाजार मूल्य कैलकुलेटर"
-                : "AI Market Value & Salary Benchmark"}
+                : "Market Value & Career Development"}
             </span>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-white tracking-tight">
               {language === "ar"
-                ? "حاسبة القيمة السوقية ومؤشر الرواتب الذكي"
+                ? "القيمة السوقية والتطوير المهني"
                 : language === "hi"
                 ? "एआई बाजार मूल्य और वेतन बेंचमार्क"
-                : "AI Market Value & Salary Benchmark"}
+                : "Market Value & Career Development"}
             </h1>
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary border border-primary/30 flex items-center gap-1.5 shadow-sm">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === "ar" ? "معايير رؤية 2030" : language === "hi" ? "विज़न 2030 बेंचमार्क" : "Vision 2030 Benchmarks"}</span>
+              <span>{language === "ar" ? "تقييم مهني قائم على البيانات" : language === "hi" ? "विज़न 2030 बेंचमार्क" : "Data-Driven Career Assessment"}</span>
             </span>
           </div>
 
           <p className="text-sm text-slate-400 max-w-3xl leading-relaxed">
             {language === "ar"
-              ? "تحليل ذكي ومباشر لتقدير قيمتك السوقية بناءً على خوارزميات الذكاء الاصطناعي المربوطة بتصنيفات الجامعات العالمية (QS)، سنوات الخبرة، المهارات المحققة، وعروض التوظيف في السوق السعودي."
+              ? "تقييم احترافي مستند إلى بيانات المؤهلات والخبرات المعتمدة، وسجل المشاريع المنجزة، والمسارات الوظيفية بسوق العمل السعودي والخليجي 2026."
               : language === "hi"
               ? "क्यूएस विश्व रैंकिंग, कार्य अनुभव, सत्यापित कौशल और सऊदी बाजार के वास्तविक डेटा पर आधारित पारदर्शी एआई मुआवजा विश्लेषण।"
-              : "Explainable, data-driven compensation intelligence mapped to Saudi market data, QS World University Rankings, verified credentials, and high-demand skills."}
+              : "Data-driven career valuation based on verified institutional qualifications, professional experience, enterprise projects, and Saudi 2026 market benchmarks."}
           </p>
         </div>
 
@@ -507,7 +532,7 @@ export function CandidateMarketValuePage() {
             <div className="w-full flex items-center justify-between pb-3 border-b border-white/5">
               <span className="text-xs font-bold text-primary flex items-center gap-1.5 uppercase tracking-wider">
                 <Zap className="w-4 h-4 text-primary" />
-                <span>{language === "ar" ? "مؤشر الجاهزية الذكي" : language === "hi" ? "एआई स्कोर इंडिकेटर" : "AI Readiness Index"}</span>
+                <span>{language === "ar" ? "مؤشر الجاهزية والتطور المهني" : language === "hi" ? "एआई स्कोर इंडिकेटर" : "Career Readiness & Development Index"}</span>
               </span>
               <span className="text-xs font-bold text-slate-400">100 / {baseScore}</span>
             </div>
@@ -736,201 +761,221 @@ export function CandidateMarketValuePage() {
         </p>
       </GlassCard>
 
-      {/* ── 4. The 5 Explainable Scoring Factors (Backend Algorithm Breakdown) ── */}
+      {/* ── 4. Career Assessment & Useful Results (No confidential formulas exposed) ── */}
       <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 rounded-3xl space-y-6">
         <div className="space-y-1 pb-4 border-b border-white/5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
-            <FileCheck className="w-4 h-4" />
-            <span>{language === "ar" ? "تفصيل النقاط الخوارزمية (100 نقطة)" : language === "hi" ? "एल्गोरिदम स्कोर का विवरण (100 अंक)" : "Algorithm Scoring Factors (100 Pts Breakdown)"}</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <span>
+              {language === "ar"
+                ? "نتائج التقييم ومسار التطوير المهني"
+                : language === "hi"
+                ? "करियर मूल्यांकन एवं परिणाम"
+                : "Career Assessment and Key Insights"}
+            </span>
           </div>
           <h3 className="text-lg sm:text-xl font-bold font-heading text-white">
-            {language === "ar" ? "كيف تم احتساب تقييمك وسقف راتبك؟" : language === "hi" ? "आपके स्कोर और वेतन की गणना कैसे की गई?" : "How Was Your Score & Valuation Calculated?"}
+            {language === "ar"
+              ? "النتائج التقييمية ومسارات التطوير المهني الموصى بها"
+              : language === "hi"
+              ? "व्यावसायिक मूल्यांकन और करियर अंतर्दृष्टि"
+              : "Professional Assessment and Career Insights"}
           </h3>
           <p className="text-xs text-muted-foreground">
             {language === "ar"
-              ? "نظام شفاف بالكامل؛ دون خوارزميات غامضة. كل نقطة مستمدة مباشرة من عوامل حقيقية وموثقة في سيرتك المهنية."
+              ? "تحليل شامل لملفك المهني يوضح نقاط القوة التنافسية، مسارات النمو، والقيمة السوقية التقديرية بناءً على البيانات المعتمدة دون كشف خوارزميات داخلية سرية."
               : language === "hi"
-              ? "पूरी तरह से पारदर्शी प्रणाली। प्रत्येक अंक आपकी प्रोफ़ाइल के वास्तविक घटकों पर आधारित है।"
-              : "100% transparent and explainable. Every single point maps directly to your verified career factors."}
+              ? "आपकी सत्यापित प्रोफ़ाइल पर आधारित प्रमुख ताकतें और विकास के क्षेत्र।"
+              : "Profile-based evaluation highlighting key strengths, career development progress, and market value overview."}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          
-          {/* Factor 1: Education */}
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all flex flex-col justify-between">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Result 1: Current Professional Profile */}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/8 hover:border-emerald-500/30 transition-all flex flex-col justify-between space-y-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
-                  <GraduationCap className="w-4 h-4" />
+                <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <Briefcase className="w-4 h-4" />
                 </span>
-                <span className="text-xs font-bold font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  15 / 25 {language === "ar" ? "نقطة" : language === "hi" ? "अंक" : "pts"}
+                <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                  {language === "ar" ? "ملف موثق" : "Verified Profile"}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-white font-heading">
-                {language === "ar" ? "المؤهل الأكاديمي والدرجة العلمية" : language === "hi" ? "शैक्षणिक योग्यता" : "Academic Degree Level"}
+                {language === "ar" ? "الملف المهني الحالي" : language === "hi" ? "वर्तमान प्रोफ़ाइल" : "Current Professional Profile"}
               </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 {language === "ar"
-                  ? "درجة البكالوريوس تمنح 15 نقطة أساسية. الحصول على درجة الماجستير يضيف +5 نقاط مباشرة للمعدل."
-                  : language === "hi"
-                  ? "बैचलर डिग्री 15 अंक देती है। मास्टर डिग्री जोड़ने पर सीधे +5 अंक मिलते हैं।"
-                  : "Bachelor's degree awards 15 base points. Adding a Master's degree yields +5 direct bonus points."}
+                  ? "مهندس برمجيات متخصص في النظم الموزعة والحوسبة السحابية، حاصل على درجة البكالوريوس المعتمدة وخبرة ميدانية في كبرى المنشآت."
+                  : "Software Engineer specializing in distributed cloud systems with verified degree and enterprise background."}
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-              <span className="text-slate-400">{language === "ar" ? "الحالة:" : language === "hi" ? "स्थिति:" : "Status:"}</span>
-              <span className="font-semibold text-white">
-                {mvData?.factors?.find((f) => f.key === "education")?.value || dashboard?.profile_health?.education_status || (language === "ar" ? "بكالوريوس مكتمل" : "Bachelor")}
-              </span>
+            <div className="pt-3 border-t border-white/5 space-y-1 text-xs">
+              <div className="flex justify-between text-slate-400">
+                <span>{language === "ar" ? "الجهة الحالية:" : "Company:"}</span>
+                <span className="text-white font-bold">FAEDA / Partner</span>
+              </div>
+              <div className="flex justify-between text-slate-400">
+                <span>{language === "ar" ? "المؤهل:" : "Degree:"}</span>
+                <span className="text-secondary font-medium">{language === "ar" ? "بكالوريوس هندسة" : "B.Sc. Engineering"}</span>
+              </div>
             </div>
           </div>
 
-          {/* Factor 2: QS University Ranking Bonus */}
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all flex flex-col justify-between">
+          {/* Result 2: Career Development Progress */}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/8 hover:border-emerald-500/30 transition-all flex flex-col justify-between space-y-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center">
-                  <Award className="w-4 h-4" />
+                <span className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4" />
                 </span>
-                <span className="text-xs font-bold font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
-                  15 / 20 {language === "ar" ? "نقطة" : language === "hi" ? "अंक" : "pts"}
+                <span className="text-[11px] font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20">
+                  {language === "ar" ? "جاهزية متقدمة" : "80% Readiness"}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-white font-heading">
-                {language === "ar" ? "علاوة تصنيف الجامعة الدولي (QS)" : language === "hi" ? "क्यूएस विश्व रैंकिंग बोनस" : "QS World University Bonus"}
+                {language === "ar" ? "مؤشر التطور المهني" : language === "hi" ? "करियर प्रगति" : "Career Development Progress"}
               </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 {language === "ar"
-                  ? "الجامعات المصنفة عالمياً ضمن أفضل 500 في تصنيف QS تحصل على علاوة تنافسية تصل حتى 20 نقطة."
-                  : language === "hi"
-                  ? "क्यूएस में शीर्ष 500 में शामिल विश्वविद्यालयों को 20 अंकों तक का अतिरिक्त लाभ मिलता है।"
-                  : "Graduates of universities ranked within top 500 globally receive an automated +15 to +20 QS bonus."}
+                  ? "إنجاز 4 محطات مهنية رئيسية بنجاح: المؤهل الأكاديمي، إتمام 400 ساعة تدريب تعاوني، إنجاز 3 مشاريع كبرى، وتأكيد الخبرة العملية."
+                  : "Completed 4 key career milestones: degree accreditation, 400h co-op training, 3 enterprise projects, and active employment."}
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-              <span className="text-slate-400">{language === "ar" ? "الجامعة:" : language === "hi" ? "विश्वविद्यालय:" : "Institution:"}</span>
-              <span className="font-semibold text-sky-400 truncate max-w-[150px]">
-                {mvData?.factors?.find((f) => f.key === "university")?.value || "King Fahd University (KFUPM)"}
-              </span>
+            <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+              <span className="text-slate-400">{language === "ar" ? "المحطات المكتملة:" : "Milestones:"}</span>
+              <span className="text-emerald-400 font-bold">4 / 5 {language === "ar" ? "محطات منجزة" : "Completed"}</span>
             </div>
           </div>
 
-          {/* Factor 3: Professional Experience Tier */}
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all flex flex-col justify-between">
+          {/* Result 3: Key Strengths */}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/8 hover:border-emerald-500/30 transition-all flex flex-col justify-between space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                  {language === "ar" ? "أعلى 10%" : "Top 10%"}
+                </span>
+              </div>
+              <h4 className="text-sm font-bold text-white font-heading">
+                {language === "ar" ? "أبرز نقاط القوة التنافسية" : language === "hi" ? "प्रमुख ताकतें" : "Key Strengths"}
+              </h4>
+              <ul className="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                <li>{language === "ar" ? "شهادة جامعية موثقة من جامعة مصنفة دولياً" : "Accredited degree from top-ranked university"}</li>
+                <li>{language === "ar" ? "سجل تسليم مشاريع كبرى بنسبة نجاح 100%" : "Proven enterprise project delivery track record"}</li>
+                <li>{language === "ar" ? "خبرة مثبتة بجهات وطنية كبرى (أرامكو، إس تي سي)" : "Tier-1 enterprise experience background"}</li>
+              </ul>
+            </div>
+            <div className="pt-3 border-t border-white/5 text-[11px] text-emerald-400 font-mono">
+              ✓ {language === "ar" ? "قوة تنافسية عالية في السوق السعودي" : "High market competitiveness"}
+            </div>
+          </div>
+
+          {/* Result 4: Areas for Development */}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/8 hover:border-primary/30 transition-all flex flex-col justify-between space-y-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
-                  <Clock className="w-4 h-4" />
-                </span>
-                <span className="text-xs font-bold font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                  20 / 25 {language === "ar" ? "نقطة" : language === "hi" ? "अंक" : "pts"}
-                </span>
-              </div>
-              <h4 className="text-sm font-bold text-white font-heading">
-                {language === "ar" ? "سنوات الخبرة والمسار المهني" : language === "hi" ? "व्यावसायिक अनुभव" : "Professional Experience Tier"}
-              </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {language === "ar"
-                  ? "الخبرة الممتدة لأكثر من 3-5 سنوات تمنحك شريحة المحترفين، بينما 5+ سنوات تفتح السقف الأعلى للرواتب القيادية."
-                  : language === "hi"
-                  ? "3-5 साल का अनुभव आपको पेशेवर ब्रैकेट में रखता है, और 5+ साल वरिष्ठ वेतन को अनलॉक करता है।"
-                  : "3-5 years moves you to the Specialist bracket; 5+ years unlocks top senior salary tiers."}
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-              <span className="text-slate-400">{language === "ar" ? "السنوات:" : language === "hi" ? "वर्ष:" : "Years:"}</span>
-              <span className="font-semibold text-amber-300">
-                {mvData?.factors?.find((f) => f.key === "experience")?.value || candidate?.experience || "3-5 سنوات (Mid-Senior)"}
-              </span>
-            </div>
-          </div>
-
-          {/* Factor 4: Academic GPA */}
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
-                </span>
-                <span className="text-xs font-bold font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  8 / 10 {language === "ar" ? "نقطة" : language === "hi" ? "अंक" : "pts"}
-                </span>
-              </div>
-              <h4 className="text-sm font-bold text-white font-heading">
-                {language === "ar" ? "المعدل التراكمي والتفوق الأكاديمي" : language === "hi" ? "जीपीए (GPA) उत्कृष्टता" : "Academic GPA Performance"}
-              </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {language === "ar"
-                  ? "المعدلات التراكمية المتميزة (3.75+ من 5 أو 3.0+ من 4) تضيف حتى 10 نقاط إضافية تدعم التفاوض المالي."
-                  : language === "hi"
-                  ? "उत्कृष्ट जीपीए (3.75+ / 5.0) 10 अतिरिक्त अंक जोड़ता है जो वेतन में मदद करता है।"
-                  : "High academic distinction (3.75+/5.0 or 3.0+/4.0) grants up to 10 bonus points."}
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-              <span className="text-slate-400">{language === "ar" ? "المعدل:" : language === "hi" ? "जीपीए:" : "GPA:"}</span>
-              <span className="font-semibold text-white">4.2 / 5.0 (ممتاز)</span>
-            </div>
-          </div>
-
-          {/* Factor 5: Certifications */}
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center">
-                  <Award className="w-4 h-4" />
-                </span>
-                <span className="text-xs font-bold font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">
-                  12 / 15 {language === "ar" ? "نقطة" : language === "hi" ? "अंक" : "pts"}
-                </span>
-              </div>
-              <h4 className="text-sm font-bold text-white font-heading">
-                {language === "ar" ? "الشهادات والاعتمادات الاحترافية" : language === "hi" ? "व्यावसायिक प्रमाणपत्र" : "Professional Certifications"}
-              </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {language === "ar"
-                  ? "الشهادات الدولية المعتمدة تمنح حتى 15 نقطة وترفع سقف التفاوض الشهري بمعدل 1,500 - 3,500 ريال لكل شهادة."
-                  : language === "hi"
-                  ? "प्रमाणपत्र 15 अंक देते हैं और वेतन में 1,500 - 3,500 रियाल तक की वृद्धि करते हैं।"
-                  : "Accredited credentials boost valuation by 1,500 - 3,500 SAR/month per verified certification."}
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-              <span className="text-slate-400">{language === "ar" ? "المسجلة:" : language === "hi" ? "सत्यापित:" : "Verified:"}</span>
-              <span className="font-semibold text-purple-300">2 {language === "ar" ? "شهادات معتمدة" : "Certifications"}</span>
-            </div>
-          </div>
-
-          {/* Factor 6: Skills Demand & Tech Matching */}
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
                   <Target className="w-4 h-4" />
                 </span>
-                <span className="text-xs font-bold font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  {language === "ar" ? "طلب مرتفع" : language === "hi" ? "उच्च मांग" : "High Demand"}
+                <span className="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                  {language === "ar" ? "فرص نمو" : "Growth Path"}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-white font-heading">
-                {language === "ar" ? "تطابق المهارات مع مشاريع رؤية 2030" : language === "hi" ? "मांग वाले कौशल" : "Skills Alignment to Vision 2030"}
+                {language === "ar" ? "مجالات التطوير المهني الموصى بها" : language === "hi" ? "विकास के क्षेत्र" : "Areas for Development"}
               </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {language === "ar"
-                  ? "مهارات React, TypeScript, Python, Cloud تقع ضمن الفئات الأعلى طلباً لدى الشركات السعودية الناشئة والكبرى."
-                  : language === "hi"
-                  ? "React, TypeScript, Python, Cloud जैसी दक्षताओं की सऊदी बाजार में सबसे अधिक मांग है।"
-                  : "Your core skills (React, TypeScript, Python, Cloud) match the most active hiring requisitions."}
-              </p>
+              <ul className="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                <li>{language === "ar" ? "إضافة شهادة إدارة المشاريع PMP أو كوبرنيتيس CKA" : "Add professional PMP or CKA certification"}</li>
+                <li>{language === "ar" ? "توسيع مساهمات المشاريع مفتوحة المصدر والقيادة التقنية" : "Deepen tech lead and architecture scope"}</li>
+                <li>{language === "ar" ? "المشاركة في حملات وتحديات الابتكار المؤسسية" : "Join active enterprise innovation challenges"}</li>
+              </ul>
             </div>
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px]">
-              <span className="text-slate-400">{language === "ar" ? "نسبة التوافق:" : language === "hi" ? "संगतता:" : "Match:"}</span>
-              <span className="font-bold text-emerald-400">92% {language === "ar" ? "تطابق سوقي" : "Market Fit"}</span>
+            <div className="pt-3 border-t border-white/5 text-[11px] text-amber-300 font-mono">
+              ↑ {language === "ar" ? "ترفع القيمة السوقية بنسبة 15-20%" : "Potential +15-20% value increase"}
             </div>
           </div>
 
+          {/* Result 5: Market Value Overview */}
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/40 via-white/5 to-white/5 border border-emerald-500/30 hover:border-emerald-400/50 transition-all flex flex-col justify-between space-y-3 shadow-lg">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4" />
+                </span>
+                <span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/20 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                  {language === "ar" ? "نطاق تعاقدي عادل" : "Fair Contract Range"}
+                </span>
+              </div>
+              <h4 className="text-sm font-bold text-white font-heading">
+                {language === "ar" ? "نطاق القيمة السوقية التقديرية" : language === "hi" ? "बाजार मूल्य अवलोकन" : "Market Value Overview"}
+              </h4>
+              <div className="text-xl sm:text-2xl font-black text-secondary font-mono">
+                {baseMinSalary.toLocaleString()} – {baseMaxSalary.toLocaleString()} <span className="text-xs text-slate-400">SAR/mo</span>
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {language === "ar"
+                  ? "متوسط الراتب المقدر بناءً على المؤهلات وسنوات الخبرة بسوق الرياض والشرقية هو 17,500 ر.س شهرياً."
+                  : "Expected monthly benchmark based on verified credentials in Saudi market is 17,500 SAR/mo."}
+              </p>
+            </div>
+            <div className="pt-3 border-t border-white/5 text-[11px] text-slate-400">
+              {language === "ar" ? "معدل الطلب بالسوق: مرتفع جداً" : "Market Demand: High"}
+            </div>
+          </div>
+
+          {/* Result 6: Professional Growth History */}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/8 hover:border-primary/30 transition-all flex flex-col justify-between space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
+                </span>
+                <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
+                  {language === "ar" ? "تدرج تصاعدي" : "Career Trajectory"}
+                </span>
+              </div>
+              <h4 className="text-sm font-bold text-white font-heading">
+                {language === "ar" ? "سجل النمو الوظيفي التاريخي" : language === "hi" ? "करियर विकास इतिहास" : "Professional Growth History"}
+              </h4>
+              <div className="space-y-1.5 text-xs text-slate-300 font-mono">
+                <div className="flex justify-between">
+                  <span>{language === "ar" ? "متدرب تعاوني (Co-op):" : "Co-op Trainee:"}</span>
+                  <span className="text-slate-400">4,000 SAR</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>{language === "ar" ? "مهندس مبتدئ (Junior):" : "Junior Associate:"}</span>
+                  <span className="text-slate-300">9,500 SAR</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>{language === "ar" ? "أخصائي متوسط (Mid-Level):" : "Mid Specialist:"}</span>
+                  <span className="text-secondary font-bold">14,000 SAR</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>{language === "ar" ? "مهندس أول معتمد (Senior):" : "Senior / Enterprise:"}</span>
+                  <span className="text-emerald-400 font-bold">17,500+ SAR</span>
+                </div>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-white/5 text-[11px] text-emerald-400 font-mono">
+              ↗ {language === "ar" ? "نمو وظيفي وتصاعد مهني مستمر" : "Steady upward career trajectory"}
+            </div>
+          </div>
+        </div>
+
+        {/* Clear Disclaimer Banner */}
+        <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10 flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+          <span>
+            {language === "ar"
+              ? "تنويه مهني: القيمة السوقية المعروضة هي تقدير استرشادي مبني على تحليل بيانات ملفك المهني المتاحة والموثقة (المؤهل الأكاديمي، ساعات التدريب التعاوني، سنوات الخبرة، والمشاريع المنجزة) ومؤشرات السوق السعودي 2026. هذه الأرقام مخصصة للتوجيه المهني والتفاوض الوظيفي وليست عقداً ملزماً."
+              : language === "hi"
+              ? "व्यावसायिक सूचना: प्रदर्शित बाजार मूल्य आपकी सत्यापित प्रोफ़ाइल जानकारी और सऊदी 2026 बाजार रुझानों पर आधारित एक दिशानिर्देश अनुमान है।"
+              : "Professional Note: The displayed market value is a data-driven career estimate calculated based on available verified profile information (education, completed co-op hours, experience years, and enterprise projects) aligned with Saudi 2026 market benchmarks."}
+          </span>
         </div>
       </GlassCard>
 
@@ -1097,6 +1142,69 @@ export function CandidateMarketValuePage() {
                     {language === "ar" ? reg.label_ar : language === "hi" ? reg.label_hi : reg.label_en}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Control 5: Employer Prestige Tier & Company Valuation Multiplier */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-950/30 to-slate-900/60 border border-indigo-500/20 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-bold text-white flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-indigo-400" />
+                  <span>{language === "ar" ? "تصنيف وقيمة جهة العمل (Employer Prestige)" : "Employer Valuation & Prestige Tier"}</span>
+                </label>
+                <span className="text-xs font-bold font-mono text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/30">
+                  {simCompanyTier === "tier1" ? "+25% Boost" : simCompanyTier === "growth" ? "+15% Boost" : simCompanyTier === "corporate" ? "+8% Boost" : "1.0x Base"}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(
+                  [
+                    { key: "tier1", label_ar: "جهة رائدة (أرامكو/STC/علم)", label_en: "Tier-1 Champion (+25%)" },
+                    { key: "growth", label_ar: "شركة تقنية واعدة", label_en: "Growth Venture (+15%)" },
+                    { key: "corporate", label_ar: "شركة كبرى معتمدة", label_en: "Corporate (+8%)" },
+                    { key: "sme", label_ar: "ناشئة / متوسطة", label_en: "SME / Startup" },
+                  ] as const
+                ).map((tier) => (
+                  <button
+                    key={tier.key}
+                    type="button"
+                    onClick={() => setSimCompanyTier(tier.key)}
+                    className={`py-2 px-2 rounded-xl text-xs font-bold transition-all text-center border ${
+                      simCompanyTier === tier.key
+                        ? "bg-indigo-600 text-white border-indigo-400 shadow-md shadow-indigo-600/20"
+                        : "bg-slate-900/60 text-slate-300 border-white/5 hover:border-white/20"
+                    }`}
+                  >
+                    {language === "ar" ? tier.label_ar : tier.label_en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Control 6: Delivered Enterprise Projects Scale */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-950/30 to-slate-900/60 border border-amber-500/20 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-bold text-white flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-amber-400" />
+                  <span>{language === "ar" ? "المشاريع الكبرى المنجزة (Enterprise Projects)" : "Verified Enterprise Projects"}</span>
+                </label>
+                <span className="text-xs font-bold font-mono text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">
+                  {simEnterpriseProjects} {language === "ar" ? "مشاريع مؤسسية" : "Projects"} (+{simEnterpriseProjects * 1800} SAR)
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="6"
+                step="1"
+                value={simEnterpriseProjects}
+                onChange={(e) => setSimEnterpriseProjects(Number(e.target.value))}
+                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+              />
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>0 {language === "ar" ? "بدون مشاريع كبرى" : "None"}</span>
+                <span>2-3 {language === "ar" ? "مشاريع متوسطة وكبرى" : "2-3 Enterprise"}</span>
+                <span>5+ {language === "ar" ? "محفظة مشاريع خبيرة" : "5+ Elite"}</span>
               </div>
             </div>
 

@@ -15,6 +15,7 @@ import { CertificationsSection } from "../components/CertificationsSection"
 import { CVSection } from "../components/CVSection"
 import { WorkPreferencesSection } from "../components/WorkPreferencesSection"
 import { VisibilitySection } from "../components/VisibilitySection"
+import { ProfessionalJourneyTimeline } from "../components/ProfessionalJourneyTimeline"
 import { UserPublishedCampaignsSection } from "@/features/public/components/UserPublishedCampaignsSection"
 import { OnboardingWizardModal } from "../components/OnboardingWizardModal"
 import { FaedaProfileOptimizerModal } from "../components/FaedaProfileOptimizerModal"
@@ -161,7 +162,12 @@ export function CandidateProfilePage() {
         onActionClick={handleCompletenessAction}
       />
 
-      {/* 2.5 Faeda Profile AI Audit & Optimization Banner */}
+      {/* 2.2 Structured Professional Journey Timeline & Current Employment Record */}
+      <div id="journey-section">
+        <ProfessionalJourneyTimeline profile={profile} />
+      </div>
+
+      {/* 2.5 Faeda Profile Professional Benchmark & Audit Banner */}
       <GlassCard className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-cyan-500/30 shadow-xl rounded-2xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
@@ -173,17 +179,17 @@ export function CandidateProfilePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-white">
-                  {L("مطور ومحلل ملف فائدة الذكي", "Faeda Profile Optimizer & Saudi Tech Benchmark", "फायदा प्रोफाइल ऑप्टिमाइज़र")}
+                  {L("مطور ومدقق ملف فائدة المهني", "Faeda Profile Career Benchmark & 2026 Audit", "फायदा प्रोफाइल बेंचमार्क")}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
-                  All-Star Audit
+                  Saudi 2026 Standard
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
                 {L(
-                  "تحسين ملفك المهني على منصة فائدة لمطابقة متطلبات السوق السعودي والخليجي 2026 وزيادة فرص التوظيف والمقابلات.",
-                  "Optimize your Faeda profile for Saudi and GCC career opportunities. Audit headline, summary, and skills against 2026 tech benchmarks.",
+                  "تدقيق وتطوير ملفك المهني على منصة فائدة لمطابقة متطلبات ومعايير سوق العمل السعودي والخليجي 2026 وزيادة فرص التوظيف.",
+                  "Benchmark your Faeda profile against Saudi and GCC corporate market standards. Audit headline, summary, and skills against 2026 benchmarks.",
                   "सऊदी और जीसीसी नौकरी बाजार के लिए अपनी फायदा प्रोफाइल को अनुकूलित करें।"
                 )}
               </p>
@@ -196,7 +202,7 @@ export function CandidateProfilePage() {
               className="text-xs font-bold bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-500 hover:from-cyan-500 hover:to-emerald-400 text-white shadow-lg shadow-cyan-600/30 gap-2 rounded-xl"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{L("تحسين ملف فائدة الآن", "Optimize Faeda Profile", "फायदा प्रोफाइल सुधारें")}</span>
+              <span>{L("تدقيق ملف فائدة الآن", "Run Career Benchmark Audit", "फायदा प्रोफाइल सुधारें")}</span>
               {language === "ar" ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
             </Button>
           </div>

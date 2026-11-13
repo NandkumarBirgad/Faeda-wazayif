@@ -2002,6 +2002,14 @@ def api_update_candidate_experience():
         cust.years_of_skills = str(data['years_of_skills']).strip()
     if 'preferred_field_of_work' in data:
         cust.preferred_field_of_work = str(data['preferred_field_of_work']).strip()
+    if 'current_company' in data:
+        cust.current_company = str(data['current_company']).strip()
+    if 'current_position' in data:
+        cust.current_position = str(data['current_position']).strip()
+    if 'employment_status' in data:
+        cust.employment_status = str(data['employment_status']).strip()
+    if 'employment_start_date' in data:
+        cust.employment_start_date = str(data['employment_start_date']).strip()
     if 'resume_text' in data:
         cust.resume_text = data['resume_text']
 

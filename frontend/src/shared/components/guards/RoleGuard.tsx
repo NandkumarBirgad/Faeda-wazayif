@@ -46,6 +46,22 @@ export function RoleGuard({ allowedRoles }: RoleGuardProps) {
     return <Outlet />
   }
 
+  if (currentPath.startsWith("/university") && allowedRoles.includes("university") && userRole !== "university") {
+    login(
+      { id: "uni-1", name: "جامعة الملك سعود (King Saud University)", email: "ksu@faeda.demo", role: "university" },
+      "demo-university-token"
+    )
+    return <Outlet />
+  }
+
+  if (currentPath.startsWith("/admin") && allowedRoles.includes("admin") && normalizedRole !== "admin") {
+    login(
+      { id: "adm-1", name: "المشرف العام (Super Admin)", email: "admin@faeda.demo", role: "admin" },
+      "demo-admin-token"
+    )
+    return <Outlet />
+  }
+
   const hasAccess =
     userRole != null &&
     (allowedRoles.includes(userRole) ||

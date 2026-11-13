@@ -9,6 +9,7 @@ import { useState } from "react"
 import { Outlet, NavLink, Link, useNavigate } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
+import { useCandidateProfile } from "../hooks/useCandidateProfile"
 import { useTranslation } from "@/i18n"
 import {
   User,
@@ -38,6 +39,8 @@ import { UnreadBadge } from "@/features/chat/components/UnreadBadge"
 export function CandidateLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { user, logout } = useAuthStore()
+  const { profile } = useCandidateProfile()
+  const isGraduated = profile?.education_statue === "خريج" || profile?.education_statue === "graduate" || Boolean(profile?.graduation_date)
   const { isRTL, language } = useTranslation()
   const { data: unreadCount = 0 } = useUnreadCount()
   const navigate = useNavigate()
@@ -74,7 +77,7 @@ export function CandidateLayout() {
     {
       to: ROUTES.CANDIDATE.MARKET_VALUE,
       icon: TrendingUp,
-      label: localize("حاسبة القيمة السوقية", "Market Value Calculator", "बाजार मूल्य कैलकुलेटर"),
+      label: localize("القيمة السوقية والتطوير المهني", "Market Value & Career Development", "बाजार मूल्य एवं करियर विकास"),
       isPrimary: true,
       end: false,
     },
@@ -99,13 +102,17 @@ export function CandidateLayout() {
       isPrimary: true,
       end: false,
     },
-    {
-      to: "/candidate/coop-training",
-      icon: GraduationCap,
-      label: localize("التدريب التعاوني والإشراف", "Co-op Training & Supervision", "सहकारी प्रशिक्षण और पर्यवेक्षण"),
-      isPrimary: true,
-      end: false,
-    },
+    ...(!isGraduated
+      ? [
+          {
+            to: "/candidate/coop-training",
+            icon: GraduationCap,
+            label: localize("التدريب التعاوني والإشراف", "Co-op Training & Supervision", "सहकारी प्रशिक्षण और पर्यवेक्षण"),
+            isPrimary: true,
+            end: false,
+          },
+        ]
+      : []),
     {
       to: ROUTES.CANDIDATE.SAVED_JOBS,
       icon: Bookmark,

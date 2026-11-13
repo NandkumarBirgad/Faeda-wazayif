@@ -21,6 +21,7 @@ export interface BudgetConfig {
   endDate?: string
 }
 
+
 /** Estimated/proposed reach — NEVER guaranteed, always labeled as estimate */
 export interface ProposedReach {
   isEstimate: true        // always true — never mix with actual views
@@ -665,3 +666,51 @@ export interface CreatePostDTO {
   startDate?: string
   endDate?: string
 }
+
+// ── Structured Professional Activity & Milestone Types ──
+export type ProfessionalActivityType =
+  | "started_position"
+  | "joined_company"
+  | "completed_project"
+  | "added_experience"
+  | "completed_coop"
+  | "added_qualification"
+  | "completed_certification"
+  | "professional_milestone"
+
+export interface ProfessionalActivityItem {
+  id: string | number
+  type: ProfessionalActivityType
+  badgeLabel: {
+    ar: string
+    en: string
+    hi?: string
+  }
+  employeeName: string
+  employeeRole: string
+  employeeAvatar?: string
+  isVerified?: boolean
+  currentPosition: string
+  companyName: string
+  companyLogo?: string
+  companyTier?: string
+  institutionName?: string
+  statusText: {
+    ar: string
+    en: string
+    hi?: string
+  }
+  timestamp: string
+  dateFormatted: string
+  details?: {
+    description?: string
+    projectScale?: string
+    projectOutcome?: string
+    degreeOrCertName?: string
+    skills?: string[]
+    verifiedBy?: string
+    coopHours?: number
+  }
+}
+
+

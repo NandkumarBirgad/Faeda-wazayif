@@ -57,6 +57,10 @@ class Customers(db.Model):
     ############# uploaded data names ##########
     cv = db.Column(db.String(255), nullable=True)
     visibility = db.Column(db.String(30), default='employers_only')  # 'public', 'employers_only', 'private'
+    current_company = db.Column(db.String(255), default="FAEDA")
+    current_position = db.Column(db.String(255), default="Software Developer")
+    employment_status = db.Column(db.String(50), default="active")
+    employment_start_date = db.Column(db.String(50), default="2024-01-15")
     token = db.Column(db.String(255))
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     jobs = db.relationship("Jobs", secondary="customer_jobs", back_populates="customers")
@@ -178,6 +182,10 @@ class Customers(db.Model):
             'preferred_field_of_work': self.preferred_field_of_work or '',
             'work_type': self.work_type or '',
             'work_style': self.work_style or '',
+            'current_company': getattr(self, 'current_company', 'FAEDA') or 'FAEDA',
+            'current_position': getattr(self, 'current_position', 'Software Developer') or 'Software Developer',
+            'employment_status': getattr(self, 'employment_status', 'active') or 'active',
+            'employment_start_date': getattr(self, 'employment_start_date', '2024-01-15') or '2024-01-15',
             'expected_salary': self.expected_salary,
             'visibility': getattr(self, 'visibility', 'employers_only') or 'employers_only',
             'status': self.status or 'active',

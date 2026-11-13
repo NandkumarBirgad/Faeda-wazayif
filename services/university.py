@@ -316,6 +316,10 @@ class CoopTrainingSupervision(db.Model):
     final_score = db.Column(db.Integer, nullable=True)
     status = db.Column(db.String(50), default="تدريب نشط")  # تدريب نشط, بانتظار تقييم الزيارة الميدانية, مكتمل وناجح
     notes = db.Column(db.Text, nullable=True)
+    training_title = db.Column(db.String(150), default="متدرب مهني")
+    training_plan = db.Column(db.Text, nullable=True)
+    training_tasks = db.Column(db.Text, nullable=True)
+    hired_status = db.Column(db.String(50), default="in_training")
     
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -350,6 +354,11 @@ class CoopTrainingSupervision(db.Model):
             "final_score": self.final_score,
             "status": self.status,
             "notes": self.notes or "",
+            "job_title": self.training_title or "متدرب مهني",
+            "training_title": self.training_title or "متدرب مهني",
+            "training_plan": self.training_plan or "",
+            "training_tasks": self.training_tasks or "",
+            "hired_status": self.hired_status or "in_training",
             "created_at": self.created_at.isoformat() if self.created_at else None
         }
 
