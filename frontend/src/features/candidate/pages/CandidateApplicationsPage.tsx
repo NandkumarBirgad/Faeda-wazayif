@@ -9,10 +9,12 @@ import { useTranslation } from "@/i18n"
 import { useCandidateApplications } from "../hooks/useCandidateApplications"
 import { ApplicationCard } from "../components/applications/ApplicationCard"
 import { ApplicationFilterTabs } from "../components/applications/ApplicationFilterTabs"
-import { Briefcase, Clock, Compass, RefreshCw, ChevronRight, ChevronLeft } from "lucide-react"
+import { StandardizedInterviewHub } from "@/features/interviews/components/StandardizedInterviewHub"
+import { Briefcase, Clock, Compass, RefreshCw, ChevronRight, ChevronLeft, Video } from "lucide-react"
 
 export function CandidateApplicationsPage() {
   const { isRTL } = useTranslation()
+  const [activeTabSection, setActiveTabSection] = useState<"applications" | "interviews">("applications")
   const [activeStatus, setActiveStatus] = useState("all")
   const [page, setPage] = useState(1)
 
@@ -62,14 +64,48 @@ export function CandidateApplicationsPage() {
             {total} {isRTL ? "طلبات مسجلة" : "applications total"}
           </div>
         </div>
+
+        {/* Primary View Switcher: Applications vs Standardized Personal Interviews */}
+        <div className="flex items-center gap-2 pt-4 mt-4 border-t border-white/10">
+          <button
+            onClick={() => setActiveTabSection("applications")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTabSection === "applications"
+                ? "bg-primary text-white shadow-lg shadow-primary/25"
+                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10"
+            }`}
+          >
+            <Briefcase className="w-3.5 h-3.5" />
+            <span>{isRTL ? "طلبات التقديم الوظيفي" : "Job Applications"}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTabSection("interviews")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTabSection === "interviews"
+                ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25"
+                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10"
+            }`}
+          >
+            <Video className="w-3.5 h-3.5 text-sky-400" />
+            <span>{isRTL ? "المقابلات الشخصية الموحدة" : "Personal Interviews"}</span>
+            <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] border border-sky-500/30 font-mono">
+              Live
+            </span>
+          </button>
+        </div>
       </div>
 
-      {/* Filter Tabs */}
-      <ApplicationFilterTabs
-        activeStatus={activeStatus}
-        onStatusChange={handleStatusChange}
-        totalCount={total}
-      />
+      {activeTabSection === "interviews" ? (
+        <StandardizedInterviewHub userRole="candidate" allowScheduling={false} />
+      ) : (
+        <>
+          {/* Filter Tabs */}
+          <ApplicationFilterTabs
+            activeStatus={activeStatus}
+            onStatusChange={handleStatusChange}
+            totalCount={total}
+          />
 
       {/* Applications Grid / List */}
       {isLoading ? (
@@ -162,6 +198,8 @@ export function CandidateApplicationsPage() {
             </Link>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   )

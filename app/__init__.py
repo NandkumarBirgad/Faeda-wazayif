@@ -72,6 +72,8 @@ def create_app():
             CampaignContent
         )
         from services.market_insights import MarketInsight, CandidateMarketInsight
+        from services.interview import Interview
+        from services.marketing_asset import MarketingContent, MarketingDesign
         
         # استيراد وتسجيل المسارات (Blueprints)
         from app.blueprints.core import core_bp
@@ -88,6 +90,8 @@ def create_app():
         from app.blueprints.campaigns_v1 import campaigns_v1_bp
         from app.blueprints.market_insights import market_insights_bp
         from app.blueprints.billing_v1 import billing_v1_bp
+        from app.blueprints.interviews import interviews_bp
+        from app.blueprints.marketing_v1 import marketing_v1_bp
         
         app.register_blueprint(core_bp)
         app.register_blueprint(customer)
@@ -103,6 +107,8 @@ def create_app():
         app.register_blueprint(campaigns_v1_bp)
         app.register_blueprint(market_insights_bp)
         app.register_blueprint(billing_v1_bp)
+        app.register_blueprint(interviews_bp)
+        app.register_blueprint(marketing_v1_bp)
         
         from services.team_offer import TeamOffer
         from services.auth_token import process_request_auth

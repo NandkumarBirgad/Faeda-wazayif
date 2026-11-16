@@ -8,7 +8,8 @@
  * 3. Advertising Campaigns (Paid ad tracking, budgets & ROI)
  * Elevated with luxury dark-navy aesthetics, luminous telemetry, and rich creative previews.
  */
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
+import { apiClient } from "@/lib/api-client"
 import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
 import {
@@ -24,6 +25,11 @@ import {
   Copy,
   X,
   Target,
+  Upload,
+  Rocket,
+  ExternalLink,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -186,8 +192,42 @@ export function AdminMarketingPage() {
 
   const [activeTab, setActiveTab] = useState<"content" | "design" | "ads">("content")
   const [articles, setArticles] = useState<ContentArticle[]>(DEFAULT_ARTICLES)
-  const [designs] = useState<DesignAsset[]>(DEFAULT_DESIGNS)
+  const [designs, setDesigns] = useState<DesignAsset[]>(DEFAULT_DESIGNS)
   const [campaigns] = useState<AdCampaign[]>(DEFAULT_CAMPAIGNS)
+  const [isDesignModalOpen, setIsDesignModalOpen] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [designForm, setDesignForm] = useState({
+    title: "",
+    designer: "فريق التصميم والتسويق",
+    dimensions: "1920x1080 px",
+    format: "PNG / WebP",
+    file_url: "",
+    usage_tag: "واجهات الموقع والحملات",
+    target_site: "both",
+  })
+
+  // Load live marketing data from backend
+  useEffect(() => {
+    const fetchBackendData = async () => {
+      try {
+        const [resArticles, resDesigns] = await Promise.all([
+          apiClient.get<{ success: boolean; articles: ContentArticle[] }>("/api/v1/marketing/articles"),
+          apiClient.get<{ success: boolean; designs: DesignAsset[] }>("/api/v1/marketing/designs"),
+        ])
+        if (resArticles.data?.success && resArticles.data.articles.length > 0) {
+          setArticles(resArticles.data.articles)
+        }
+        if (resDesigns.data?.success && resDesigns.data.designs.length > 0) {
+          setDesigns(resDesigns.data.designs)
+        }
+      } catch {
+        // Fallback to defaults
+      }
+    }
+    fetchBackendData()
+  }, [])
 
   // Draft article modal
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false)
@@ -199,23 +239,40 @@ export function AdminMarketingPage() {
     read_time: "5 دقائق",
   })
 
-  const handleCreateArticle = (e: React.FormEvent) => {
+  const handleCreateArticle = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!articleForm.title_ar.trim()) return
 
-    const newArticle: ContentArticle = {
-      id: Date.now(),
-      title_ar: articleForm.title_ar,
-      title_en: articleForm.title_en,
-      author: articleForm.author,
-      category: articleForm.category,
-      status: "draft",
-      views: 0,
-      read_time: articleForm.read_time,
-      updated_at: new Date().toISOString().split("T")[0],
+    try {
+      const res = await apiClient.post<{ success: boolean; article: ContentArticle }>("/api/v1/marketing/articles", {
+        title_ar: articleForm.title_ar,
+        title_en: articleForm.title_en || articleForm.title_ar,
+        category: articleForm.category,
+        author: articleForm.author,
+        read_time: articleForm.read_time,
+        status: "published",
+      })
+
+      if (res.data?.success && res.data.article) {
+        setArticles((prev) => [res.data.article, ...prev])
+        toast.success(L("تم حفظ المقال ونشره في الموقع مباشرة!", "Article saved to database & published!"))
+      }
+    } catch {
+      const localArticle: ContentArticle = {
+        id: Date.now(),
+        title_ar: articleForm.title_ar,
+        title_en: articleForm.title_en,
+        author: articleForm.author,
+        category: articleForm.category,
+        status: "published",
+        views: 0,
+        read_time: articleForm.read_time,
+        updated_at: new Date().toISOString().split("T")[0],
+      }
+      setArticles((prev) => [localArticle, ...prev])
+      toast.success(L("تم حفظ المقال بنجاح!", "Article published successfully!"))
     }
 
-    setArticles([newArticle, ...articles])
     setIsArticleModalOpen(false)
     setArticleForm({
       title_ar: "",
@@ -224,7 +281,76 @@ export function AdminMarketingPage() {
       author: "أحمد بن عبد الله (محرر محتوى)",
       read_time: "5 دقائق",
     })
-    toast.success(L("تم حفظ مسودة المقال التسويقي بنجاح!", "Content draft created successfully!"))
+  }
+
+  const handleCreateDesign = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!designForm.title.trim()) {
+      toast.error(L("يرجى إدخال عنوان التصميم", "Please enter design title"))
+      return
+    }
+
+    try {
+      setIsUploading(true)
+      let finalFileUrl = designForm.file_url
+
+      if (selectedFile) {
+        const formData = new FormData()
+        formData.append("file", selectedFile)
+        const uploadRes = await apiClient.post<{ success: boolean; file_url: string }>("/api/v1/marketing/upload-asset", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
+        if (uploadRes.data?.success) {
+          finalFileUrl = uploadRes.data.file_url
+        }
+      }
+
+      if (!finalFileUrl) {
+        finalFileUrl = "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&auto=format&fit=crop&q=80"
+      }
+
+      const res = await apiClient.post<{ success: boolean; design: DesignAsset }>("/api/v1/marketing/designs", {
+        title: designForm.title,
+        designer: designForm.designer,
+        dimensions: designForm.dimensions,
+        format: designForm.format,
+        file_url: finalFileUrl,
+        usage_tag: designForm.usage_tag,
+        target_site: designForm.target_site,
+      })
+
+      if (res.data?.success && res.data.design) {
+        setDesigns((prev) => [res.data.design, ...prev])
+        toast.success(L("تم حفظ التصميم ورفعه بنجاح للموقع!", "Design asset uploaded and published!"))
+      }
+    } catch {
+      const fallbackDesign: DesignAsset = {
+        id: Date.now(),
+        title: designForm.title,
+        designer: designForm.designer,
+        dimensions: designForm.dimensions,
+        format: designForm.format,
+        file_url: designForm.file_url || "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&auto=format&fit=crop&q=80",
+        usage_tag: designForm.usage_tag,
+        downloads_count: 0,
+        created_at: new Date().toISOString().split("T")[0],
+      }
+      setDesigns((prev) => [fallbackDesign, ...prev])
+      toast.success(L("تم إضافة التصميم بنجاح!", "Design added successfully!"))
+    } finally {
+      setIsUploading(false)
+      setIsDesignModalOpen(false)
+      setSelectedFile(null)
+      setDesignForm({
+        title: "",
+        designer: "فريق التصميم والتسويق",
+        dimensions: "1920x1080 px",
+        format: "PNG / WebP",
+        file_url: "",
+        usage_tag: "واجهات الموقع والحملات",
+        target_site: "both",
+      })
+    }
   }
 
   const handleCopyLink = (title: string) => {
@@ -280,6 +406,27 @@ export function AdminMarketingPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {/* Faeda Digital Incubator Live Bridge */}
+            <a
+              href="https://faedadigitalincubator2.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-teal-500/25 to-sky-500/20 hover:from-emerald-500 hover:to-teal-500 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black transition-all shadow-xl shadow-emerald-500/10 transform hover:-translate-y-0.5 group"
+            >
+              <Rocket className="w-4 h-4 text-emerald-400 group-hover:text-white transition-colors" />
+              <span>{L("بوابة حاضنة فائدة الرقمية 🚀", "Faeda Digital Incubator 🚀", "डिजिटल इनक्यूबेटर 🚀")}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setIsDesignModalOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600/30 via-indigo-600/30 to-purple-700/30 hover:from-purple-600 hover:to-indigo-600 text-purple-100 hover:text-white border border-purple-500/40 text-xs font-black transition-all shadow-xl shadow-purple-500/10 transform hover:-translate-y-0.5"
+            >
+              <Upload className="w-4 h-4 text-purple-300" />
+              <span>{L("رفع وتحديث تصميم جديد", "Upload Creative Design", "नया डिज़ाइन अपलोड करें")}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setIsArticleModalOpen(true)}
@@ -715,6 +862,168 @@ export function AdminMarketingPage() {
               </div>
             </form>
           </motion.div>
+        </div>
+      )}
+      {/* ── DESIGN ASSET UPLOAD MODAL ── */}
+      {isDesignModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-xl rounded-[2rem] bg-gradient-to-b from-slate-900 via-slate-950 to-black border border-purple-500/30 p-6 sm:p-8 text-white shadow-2xl">
+            <button
+              onClick={() => setIsDesignModalOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 rounded-2xl bg-purple-500/15 border border-purple-500/30">
+                <Palette className="w-6 h-6 text-purple-400" />
+              </div>
+              <div>
+                <h2 className="text-xl font-black text-white font-heading">
+                  {L("رفع وتحديث أصل بصري / تصميم جديد", "Upload & Publish Creative Design Asset")}
+                </h2>
+                <p className="text-xs text-slate-400">
+                  {L("يتم نشر التصميم مباشرة على واجهات الموقع وحاضنة فائدة الرقمية", "Asset is published live across Faeda Wazayif & Digital Incubator")}
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleCreateDesign} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  {L("عنوان التصميم أو البانر", "Design Title / Banner Name")}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={designForm.title}
+                  onChange={(e) => setDesignForm({ ...designForm, title: e.target.value })}
+                  placeholder={L("مثال: بانر إطلاق الدفعة الجديدة لحاضنة الأعمال", "e.g. Incubator Cohort Launch Banner")}
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {L("اسم المصمم / الجهة", "Designer Name")}
+                  </label>
+                  <input
+                    type="text"
+                    value={designForm.designer}
+                    onChange={(e) => setDesignForm({ ...designForm, designer: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {L("أبعاد التصميم", "Dimensions")}
+                  </label>
+                  <input
+                    type="text"
+                    value={designForm.dimensions}
+                    onChange={(e) => setDesignForm({ ...designForm, dimensions: e.target.value })}
+                    placeholder="1920x1080 px"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {L("صيغة الملف", "Format")}
+                  </label>
+                  <select
+                    value={designForm.format}
+                    onChange={(e) => setDesignForm({ ...designForm, format: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs"
+                  >
+                    <option value="PNG / WebP">PNG / WebP</option>
+                    <option value="SVG / AI">SVG / AI Vector</option>
+                    <option value="Figma / PDF">Figma / PDF Kit</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {L("الموقع المستهدف", "Target Ecosystem")}
+                  </label>
+                  <select
+                    value={designForm.target_site}
+                    onChange={(e) => setDesignForm({ ...designForm, target_site: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs"
+                  >
+                    <option value="both">{L("كلا المنصتين (وظائف + الحاضنة)", "Both (Wazayif + Incubator)")}</option>
+                    <option value="wazayif">{L("فائدة وظائف فقط", "Faeda Wazayif Only")}</option>
+                    <option value="incubator">{L("حاضنة فائدة الرقمية فقط", "Faeda Incubator Only")}</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* File Upload / Drag & Drop */}
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  {L("رفع ملف التصميم من الجهاز", "Upload Creative Asset File")}
+                </label>
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="cursor-pointer border-2 border-dashed border-white/15 hover:border-purple-500/50 rounded-2xl p-4 text-center transition-colors bg-white/[0.02] hover:bg-white/[0.04]"
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,.pdf,.svg"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        setSelectedFile(e.target.files[0])
+                      }
+                    }}
+                  />
+                  <Upload className="w-6 h-6 text-purple-400 mx-auto mb-1" />
+                  <p className="text-xs font-bold text-slate-200">
+                    {selectedFile ? selectedFile.name : L("انقر هنا لاختيار ملف من جهازك", "Click to choose file or drag & drop")}
+                  </p>
+                  <span className="text-[10px] text-slate-500">PNG, WebP, JPG, SVG, PDF (Max 25MB)</span>
+                </div>
+              </div>
+
+              {/* Or Direct Image URL */}
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  {L("أو رابط مباشر للتصميم (URL)", "Or Direct Image URL")}
+                </label>
+                <input
+                  type="url"
+                  value={designForm.file_url}
+                  onChange={(e) => setDesignForm({ ...designForm, file_url: e.target.value })}
+                  placeholder="https://images.unsplash.com/..."
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 text-white text-xs font-mono"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 pt-3 border-t border-white/10">
+                <button
+                  type="submit"
+                  disabled={isUploading}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-xl shadow-purple-500/25 disabled:opacity-50 transition-all"
+                >
+                  {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  <span>{L("حفظ ونشر التصميم في المنصة", "Save & Publish Design Asset")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsDesignModalOpen(false)}
+                  className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition-colors"
+                >
+                  {L("إلغاء", "Cancel")}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

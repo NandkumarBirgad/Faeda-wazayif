@@ -34,6 +34,7 @@ import {
   CheckCircle2,
   TrendingUp,
   Navigation,
+  Rocket,
 } from "lucide-react"
 import type { AcademicDoctorThesis } from "../types/university.types"
 
@@ -436,6 +437,16 @@ export function UniversityIncubatorPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="https://faedadigitalincubator2.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-teal-500/25 to-sky-500/20 hover:from-emerald-500 hover:to-teal-500 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black transition-all shadow-xl shadow-emerald-500/10 transform hover:-translate-y-0.5 group"
+            >
+              <Rocket className="w-4 h-4 text-emerald-400 group-hover:text-white transition-colors" />
+              <span>{tl(language, "بوابة حاضنة فائدة الرقمية الوطنية 🚀", "Faeda Digital Incubator Portal 🚀", "डिजिटल इनक्यूबेटर पोर्टल 🚀")}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
             <button
               type="button"
               onClick={() => setIsCreateThesisOpen(true)}

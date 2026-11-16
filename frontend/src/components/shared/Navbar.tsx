@@ -9,7 +9,7 @@
 import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Menu, X, User } from "lucide-react"
+import { Menu, X, User, ExternalLink } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { ROUTES } from "@/config/routes"
@@ -80,6 +80,22 @@ export function Navbar() {
 
         {/* Actions & Trilingual Selector */}
         <div className="hidden lg:flex items-center gap-3">
+          {/* Faeda Digital Incubator Cross-Platform Bridge */}
+          <a
+            href="https://faedadigitalincubator2.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={language === "ar" ? "الانتقال إلى حاضنة فائدة الرقمية" : language === "hi" ? "डिजिटल इनक्यूबेटर पर जाएं" : "Go to Faeda Digital Incubator"}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/15 via-teal-500/20 to-sky-500/15 hover:from-emerald-500/25 hover:to-sky-500/25 border border-emerald-500/30 text-emerald-300 hover:text-white text-xs font-bold transition-all shadow-sm hover:shadow-emerald-500/20 hover:scale-105 active:scale-95 group"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>{language === "ar" ? "حاضنة فائدة الرقمية" : language === "hi" ? "डिजिटल इनक्यूबेटर" : "Digital Incubator"}</span>
+            <ExternalLink className="w-3 h-3 text-emerald-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </a>
+
           {/* Trilingual Language Selector */}
           <LanguageSelector variant="default" dropdownAlign="end" />
 
@@ -169,6 +185,24 @@ export function Navbar() {
                   {link.label}
                 </Link>
               ))}
+
+              {/* Mobile Faeda Digital Incubator Link */}
+              <a
+                href="https://faedadigitalincubator2.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/15 to-sky-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-sm"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                  <span>{language === "ar" ? "حاضنة فائدة الرقمية 🚀" : language === "hi" ? "डिजिटल इनक्यूबेटर 🚀" : "Digital Incubator 🚀"}</span>
+                </div>
+                <ExternalLink className="w-4 h-4 text-emerald-400" />
+              </a>
             </div>
 
             {/* Mobile Language Switcher (AR / EN / HI) */}

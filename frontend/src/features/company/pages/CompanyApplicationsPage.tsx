@@ -18,10 +18,13 @@ import {
   Loader2,
   Briefcase,
   Wifi,
+  Video,
 } from "lucide-react"
+import { StandardizedInterviewHub } from "@/features/interviews/components/StandardizedInterviewHub"
 
 export function CompanyApplicationsPage() {
   const { isRTL } = useTranslation()
+  const [activeTabSection, setActiveTabSection] = useState<"pipeline" | "interviews">("pipeline")
   const [searchParams, setSearchParams] = useSearchParams()
 
   const jobIdParam = searchParams.get("job_id")
@@ -108,7 +111,44 @@ export function CompanyApplicationsPage() {
               : "Review applicants, evaluate credentials, manage hiring stages, and inspect profiles"}
           </p>
         </div>
+
+        {/* View Switcher: Pipeline vs Standardized Personal Interviews */}
+        <div className="flex items-center gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+          <button
+            type="button"
+            onClick={() => setActiveTabSection("pipeline")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTabSection === "pipeline"
+                ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/25"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>{isRTL ? "مسار فرز المتقدمين (ATS)" : "Applicant Pipeline"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTabSection("interviews")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTabSection === "interviews"
+                ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <Video className="w-3.5 h-3.5 text-sky-400" />
+            <span>{isRTL ? "المقابلات الموحدة" : "Personal Interviews"}</span>
+            <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] border border-sky-500/30 font-mono">
+              Live
+            </span>
+          </button>
+        </div>
       </div>
+
+      {activeTabSection === "interviews" ? (
+        <StandardizedInterviewHub userRole="company" allowScheduling={true} />
+      ) : (
+        <>
 
       {/* ── Filters: Job Selector, Pipeline Stages, Search ──────────── */}
       <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-5 shadow-xl space-y-4">
@@ -241,6 +281,9 @@ export function CompanyApplicationsPage() {
             />
           ))}
         </div>
+      )}
+
+        </>
       )}
 
       {/* ── Modals ───────────────────────────────────────────────────── */}
