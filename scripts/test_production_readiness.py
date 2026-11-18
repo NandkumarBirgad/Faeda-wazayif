@@ -81,7 +81,7 @@ def run_tests():
     print("\n==================================================")
     print("4. UNIVERSITY AUTH & VERIFICATION DESK ENDPOINTS")
     print("==================================================")
-    r_uni = client.post("/login", json={"email": "ksu@faeda.demo", "password": "FaedaDemo123!"})
+    r_uni = client.post("/login", json={"email": "ksu@faeda.demo", "password": "admin123"})
     assert r_uni.status_code == 200, f"University login failed: {r_uni.status_code}"
     uni_token = r_uni.get_json().get("token")
     assert uni_token, "University auth token not found in login response"

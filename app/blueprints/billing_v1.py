@@ -115,7 +115,7 @@ def initiate_checkout():
     base_price = plan.yearly_price if (billing_cycle == BILLING_YEARLY and plan.yearly_price is not None) else plan.price
     subtotal = round(float(base_price), 2)
     # If company has no VAT number, VAT is 0.0% (Non-VAT registered under ZATCA threshold)
-    vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "false").lower() in ("true", "1", "yes")
+    vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
     vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
     total_amount = round(subtotal + vat_amount, 2)
 

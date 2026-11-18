@@ -458,7 +458,7 @@ def api_university_dashboard():
     Aggregates real statistics for the university command center.
     No metrics are fabricated.
     """
-    uni, error = get_authenticated_university(allow_public=True)
+    uni, error = get_authenticated_university(allow_public=False)
     if error:
         return error
 
