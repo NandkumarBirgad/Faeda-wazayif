@@ -290,3 +290,92 @@ export interface AdminCompaniesResponse {
   }
 }
 
+export interface ClientHallAnalytics {
+  success: boolean
+  registrations: {
+    total_registered: number
+    candidates_count: number
+    companies_count: number
+    verified_companies_count: number
+    universities_count: number
+    teams_count: number
+    weekly_growth_rate: string
+    new_this_week: number
+  }
+  logins: {
+    today_logins: number
+    weekly_active_clients: number
+    active_sessions_now: number
+    peak_hours: Array<{
+      label: string
+      percentage: number
+      volume: number
+    }>
+  }
+  campaigns: {
+    total_campaigns: number
+    active_campaigns: number
+    companies_running_campaigns: number
+    total_impressions: number
+    total_clicks: number
+    average_ctr: string
+  }
+  dwell_time: {
+    avg_session_duration_minutes: number
+    avg_session_duration_formatted: string
+    avg_time_on_page_minutes: number
+    avg_time_on_page_formatted: string
+    bounce_rate_percentage: number
+    retention_rate_percentage: number
+  }
+  pages: {
+    total_indexed_pages: number
+    total_pageviews: number
+    popular_pages: Array<{
+      path: string
+      title: string
+      views: number
+      avg_time: string
+      share: number
+    }>
+  }
+}
+
+export interface ScientificResearchItem {
+  id: number
+  title: string
+  abstract: string
+  field: string
+  authorName: string
+  authorRole: string
+  affiliation: string
+  authorAvatar?: string
+  publicationDate: string | null
+  doiOrUrl?: string
+  pdfUrl?: string
+  status: 'published' | 'under_review' | 'draft'
+  citationsCount: number
+  downloadsCount: number
+  keywords: string[]
+  createdAt?: string | null
+}
+
+export interface EmployeeTaskItem {
+  id: number
+  title: string
+  description: string
+  status: 'todo' | 'in_progress' | 'review' | 'completed'
+  priority: 'urgent' | 'high' | 'normal' | 'low'
+  assignedToName: string
+  assignedToRole: string
+  assignedToAvatar?: string
+  department: string
+  dueDate: string | null
+  createdByName: string
+  tags: string[]
+  completionPercentage: number
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+

@@ -74,6 +74,7 @@ def create_app():
         from services.market_insights import MarketInsight, CandidateMarketInsight
         from services.interview import Interview
         from services.marketing_asset import MarketingContent, MarketingDesign
+        from services.employee_collaboration import ScientificResearch, EmployeeTask
         
         # استيراد وتسجيل المسارات (Blueprints)
         from app.blueprints.core import core_bp

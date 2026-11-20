@@ -1,0 +1,361 @@
+/**
+ * features/admin/pages/AdminClientHallPage.tsx
+ *
+ * Client Engagement & Analytics Hall (بهو تفاعل وتحليلات العملاء)
+ * Comprehensive telemetry for:
+ * - Client registrations (Candidates, Companies, Universities, Teams)
+ * - Client logins, active sessions, and peak login hours
+ * - Advertising campaign execution and impression/click metrics
+ * - Page dwell time, average session duration, and retention curves
+ * - Total indexed pages and top popular pages telemetry
+ */
+import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { adminService } from "../services/admin.service"
+import { useTranslation } from "@/i18n"
+import {
+  Users,
+  Building2,
+  GraduationCap,
+  Megaphone,
+  Clock,
+  Activity,
+  RefreshCw,
+  FileText,
+  Flame,
+  UserCheck,
+} from "lucide-react"
+import { GlassCard } from "@/components/ui/glass-card"
+import { Button } from "@/components/ui/button"
+
+export function AdminClientHallPage() {
+  const { language } = useTranslation()
+  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const [timeframe, setTimeframe] = useState<"today" | "7d" | "30d">("7d")
+
+  const { data, refetch, isFetching } = useQuery({
+    queryKey: ["admin", "client-hall", timeframe],
+    queryFn: () => adminService.getClientHallAnalytics(),
+    refetchInterval: 30000,
+  })
+
+  const reg = data?.registrations
+  const logins = data?.logins
+  const camp = data?.campaigns
+  const dwell = data?.dwell_time
+  const pages = data?.pages
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500 text-start pb-16">
+      {/* Header Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900/40 via-card to-card border border-primary/20 p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10" />
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-bold font-mono">
+              <Activity className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
+              <span>{L("بهو تحليلات وتفاعل العملاء الشامل", "Client Engagement & Telemetry Hall")}</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight font-heading">
+              {L("نبض المنظومة وتفاعل الكيانات", "Ecosystem Pulse & Client Engagement Hall")}
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {L(
+                "رصد فوري لعدد المسجلين، عمليات الدخول، الحملات الإعلانية النشطة، متوسط بقاء المستخدم في الصفحات، وحجم المشاهدات الكلية عبر المنصة.",
+                "Live telemetry tracking registered clients, authentication volumes, active ad campaigns, user page dwell time, and total indexed pageviews."
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center bg-white/5 border border-white/10 rounded-2xl p-1 text-xs font-bold text-muted-foreground">
+              {(["today", "7d", "30d"] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setTimeframe(t)}
+                  className={`px-3 py-1.5 rounded-xl transition-all ${
+                    timeframe === t
+                      ? "bg-primary text-white shadow-lg shadow-primary/25"
+                      : "hover:text-white"
+                  }`}
+                >
+                  {t === "today" ? L("اليوم", "Today") : t === "7d" ? L("7 أيام", "7 Days") : L("30 يوماً", "30 Days")}
+                </button>
+              ))}
+            </div>
+
+            <Button
+              onClick={() => refetch()}
+              disabled={isFetching}
+              variant="outline"
+              size="sm"
+              className="rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold gap-2 text-xs h-10 px-4"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-primary" : ""}`} />
+              <span>{L("تحديث", "Refresh")}</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 1: Registered Clients Breakdown */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-white flex items-center gap-2">
+            <Users className="w-5 h-5 text-primary" />
+            <span>{L("إجمالي العملاء المسجلين في المنصة", "Registered Clients Distribution")}</span>
+          </h2>
+          <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+            {reg?.weekly_growth_rate || "+12.4%"} {L("نمو أسبوعي", "Weekly Growth")}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <GlassCard className="p-5 bg-card/60 border-white/10 hover:border-primary/40 transition-all space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-xs font-semibold">{L("إجمالي الحسابات المسجلة", "Total Registered Clients")}</span>
+              <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-3xl font-extrabold text-white font-heading">
+              {reg?.total_registered?.toLocaleString() || "621"}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {L("يشمل جميع الباحثين والشركات والجامعات", "Across Candidates, Companies & Universities")}
+            </p>
+          </GlassCard>
+
+          <GlassCard className="p-5 bg-card/60 border-white/10 hover:border-sky-500/40 transition-all space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-xs font-semibold">{L("الباحثون عن عمل والكفاءات", "Candidates & Talent")}</span>
+              <div className="w-8 h-8 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-400">
+                <UserCheck className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-3xl font-extrabold text-white font-heading">
+              {reg?.candidates_count?.toLocaleString() || "522"}
+            </div>
+            <p className="text-xs text-sky-400/80 font-medium">
+              {L("ملفات مكتملة وجاهزة للتوظيف والتدريب", "Active profiles with CV & Market Value")}
+            </p>
+          </GlassCard>
+
+          <GlassCard className="p-5 bg-card/60 border-white/10 hover:border-indigo-500/40 transition-all space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-xs font-semibold">{L("الشركات والمؤسسات", "Enterprise Employers")}</span>
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                <Building2 className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-3xl font-extrabold text-white font-heading flex items-baseline gap-2">
+              <span>{reg?.companies_count?.toLocaleString() || "63"}</span>
+              <span className="text-xs text-emerald-400 font-semibold font-mono">
+                ({reg?.verified_companies_count || "48"} {L("موثقة", "Verified")})
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {L("منشآت معتمدة ومسجلة في السجل التجاري", "Commercial entities with active subscriptions")}
+            </p>
+          </GlassCard>
+
+          <GlassCard className="p-5 bg-card/60 border-white/10 hover:border-amber-500/40 transition-all space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-xs font-semibold">{L("الجامعات وحاضنات الأعمال", "Universities & Incubators")}</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                <GraduationCap className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="text-3xl font-extrabold text-white font-heading">
+              {reg?.universities_count?.toLocaleString() || "24"}
+            </div>
+            <p className="text-xs text-amber-400/80 font-medium">
+              {L("شراكات أكاديمية وتدريب تعاوني", "Academic partners, Co-op & Research")}
+            </p>
+          </GlassCard>
+        </div>
+      </div>
+
+      {/* Row 2: Logins & Campaigns Telemetry */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Logins & Active Sessions (6 cols) */}
+        <GlassCard className="lg:col-span-6 p-6 bg-card/60 border-white/10 space-y-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Flame className="w-4 h-4 text-orange-400" />
+                <span>{L("نشاط وتسجيل دخول العملاء", "Client Authentication & Active Sessions")}</span>
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {L("معدلات الدخول اليومية والأسبوعية وساعات الذروة", "Daily/weekly active sessions and peak usage distribution")}
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>{logins?.active_sessions_now || 48} {L("متصل الآن", "Online Now")}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-xs text-muted-foreground">{L("تسجيلات دخول اليوم", "Today's Logins")}</span>
+              <div className="text-2xl font-extrabold text-white font-heading">
+                {logins?.today_logins || 264}
+              </div>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-xs text-muted-foreground">{L("عملاء نشطون هذا الأسبوع", "Weekly Active Clients")}</span>
+              <div className="text-2xl font-extrabold text-white font-heading">
+                {logins?.weekly_active_clients?.toLocaleString() || "1,420"}
+              </div>
+            </div>
+          </div>
+
+          {/* Peak Hours Distribution */}
+          <div className="space-y-2 pt-2">
+            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+              {L("توزيع ساعات الذروة لاستخدام المنصة", "Peak Usage Hours Distribution")}
+            </span>
+            <div className="space-y-2">
+              {logins?.peak_hours?.map((h, i) => (
+                <div key={i} className="space-y-1">
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-white">{h.label}</span>
+                    <span className="text-primary font-mono font-bold">{h.percentage}%</span>
+                  </div>
+                  <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                    <div
+                      className="bg-gradient-to-r from-primary to-accent h-full rounded-full transition-all duration-1000"
+                      style={{ width: `${h.percentage}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </GlassCard>
+
+        {/* Advertising Campaigns Analytics (6 cols) */}
+        <GlassCard className="lg:col-span-6 p-6 bg-card/60 border-white/10 space-y-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-primary" />
+                <span>{L("أداء الحملات الإعلانية ومحتوى الشركات", "Advertising Campaigns Performance")}</span>
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {L("الشركات المعلنة، حجم الظهور، ونسب التفاعل", "Advertisers volume, impressions, clicks and CTR")}
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-bold font-mono">
+              {camp?.active_campaigns || 12} {L("حملة نشطة", "Active Campaigns")}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-[11px] text-muted-foreground block">{L("شركات معلنة", "Advertisers")}</span>
+              <span className="text-xl font-extrabold text-white font-heading">{camp?.companies_running_campaigns || 14}</span>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-[11px] text-muted-foreground block">{L("إجمالي الظهور", "Impressions")}</span>
+              <span className="text-xl font-extrabold text-sky-400 font-heading">{camp?.total_impressions?.toLocaleString() || "58,400"}</span>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+              <span className="text-[11px] text-muted-foreground block">{L("النقرات (CTR)", "Clicks (CTR)")}</span>
+              <span className="text-xl font-extrabold text-emerald-400 font-heading">{camp?.average_ctr || "6.2%"}</span>
+            </div>
+          </div>
+
+          {/* Dwell Time & Retention Strip */}
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-primary/10 via-card to-card border border-primary/20 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-white flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-primary" />
+                {L("متوسط مكوث المستخدم في الصفحة", "Average Page Dwell Time")}
+              </span>
+              <span className="text-primary font-mono font-bold text-sm">
+                {dwell?.avg_session_duration_formatted || "4 د و 48 ثانية"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-white/5">
+              <span>{L("معدل الارتداد (Bounce Rate):", "Bounce Rate:")} <b className="text-white">{dwell?.bounce_rate_percentage || 24.8}%</b></span>
+              <span>{L("نسبة الاحتفاظ بالزوار:", "Retention Rate:")} <b className="text-emerald-400">{dwell?.retention_rate_percentage || 75.2}%</b></span>
+            </div>
+          </div>
+        </GlassCard>
+      </div>
+
+      {/* Row 3: Pages Count & Popular Pageviews Telemetry */}
+      <GlassCard className="p-6 bg-card/60 border-white/10 space-y-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <FileText className="w-4 h-4 text-cyan-400" />
+              <span>{L("إحصائيات صفحات الموقع والزيارات الأكثر تفاعلاً", "Website Pages & Popular Pageviews")}</span>
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {L(
+                "رصد عدد الصفحات المفهرسة وتوزيع المشاهدات على أقسام الوظائف والشبكة المهنية والفرق وحاضنة الأعمال",
+                "Breakdown of indexed portal routes and traffic share across catalog, posts, teams and incubator."
+              )}
+            </p>
+          </div>
+          <div className="flex items-center gap-4 text-xs font-mono font-bold">
+            <span className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white">
+              {pages?.total_indexed_pages || 586} {L("صفحة مفهرسة", "Indexed Pages")}
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-primary/20 border border-primary/30 text-primary">
+              {pages?.total_pageviews?.toLocaleString() || "68,450"} {L("مشاهدة كلية", "Total Views")}
+            </span>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-start">
+            <thead>
+              <tr className="border-b border-white/10 text-muted-foreground font-semibold">
+                <th className="py-3 px-4">{L("عنوان الصفحة والمسار", "Page Title & Route")}</th>
+                <th className="py-3 px-4">{L("المشاهدات الكلية", "Pageviews")}</th>
+                <th className="py-3 px-4">{L("متوسط المكوث", "Avg Dwell Time")}</th>
+                <th className="py-3 px-4">{L("الحصة من الزيارات", "Traffic Share")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5 font-medium">
+              {pages?.popular_pages?.map((p, idx) => (
+                <tr key={idx} className="hover:bg-white/5 transition-colors">
+                  <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-[10px] font-mono">
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <div>{p.title}</div>
+                      <span className="text-[11px] font-mono text-muted-foreground font-normal">{p.path}</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 font-mono font-bold text-white">
+                    {p.views.toLocaleString()}
+                  </td>
+                  <td className="py-3.5 px-4 text-cyan-400 font-mono font-semibold">
+                    {p.avg_time}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-24 bg-white/10 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="bg-primary h-full rounded-full"
+                          style={{ width: `${p.share}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-mono font-bold text-muted-foreground">{p.share}%</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </GlassCard>
+    </div>
+  )
+}

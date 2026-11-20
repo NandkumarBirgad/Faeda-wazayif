@@ -289,6 +289,96 @@ class AdminService {
     )
     return data
   }
+
+  // ─────────────────────────────────────────────────────────────
+  // Step 1: Client Engagement Hall Telemetry
+  // ─────────────────────────────────────────────────────────────
+  async getClientHallAnalytics(): Promise<import('../types/admin.types').ClientHallAnalytics> {
+    const { data } = await apiClient.get<import('../types/admin.types').ClientHallAnalytics>(
+      '/api/v1/admin/analytics/client-hall'
+    )
+    return data
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // Step 1: Scientific Research Desk
+  // ─────────────────────────────────────────────────────────────
+  async getScientificResearches(params?: {
+    q?: string
+    field?: string
+    status?: string
+  }): Promise<{ success: boolean; total: number; researches: import('../types/admin.types').ScientificResearchItem[] }> {
+    const { data } = await apiClient.get('/api/v1/admin/scientific-research', { params })
+    return data
+  }
+
+  async createScientificResearch(
+    payload: Partial<import('../types/admin.types').ScientificResearchItem>
+  ): Promise<{ success: boolean; message: string; research: import('../types/admin.types').ScientificResearchItem }> {
+    const { data } = await apiClient.post('/api/v1/admin/scientific-research', payload)
+    return data
+  }
+
+  async updateScientificResearch(
+    id: number | string,
+    payload: Partial<import('../types/admin.types').ScientificResearchItem>
+  ): Promise<{ success: boolean; message: string; research: import('../types/admin.types').ScientificResearchItem }> {
+    const { data } = await apiClient.put(`/api/v1/admin/scientific-research/${id}`, payload)
+    return data
+  }
+
+  async deleteScientificResearch(
+    id: number | string
+  ): Promise<{ success: boolean; message: string }> {
+    const { data } = await apiClient.delete(`/api/v1/admin/scientific-research/${id}`)
+    return data
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // Step 1: Employee Task Sharing & Team Kanban
+  // ─────────────────────────────────────────────────────────────
+  async getEmployeeTasks(params?: {
+    q?: string
+    department?: string
+    status?: string
+  }): Promise<{ success: boolean; total: number; tasks: import('../types/admin.types').EmployeeTaskItem[] }> {
+    const { data } = await apiClient.get('/api/v1/admin/tasks', { params })
+    return data
+  }
+
+  async createEmployeeTask(
+    payload: Partial<import('../types/admin.types').EmployeeTaskItem> & { dueDays?: number }
+  ): Promise<{ success: boolean; message: string; task: import('../types/admin.types').EmployeeTaskItem }> {
+    const { data } = await apiClient.post('/api/v1/admin/tasks', payload)
+    return data
+  }
+
+  async updateTaskStatus(
+    id: number | string,
+    status: string,
+    completionPercentage?: number
+  ): Promise<{ success: boolean; message: string; task: import('../types/admin.types').EmployeeTaskItem }> {
+    const { data } = await apiClient.patch(`/api/v1/admin/tasks/${id}/status`, {
+      status,
+      completionPercentage,
+    })
+    return data
+  }
+
+  async updateTaskDetails(
+    id: number | string,
+    payload: Partial<import('../types/admin.types').EmployeeTaskItem>
+  ): Promise<{ success: boolean; message: string; task: import('../types/admin.types').EmployeeTaskItem }> {
+    const { data } = await apiClient.put(`/api/v1/admin/tasks/${id}`, payload)
+    return data
+  }
+
+  async deleteEmployeeTask(
+    id: number | string
+  ): Promise<{ success: boolean; message: string }> {
+    const { data } = await apiClient.delete(`/api/v1/admin/tasks/${id}`)
+    return data
+  }
 }
 
 export const adminService = new AdminService()

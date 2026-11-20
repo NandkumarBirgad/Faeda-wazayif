@@ -28,11 +28,19 @@ export const teams = {
     clearAll: "مسح الفلاتر",
   },
   list: {
-    resultsCount: (count: number | string) => `${count} فريق مسجل`,
+    resultsCount: (count: number | string) => {
+      const n = typeof count === "number" ? count : Number(count)
+      const countDisplay = isNaN(n) ? (count || "0") : count
+      return `${countDisplay} فريق مسجل`
+    },
     memberCount: (count: number | string) => {
-      const ascii = typeof count === "string" ? count.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)) : count
-      const num = Number(ascii)
-      return num === 1 ? "عضو واحد" : num === 2 ? "عضوان" : `${count} أعضاء`
+      const n = typeof count === "number" ? count : Number(count)
+      if (!isNaN(n)) {
+        if (n === 1) return "عضو واحد"
+        if (n === 2) return "عضوان"
+        return `${n} أعضاء`
+      }
+      return `${count || "0"} أعضاء`
     },
     exploreCta: "استكشف الفريق",
     noDescription: "لا توجد نبذة مختصرة عن الفريق حالياً.",

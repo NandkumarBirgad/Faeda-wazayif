@@ -88,7 +88,7 @@ export function TeamPreview({ team }: TeamPreviewProps) {
         <div className="min-w-0 flex-1">
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold font-mono mb-1">
             <Users className="w-3 h-3" />
-            <span>{t("teams.list.memberCount", { count: formatLocalizedNumber(team.memberCount ?? 0, language) })}</span>
+            <span>{t("teams.list.memberCount", { count: formatLocalizedNumber(team.memberCount, language) })}</span>
           </span>
 
           <h3 className="text-xl font-extrabold font-heading text-white truncate mb-1">

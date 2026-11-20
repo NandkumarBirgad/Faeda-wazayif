@@ -62,7 +62,7 @@ export const TeamCard: React.FC<TeamCardProps> = ({ team, isRtl = true }) => {
         <div className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-300">
           <Users className="h-3.5 w-3.5 text-emerald-400" />
           <span>
-            {team.memberCount ?? 0} {isRtl ? "أعضاء" : "members"}
+            {team.memberCount} {isRtl ? "أعضاء" : "members"}
           </span>
         </div>
       </div>

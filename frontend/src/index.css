@@ -3,14 +3,14 @@
 @plugin "tailwindcss-animate";
 
 @theme {
-  --font-sans: "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Alexandria", "Cairo", sans-serif;
-  --font-cairo: "Cairo", sans-serif;
-  --font-tajawal: "Tajawal", sans-serif;
-  --font-alexandria: "Alexandria", sans-serif;
-  --font-ibm: "IBM Plex Sans Arabic", sans-serif;
-  --font-readex: "Readex Pro", sans-serif;
-  --font-almarai: "Almarai", sans-serif;
+  --font-sans: "Tajawal", "sans-serif";
+  --font-heading: "Alexandria", "Cairo", "sans-serif";
+  --font-alexandria: "Alexandria", "sans-serif";
+  --font-cairo: "Cairo", "sans-serif";
+  --font-readex: "Readex Pro", "sans-serif";
+  --font-ibm: "IBM Plex Sans Arabic", "sans-serif";
+  --font-almarai: "Almarai", "sans-serif";
+  --font-tajawal: "Tajawal", "sans-serif";
 }
 
 :root {
@@ -114,24 +114,4 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight;
   }
-}
-
-/* Fancy Typography Utilities */
-.font-alexandria {
-  font-family: var(--font-alexandria), "Alexandria", sans-serif !important;
-}
-.font-ibm {
-  font-family: var(--font-ibm), "IBM Plex Sans Arabic", sans-serif !important;
-}
-.font-readex {
-  font-family: var(--font-readex), "Readex Pro", sans-serif !important;
-}
-.font-almarai {
-  font-family: var(--font-almarai), "Almarai", sans-serif !important;
-}
-.font-cairo {
-  font-family: var(--font-cairo), "Cairo", sans-serif !important;
-}
-.font-tajawal {
-  font-family: var(--font-tajawal), "Tajawal", sans-serif !important;
 }

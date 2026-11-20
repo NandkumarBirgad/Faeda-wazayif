@@ -70,6 +70,9 @@ import { AdminFinancePage } from "./features/admin/pages/AdminFinancePage"
 import { AdminMarketingPage } from "./features/admin/pages/AdminMarketingPage"
 import { AdminApprovalsPage } from "./features/admin/pages/AdminApprovalsPage"
 import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
+import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
+import { AdminScientificResearchPage } from "./features/admin/pages/AdminScientificResearchPage"
+import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
 
 // Guards
 import { AuthGuard } from "./shared/components/guards/AuthGuard"
@@ -244,6 +247,9 @@ function App() {
               <Route path="marketing" element={<AdminMarketingPage />} />
               <Route path="approvals" element={<AdminApprovalsPage />} />
               <Route path="cards" element={<AdminCardsPage />} />
+              <Route path="client-hall" element={<AdminClientHallPage />} />
+              <Route path="scientific-research" element={<AdminScientificResearchPage />} />
+              <Route path="tasks" element={<AdminTasksPage />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
           </Route>

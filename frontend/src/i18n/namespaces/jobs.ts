@@ -12,7 +12,7 @@ export const jobs = {
     placeholder: "المسمى الوظيفي أو المهارة أو الكلمة المفتاحية...",
     locationPlaceholder: "المدينة أو عن بعد...",
     button: "بحث",
-    resultsCount: (count: number | string) => `${count} وظيفة متاحة`,
+    resultsCount: (count: number) => `${count} وظيفة متاحة`,
     noResults: "لا توجد وظائف تطابق معايير البحث",
     loading: "جارٍ تحميل الوظائف...",
     error: "تعذر تحميل الوظائف. يرجى المحاولة لاحقاً.",

@@ -162,7 +162,7 @@ export const hiLocale = {
       placeholder: "नौकरी का शीर्षक, कौशल या कीवर्ड...",
       locationPlaceholder: "शहर या रिमोट...",
       button: "खोजें",
-      resultsCount: (count: number | string) => `${count} नौकरियां उपलब्ध हैं`,
+      resultsCount: (count: number) => `${count} नौकरियां उपलब्ध हैं`,
       noResults: "आपकी खोज से मेल खाती कोई नौकरी नहीं मिली",
       loading: "नौकरियां लोड हो रही हैं...",
       error: "नौकरियां लोड करने में असमर्थ। कृपया बाद में प्रयास करें।",
@@ -242,16 +242,14 @@ export const hiLocale = {
       clearAll: "सभी फ़िल्टर हटाएं",
     },
     list: {
-      resultsCount: (count: number | string) => `${count} कंपनियां पंजीकृत हैं`,
+      resultsCount: (count: number) => `${count} कंपनियां पंजीकृत हैं`,
       verifiedBadge: "सत्यापित कंपनी",
-      openJobsCount: (count: number | string) => {
-        const num = Number(count)
-        return num === 0
+      openJobsCount: (count: number) =>
+        count === 0
           ? "कोई रिक्त पद नहीं"
-          : num === 1
+          : count === 1
           ? "1 रिक्त पद"
-          : `${count} रिक्त पद उपलब्ध हैं`
-      },
+          : `${count} रिक्त पद उपलब्ध हैं`,
       exploreCta: "कंपनी का अन्वेषण करें",
       noDescription: "अभी तक कोई कंपनी विवरण उपलब्ध नहीं है।",
     },
@@ -313,8 +311,8 @@ export const hiLocale = {
       clearAll: "फ़िल्टर हटाएं",
     },
     list: {
-      resultsCount: (count: number | string) => `${count} टीमें पंजीकृत हैं`,
-      memberCount: (count: number | string) => `${count} सदस्य`,
+      resultsCount: (count: number) => `${count} टीमें पंजीकृत हैं`,
+      memberCount: (count: number) => `${count} सदस्य`,
       exploreCta: "टीम का अन्वेषण करें",
       noDescription: "अभी तक कोई टीम विवरण उपलब्ध नहीं है।",
     },

@@ -56,17 +56,14 @@ export function t(
   if (typeof value === "function") {
     try {
       const rawCount = params?.count
-      if (rawCount == null) {
-        return String(value(0))
-      }
+      let countVal: any = rawCount ?? 0
       if (typeof rawCount === "string") {
-        if (rawCount === "NaN" || rawCount.includes("NaN")) {
-          return String(value(0))
+        const num = Number(rawCount)
+        if (!isNaN(num)) {
+          countVal = num
         }
-        return String(value(rawCount))
       }
-      const countVal = Number(rawCount)
-      return String(value(isNaN(countVal) ? 0 : countVal))
+      return String(value(countVal))
     } catch {
       return key
     }

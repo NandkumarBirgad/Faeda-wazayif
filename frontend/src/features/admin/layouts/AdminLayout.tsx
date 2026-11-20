@@ -35,6 +35,9 @@ import {
   Megaphone,
   Lock,
   Wifi,
+  Activity,
+  CheckSquare,
+  GraduationCap,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
@@ -75,6 +78,13 @@ export function AdminLayout() {
           end: true,
           badge: null,
         },
+        {
+          to: (ROUTES.ADMIN as any).CLIENT_HALL || "/admin/client-hall",
+          icon: Activity,
+          label: L("بهو تفاعل وتحليلات العملاء", "Client Engagement Hall", "क्लाइंट एंगेजमेंट हॉल"),
+          end: false,
+          badge: { count: L("مباشر", "LIVE", "लाइव") as any, color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30" },
+        },
       ],
     },
     {
@@ -114,6 +124,20 @@ export function AdminLayout() {
           label: L("الفلاتر والتصنيفات", "Taxonomy & Filters", "वर्गीकरण एवं फ़िल्टर"),
           end: false,
           badge: null,
+        },
+        {
+          to: (ROUTES.ADMIN as any).SCIENTIFIC_RESEARCH || "/admin/scientific-research",
+          icon: GraduationCap,
+          label: L("الأبحاث العلمية والابتكار", "Scientific Research Desk", "वैज्ञानिक अनुसंधान"),
+          end: false,
+          badge: { count: L("أبحاث", "R&D", "शोध") as any, color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
+        },
+        {
+          to: (ROUTES.ADMIN as any).TASKS || "/admin/tasks",
+          icon: CheckSquare,
+          label: L("مشاركة المهام وفرق العمل", "Team Task Sharing", "कार्य साझाकरण"),
+          end: false,
+          badge: { count: L("فريق", "Kanban", "टीम") as any, color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
         },
       ],
     },

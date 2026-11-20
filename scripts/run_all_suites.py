@@ -14,6 +14,7 @@ SCRIPTS = [
     'scripts/test_billing_moyasar_suite.py',
     'scripts/test_chat_suite.py',
     'scripts/test_security_acceptance.py',
+    'scripts/test_step1_collaboration_suite.py',
 ]
 
 def main():

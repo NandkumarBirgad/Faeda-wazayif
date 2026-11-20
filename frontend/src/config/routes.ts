@@ -125,5 +125,8 @@ export const ROUTES = {
     MARKETING: "/admin/marketing",
     APPROVALS: "/admin/approvals",
     CARDS: "/admin/cards",
+    CLIENT_HALL: "/admin/client-hall",
+    SCIENTIFIC_RESEARCH: "/admin/scientific-research",
+    TASKS: "/admin/tasks",
   },
 } as const
