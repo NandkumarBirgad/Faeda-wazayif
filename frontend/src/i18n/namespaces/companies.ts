@@ -25,14 +25,17 @@ export const companies = {
     clearAll: "مسح الفلاتر",
   },
   list: {
-    resultsCount: (count: number) => `${count} شركة مسجلة`,
+    resultsCount: (count: number | string) => `${count} شركة مسجلة`,
     verifiedBadge: "حساب موثق",
-    openJobsCount: (count: number) =>
-      count === 0
-        ? "لا توجد وظائف شاعرة"
-        : count === 1
+    openJobsCount: (count: number | string) => {
+      const ascii = typeof count === "string" ? count.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)) : count
+      const num = Number(ascii)
+      return num === 0
+        ? "لا توجد وظائف شاغرة"
+        : num === 1
         ? "فرصة واحدة متاحة"
-        : `${count} فرص متاحة`,
+        : `${count} فرص متاحة`
+    },
     exploreCta: "استكشف الشركة",
     noDescription: "لا تتوفر نبذة مختصرة عن الشركة حالياً.",
   },

@@ -154,7 +154,7 @@ export function TeamsPage() {
             {isLoading
               ? t("teams.states.loading")
               : data
-              ? t("teams.list.resultsCount", { count: formatLocalizedNumber(data.total, language) })
+              ? t("teams.list.resultsCount", { count: formatLocalizedNumber(data.total ?? 0, language) })
               : ""}
           </span>
         </div>

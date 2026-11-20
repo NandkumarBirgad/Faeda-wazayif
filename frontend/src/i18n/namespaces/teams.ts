@@ -28,9 +28,12 @@ export const teams = {
     clearAll: "مسح الفلاتر",
   },
   list: {
-    resultsCount: (count: number) => `${count} فريق مسجل`,
-    memberCount: (count: number) =>
-      count === 1 ? "عضو واحد" : count === 2 ? "عضوان" : `${count} أعضاء`,
+    resultsCount: (count: number | string) => `${count} فريق مسجل`,
+    memberCount: (count: number | string) => {
+      const ascii = typeof count === "string" ? count.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)) : count
+      const num = Number(ascii)
+      return num === 1 ? "عضو واحد" : num === 2 ? "عضوان" : `${count} أعضاء`
+    },
     exploreCta: "استكشف الفريق",
     noDescription: "لا توجد نبذة مختصرة عن الفريق حالياً.",
   },

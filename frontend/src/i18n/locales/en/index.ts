@@ -162,7 +162,7 @@ export const enLocale = {
       placeholder: "Job title, skill, or keyword...",
       locationPlaceholder: "City or Remote...",
       button: "Search",
-      resultsCount: (count: number) => `${count} jobs available`,
+      resultsCount: (count: number | string) => `${count} jobs available`,
       noResults: "No jobs match your search criteria",
       loading: "Loading jobs...",
       error: "Unable to load jobs. Please try again later.",
@@ -242,14 +242,16 @@ export const enLocale = {
       clearAll: "Clear All Filters",
     },
     list: {
-      resultsCount: (count: number) => `${count} companies registered`,
+      resultsCount: (count: number | string) => `${count} companies registered`,
       verifiedBadge: "Verified Company",
-      openJobsCount: (count: number) =>
-        count === 0
+      openJobsCount: (count: number | string) => {
+        const num = Number(count)
+        return num === 0
           ? "No open positions"
-          : count === 1
+          : num === 1
           ? "1 open position"
-          : `${count} open positions`,
+          : `${count} open positions`
+      },
       exploreCta: "Explore Company",
       noDescription: "No company overview available yet.",
     },
@@ -311,9 +313,11 @@ export const enLocale = {
       clearAll: "Clear Filters",
     },
     list: {
-      resultsCount: (count: number) => `${count} teams registered`,
-      memberCount: (count: number) =>
-        count === 1 ? "1 member" : `${count} members`,
+      resultsCount: (count: number | string) => `${count} teams registered`,
+      memberCount: (count: number | string) => {
+        const num = Number(count)
+        return num === 1 ? "1 member" : `${count} members`
+      },
       exploreCta: "Explore Team",
       noDescription: "No team overview available yet.",
     },

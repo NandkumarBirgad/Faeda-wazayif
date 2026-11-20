@@ -55,8 +55,18 @@ export function t(
 
   if (typeof value === "function") {
     try {
-      const countVal = params?.count != null ? Number(params.count) : 0
-      return String(value(countVal))
+      const rawCount = params?.count
+      if (rawCount == null) {
+        return String(value(0))
+      }
+      if (typeof rawCount === "string") {
+        if (rawCount === "NaN" || rawCount.includes("NaN")) {
+          return String(value(0))
+        }
+        return String(value(rawCount))
+      }
+      const countVal = Number(rawCount)
+      return String(value(isNaN(countVal) ? 0 : countVal))
     } catch {
       return key
     }

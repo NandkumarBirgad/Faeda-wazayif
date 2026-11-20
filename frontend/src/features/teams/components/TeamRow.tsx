@@ -90,7 +90,7 @@ export function TeamRow({ team, isSelected = false, onSelect }: TeamRowProps) {
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold font-mono">
                 <Users className="w-3 h-3" />
-                <span>{t("teams.list.memberCount", { count: formatLocalizedNumber(localizedTeam.memberCount, language) })}</span>
+                <span>{t("teams.list.memberCount", { count: formatLocalizedNumber(localizedTeam.memberCount ?? 0, language) })}</span>
               </span>
 
               {localizedTeam.generalProgram && (

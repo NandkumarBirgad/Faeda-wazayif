@@ -173,13 +173,23 @@ export function getLocalizedExperienceLevel(level: string | null | undefined, la
 
 /**
  * Formats numbers according to the active locale using Intl.NumberFormat.
+ * Handles null, undefined, raw numbers, and Arabic-Indic strings without ever returning "NaN".
  */
-export function formatLocalizedNumber(num: number, lang: Language): string {
+export function formatLocalizedNumber(num: number | string | null | undefined, lang: Language): string {
+  if (num == null) {
+    return lang === "ar" ? "٠" : lang === "hi" ? "०" : "0"
+  }
+  const cleanStr = String(num).trim()
+  const asciiStr = cleanStr.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+  const parsed = Number(asciiStr)
+  if (isNaN(parsed)) {
+    return lang === "ar" ? "٠" : lang === "hi" ? "०" : "0"
+  }
   try {
     const localeCode = lang === "ar" ? "ar-SA" : lang === "hi" ? "hi-IN" : "en-US"
-    return new Intl.NumberFormat(localeCode).format(num)
+    return new Intl.NumberFormat(localeCode).format(parsed)
   } catch {
-    return String(num)
+    return String(parsed)
   }
 }
 
