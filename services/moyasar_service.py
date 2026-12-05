@@ -19,6 +19,7 @@ from services.subscription import (
     SUB_STATUS_ACTIVE, PAYMENT_COMPLETED, PAYMENT_FAILED,
     BILLING_MONTHLY, BILLING_YEARLY
 )
+from services.currency import normalize_currency, convert_from_sar
 
 logger = logging.getLogger("moyasar_service")
 
@@ -45,19 +46,21 @@ def get_moyasar_headers() -> Dict[str, str]:
 
 
 def create_moyasar_invoice(
-    amount_sar: float,
+    amount: float,
     description: str,
     callback_url: str,
-    metadata: Optional[Dict[str, Any]] = None
+    metadata: Optional[Dict[str, Any]] = None,
+    currency: str = "USD"
 ) -> Dict[str, Any]:
     """
     Create a hosted invoice on Moyasar.
-    Amount in Moyasar API is formatted in Halalas (1 SAR = 100 Halalas).
+    Amount in Moyasar API is formatted in minor units (100 cents/halalas per unit).
     """
-    amount_halalas = int(round(amount_sar * 100))
+    curr = normalize_currency(currency, "USD")
+    amount_minor = int(round(amount * 100))
     payload = {
-        "amount": amount_halalas,
-        "currency": "SAR",
+        "amount": amount_minor,
+        "currency": curr,
         "description": description,
         "callback_url": callback_url,
         "metadata": metadata or {}
@@ -70,8 +73,8 @@ def create_moyasar_invoice(
         return {
             "id": mock_id,
             "status": "initiated",
-            "amount": amount_halalas,
-            "currency": "SAR",
+            "amount": amount_minor,
+            "currency": curr,
             "description": description,
             "url": f"{callback_url}?id={mock_id}&status=paid",
             "is_sandbox": True
@@ -134,45 +137,103 @@ def process_subscription_upgrade(
     billing_cycle: str = BILLING_MONTHLY,
     payment_method: str = "mada",
     moyasar_payment_id: Optional[str] = None,
-    client_metadata: Optional[Dict[str, Any]] = None
+    client_metadata: Optional[Dict[str, Any]] = None,
+    currency: str = "USD"
 ) -> Dict[str, Any]:
     """
-    Executes the business logic to upgrade a company's subscription upon payment.
-    - Updates or creates active Subscription
-    - Sets start and end dates (1 month or 1 year)
-    - Records Payment & calculates 15% VAT
-    - Generates tax invoice
+    Executes the business logic to upgrade a company's subscription (or fulfill a hardware order) upon payment.
+    - Supports multi-currency settlement (USD, EUR, AED, GBP, SAR)
+    - Records Payment & calculates 15% VAT when applicable
+    - Generates tax/commercial invoice
     """
+    import uuid
+    target_currency = normalize_currency(currency, "USD")
+    meta = client_metadata or {}
+    now = datetime.utcnow()
+
+    # Handle physical smart hardware orders separately from subscription plan upgrades
+    if isinstance(plan_slug_or_id, str) and plan_slug_or_id.startswith("hardware_"):
+        from services.smart_hardware import HardwareShipment
+        base_price_sar = float(meta.get("hardware_price_sar") or 299.0)
+        subtotal = convert_from_sar(base_price_sar, target_currency)
+        vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
+        vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
+        total_amount = round(subtotal + vat_amount, 2)
+
+        sub = Subscription.get_company_active_subscription(company_id)
+        order_id = f"ORD-{now.year}-{uuid.uuid4().hex[:6].upper()}"
+        tracking_no = f"SMSA{uuid.uuid4().hex[:8].upper()}"
+        product_title = plan_slug_or_id.replace("hardware_", "").replace("_", " ")
+
+        shipment = HardwareShipment(
+            order_id=order_id,
+            tracking_number=tracking_no,
+            courier="SMSA Express",
+            recipient_name=meta.get("cardholder_name") or "Authorized Employer",
+            recipient_phone=meta.get("shipping_phone") or "0500000000",
+            destination_city=meta.get("shipping_city") or "Riyadh",
+            shipping_district=meta.get("shipping_district") or "",
+            items_summary=product_title,
+            amount=total_amount,
+            currency=target_currency,
+            payment_status="paid",
+            status="processing",
+        )
+        db.session.add(shipment)
+
+        inv_num = f"INV-{now.year}-{uuid.uuid4().hex[:6].upper()}"
+        txn_id = moyasar_payment_id or f"MOY-{uuid.uuid4().hex[:10].upper()}"
+        payment = Payment(
+            subscription_id=sub.id if sub else 1,
+            amount=total_amount,
+            subtotal=subtotal,
+            vat_amount=vat_amount,
+            currency=target_currency,
+            payment_method=payment_method,
+            transaction_id=txn_id,
+            moyasar_payment_id=moyasar_payment_id or txn_id,
+            status=PAYMENT_COMPLETED,
+            invoice_number=inv_num,
+            notes=f"Smart Hardware Order: {product_title} ({order_id})"
+        )
+        db.session.add(payment)
+        db.session.commit()
+        return {
+            "success": True,
+            "is_hardware": True,
+            "shipment": shipment.to_dict(),
+            "subscription": sub.to_dict() if sub else None,
+            "invoice": payment.to_dict(),
+            "message": f"Hardware order {order_id} confirmed in {target_currency}."
+        }
+
     plan = SubscriptionPlan.get_by_id_or_slug(plan_slug_or_id)
     if not plan:
-        # Fallback to professional
         plan = SubscriptionPlan.get_by_id_or_slug("professional")
         if not plan:
             return {"success": False, "error": "Invalid subscription plan selected."}
 
-    # Calculate price based on cycle
+    # Calculate price based on cycle and convert from base SAR to target currency
     if billing_cycle == BILLING_YEARLY:
-        base_price = float(plan.yearly_price if plan.yearly_price is not None else (plan.price * 10))
+        base_price_sar = float(plan.yearly_price if plan.yearly_price is not None else (plan.price * 10))
         days = 365
     else:
-        base_price = float(plan.price)
+        base_price_sar = float(plan.price)
         days = 30
 
     # Enterprise plans are handled via sales inquiry
-    if base_price <= 0 and plan.slug == "enterprise":
+    if base_price_sar <= 0 and plan.slug == "enterprise":
         return {
             "success": True,
             "custom": True,
             "message": "Enterprise plan inquiry submitted. Dedicated account manager will reach out within 2 hours."
         }
 
-    # Saudi VAT calculation (0% if not VAT registered)
     vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
-    subtotal = round(base_price, 2)
+    subtotal = convert_from_sar(base_price_sar, target_currency)
     vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
     total_amount = round(subtotal + vat_amount, 2)
 
-    now = datetime.utcnow()
     end_date = now + timedelta(days=days)
 
     # 1. Update or create subscription
@@ -204,7 +265,6 @@ def process_subscription_upgrade(
     db.session.flush()
 
     # 2. Record Payment & Tax Invoice
-    import uuid
     inv_num = f"INV-{now.year}-{uuid.uuid4().hex[:6].upper()}"
     txn_id = moyasar_payment_id or f"MOY-{uuid.uuid4().hex[:10].upper()}"
 
@@ -213,13 +273,13 @@ def process_subscription_upgrade(
         amount=total_amount,
         subtotal=subtotal,
         vat_amount=vat_amount,
-        currency="SAR",
+        currency=target_currency,
         payment_method=payment_method,
         transaction_id=txn_id,
         moyasar_payment_id=moyasar_payment_id or txn_id,
         status=PAYMENT_COMPLETED,
         invoice_number=inv_num,
-        notes=f"Faeda {plan.name_en} ({billing_cycle.capitalize()}) via Moyasar {payment_method.upper()}"
+        notes=f"Faeda {plan.name_en} ({billing_cycle.capitalize()}) in {target_currency} via {payment_method.upper()}"
     )
     db.session.add(payment)
 
@@ -234,5 +294,5 @@ def process_subscription_upgrade(
         "success": True,
         "subscription": sub.to_dict(),
         "invoice": payment.to_dict(),
-        "message": f"Successfully upgraded to {plan.name_en} via Moyasar ({payment_method.upper()})."
+        "message": f"Successfully upgraded to {plan.name_en} ({target_currency}) via {payment_method.upper()}."
     }

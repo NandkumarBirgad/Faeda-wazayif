@@ -441,3 +441,68 @@ def api_submit_contact():
         db.session.rollback()
         return jsonify({"success": False, "message": "تعذر إرسال الرسالة حالياً. حاول مرة أخرى."}), 500
 
+
+
+@core_bp.route('/api/v1/analytics/track', methods=['POST'])
+def api_track_page_visit():
+    """
+    Lightweight telemetry beacon recording page views & dwell time (seconds spent per page).
+    """
+    from datetime import datetime
+    from services.analytics import PageVisitEvent
+
+    data = request.get_json(silent=True)
+    if data is None:
+        try:
+            data = json.loads(request.get_data(as_text=True) or "{}")
+        except Exception:
+            data = {}
+
+    session_id = (data.get("session_id") or "").strip()[:80]
+    page_path = (data.get("page_path") or "/").strip()[:255]
+    page_title = (data.get("page_title") or page_path).strip()[:200]
+    duration_delta = max(0, min(int(data.get("duration_seconds") or 0), 3600))
+    user_type = (data.get("user_type") or "guest")[:32]
+    user_name = (data.get("user_name") or "")[:160]
+    user_id = data.get("user_id")
+    try:
+        user_id = int(user_id) if user_id is not None and str(user_id).isdigit() else None
+    except Exception:
+        user_id = None
+
+    if not session_id:
+        return jsonify({"success": False}), 400
+
+    try:
+        existing = PageVisitEvent.query.filter_by(
+            session_id=session_id,
+            page_path=page_path
+        ).order_by(PageVisitEvent.last_seen_at.desc()).first()
+
+        now = datetime.utcnow()
+        if existing and existing.last_seen_at and (now - existing.last_seen_at).total_seconds() < 1800:
+            if duration_delta > 0:
+                existing.duration_seconds = (existing.duration_seconds or 0) + duration_delta
+            existing.last_seen_at = now
+            if user_name and not existing.user_name:
+                existing.user_name = user_name
+                existing.user_type = user_type
+                existing.user_id = user_id
+        else:
+            ev = PageVisitEvent(
+                session_id=session_id,
+                user_type=user_type,
+                user_id=user_id,
+                user_name=user_name,
+                page_path=page_path,
+                page_title=page_title,
+                duration_seconds=duration_delta,
+                entered_at=now,
+                last_seen_at=now,
+            )
+            db.session.add(ev)
+        db.session.commit()
+        return jsonify({"success": True}), 200
+    except Exception:
+        db.session.rollback()
+        return jsonify({"success": False}), 200

@@ -7,8 +7,11 @@
  * Elevated with luxury dark-navy aesthetics, ambient telemetry cards, and ZATCA invoice inspection.
  */
 import { useState } from "react"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
+import { adminService } from "../services/admin.service"
+import type { DetailedPaymentRecord } from "../types/admin.types"
 import {
   DollarSign,
   TrendingUp,
@@ -24,6 +27,8 @@ import {
   QrCode,
   X,
   CheckCircle2,
+  Search,
+  Mail,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -41,19 +46,6 @@ interface PricingPlan {
   badge?: string
   status: "active" | "under_review" | "draft"
   last_updated: string
-}
-
-interface InvoiceItem {
-  id: string
-  company_name: string
-  company_cr: string
-  plan_name: string
-  amount_sar: number
-  vat_sar: number
-  total_sar: number
-  payment_method: "Mada" | "Visa" | "Apple Pay" | "Bank Transfer"
-  status: "paid" | "pending" | "refunded"
-  date: string
 }
 
 const DEFAULT_PLANS: PricingPlan[] = [
@@ -121,70 +113,60 @@ const DEFAULT_PLANS: PricingPlan[] = [
   },
 ]
 
-const DEFAULT_INVOICES: InvoiceItem[] = [
-  {
-    id: "INV-2026-0891",
-    company_name: "شركة أرامكو الرقمية (Aramco Digital)",
-    company_cr: "2050123456",
-    plan_name: "Enterprise Unlimited",
-    amount_sar: 2899,
-    vat_sar: 434.85,
-    total_sar: 3333.85,
-    payment_method: "Mada",
-    status: "paid",
-    date: "2026-10-24",
-  },
-  {
-    id: "INV-2026-0890",
-    company_name: "شركة هكتار للتقنية الزراعية (Hectare)",
-    company_cr: "2251098765",
-    plan_name: "Professional Growth",
-    amount_sar: 1299,
-    vat_sar: 194.85,
-    total_sar: 1493.85,
-    payment_method: "Visa",
-    status: "paid",
-    date: "2026-10-23",
-  },
-  {
-    id: "INV-2026-0889",
-    company_name: "منصة تمور الأحساء (AhsaDates)",
-    company_cr: "2251076543",
-    plan_name: "Starter Enterprise",
-    amount_sar: 499,
-    vat_sar: 74.85,
-    total_sar: 573.85,
-    payment_method: "Apple Pay",
-    status: "paid",
-    date: "2026-10-22",
-  },
-  {
-    id: "INV-2026-0888",
-    company_name: "شركة واحة لوجستيك (Waha AI)",
-    company_cr: "2251034211",
-    plan_name: "Professional Growth",
-    amount_sar: 1299,
-    vat_sar: 194.85,
-    total_sar: 1493.85,
-    payment_method: "Bank Transfer",
-    status: "pending",
-    date: "2026-10-21",
-  },
-]
-
 export function AdminFinancePage() {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string, hi?: string) =>
     language === "ar" ? ar : language === "hi" ? (hi || en) : en
+  const queryClient = useQueryClient()
 
-  const [activeTab, setActiveTab] = useState<"catalog" | "invoices">("catalog")
-  const [plans, setPlans] = useState<PricingPlan[]>(DEFAULT_PLANS)
+  const [activeTab, setActiveTab] = useState<"invoices" | "catalog">("invoices")
+  const [searchPayer, setSearchPayer] = useState("")
+  const [currencyFilter, setCurrencyFilter] = useState("ALL")
+  const [localPlans, setLocalPlans] = useState<PricingPlan[]>(DEFAULT_PLANS)
   const [isProposalModalOpen, setIsProposalModalOpen] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null)
   const [proposedPrice, setProposedPrice] = useState<number>(0)
   const [proposalReason, setProposalReason] = useState<string>("")
   const [proposerDepartment, setProposerDepartment] = useState<string>("المحاسبة والمالية")
-  const [inspectedInvoice, setInspectedInvoice] = useState<InvoiceItem | null>(null)
+  const [inspectedPayment, setInspectedPayment] = useState<DetailedPaymentRecord | null>(null)
+
+  const { data: liveBilling, isLoading: loadingPayments } = useQuery({
+    queryKey: ["admin", "billing", "payments", searchPayer, currencyFilter],
+    queryFn: () =>
+      adminService.getDetailedPayments({
+        q: searchPayer.trim() || undefined,
+        currency: currencyFilter,
+      }),
+  })
+
+  const livePayments = liveBilling?.payments || []
+  const totalsByCurrency = liveBilling?.totals_by_currency || {}
+  const plans: PricingPlan[] =
+    liveBilling?.plans && liveBilling.plans.length > 0
+      ? liveBilling.plans.map((p: any) => ({
+          id: p.id,
+          slug: p.slug || "plan",
+          name_ar: p.name_ar,
+          name_en: p.name_en,
+          price_sar: p.price_monthly ?? p.price ?? 0,
+          yearly_price_sar: p.price_yearly ?? 0,
+          billing_cycle: p.billing_cycle || "monthly",
+          max_jobs: p.max_jobs ?? 10,
+          max_campaigns: p.max_campaigns ?? 5,
+          features: p.features_ar || [],
+          badge: p.badge || undefined,
+          status: p.is_active === false ? "draft" : "active",
+          last_updated: "Live DB",
+        }))
+      : localPlans
+
+  const updatePlanMutation = useMutation({
+    mutationFn: ({ id, price }: { id: number; price: number }) =>
+      adminService.updateBillingPlan(id, { price, yearly_price: Math.round(price * 10) }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "billing", "payments"] })
+    },
+  })
 
   const handleOpenProposal = (plan: PricingPlan) => {
     setSelectedPlan(plan)
@@ -193,21 +175,29 @@ export function AdminFinancePage() {
     setIsProposalModalOpen(true)
   }
 
-  const handleSubmitProposal = (e: React.FormEvent) => {
+  const handleSubmitProposal = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedPlan || !proposalReason.trim()) return
 
-    // Maker-Checker state change: mark under review
-    setPlans(prev =>
-      prev.map(p => (p.id === selectedPlan.id ? { ...p, status: "under_review" } : p))
-    )
-
-    toast.success(
-      L(
-        "تم رفع طلب تعديل التسعير بنجاح وتوجيهه لطابور الموافقات (Maker-Checker Queue)!",
-        "Pricing change proposal submitted to the multi-tier approval workflow!"
+    try {
+      await updatePlanMutation.mutateAsync({ id: selectedPlan.id, price: proposedPrice })
+      toast.success(
+        L(
+          "تم تحديث سعر الباقة واعتماده من المدير العام مباشرة في قاعدة البيانات!",
+          "Plan pricing updated and persisted to database by Admin!"
+        )
       )
-    )
+    } catch {
+      setLocalPlans((prev) =>
+        prev.map((p) => (p.id === selectedPlan.id ? { ...p, status: "under_review" } : p))
+      )
+      toast.success(
+        L(
+          "تم رفع طلب تعديل التسعير بنجاح وتوجيهه لطابور الموافقات!",
+          "Pricing change proposal submitted!"
+        )
+      )
+    }
     setIsProposalModalOpen(false)
   }
 
@@ -285,12 +275,20 @@ export function AdminFinancePage() {
               <DollarSign className="w-4 h-4 text-emerald-400" />
             </div>
           </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            184,520 <span className="text-xs text-slate-400 font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+          <div className="text-xl font-black text-white font-mono tracking-tight space-y-1">
+            {Object.keys(totalsByCurrency).length === 0 ? (
+              <span>0.00 USD</span>
+            ) : (
+              Object.entries(totalsByCurrency).map(([curr, amt]) => (
+                <div key={curr} className="text-lg">
+                  {amt.toLocaleString()} <span className="text-xs text-emerald-400">{curr}</span>
+                </div>
+              ))
+            )}
           </div>
           <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold">
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>+18.4% {L("نمو مقارنة بالشهر السابق", "vs last month", "पिछले माह की तुलना में")}</span>
+            <span>{livePayments.length} {L("عملية دفع مسجلة بالأسماء", "detailed payer records")}</span>
           </div>
         </div>
 
@@ -349,6 +347,20 @@ export function AdminFinancePage() {
         <div className="flex items-center gap-2 p-1 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
           <button
             type="button"
+            onClick={() => setActiveTab("invoices")}
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === "invoices"
+                ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 font-black"
+                : "text-slate-400 hover:text-white hover:bg-white/5"
+            }`}
+          >
+            <Receipt className="w-4 h-4" />
+            <span>{L("سجل العملاء الدافعين والفواتير التفصيلية", "Detailed Payers & Invoices", "चालान और खाता")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{livePayments.length}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("catalog")}
             className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === "catalog"
@@ -360,24 +372,10 @@ export function AdminFinancePage() {
             <span>{L("كتالوج باقات المنتجات والأسعار", "Pricing Plans & Catalog", "उत्पाद एवं मूल्य निर्धारण")}</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{plans.length}</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("invoices")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === "invoices"
-                ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 font-black"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <Receipt className="w-4 h-4" />
-            <span>{L("فواتير المبيعات وضريبة ZATCA", "Invoices & ZATCA Ledger", "चालान और खाता")}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{DEFAULT_INVOICES.length}</span>
-          </button>
         </div>
 
         <span className="text-xs text-slate-400 hidden sm:inline">
-          {L("العملة المعتمدة: الريال السعودي (SAR)", "All figures in Saudi Riyals (SAR)", "सऊदी रियाल (SAR)")}
+          {L("متعدد العملات (USD / EUR / AED / GBP / SAR)", "Multi-Currency Enabled (USD / EUR / AED / GBP / SAR)", "बहु-मुद्रा")}
         </span>
       </div>
 
@@ -498,82 +496,134 @@ export function AdminFinancePage() {
         </div>
       )}
 
-      {/* ── TAB 2: INVOICES & LEDGER ── */}
+      {/* ── TAB 2: DETAILED PAYERS & INVOICES LEDGER ── */}
       {activeTab === "invoices" && (
         <div className="space-y-4">
+          {/* Search & Currency Filters */}
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-white/10 bg-slate-900/70">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+              <input
+                type="text"
+                value={searchPayer}
+                onChange={(e) => setSearchPayer(e.target.value)}
+                placeholder={L("ابحث باسم العميل، البريد الإلكتروني، السجل التجاري أو رقم الفاتورة...", "Search by payer name, email, CR, or invoice #...")}
+                className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {["ALL", "USD", "EUR", "AED", "GBP", "SAR"].map((curr) => (
+                <button
+                  key={curr}
+                  type="button"
+                  onClick={() => setCurrencyFilter(curr)}
+                  className={`px-3 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
+                    currencyFilter === curr
+                      ? "bg-emerald-500 text-slate-950"
+                      : "bg-white/5 text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {curr}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="overflow-x-auto rounded-[2rem] border border-white/10 bg-slate-900/80 shadow-2xl backdrop-blur-2xl">
             <table className="w-full text-start text-xs border-collapse">
               <thead>
                 <tr className="border-b border-white/10 bg-black/40 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
-                  <th className="px-5 py-4 text-start">{L("رقم الفاتورة الضريبية", "ZATCA Invoice #", "चालान संख्या")}</th>
-                  <th className="px-5 py-4 text-start">{L("الشركة المشتركة والـ CR", "Company & CR", "कंपनी")}</th>
-                  <th className="px-5 py-4 text-start">{L("نوع الباقة", "Plan", "प्लान")}</th>
-                  <th className="px-5 py-4 text-center">{L("المبلغ (قبل الضريبة)", "Subtotal", "उप-योग")}</th>
-                  <th className="px-5 py-4 text-center">{L("ضريبة VAT (15%)", "VAT (15%)", "वैट (15%)")}</th>
-                  <th className="px-5 py-4 text-center">{L("الإجمالي الشامل", "Total SAR", "कुल")}</th>
-                  <th className="px-5 py-4 text-center">{L("وسيلة الدفع", "Payment Method", "भुगतान विधि")}</th>
+                  <th className="px-5 py-4 text-start">{L("رقم الفاتورة والتاريخ", "Invoice # & Date", "चालान संख्या")}</th>
+                  <th className="px-5 py-4 text-start">{L("اسم العميل الدافع وبياناته", "Payer Name, Email & CR", "भुगतानकर्ता")}</th>
+                  <th className="px-5 py-4 text-start">{L("الباقة / المنتج", "Plan / Item", "प्लान")}</th>
+                  <th className="px-5 py-4 text-center">{L("المبلغ", "Subtotal", "उप-योग")}</th>
+                  <th className="px-5 py-4 text-center">{L("الضريبة", "VAT", "वैट")}</th>
+                  <th className="px-5 py-4 text-center">{L("الإجمالي والعملة", "Total & Currency", "कुल")}</th>
+                  <th className="px-5 py-4 text-center">{L("وسيلة الدفع", "Method", "विधि")}</th>
                   <th className="px-5 py-4 text-center">{L("الحالة", "Status", "स्थिति")}</th>
                   <th className="px-5 py-4 text-end">{L("الإجراء", "Action", "कार्रवाई")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {DEFAULT_INVOICES.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-white/5 transition-colors">
-                    <td className="px-5 py-4">
-                      <span className="font-mono font-bold text-amber-300 block">{inv.id}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">{inv.date}</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="font-bold text-white flex items-center gap-2">
-                        <Building2 className="w-4 h-4 text-primary shrink-0" />
-                        <span>{inv.company_name}</span>
-                      </div>
-                      <span className="text-[10px] text-slate-400 font-mono">س.ت: {inv.company_cr}</span>
-                    </td>
-                    <td className="px-5 py-4 text-slate-300 font-semibold">{inv.plan_name}</td>
-                    <td className="px-5 py-4 text-center font-mono text-slate-300">
-                      {inv.amount_sar.toLocaleString()} SAR
-                    </td>
-                    <td className="px-5 py-4 text-center font-mono text-purple-300 font-bold">
-                      +{inv.vat_sar.toFixed(2)} SAR
-                    </td>
-                    <td className="px-5 py-4 text-center font-mono font-black text-emerald-400 text-sm">
-                      {inv.total_sar.toLocaleString()} SAR
-                    </td>
-                    <td className="px-5 py-4 text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 text-xs font-semibold">
-                        <CreditCard className="w-3.5 h-3.5 text-sky-400" />
-                        <span>{inv.payment_method}</span>
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-center">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
-                          inv.status === "paid"
-                            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                            : "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            inv.status === "paid" ? "bg-emerald-400" : "bg-amber-400"
-                          }`}
-                        />
-                        <span>{inv.status === "paid" ? L("مسددة بالكامل", "Paid", "भुगतान किया") : L("بانتظار التحويل", "Pending", "लंबित")}</span>
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-end">
-                      <button
-                        type="button"
-                        onClick={() => setInspectedInvoice(inv)}
-                        className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-bold transition-all inline-flex items-center gap-1.5"
-                      >
-                        <QrCode className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>{L("عرض الفاتورة", "View Tax Invoice", "चालान देखें")}</span>
-                      </button>
+                {loadingPayments ? (
+                  <tr>
+                    <td colSpan={9} className="px-5 py-10 text-center text-slate-400">
+                      {L("جاري تحميل أسماء وتفاصيل العملاء الدافعين...", "Loading detailed payer records...")}
                     </td>
                   </tr>
-                ))}
+                ) : livePayments.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="px-5 py-10 text-center text-slate-400">
+                      {L("لا توجد مدفوعات مسجلة مطابقة للبحث حالياً.", "No payment transactions recorded yet.")}
+                    </td>
+                  </tr>
+                ) : (
+                  livePayments.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-white/5 transition-colors">
+                      <td className="px-5 py-4">
+                        <span className="font-mono font-bold text-amber-300 block">{inv.invoice_number}</span>
+                        <span className="text-[10px] text-slate-500 font-mono">{inv.date}</span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="font-bold text-white flex items-center gap-2">
+                          <Building2 className="w-4 h-4 text-primary shrink-0" />
+                          <span>{inv.payer_name}</span>
+                        </div>
+                        {inv.payer_email && (
+                          <div className="text-[11px] text-sky-300 font-mono flex items-center gap-1 mt-0.5">
+                            <Mail className="w-3 h-3" />
+                            <span>{inv.payer_email}</span>
+                          </div>
+                        )}
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {inv.subscriber_type} · CR: {inv.company_cr} {inv.payer_phone ? `· ${inv.payer_phone}` : ""}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-slate-300 font-semibold">{inv.plan_name}</td>
+                      <td className="px-5 py-4 text-center font-mono text-slate-300">
+                        {inv.subtotal.toFixed(2)} {inv.currency}
+                      </td>
+                      <td className="px-5 py-4 text-center font-mono text-purple-300 font-bold">
+                        +{inv.vat_amount.toFixed(2)} {inv.currency}
+                      </td>
+                      <td className="px-5 py-4 text-center font-mono font-black text-emerald-400 text-sm">
+                        {inv.amount.toFixed(2)} {inv.currency}
+                      </td>
+                      <td className="px-5 py-4 text-center">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 text-xs font-semibold uppercase">
+                          <CreditCard className="w-3.5 h-3.5 text-sky-400" />
+                          <span>{inv.payment_method}</span>
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-center">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                            inv.status === "completed" || inv.status === "paid"
+                              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                              : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              inv.status === "completed" || inv.status === "paid" ? "bg-emerald-400" : "bg-amber-400"
+                            }`}
+                          />
+                          <span>{inv.status === "completed" || inv.status === "paid" ? L("مدفوع", "Paid") : inv.status}</span>
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-end">
+                        <button
+                          type="button"
+                          onClick={() => setInspectedPayment(inv)}
+                          className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <QrCode className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>{L("عرض الفاتورة", "Invoice")}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -715,8 +765,8 @@ export function AdminFinancePage() {
         </div>
       )}
 
-      {/* ── INSPECT ZATCA TAX INVOICE MODAL ── */}
-      {inspectedInvoice && (
+      {/* ── INSPECT TAX INVOICE MODAL ── */}
+      {inspectedPayment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -730,28 +780,26 @@ export function AdminFinancePage() {
                 </div>
                 <div>
                   <h3 className="text-base font-black">
-                    {L("فاتورة ضريبية مبسطة (ZATCA Tax Invoice)", "ZATCA Electronic Tax Invoice", "इलेक्ट्रॉनिक कर चालान")}
+                    {L("فاتورة ضريبية إلكترونية (Detailed Payer Invoice)", "Detailed Payer Invoice", "इलेक्ट्रॉनिक कर चालान")}
                   </h3>
-                  <span className="text-[11px] font-mono text-emerald-400">{inspectedInvoice.id}</span>
+                  <span className="text-[11px] font-mono text-emerald-400">{inspectedPayment.invoice_number}</span>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => setInspectedInvoice(null)}
+                onClick={() => setInspectedPayment(null)}
                 className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Simulated ZATCA Invoice Layout */}
             <div className="p-5 rounded-2xl bg-slate-950 border border-white/10 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="font-black text-sm text-emerald-400">منصة فائدة وظائف (Faeda Platform)</h4>
-                  <p className="text-[10px] text-slate-400">الرقم الضريبي للمنشأة: 310987654300003</p>
-                  <p className="text-[10px] text-slate-400">سجل تجاري: 2050987123</p>
+                  <p className="text-[10px] text-slate-400">TXN: {inspectedPayment.transaction_id}</p>
                 </div>
                 <div className="p-2 bg-white rounded-xl">
                   <QrCode className="w-12 h-12 text-slate-900" />
@@ -760,35 +808,41 @@ export function AdminFinancePage() {
 
               <div className="border-t border-dashed border-white/15 pt-3 space-y-1 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">العميل:</span>
-                  <span className="font-bold">{inspectedInvoice.company_name}</span>
+                  <span className="text-slate-400">{L("اسم الدافع:", "Payer Name:")}</span>
+                  <span className="font-bold">{inspectedPayment.payer_name}</span>
+                </div>
+                {inspectedPayment.payer_email && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">{L("البريد:", "Email:")}</span>
+                    <span className="font-mono">{inspectedPayment.payer_email}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-slate-400">{L("السجل التجاري:", "CR:")}</span>
+                  <span className="font-mono">{inspectedPayment.company_cr}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">السجل التجاري للعميل:</span>
-                  <span className="font-mono">{inspectedInvoice.company_cr}</span>
+                  <span className="text-slate-400">{L("تاريخ الدفع:", "Date:")}</span>
+                  <span className="font-mono">{inspectedPayment.date}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">تاريخ الإصدار:</span>
-                  <span className="font-mono">{inspectedInvoice.date}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">طريقة السداد:</span>
-                  <span>{inspectedInvoice.payment_method}</span>
+                  <span className="text-slate-400">{L("طريقة السداد:", "Method:")}</span>
+                  <span className="uppercase">{inspectedPayment.payment_method}</span>
                 </div>
               </div>
 
               <div className="border-t border-dashed border-white/15 pt-3 space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-300">
-                  <span>قيمة الباقة ({inspectedInvoice.plan_name}):</span>
-                  <span className="font-mono">{inspectedInvoice.amount_sar} SAR</span>
+                  <span>{inspectedPayment.plan_name}:</span>
+                  <span className="font-mono">{inspectedPayment.subtotal.toFixed(2)} {inspectedPayment.currency}</span>
                 </div>
                 <div className="flex justify-between text-purple-400 font-semibold">
-                  <span>ضريبة القيمة المضافة VAT (15%):</span>
-                  <span className="font-mono">+{inspectedInvoice.vat_sar.toFixed(2)} SAR</span>
+                  <span>VAT:</span>
+                  <span className="font-mono">+{inspectedPayment.vat_amount.toFixed(2)} {inspectedPayment.currency}</span>
                 </div>
                 <div className="flex justify-between text-base font-black text-emerald-400 pt-1 border-t border-white/10">
-                  <span>الإجمالي المستحق شامل الضريبة:</span>
-                  <span className="font-mono">{inspectedInvoice.total_sar.toLocaleString()} SAR</span>
+                  <span>{L("الإجمالي المدفوع:", "Total Paid:")}</span>
+                  <span className="font-mono">{inspectedPayment.amount.toFixed(2)} {inspectedPayment.currency}</span>
                 </div>
               </div>
             </div>
@@ -797,13 +851,13 @@ export function AdminFinancePage() {
               <button
                 type="button"
                 onClick={() => {
-                  toast.success(L("تم تنزيل الفاتورة بصيغة PDF معتمدة من ZATCA!", "Invoice PDF downloaded!"))
-                  setInspectedInvoice(null)
+                  window.print()
+                  setInspectedPayment(null)
                 }}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                <span>{L("تحميل الفاتورة الضريبية (PDF)", "Download Invoice PDF", "डाउनलोड करें")}</span>
+                <span>{L("طباعة / تحميل الفاتورة", "Print / Save PDF", "डाउनलोड करें")}</span>
               </button>
             </div>
           </motion.div>

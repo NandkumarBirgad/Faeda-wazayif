@@ -75,6 +75,8 @@ def create_app():
         from services.interview import Interview
         from services.marketing_asset import MarketingContent, MarketingDesign
         from services.employee_collaboration import ScientificResearch, EmployeeTask
+        from services.analytics import UserLoginEvent, PageVisitEvent
+        from services.smart_hardware import SeeratCard, SmartStand, HardwareShipment
         
         # استيراد وتسجيل المسارات (Blueprints)
         from app.blueprints.core import core_bp
@@ -114,6 +116,18 @@ def create_app():
         from services.team_offer import TeamOffer
         from services.auth_token import process_request_auth
         db.create_all()
+
+        # Safe additive schema migration for existing SQLite/Postgres databases
+        try:
+            from sqlalchemy import text, inspect as sa_inspect
+            insp = sa_inspect(db.engine)
+            if 'admin' in insp.get_table_names():
+                cols = {c['name'] for c in insp.get_columns('admin')}
+                if 'custom_permissions' not in cols:
+                    db.session.execute(text("ALTER TABLE admin ADD COLUMN custom_permissions TEXT"))
+                    db.session.commit()
+        except Exception:
+            db.session.rollback()
 
         @app.before_request
         def authenticate_token():

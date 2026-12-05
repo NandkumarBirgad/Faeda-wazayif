@@ -1,0 +1,447 @@
+/**
+ * features/admin/pages/AdminEmployeesPage.tsx
+ *
+ * Super Admin Employee Hierarchy & Granular Permissions Management Console.
+ * Allows the Super Admin to create staff accounts, define organizational roles,
+ * customize module permissions, and toggle active status.
+ */
+import { useState } from "react"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "@/i18n"
+import { adminService } from "../services/admin.service"
+import type { AdminEmployeeItem } from "../types/admin.types"
+import {
+  ShieldCheck,
+  UserPlus,
+  Users,
+  Lock,
+  Trash2,
+  CheckCircle2,
+  Ban,
+  Loader2,
+  X,
+  Sliders,
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+const PERMISSION_LABELS: Record<string, { ar: string; en: string }> = {
+  dashboard: { ar: "لوحة التحكم والتحليلات", en: "Dashboard & Analytics" },
+  users: { ar: "عرض المستخدمين", en: "View Users" },
+  "users.crud": { ar: "إضافة وحذف المستخدمين", en: "Create/Delete Users" },
+  "users.actions": { ar: "تفعيل/إيقاف الحسابات", en: "Activate/Suspend Users" },
+  companies: { ar: "عرض الشركات", en: "View Companies" },
+  "companies.verify": { ar: "توثيق الشركات", en: "Verify Companies" },
+  teams: { ar: "عرض الفرق", en: "View Teams" },
+  "teams.crud": { ar: "تعديل وحذف الفرق", en: "Edit/Delete Teams" },
+  jobs: { ar: "عرض الوظائف", en: "View Jobs" },
+  "jobs.crud": { ar: "نشر وحذف الوظائف", en: "Moderate/Delete Jobs" },
+  reports: { ar: "عرض البلاغات", en: "View Reports" },
+  "reports.resolve": { ar: "إغلاق البلاغات", en: "Resolve Reports" },
+  audit_logs: { ar: "سجل التدقيق الأمني", en: "Audit Trail" },
+  billing: { ar: "عرض المدفوعات والفواتير", en: "View Billing & Payers" },
+  "billing.crud": { ar: "تعديل الخطط والأسعار", en: "Edit Plans & Pricing" },
+  marketing: { ar: "عرض التسويق والمحتوى", en: "View Marketing CMS" },
+  "marketing.crud": { ar: "إضافة وحذف المحتوى والتصاميم", en: "Add/Delete Content & Designs" },
+  approvals: { ar: "عرض الاعتمادات", en: "View Approvals" },
+  "approvals.approve": { ar: "اعتماد نهائي (Super Admin)", en: "Final Approval Power" },
+  settings: { ar: "إعدادات المنصة", en: "Platform Settings" },
+  "settings.admins": { ar: "إدارة الموظفين والصلاحيات", en: "Manage Employees & RBAC" },
+}
+
+export function AdminEmployeesPage() {
+  const { language, isRTL } = useTranslation()
+  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const queryClient = useQueryClient()
+
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [editingEmp, setEditingEmp] = useState<AdminEmployeeItem | null>(null)
+  const [selectedPerms, setSelectedPerms] = useState<string[]>([])
+  const [selectedRole, setSelectedRole] = useState<string>("support_moderator")
+
+  const [newForm, setNewForm] = useState({
+    username: "",
+    email: "",
+    password: "",
+    role: "marketing_admin",
+  })
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["admin", "employees"],
+    queryFn: () => adminService.getEmployees(),
+  })
+
+  const createMutation = useMutation({
+    mutationFn: (payload: typeof newForm) => adminService.createEmployee(payload),
+    onSuccess: (res) => {
+      toast.success(res.message || L("تم إضافة الموظف بنجاح", "Employee added successfully"))
+      queryClient.invalidateQueries({ queryKey: ["admin", "employees"] })
+      setIsAddOpen(false)
+      setNewForm({ username: "", email: "", password: "", role: "marketing_admin" })
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || L("تعذر إنشاء الموظف", "Failed to add employee"))
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: { role?: string; is_active?: boolean; permissions?: string[] | null } }) =>
+      adminService.updateEmployee(id, payload),
+    onSuccess: (res) => {
+      toast.success(res.message || L("تم تحديث الصلاحيات", "Permissions updated"))
+      queryClient.invalidateQueries({ queryKey: ["admin", "employees"] })
+      setEditingEmp(null)
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || L("تعذر التحديث", "Failed to update employee"))
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => adminService.deleteEmployee(id),
+    onSuccess: () => {
+      toast.success(L("تم حذف الموظف بنجاح", "Employee deleted"))
+      queryClient.invalidateQueries({ queryKey: ["admin", "employees"] })
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || L("تعذر حذف الموظف", "Failed to delete employee"))
+    },
+  })
+
+  const openPermissionsEditor = (emp: AdminEmployeeItem) => {
+    setEditingEmp(emp)
+    setSelectedRole(emp.role)
+    setSelectedPerms(emp.permissions || [])
+  }
+
+  const togglePerm = (perm: string) => {
+    setSelectedPerms((prev) =>
+      prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]
+    )
+  }
+
+  return (
+    <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-[#08162a] via-[#0c213f] to-[#050c18] p-6 sm:p-8 shadow-2xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-secondary text-xs font-bold">
+            <ShieldCheck className="w-4 h-4" />
+            <span>{L("الحوكمة الكاملة للمدير العام", "Super Admin Governance & Org Structure")}</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
+            {L("إدارة الموظفين والهيكل التنظيمي والصلاحيات", "Staff Structure & RBAC Permissions Control")}
+          </h1>
+          <p className="text-xs text-muted-foreground max-w-2xl">
+            {L(
+              "تحكم كامل من المدير العام في إضافة الموظفين، تحديد أدوارهم (مالي، تسويق، محتوى، دعم)، وتخصيص صلاحيات كل قسم بدقة.",
+              "Centralized Super Admin control to onboard staff, structure departments, and grant or revoke granular module permissions."
+            )}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAddOpen(true)}
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-primary to-secondary text-white text-xs font-black shadow-lg shadow-primary/25 hover:opacity-95 cursor-pointer"
+        >
+          <UserPlus className="w-4 h-4" />
+          <span>{L("إضافة موظف جديد", "Add Employee & Role")}</span>
+        </button>
+      </div>
+
+      {/* Role Hierarchy Structure Cards */}
+      {data?.roles && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {data.roles.map((r) => (
+            <div key={r.key} className="p-4 rounded-2xl border border-white/10 bg-card/60 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-white">{r.label}</span>
+                <Lock className="w-3.5 h-3.5 text-secondary" />
+              </div>
+              <p className="text-[11px] font-mono text-muted-foreground">{r.key}</p>
+              <p className="text-[11px] text-emerald-400 font-bold">
+                {r.default_permissions.length} {L("صلاحية افتراضية", "permissions")}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Employees Table */}
+      <div className="rounded-3xl border border-white/10 bg-card/60 overflow-hidden shadow-xl">
+        <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+          <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <Users className="w-4 h-4 text-primary" />
+            <span>{L("فريق الإدارة والموظفين", "Admin Staff Directory")}</span>
+          </h2>
+          <span className="text-xs font-mono text-muted-foreground">
+            {data?.employees?.length || 0} {L("موظف", "accounts")}
+          </span>
+        </div>
+
+        {isLoading ? (
+          <div className="p-12 flex justify-center">
+            <Loader2 className="w-7 h-7 animate-spin text-primary" />
+          </div>
+        ) : isError ? (
+          <div className="p-10 text-center text-xs text-rose-400">
+            {L("هذه الصفحة مخصصة للمدير العام (Super Admin) فقط.", "Super Admin privileges are required to manage employees.")}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-start">
+              <thead>
+                <tr className="border-b border-white/10 text-muted-foreground">
+                  <th className="py-3.5 px-5">{L("الموظف", "Employee")}</th>
+                  <th className="py-3.5 px-5">{L("الدور / القسم", "Role / Structure")}</th>
+                  <th className="py-3.5 px-5">{L("الصلاحيات الممنوحة", "Granted Permissions")}</th>
+                  <th className="py-3.5 px-5">{L("آخر دخول", "Last Login")}</th>
+                  <th className="py-3.5 px-5">{L("الحالة", "Status")}</th>
+                  <th className="py-3.5 px-5">{L("إجراءات التحكم", "Controls")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {data?.employees?.map((emp) => (
+                  <tr key={emp.id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="py-4 px-5">
+                      <div className="font-bold text-white">{emp.username}</div>
+                      <div className="text-[11px] font-mono text-muted-foreground">{emp.email}</div>
+                    </td>
+                    <td className="py-4 px-5">
+                      <span className="px-2.5 py-1 rounded-lg bg-primary/15 border border-primary/30 text-secondary font-bold">
+                        {emp.role_label}
+                      </span>
+                    </td>
+                    <td className="py-4 px-5">
+                      <span className="font-mono font-bold text-white">{emp.permissions.length}</span>{" "}
+                      <span className="text-muted-foreground">{L("صلاحية", "modules")}</span>
+                      {emp.has_custom_permissions && (
+                        <span className="ms-2 text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                          {L("مخصص", "Custom")}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-4 px-5 font-mono text-muted-foreground">
+                      {emp.last_login || "-"}
+                    </td>
+                    <td className="py-4 px-5">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                          emp.is_active
+                            ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                            : "bg-rose-500/15 border-rose-500/30 text-rose-400"
+                        }`}
+                      >
+                        {emp.is_active ? <CheckCircle2 className="w-3 h-3" /> : <Ban className="w-3 h-3" />}
+                        {emp.is_active ? L("نشط", "Active") : L("معطل", "Suspended")}
+                      </span>
+                    </td>
+                    <td className="py-4 px-5">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openPermissionsEditor(emp)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold cursor-pointer"
+                        >
+                          <Sliders className="w-3.5 h-3.5 text-secondary" />
+                          <span>{L("تعديل الصلاحيات", "Permissions")}</span>
+                        </button>
+                        {emp.role !== "super_admin" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateMutation.mutate({
+                                  id: emp.id,
+                                  payload: { is_active: !emp.is_active },
+                                })
+                              }
+                              className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold cursor-pointer"
+                            >
+                              {emp.is_active ? L("إيقاف", "Suspend") : L("تفعيل", "Activate")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(L(`حذف الموظف ${emp.username}؟`, `Delete employee ${emp.username}?`))) {
+                                  deleteMutation.mutate(emp.id)
+                                }
+                              }}
+                              className="p-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 cursor-pointer"
+                              title={L("حذف", "Delete")}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Add Employee Modal */}
+      {isAddOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#08162a] p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-black text-white">{L("إضافة موظف إداري جديد", "Add Staff Member")}</h3>
+              <button type="button" onClick={() => setIsAddOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                createMutation.mutate(newForm)
+              }}
+              className="space-y-4 text-xs"
+            >
+              <div>
+                <label className="block text-slate-300 font-bold mb-1">{L("اسم المستخدم", "Username")}</label>
+                <input
+                  type="text"
+                  required
+                  value={newForm.username}
+                  onChange={(e) => setNewForm({ ...newForm, username: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-bold mb-1">{L("البريد الإلكتروني", "Email")}</label>
+                <input
+                  type="email"
+                  required
+                  value={newForm.email}
+                  onChange={(e) => setNewForm({ ...newForm, email: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-bold mb-1">{L("كلمة المرور", "Password")}</label>
+                <input
+                  type="password"
+                  required
+                  value={newForm.password}
+                  onChange={(e) => setNewForm({ ...newForm, password: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-bold mb-1">{L("الدور في الهيكل الإداري", "Department Role")}</label>
+                <select
+                  value={newForm.role}
+                  onChange={(e) => setNewForm({ ...newForm, role: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                >
+                  {data?.roles?.map((r) => (
+                    <option key={r.key} value={r.key}>{r.label} ({r.key})</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={createMutation.isPending}
+                className="w-full py-3 rounded-xl bg-primary text-white font-black hover:opacity-95 cursor-pointer"
+              >
+                {createMutation.isPending ? L("جاري الحفظ...", "Saving...") : L("إنشاء الحساب ومنح الصلاحيات", "Create Employee")}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Granular Permissions Modal */}
+      {editingEmp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-white/15 bg-[#08162a] p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-black text-white">
+                  {L("صلاحيات الموظف:", "Edit Permissions:")} {editingEmp.username}
+                </h3>
+                <p className="text-xs text-muted-foreground">{editingEmp.email}</p>
+              </div>
+              <button type="button" onClick={() => setEditingEmp(null)} className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <label className="block font-bold text-slate-300">{L("الدور الوظيفي", "Assigned Role")}</label>
+              <select
+                value={selectedRole}
+                onChange={(e) => {
+                  const newRole = e.target.value
+                  setSelectedRole(newRole)
+                  const tmpl = data?.roles?.find((r) => r.key === newRole)
+                  if (tmpl) setSelectedPerms(tmpl.default_permissions)
+                }}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+              >
+                {data?.roles?.map((r) => (
+                  <option key={r.key} value={r.key}>{r.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              {(data?.all_permissions || []).map((perm) => {
+                const checked = selectedPerms.includes(perm)
+                const labelObj = PERMISSION_LABELS[perm]
+                return (
+                  <label
+                    key={perm}
+                    className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
+                      checked
+                        ? "bg-primary/15 border-primary/40 text-white"
+                        : "bg-white/[0.02] border-white/10 text-slate-400"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => togglePerm(perm)}
+                      className="rounded accent-primary"
+                    />
+                    <div>
+                      <div className="font-bold">{labelObj ? L(labelObj.ar, labelObj.en) : perm}</div>
+                      <div className="text-[10px] font-mono opacity-70">{perm}</div>
+                    </div>
+                  </label>
+                )
+              })}
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingEmp(null)}
+                className="px-4 py-2.5 rounded-xl bg-white/10 text-white text-xs font-bold"
+              >
+                {L("إلغاء", "Cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={updateMutation.isPending}
+                onClick={() =>
+                  updateMutation.mutate({
+                    id: editingEmp.id,
+                    payload: { role: selectedRole, permissions: selectedPerms },
+                  })
+                }
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary text-white text-xs font-black cursor-pointer"
+              >
+                {updateMutation.isPending ? L("جاري الحفظ...", "Saving...") : L("حفظ الصلاحيات", "Save Permissions")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

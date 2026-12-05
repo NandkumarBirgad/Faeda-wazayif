@@ -9,6 +9,7 @@ from flask import Blueprint, request, jsonify, current_app, url_for
 from werkzeug.utils import secure_filename
 from app import db
 from services.marketing_asset import MarketingContent, MarketingDesign
+from app.blueprints.admin_v1 import admin_api_required
 
 marketing_v1_bp = Blueprint('marketing_v1_bp', __name__)
 
@@ -45,7 +46,8 @@ def api_get_marketing_articles():
 
 
 @marketing_v1_bp.route('/api/v1/marketing/articles', methods=['POST'])
-def api_create_marketing_article():
+@admin_api_required('marketing.crud')
+def api_create_marketing_article(admin):
     """Create or publish a new article / editorial guide."""
     data = request.get_json() or {}
 
@@ -77,7 +79,8 @@ def api_create_marketing_article():
 
 
 @marketing_v1_bp.route('/api/v1/marketing/articles/<int:id>', methods=['PUT'])
-def api_update_marketing_article(id):
+@admin_api_required('marketing.crud')
+def api_update_marketing_article(admin, id):
     """Update existing marketing article."""
     article = MarketingContent.query.get(id)
     if not article:
@@ -113,7 +116,8 @@ def api_update_marketing_article(id):
 
 
 @marketing_v1_bp.route('/api/v1/marketing/articles/<int:id>', methods=['DELETE'])
-def api_delete_marketing_article(id):
+@admin_api_required('marketing.crud')
+def api_delete_marketing_article(admin, id):
     """Delete marketing article."""
     article = MarketingContent.query.get(id)
     if not article:
@@ -144,7 +148,8 @@ def api_get_marketing_designs():
 
 
 @marketing_v1_bp.route('/api/v1/marketing/designs', methods=['POST'])
-def api_create_marketing_design():
+@admin_api_required('marketing.crud')
+def api_create_marketing_design(admin):
     """Register a new design asset, banner, or creative visual."""
     data = request.get_json() or {}
 
@@ -174,8 +179,32 @@ def api_create_marketing_design():
     }), 201
 
 
+@marketing_v1_bp.route('/api/v1/marketing/designs/<int:id>', methods=['PUT'])
+@admin_api_required('marketing.crud')
+def api_update_marketing_design(admin, id):
+    """Update existing design asset metadata or URL."""
+    design = MarketingDesign.query.get(id)
+    if not design:
+        return jsonify({'success': False, 'message': 'Design not found'}), 404
+
+    data = request.get_json() or {}
+    for field in ('title', 'designer', 'dimensions', 'format', 'file_url', 'usage_tag', 'target_site'):
+        if field in data:
+            setattr(design, field, data[field])
+    if 'is_active' in data:
+        design.is_active = bool(data['is_active'])
+
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'message': 'Design updated successfully',
+        'design': design.to_dict()
+    }), 200
+
+
 @marketing_v1_bp.route('/api/v1/marketing/designs/<int:id>', methods=['DELETE'])
-def api_delete_marketing_design(id):
+@admin_api_required('marketing.crud')
+def api_delete_marketing_design(admin, id):
     """Delete or deactivate design asset."""
     design = MarketingDesign.query.get(id)
     if not design:
@@ -188,7 +217,8 @@ def api_delete_marketing_design(id):
 
 
 @marketing_v1_bp.route('/api/v1/marketing/upload-asset', methods=['POST'])
-def api_upload_marketing_asset():
+@admin_api_required('marketing.crud')
+def api_upload_marketing_asset(admin):
     """
     Upload a banner, creative image, or marketing design.
     Saves file to static uploads folder and returns URL.

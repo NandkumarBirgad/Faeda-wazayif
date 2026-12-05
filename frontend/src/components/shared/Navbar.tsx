@@ -9,7 +9,7 @@
 import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Menu, X, User, ExternalLink } from "lucide-react"
+import { Menu, X, User, ExternalLink, Palette } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { ROUTES } from "@/config/routes"
@@ -17,10 +17,12 @@ import { useTranslation } from "@/i18n"
 import { useAuthStore } from "@/store/auth.store"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
+import { FancyFontSwitcherModal } from "@/shared/components/FancyFontSwitcherModal"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const [isFontModalOpen, setIsFontModalOpen] = useState(false)
   const location = useLocation()
   const { t, language, setLanguage } = useTranslation()
   const { user, isAuthenticated, logout } = useAuthStore()
@@ -30,6 +32,7 @@ export function Navbar() {
     { label: t("common.nav.jobs"), href: "/jobs" },
     { label: t("common.nav.companies"), href: "/companies" },
     { label: t("common.nav.teams"), href: "/teams" },
+    { label: language === "ar" ? "المقابلات الذكية" : language === "hi" ? "व्हिडिओ मुलाखत" : "AI Interviews", href: "/candidate/video-interview" },
     { label: language === "ar" ? "الحملات والمحتوى" : language === "hi" ? "सोशल अभियान" : "Social Campaigns", href: "/posts" },
     { label: t("common.nav.about"), href: "/about" },
     { label: t("common.nav.contact"), href: "/contact" },
@@ -95,6 +98,16 @@ export function Navbar() {
             <span>{language === "ar" ? "حاضنة فائدة الرقمية" : language === "hi" ? "डिजिटल इनक्यूबेटर" : "Digital Incubator"}</span>
             <ExternalLink className="w-3 h-3 text-emerald-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
+
+          {/* Fancy Font Switcher Button */}
+          <button
+            onClick={() => setIsFontModalOpen(true)}
+            title={language === "ar" ? "تغيير الخط العربي الفاخر" : "Fancy Arabic Fonts"}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition-all hover:scale-105 active:scale-95 group shadow-sm"
+          >
+            <Palette className="w-3.5 h-3.5 text-primary group-hover:rotate-12 transition-transform" />
+            <span className="hidden xl:inline">{language === "ar" ? "الخطوط الفاخرة" : "Fonts"}</span>
+          </button>
 
           {/* Trilingual Language Selector */}
           <LanguageSelector variant="default" dropdownAlign="end" />
@@ -296,6 +309,12 @@ export function Navbar() {
           </div>
         </motion.div>
       )}
+
+      {/* Fancy Arabic Font Customizer Modal */}
+      <FancyFontSwitcherModal
+        isOpen={isFontModalOpen}
+        onClose={() => setIsFontModalOpen(false)}
+      />
     </header>
   )
 }

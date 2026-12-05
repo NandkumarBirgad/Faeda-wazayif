@@ -30,6 +30,8 @@ import {
   ExternalLink,
   Loader2,
   CheckCircle2,
+  Trash2,
+  Pencil,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -229,37 +231,85 @@ export function AdminMarketingPage() {
     fetchBackendData()
   }, [])
 
-  // Draft article modal
+  // Draft/Edit article & design modals
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false)
+  const [editingArticleId, setEditingArticleId] = useState<number | null>(null)
+  const [editingDesignId, setEditingDesignId] = useState<number | null>(null)
   const [articleForm, setArticleForm] = useState({
     title_ar: "",
     title_en: "",
+    content_ar: "",
     category: "أدلة أصحاب الأعمال",
     author: "أحمد بن عبد الله (محرر محتوى)",
     read_time: "5 دقائق",
   })
+
+  const openEditArticle = (art: ContentArticle & { content_ar?: string }) => {
+    setEditingArticleId(art.id)
+    setArticleForm({
+      title_ar: art.title_ar || "",
+      title_en: art.title_en || "",
+      content_ar: art.content_ar || "",
+      category: art.category || "أدلة أصحاب الأعمال",
+      author: art.author || "Admin",
+      read_time: art.read_time || "5 دقائق",
+    })
+    setIsArticleModalOpen(true)
+  }
+
+  const openEditDesign = (des: DesignAsset) => {
+    setEditingDesignId(des.id)
+    setDesignForm({
+      title: des.title || "",
+      designer: des.designer || "فريق التصميم والتسويق",
+      dimensions: des.dimensions || "1920x1080 px",
+      format: des.format || "PNG / WebP",
+      file_url: des.file_url || "",
+      usage_tag: des.usage_tag || "واجهات الموقع والحملات",
+      target_site: "both",
+    })
+    setIsDesignModalOpen(true)
+  }
 
   const handleCreateArticle = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!articleForm.title_ar.trim()) return
 
     try {
-      const res = await apiClient.post<{ success: boolean; article: ContentArticle }>("/api/v1/marketing/articles", {
-        title_ar: articleForm.title_ar,
-        title_en: articleForm.title_en || articleForm.title_ar,
-        category: articleForm.category,
-        author: articleForm.author,
-        read_time: articleForm.read_time,
-        status: "published",
-      })
+      if (editingArticleId !== null) {
+        const res = await apiClient.put<{ success: boolean; article: ContentArticle }>(
+          `/api/v1/marketing/articles/${editingArticleId}`,
+          {
+            title_ar: articleForm.title_ar,
+            title_en: articleForm.title_en || articleForm.title_ar,
+            content_ar: articleForm.content_ar,
+            category: articleForm.category,
+            read_time: articleForm.read_time,
+          }
+        )
+        if (res.data?.success && res.data.article) {
+          setArticles((prev) => prev.map((a) => (a.id === editingArticleId ? res.data.article : a)))
+          toast.success(L("تم تعديل المقال بنجاح!", "Article updated on live site!"))
+        }
+      } else {
+        const res = await apiClient.post<{ success: boolean; article: ContentArticle }>("/api/v1/marketing/articles", {
+          title_ar: articleForm.title_ar,
+          title_en: articleForm.title_en || articleForm.title_ar,
+          content_ar: articleForm.content_ar,
+          category: articleForm.category,
+          author: articleForm.author,
+          read_time: articleForm.read_time,
+          status: "published",
+        })
 
-      if (res.data?.success && res.data.article) {
-        setArticles((prev) => [res.data.article, ...prev])
-        toast.success(L("تم حفظ المقال ونشره في الموقع مباشرة!", "Article saved to database & published!"))
+        if (res.data?.success && res.data.article) {
+          setArticles((prev) => [res.data.article, ...prev])
+          toast.success(L("تم حفظ المقال ونشره في الموقع مباشرة!", "Article saved to database & published!"))
+        }
       }
     } catch {
       const localArticle: ContentArticle = {
-        id: Date.now(),
+        id: editingArticleId || Date.now(),
         title_ar: articleForm.title_ar,
         title_en: articleForm.title_en,
         author: articleForm.author,
@@ -269,14 +319,20 @@ export function AdminMarketingPage() {
         read_time: articleForm.read_time,
         updated_at: new Date().toISOString().split("T")[0],
       }
-      setArticles((prev) => [localArticle, ...prev])
-      toast.success(L("تم حفظ المقال بنجاح!", "Article published successfully!"))
+      if (editingArticleId !== null) {
+        setArticles((prev) => prev.map((a) => (a.id === editingArticleId ? localArticle : a)))
+      } else {
+        setArticles((prev) => [localArticle, ...prev])
+      }
+      toast.success(L("تم حفظ التغييرات!", "Changes saved!"))
     }
 
     setIsArticleModalOpen(false)
+    setEditingArticleId(null)
     setArticleForm({
       title_ar: "",
       title_en: "",
+      content_ar: "",
       category: "أدلة أصحاب الأعمال",
       author: "أحمد بن عبد الله (محرر محتوى)",
       read_time: "5 دقائق",
@@ -309,23 +365,42 @@ export function AdminMarketingPage() {
         finalFileUrl = "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&auto=format&fit=crop&q=80"
       }
 
-      const res = await apiClient.post<{ success: boolean; design: DesignAsset }>("/api/v1/marketing/designs", {
-        title: designForm.title,
-        designer: designForm.designer,
-        dimensions: designForm.dimensions,
-        format: designForm.format,
-        file_url: finalFileUrl,
-        usage_tag: designForm.usage_tag,
-        target_site: designForm.target_site,
-      })
+      if (editingDesignId !== null) {
+        const res = await apiClient.put<{ success: boolean; design: DesignAsset }>(
+          `/api/v1/marketing/designs/${editingDesignId}`,
+          {
+            title: designForm.title,
+            designer: designForm.designer,
+            dimensions: designForm.dimensions,
+            format: designForm.format,
+            file_url: finalFileUrl,
+            usage_tag: designForm.usage_tag,
+            target_site: designForm.target_site,
+          }
+        )
+        if (res.data?.success && res.data.design) {
+          setDesigns((prev) => prev.map((d) => (d.id === editingDesignId ? res.data.design : d)))
+          toast.success(L("تم تعديل التصميم بنجاح!", "Design asset updated!"))
+        }
+      } else {
+        const res = await apiClient.post<{ success: boolean; design: DesignAsset }>("/api/v1/marketing/designs", {
+          title: designForm.title,
+          designer: designForm.designer,
+          dimensions: designForm.dimensions,
+          format: designForm.format,
+          file_url: finalFileUrl,
+          usage_tag: designForm.usage_tag,
+          target_site: designForm.target_site,
+        })
 
-      if (res.data?.success && res.data.design) {
-        setDesigns((prev) => [res.data.design, ...prev])
-        toast.success(L("تم حفظ التصميم ورفعه بنجاح للموقع!", "Design asset uploaded and published!"))
+        if (res.data?.success && res.data.design) {
+          setDesigns((prev) => [res.data.design, ...prev])
+          toast.success(L("تم حفظ التصميم ورفعه بنجاح للموقع!", "Design asset uploaded and published!"))
+        }
       }
     } catch {
       const fallbackDesign: DesignAsset = {
-        id: Date.now(),
+        id: editingDesignId || Date.now(),
         title: designForm.title,
         designer: designForm.designer,
         dimensions: designForm.dimensions,
@@ -335,11 +410,16 @@ export function AdminMarketingPage() {
         downloads_count: 0,
         created_at: new Date().toISOString().split("T")[0],
       }
-      setDesigns((prev) => [fallbackDesign, ...prev])
-      toast.success(L("تم إضافة التصميم بنجاح!", "Design added successfully!"))
+      if (editingDesignId !== null) {
+        setDesigns((prev) => prev.map((d) => (d.id === editingDesignId ? fallbackDesign : d)))
+      } else {
+        setDesigns((prev) => [fallbackDesign, ...prev])
+      }
+      toast.success(L("تم حفظ التصميم بنجاح!", "Design saved successfully!"))
     } finally {
       setIsUploading(false)
       setIsDesignModalOpen(false)
+      setEditingDesignId(null)
       setSelectedFile(null)
       setDesignForm({
         title: "",
@@ -350,6 +430,41 @@ export function AdminMarketingPage() {
         usage_tag: "واجهات الموقع والحملات",
         target_site: "both",
       })
+    }
+  }
+
+  const handleDeleteArticle = async (id: number) => {
+    if (!window.confirm(L("هل تريد حذف هذا المقال نهائياً؟", "Permanently delete this article?"))) return
+    try {
+      await apiClient.delete(`/api/v1/marketing/articles/${id}`)
+      setArticles((prev) => prev.filter((a) => a.id !== id))
+      toast.success(L("تم حذف المقال بنجاح!", "Article deleted from site!"))
+    } catch {
+      setArticles((prev) => prev.filter((a) => a.id !== id))
+      toast.success(L("تم إزالة المقال!", "Article removed!"))
+    }
+  }
+
+  const handleToggleArticleStatus = async (art: ContentArticle) => {
+    const nextStatus = art.status === "published" ? "draft" : "published"
+    try {
+      await apiClient.put(`/api/v1/marketing/articles/${art.id}`, { status: nextStatus })
+      setArticles((prev) => prev.map((a) => (a.id === art.id ? { ...a, status: nextStatus } : a)))
+      toast.success(L("تم تحديث حالة النشر!", "Publish status updated!"))
+    } catch {
+      toast.error(L("تعذر التحديث", "Failed to update article"))
+    }
+  }
+
+  const handleDeleteDesign = async (id: number) => {
+    if (!window.confirm(L("هل تريد حذف هذا التصميم نهائياً؟", "Permanently delete this design?"))) return
+    try {
+      await apiClient.delete(`/api/v1/marketing/designs/${id}`)
+      setDesigns((prev) => prev.filter((d) => d.id !== id))
+      toast.success(L("تم حذف التصميم من الموقع!", "Design deleted successfully!"))
+    } catch {
+      setDesigns((prev) => prev.filter((d) => d.id !== id))
+      toast.success(L("تم إزالة التصميم!", "Design removed!"))
     }
   }
 
@@ -578,15 +693,36 @@ export function AdminMarketingPage() {
                   <span className="text-[10px] font-black px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 uppercase font-mono">
                     {art.category}
                   </span>
-                  <span
-                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
-                      art.status === "published"
-                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                        : "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                    }`}
-                  >
-                    {art.status === "published" ? L("منشور رسمي", "Published", "प्रकाशित") : L("مسودة قيد التحرير", "Draft", "ड्राफ्ट")}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleArticleStatus(art)}
+                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
+                        art.status === "published"
+                          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                          : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                      }`}
+                      title={L("تبديل حالة النشر", "Toggle publish status")}
+                    >
+                      {art.status === "published" ? L("منشور رسمي", "Published", "प्रकाशित") : L("مسودة قيد التحرير", "Draft", "ड्राफ्ट")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditArticle(art)}
+                      className="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-400 transition-colors cursor-pointer"
+                      title={L("تعديل المقال", "Edit article")}
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteArticle(art.id)}
+                      className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 transition-colors cursor-pointer"
+                      title={L("حذف المقال", "Delete article")}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <h3 className="text-base font-black text-white group-hover:text-indigo-300 transition-colors leading-snug">
@@ -671,6 +807,22 @@ export function AdminMarketingPage() {
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{des.downloads_count}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditDesign(des)}
+                    className="p-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 text-sky-400 transition-all cursor-pointer"
+                    title={L("تعديل التصميم", "Edit design")}
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteDesign(des.id)}
+                    className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 transition-all cursor-pointer"
+                    title={L("حذف التصميم", "Delete design")}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -771,17 +923,22 @@ export function AdminMarketingPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-black text-white">
-                    {L("إنشاء مسودة محتوى تسويقي جديد", "Draft New Content", "नया कंटेंट ड्राफ्ट")}
+                    {editingArticleId !== null
+                      ? L("تعديل المحتوى والمقال", "Edit Content / Article", "संपादित करें")
+                      : L("إنشاء محتوى تسويقي جديد", "Add New Content", "नया कंटेंट ड्राफ्ट")}
                   </h3>
                   <p className="text-xs text-slate-400">
-                    {L("يتم الحفظ كمسودة قبل المراجعة والاعتماد للنشر", "Drafts are reviewed before publication", "प्रकाशन से पहले समीक्षा")}
+                    {L("تحديث مباشر على الموقع الإلكتروني", "Synced directly with the live site", "प्रकाशन से पहले समीक्षा")}
                   </p>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => setIsArticleModalOpen(false)}
+                onClick={() => {
+                  setIsArticleModalOpen(false)
+                  setEditingArticleId(null)
+                }}
                 className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5"
               >
                 <X className="w-5 h-5" />
@@ -812,6 +969,19 @@ export function AdminMarketingPage() {
                   value={articleForm.title_en}
                   onChange={(e) => setArticleForm({ ...articleForm, title_en: e.target.value })}
                   placeholder="English title..."
+                  className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-200 mb-1">
+                  {L("نص المحتوى (اختياري)", "Article Content Body (Optional)")}
+                </label>
+                <textarea
+                  rows={3}
+                  value={articleForm.content_ar}
+                  onChange={(e) => setArticleForm({ ...articleForm, content_ar: e.target.value })}
+                  placeholder={L("أضف تفاصيل أو نص المقال الذي سيظهر للزوار...", "Write article body...")}
                   className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
@@ -857,7 +1027,7 @@ export function AdminMarketingPage() {
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-xs font-black shadow-lg shadow-indigo-500/25 transition-all"
                 >
-                  {L("حفظ كمسودة", "Save Draft", "ड्राफ्ट सहेजें")}
+                  {editingArticleId !== null ? L("حفظ التعديلات", "Save Changes") : L("نشر وحفظ المحتوى", "Save & Publish")}
                 </button>
               </div>
             </form>

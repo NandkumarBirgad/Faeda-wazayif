@@ -76,6 +76,7 @@ class Admin(db.Model):
     password_hash = db.Column(db.String(256), nullable=True)
     photo = db.Column(db.String(120), nullable=True)
     role = db.Column(db.String(50), nullable=False, default=ROLE_SUPPORT_MODERATOR)
+    custom_permissions = db.Column(db.Text, nullable=True)  # Optional JSON list overriding/extending role perms
     is_active = db.Column(db.Boolean, default=True)
     last_login = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -109,10 +110,23 @@ class Admin(db.Model):
             return True
         return False
 
+    def get_effective_permissions(self):
+        """Return merged set of role permissions and any custom overrides assigned by Super Admin."""
+        if self.role == ROLE_SUPER_ADMIN:
+            return sorted(ROLE_PERMISSIONS.get(ROLE_SUPER_ADMIN, set()))
+        if self.custom_permissions:
+            try:
+                import json
+                parsed = json.loads(self.custom_permissions)
+                if isinstance(parsed, list):
+                    return sorted(set(parsed))
+            except Exception:
+                pass
+        return sorted(ROLE_PERMISSIONS.get(self.role, set()))
+
     def has_permission(self, permission):
-        """Check if admin's role includes the given permission key."""
-        role_perms = ROLE_PERMISSIONS.get(self.role, set())
-        return permission in role_perms
+        """Check if admin's role or custom overrides include the given permission key."""
+        return permission in self.get_effective_permissions()
 
     @property
     def role_label(self):

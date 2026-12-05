@@ -301,11 +301,40 @@ export interface ClientHallAnalytics {
     teams_count: number
     weekly_growth_rate: string
     new_this_week: number
+    recent?: Array<{
+      id: string
+      name: string
+      email: string
+      type: string
+      city: string
+      created_at: string
+    }>
+    by_country?: Array<{
+      code: string
+      country_en: string
+      country_ar: string
+      region: string
+      currency: string
+      candidates: number
+      companies: number
+      total: number
+    }>
   }
   logins: {
     today_logins: number
+    total_logins?: number
     weekly_active_clients: number
     active_sessions_now: number
+    recent_logins?: Array<{
+      id: number
+      user_type: string
+      user_id: number | null
+      user_name: string
+      user_email: string
+      ip_address?: string
+      logged_in_at: string | null
+      logged_in_str: string
+    }>
     peak_hours: Array<{
       label: string
       percentage: number
@@ -335,7 +364,9 @@ export interface ClientHallAnalytics {
       path: string
       title: string
       views: number
+      total_time?: string
       avg_time: string
+      avg_seconds?: number
       share: number
     }>
   }
@@ -376,6 +407,45 @@ export interface EmployeeTaskItem {
   completionPercentage: number
   createdAt?: string | null
   updatedAt?: string | null
+}
+
+export interface AdminEmployeeItem {
+  id: number
+  username: string
+  email: string
+  role: string
+  role_label: string
+  is_active: boolean
+  permissions: string[]
+  has_custom_permissions?: boolean
+  last_login?: string | null
+  created_at?: string | null
+}
+
+export interface AdminRoleTemplate {
+  key: string
+  label: string
+  default_permissions: string[]
+}
+
+export interface DetailedPaymentRecord {
+  id: number
+  invoice_number: string
+  payer_name: string
+  payer_email: string
+  payer_phone: string
+  subscriber_type: string
+  company_cr: string
+  plan_name: string
+  subtotal: number
+  vat_amount: number
+  amount: number
+  currency: string
+  payment_method: string
+  transaction_id: string
+  status: string
+  notes: string
+  date: string
 }
 
 

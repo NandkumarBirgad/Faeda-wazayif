@@ -41,6 +41,7 @@ import {
 } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
+import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "@/features/public/components/posts/CrossRoleProfileModal"
 import { postsService } from "@/features/public/services/posts.service"
 import type { PostArticle } from "@/features/public/types/posts.types"
 import { ROUTES } from "@/config/routes"
@@ -151,6 +152,50 @@ export function UniversityDetailPage() {
   const [isLoadingPosts, setIsLoadingPosts] = useState(true)
   const [isFollowing, setIsFollowing] = useState(false)
   const [followersCount, setFollowersCount] = useState(380)
+  const [selectedProfile, setSelectedProfile] = useState<CrossRoleProfileTarget | null>(null)
+
+  const notableGraduates: CrossRoleProfileTarget[] = [
+    {
+      name: language === "ar" ? "م. فيصل الغامدي" : "Eng. Faisal Al-Ghamdi",
+      title: language === "ar" ? "مهندس أنظمة روبوتية وذكاء اصطناعي (مرتبة الشرف الأولى)" : "Robotics & AI Systems Engineer (First Honors)",
+      role: language === "ar" ? "خريج دفعة 2026 - جاهز للتوظيف الفوري" : "2026 Honors Graduate - Immediate Hire",
+      department: language === "ar" ? "علوم وهندسة الحاسب الآلي" : "Computer Science & Engineering",
+      organizationName: university ? (language === "ar" ? university.nameAr : university.nameEn) : "جامعة رائدة",
+      location: university ? university.location : "المملكة العربية السعودية",
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "16,500 SAR",
+      atsScore: 97,
+      bio: language === "ar"
+        ? "خريج هندسة حاسب وأنظمة ذكية من جامعة الملك فهد للبترول والمعادن. أتم برنامج التدريب التعاوني (Coop) مع أعلى تقييم أداء واجتاز المقابلة المهنية المصورة بنجاح."
+        : "KFUPM computer engineering graduate with distinction. Completed coop training with top evaluation and verified video assessment credentials.",
+      skills: ["Robotics (ROS)", "Python", "Computer Vision", "PyTorch", "Embedded AI"],
+      postsCount: 8,
+      followersCount: 520,
+      followingCount: 140,
+      avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80",
+    },
+    {
+      name: language === "ar" ? "نورة السبيعي" : "Noura Al-Subaie",
+      title: language === "ar" ? "أخصائية أمن سيبراني وتشفير سحابي" : "Cybersecurity & Cloud Cryptography Specialist",
+      role: language === "ar" ? "باحثة متفوقة - برنامج التدريب التعاوني" : "Distinguished Researcher & Coop Finalist",
+      department: language === "ar" ? "الأمن السيبراني والبنية السحابية" : "Cybersecurity & Cloud Infrastructure",
+      organizationName: university ? (language === "ar" ? university.nameAr : university.nameEn) : "جامعة رائدة",
+      location: university ? university.location : "المملكة العربية السعودية",
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "15,200 SAR",
+      atsScore: 95,
+      bio: language === "ar"
+        ? "باحثة متميزة في اختبار الاختراق وأمن الشبكات السحابية. نشرت ورقة بحثية معتمدة حول التشفير المناعي وتستعد للانضمام لفرق حماية البنية الرقمية الحيوية."
+        : "Accomplished researcher in cloud penetration testing and cryptography. Authored published academic research in secure distributed systems.",
+      skills: ["Cloud Security", "Penetration Testing", "SIEM", "Python", "Network Forensics"],
+      postsCount: 6,
+      followersCount: 410,
+      followingCount: 95,
+      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    },
+  ]
 
   const ChevronIcon = isRTL ? ChevronRight : ChevronLeft
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
@@ -631,6 +676,64 @@ export function UniversityDetailPage() {
                     </Link>
                   </div>
                 </div>
+
+                {/* Notable Graduates & Researchers Showcase */}
+                <div className="space-y-4 pt-2">
+                  <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>{language === "ar" ? "نخبة الكفاءات المرشحة من الكليات (ملفات مهنية موثّقة)" : "Featured Talent & Top Honors Cohorts"}</span>
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {notableGraduates.map((grad, gIdx) => (
+                      <div
+                        key={gIdx}
+                        className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/40 transition-all space-y-3 flex flex-col justify-between"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-start gap-3">
+                            <img
+                              src={grad.avatar}
+                              alt={grad.name}
+                              className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <h4 className="font-extrabold text-white text-sm">{grad.name}</h4>
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                              </div>
+                              <p className="text-xs text-primary font-medium truncate mt-0.5">{grad.title}</p>
+                              <span className="text-[10px] text-muted-foreground block truncate">{grad.department}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1">
+                            {grad.skills?.slice(0, 3).map((sk, skIdx) => (
+                              <span key={skIdx} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                                {sk}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono font-bold text-emerald-400">
+                            {grad.marketValuation}
+                          </span>
+                          <Button
+                            onClick={() => setSelectedProfile(grad)}
+                            size="sm"
+                            variant="outline"
+                            className="rounded-xl border-white/10 bg-white/5 hover:bg-primary hover:text-white text-xs gap-1.5"
+                          >
+                            <Eye className="w-3 h-3" />
+                            <span>{language === "ar" ? "عرض الملف 360°" : "View Profile"}</span>
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </GlassCard>
             )}
 
@@ -721,6 +824,14 @@ export function UniversityDetailPage() {
         </div>
 
       </div>
+
+      {/* Cross-Role Profile 360° Modal for Academic Talents */}
+      {selectedProfile && (
+        <CrossRoleProfileModal
+          target={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
+      )}
     </div>
   )
 }

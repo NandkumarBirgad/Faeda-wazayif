@@ -545,6 +545,19 @@ export interface GraduateEmploymentKPIs {
     employer_satisfaction_rate: string
     graduate_skills_alignment: string
   }
+  detailed_graduates?: DetailedGraduateKPI[]
+}
+
+export interface DetailedGraduateKPI {
+  id: string
+  name: string
+  college: string
+  graduate_job_title: string
+  years_of_experience: number
+  company_name?: string
+  graduation_year?: string
+  country?: string
+  status?: string
 }
 
 export interface AcademicUpdateItem {

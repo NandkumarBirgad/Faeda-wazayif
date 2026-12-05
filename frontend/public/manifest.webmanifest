@@ -1,0 +1,20 @@
+{
+  "name": "منصة فائدة للتوظيف والفرص المهنية | Faeda Jobs",
+  "short_name": "فائدة | Faeda",
+  "description": "منصة التوظيف الذكية للربط بين الكفاءات الوطنية، الشركات والجامعات السعودية",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#081628",
+  "theme_color": "#124BC9",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

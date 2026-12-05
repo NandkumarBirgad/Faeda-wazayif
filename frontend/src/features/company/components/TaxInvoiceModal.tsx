@@ -242,7 +242,7 @@ export function TaxInvoiceModal({ isOpen, onClose, invoice }: TaxInvoiceModalPro
                 {invoice.transaction_id || invoice.invoice_number}
               </p>
               <p className="text-slate-600 text-[10px]">
-                العملة: <span className="font-bold text-slate-900">ريال سعودي (SAR)</span>
+                العملة: <span className="font-bold text-slate-900">{invoice.currency || "USD"}</span>
               </p>
               <div className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
                 <CheckCircle2 className="w-3 h-3" />
@@ -260,7 +260,7 @@ export function TaxInvoiceModal({ isOpen, onClose, invoice }: TaxInvoiceModalPro
                   <th className="py-2 px-2.5 font-black">الوصف والخدمة / Description</th>
                   <th className="py-2 px-2.5 text-center font-black">الكمية</th>
                   <th className="py-2 px-2.5 text-center font-black">
-                    {isVatRegistered ? "السعر غير شامل الضريبة" : "السعر (SAR)"}
+                    {isVatRegistered ? "السعر غير شامل الضريبة" : `السعر (${invoice.currency || "USD"})`}
                   </th>
                   <th className="py-2 px-2.5 text-center font-black">نسبة الضريبة</th>
                   <th className="py-2 px-2.5 text-center font-black">قيمة الضريبة (VAT)</th>
@@ -280,16 +280,16 @@ export function TaxInvoiceModal({ isOpen, onClose, invoice }: TaxInvoiceModalPro
                   </td>
                   <td className="py-2.5 px-2.5 text-center font-mono font-bold">1</td>
                   <td className="py-2.5 px-2.5 text-center font-mono text-slate-800">
-                    {invoice.subtotal?.toFixed(2)} SAR
+                    {invoice.subtotal?.toFixed(2)} {invoice.currency || "USD"}
                   </td>
                   <td className="py-2.5 px-2.5 text-center font-mono font-bold text-slate-900">
                     {isVatRegistered ? "15%" : "0% (غير خاضع)"}
                   </td>
                   <td className="py-2.5 px-2.5 text-center font-mono text-slate-800">
-                    {(invoice.vat_amount || 0).toFixed(2)} SAR
+                    {(invoice.vat_amount || 0).toFixed(2)} {invoice.currency || "USD"}
                   </td>
                   <td className="py-2.5 px-2.5 text-right rtl:text-left font-mono font-black text-slate-950">
-                    {invoice.amount?.toFixed(2)} SAR
+                    {invoice.amount?.toFixed(2)} {invoice.currency || "USD"}
                   </td>
                 </tr>
               </tbody>

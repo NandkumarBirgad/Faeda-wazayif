@@ -17,6 +17,7 @@ import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import type { RegisterRole } from "../types/auth.types"
 import type { Language } from "@/store/language.store"
+import { COUNTRY_MARKETS, getCountryMarket } from "@/lib/currency"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
 
 export function Register() {
@@ -44,6 +45,7 @@ export function Register() {
   const [website, setWebsite] = useState("")
 
   // Common fields
+  const [country, setCountry] = useState("Spain")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -135,6 +137,7 @@ export function Register() {
           deanName: officialName.trim(),
           institutionType,
           location: city.trim(),
+          country,
           phone: phone.trim(),
           website: website.trim(),
         })
@@ -150,6 +153,7 @@ export function Register() {
         email: email.trim(),
         password,
         role: roleToSubmit,
+        country,
         organizationName: selectedRole === "company" ? companyName.trim() : undefined,
       })
       loginStore(res.user, res.token)
@@ -448,6 +452,38 @@ export function Register() {
                   </div>
                 </div>
               )}
+
+              {/* Country of Registration -> Determines Multi-Country Market & Currency */}
+              <div className="space-y-1.5">
+                <label htmlFor="reg-country" className="text-xs font-bold text-white block">
+                  {language === "ar" ? "دولة التسجيل (تحدد السوق والعملة)" : "Country of Registration (Sets Market & Currency)"}{" "}
+                  <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="reg-country"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    className="w-full h-11 px-4 rounded-xl bg-[#0b1329] border border-white/10 text-white text-xs sm:text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  >
+                    {COUNTRY_MARKETS.map((m) => (
+                      <option key={m.code} value={m.nameEn}>
+                        {language === "ar"
+                          ? `${m.nameAr} — ${m.regionAr} (${m.currency})`
+                          : `${m.nameEn} — ${m.regionEn} (${m.currency})`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <p className="text-[11px] text-emerald-400 font-medium">
+                  {(() => {
+                    const mkt = getCountryMarket(country)
+                    return language === "ar"
+                      ? `السوق المفعّل: ${mkt.regionAr} · العملة: ${mkt.currency}`
+                      : `Active Market: ${mkt.regionEn} · Default Currency: ${mkt.currency}`
+                  })()}
+                </p>
+              </div>
 
               {/* Email */}
               <div className="space-y-1.5">

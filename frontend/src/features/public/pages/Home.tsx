@@ -10,6 +10,7 @@ import { TeamMarketplaceSection } from "../components/TeamMarketplaceSection"
 import { AIExperienceSection } from "../components/AIExperienceSection"
 import { WhyFaedaSection } from "../components/WhyFaedaSection"
 import { CommunitySection } from "../components/CommunitySection"
+import { DynamicShowcaseSection } from "../components/DynamicShowcaseSection"
 import { EcosystemCtaSection } from "../components/EcosystemCtaSection"
 
 export function Home() {
@@ -57,6 +58,9 @@ export function Home() {
 
       {/* 12. Compact Professional Knowledge Strip */}
       <CommunitySection />
+
+      {/* 12b. Live Admin-Managed Editorial & Design Showcase */}
+      <DynamicShowcaseSection />
 
       {/* 13. Simple Start / Join Ecosystem CTA */}
       <EcosystemCtaSection />

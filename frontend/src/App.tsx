@@ -73,6 +73,9 @@ import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
 import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
 import { AdminScientificResearchPage } from "./features/admin/pages/AdminScientificResearchPage"
 import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
+import { AdminEmployeesPage } from "./features/admin/pages/AdminEmployeesPage"
+import { AdminInterviewsPage } from "./features/admin/pages/AdminInterviewsPage"
+import { PageTimeTracker } from "./shared/components/PageTimeTracker"
 
 // Guards
 import { AuthGuard } from "./shared/components/guards/AuthGuard"
@@ -95,6 +98,7 @@ import { PostDetailPage } from "./features/public/pages/PostDetailPage"
 import { UniversityDetailPage } from "./features/public/pages/UniversityDetailPage"
 import { CardRedirectPage } from "./features/public/pages/CardRedirectPage"
 import { StandRedirectPage } from "./features/public/pages/StandRedirectPage"
+import { CandidateVideoInterviewPage } from "./features/video-interview/pages/CandidateVideoInterviewPage"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -115,12 +119,18 @@ function App() {
   }, [checkSession])
 
   useEffect(() => {
+    const savedFont = localStorage.getItem("faeda_font") || "cairo"
+    document.body.setAttribute("data-font", savedFont)
+  }, [])
+
+  useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr"
   }, [language])
 
   return (
     <Router>
+      <PageTimeTracker />
       <Routes>
 
         {/* ── Public Routes (with Navbar + Footer) ──────────── */}
@@ -143,6 +153,8 @@ function App() {
           <Route path="c/:cardId" element={<CardRedirectPage />} />
           <Route path="stand/:standId" element={<StandRedirectPage />} />
           <Route path="s/:standId" element={<StandRedirectPage />} />
+          <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
+          <Route path="candidate/video-interview" element={<CandidateVideoInterviewPage />} />
         </Route>
 
         {/* ── Auth Routes (standalone — no Navbar/Footer) ───── */}
@@ -177,6 +189,7 @@ function App() {
               <Route path="campaigns" element={<CandidateCampaignsPage />} />
               <Route path="coop-training" element={<UniversityCoopSupervisionPage initialPersona="student" />} />
               <Route path="coop" element={<UniversityCoopSupervisionPage initialPersona="student" />} />
+              <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
               <Route path="*" element={<Navigate to="/candidate" replace />} />
             </Route>
           </Route>
@@ -250,6 +263,8 @@ function App() {
               <Route path="client-hall" element={<AdminClientHallPage />} />
               <Route path="scientific-research" element={<AdminScientificResearchPage />} />
               <Route path="tasks" element={<AdminTasksPage />} />
+              <Route path="employees" element={<AdminEmployeesPage />} />
+              <Route path="interviews" element={<AdminInterviewsPage />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
           </Route>

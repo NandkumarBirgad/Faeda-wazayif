@@ -44,13 +44,22 @@ class AuthService {
       const finalRole = normalizeAuthRole(restoredUser?.role || rawRole)
 
       const finalUser: AuthUser = restoredUser
-        ? { ...restoredUser, role: finalRole }
+        ? {
+            ...restoredUser,
+            role: finalRole,
+            country: responseData?.user?.country || restoredUser.country,
+            market_code: responseData?.user?.market_code || restoredUser.market_code,
+            market_currency: responseData?.user?.market_currency || restoredUser.market_currency,
+          }
         : responseData?.user
         ? {
             id: String(responseData.user.id || responseData.user.user_id),
             email: responseData.user.email,
             role: finalRole,
             name: responseData.user.name || responseData.user.fullname || "",
+            country: responseData.user.country,
+            market_code: responseData.user.market_code,
+            market_currency: responseData.user.market_currency,
           }
         : {
             id: credentials.email,
@@ -114,6 +123,7 @@ class AuthService {
           password: data.password,
           institution_type: data.institutionType || "جامعة حكومية",
           location: data.location || "",
+          country: data.country || "Saudi Arabia",
           phone: data.phone || "",
           website: data.website || "",
         }
@@ -140,56 +150,51 @@ class AuthService {
             email: data.email,
             role: "university",
             name: resData.user?.name || payload.name_ar,
+            country: resData.user?.country || payload.country,
+            market_code: resData.user?.market_code,
+            market_currency: resData.user?.market_currency,
           },
           token: resData.token || "cookie-session-active",
           message: resData.message || "تم إنشاء حساب المؤسسة الأكاديمية بنجاح.",
         }
       }
-      const names = data.name.trim().split(" ")
-      const fName = names[0] || data.name
-      const lName = names.slice(1).join(" ") || " "
-      const mobile = "0500000000" // Default mobile fallback required by Flask model
-
-      const userrole = data.role === "company" ? "company" : "customers"
-
-      const formData = new URLSearchParams()
-      formData.append("fName", fName)
-      formData.append("lName", lName)
-      formData.append("email", data.email.trim())
-      formData.append("phoneNumber", mobile)
-      formData.append("password", data.password)
-      formData.append("userrole", userrole)
 
       const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.REGISTER}`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          Accept: "text/html,application/xhtml+xml,application/xml,application/json",
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
-        body: formData.toString(),
+        body: JSON.stringify({
+          role: data.role,
+          name: data.name,
+          email: data.email.trim(),
+          password: data.password,
+          country: data.country || "Saudi Arabia",
+          organizationName: data.organizationName,
+          phone: data.phone,
+        }),
         credentials: "include",
       })
 
-      const responseText = await response.text()
-
-      if (responseText.includes("موجود بالفعل") || responseText.includes("already registered") || responseText.includes("check_customer")) {
-        throw new Error("يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.")
+      const resData = await response.json().catch(() => null)
+      if (!response.ok) {
+        throw new Error(resData?.message || resData?.error || "فشل إنشاء الحساب. يرجى مراجعة البيانات.")
       }
 
-      if (responseText.includes("رمز خاص") || responseText.includes("8 أحرف")) {
-        throw new Error("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على رمز خاص (!@#$&*).")
-      }
-
-      const role = userrole === "company" ? "company" : "candidate"
+      const role = data.role === "company" ? "company" : "candidate"
       return {
         user: {
-          id: data.email,
+          id: String(resData?.user?.id || data.email),
           email: data.email,
           role,
-          name: data.name,
+          name: resData?.user?.name || data.name,
+          country: resData?.user?.country || data.country,
+          market_code: resData?.user?.market_code,
+          market_currency: resData?.user?.market_currency,
         },
-        token: "cookie-session-active",
-        message: "تم إنشاء الحساب بنجاح. يمكنك الآن تسجيل الدخول.",
+        token: resData?.token || "cookie-session-active",
+        message: resData?.message || "تم إنشاء الحساب بنجاح.",
       }
     } catch (err: any) {
       if (err.name === "TypeError" && err.message.includes("fetch")) {

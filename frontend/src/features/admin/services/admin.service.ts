@@ -379,6 +379,84 @@ class AdminService {
     const { data } = await apiClient.delete(`/api/v1/admin/tasks/${id}`)
     return data
   }
+
+  // ─────────────────────────────────────────────────────────────
+  // Admin Self, Employees RBAC & Detailed Payments Control
+  // ─────────────────────────────────────────────────────────────
+  async getAdminMe(): Promise<{
+    success: boolean
+    admin: {
+      id: number
+      username: string
+      email: string
+      role: string
+      role_label: string
+      is_active: boolean
+      permissions: string[]
+    }
+  }> {
+    const { data } = await apiClient.get('/api/v1/admin/me')
+    return data
+  }
+
+  async getEmployees(): Promise<{
+    success: boolean
+    roles: import('../types/admin.types').AdminRoleTemplate[]
+    all_permissions: string[]
+    employees: import('../types/admin.types').AdminEmployeeItem[]
+  }> {
+    const { data } = await apiClient.get('/api/v1/admin/employees')
+    return data
+  }
+
+  async createEmployee(payload: {
+    username: string
+    email: string
+    password: string
+    role: string
+    permissions?: string[]
+  }): Promise<{ success: boolean; message: string; employee: import('../types/admin.types').AdminEmployeeItem }> {
+    const { data } = await apiClient.post('/api/v1/admin/employees', payload)
+    return data
+  }
+
+  async updateEmployee(
+    id: number,
+    payload: { role?: string; is_active?: boolean; permissions?: string[] | null }
+  ): Promise<{ success: boolean; message: string; employee: import('../types/admin.types').AdminEmployeeItem }> {
+    const { data } = await apiClient.patch(`/api/v1/admin/employees/${id}`, payload)
+    return data
+  }
+
+  async deleteEmployee(id: number): Promise<{ success: boolean; message: string }> {
+    const { data } = await apiClient.delete(`/api/v1/admin/employees/${id}`)
+    return data
+  }
+
+  async getDetailedPayments(params?: {
+    q?: string
+    currency?: string
+    status?: string
+  }): Promise<{
+    success: boolean
+    total: number
+    totals_by_currency: Record<string, number>
+    payments: import('../types/admin.types').DetailedPaymentRecord[]
+    plans: any[]
+  }> {
+    const { data } = await apiClient.get('/api/v1/admin/billing/payments', { params })
+    return data
+  }
+
+  async createBillingPlan(payload: Record<string, any>): Promise<{ success: boolean; plan: any }> {
+    const { data } = await apiClient.post('/api/v1/admin/billing/plans', payload)
+    return data
+  }
+
+  async updateBillingPlan(id: number, payload: Record<string, any>): Promise<{ success: boolean; plan: any }> {
+    const { data } = await apiClient.put(`/api/v1/admin/billing/plans/${id}`, payload)
+    return data
+  }
 }
 
 export const adminService = new AdminService()

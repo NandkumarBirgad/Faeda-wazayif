@@ -38,6 +38,8 @@ import {
   Activity,
   CheckSquare,
   GraduationCap,
+  CalendarCheck2,
+  UserCog,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
@@ -54,6 +56,16 @@ export function AdminLayout() {
     queryFn: () => adminService.getDashboard(),
     staleTime: 60000,
   })
+
+  const { data: adminMeData } = useQuery({
+    queryKey: ["admin", "me"],
+    queryFn: () => adminService.getAdminMe(),
+    staleTime: 60000,
+  })
+
+  const activePermissions = adminMeData?.admin?.permissions || []
+  const isSuperAdmin = !adminMeData?.admin || adminMeData.admin.role === "super_admin"
+  const canSee = (perm?: string) => !perm || isSuperAdmin || activePermissions.includes(perm)
 
   const pendingJobsCount = dashboardData?.stats?.pending_jobs || 0
   const pendingReportsCount = dashboardData?.stats?.pending_reports || 0
@@ -96,6 +108,23 @@ export function AdminLayout() {
           label: L("إدارة المستخدمين", "User Management", "उपयोगकर्ता प्रबंधन"),
           end: false,
           badge: null,
+          perm: "users",
+        },
+        {
+          to: (ROUTES.ADMIN as any).EMPLOYEES || "/admin/employees",
+          icon: UserCog,
+          label: L("هيكل الموظفين والصلاحيات", "Staff & RBAC Permissions", "कर्मचारी एवं अधिकार"),
+          end: false,
+          badge: { count: "RBAC" as any, color: "bg-purple-500/20 text-purple-300 border-purple-500/30" },
+          perm: "settings.admins",
+        },
+        {
+          to: (ROUTES.ADMIN as any).INTERVIEWS || "/admin/interviews",
+          icon: CalendarCheck2,
+          label: L("المقابلات الحضورية والمرئية", "In-Person & Video Interviews", "साक्षात्कार"),
+          end: false,
+          badge: null,
+          perm: "dashboard",
         },
         {
           to: ROUTES.ADMIN.COMPANIES,
@@ -147,16 +176,18 @@ export function AdminLayout() {
         {
           to: ROUTES.ADMIN.FINANCE,
           icon: DollarSign,
-          label: L("المالية والمحاسبة والأسعار", "Finance & Pricing ERP", "वित्त एवं लेखा"),
+          label: L("المالية والعملاء الدافعين", "Finance & Detailed Payers", "वित्त एवं लेखा"),
           end: false,
           badge: null,
+          perm: "billing",
         },
         {
           to: ROUTES.ADMIN.MARKETING,
           icon: Megaphone,
-          label: L("التسويق والمحتوى والتصاميم", "Marketing Operations", "विपणन एवं सामग्री"),
+          label: L("المحتوى والتصاميم والتسويق", "Content & Design CMS", "विपणन एवं सामग्री"),
           end: false,
           badge: null,
+          perm: "marketing",
         },
         {
           to: ROUTES.ADMIN.APPROVALS,
@@ -315,7 +346,7 @@ export function AdminLayout() {
                   <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
                     {section.title}
                   </div>
-                  {section.items.map((item) => {
+                  {section.items.filter((item: any) => canSee(item.perm)).map((item) => {
                     const Icon = item.icon
                     return (
                       <NavLink

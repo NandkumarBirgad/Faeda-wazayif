@@ -12,6 +12,7 @@ export interface RegisterDTO {
   name: string
   email: string
   password: string
+  country?: string
   organizationName?: string
   // University Official fields
   universityNameAr?: string
@@ -28,6 +29,9 @@ export interface AuthUser {
   email: string
   role: AuthRole
   name: string
+  country?: string
+  market_code?: string
+  market_currency?: string
 }
 
 export interface AuthResponse {

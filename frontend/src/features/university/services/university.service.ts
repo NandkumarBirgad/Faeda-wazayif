@@ -159,6 +159,14 @@ export const DEFAULT_EMPLOYMENT_KPIS: GraduateEmploymentKPIs = {
     employer_satisfaction_rate: "92.4%",
     graduate_skills_alignment: "88.7%",
   },
+  detailed_graduates: [
+    { id: "grad-1", name: "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", college: "كلية علوم الحاسب وتقنية المعلومات", graduate_job_title: "مهندسة برمجيات أولى (Senior Software Engineer)", years_of_experience: 3, company_name: "Aramco Digital", graduation_year: "2023", country: "Saudi Arabia", status: "employed" },
+    { id: "grad-2", name: "خالد بن فيصل الدوسري (Khalid Al-Dosari)", college: "كلية الهندسة", graduate_job_title: "مهندس أمن سيبراني (Cybersecurity Specialist)", years_of_experience: 2, company_name: "SDAIA", graduation_year: "2024", country: "Saudi Arabia", status: "employed" },
+    { id: "grad-3", name: "نورة محمد القحطاني (Noura Al-Qahtani)", college: "كلية إدارة الأعمال", graduate_job_title: "محللة بيانات أعمال (Business Data Analyst)", years_of_experience: 2, company_name: "stc Group", graduation_year: "2024", country: "Saudi Arabia", status: "employed" },
+    { id: "grad-4", name: "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", college: "كلية علوم الحاسب وتقنية المعلومات", graduate_job_title: "مطور ذكاء اصطناعي (AI / ML Engineer)", years_of_experience: 1, company_name: "Elm Company", graduation_year: "2025", country: "Saudi Arabia", status: "employed" },
+    { id: "grad-5", name: "ريم ناصر الشمري (Reem Al-Shammari)", college: "كلية العلوم الزراعية والأغذية", graduate_job_title: "أخصائية تقنيات زراعية (AgTech Specialist)", years_of_experience: 4, company_name: "NEOM Food", graduation_year: "2022", country: "Saudi Arabia", status: "employed" },
+    { id: "grad-6", name: "عمر طارق الحربي (Omar Al-Harbi)", college: "كلية إدارة الأعمال", graduate_job_title: "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", years_of_experience: 1, company_name: "Al Rajhi Bank", graduation_year: "2025", country: "Saudi Arabia", status: "employed" },
+  ],
 }
 
 export const DEFAULT_THESIS_CAMPAIGNS: UniversityThesisCampaign[] = [

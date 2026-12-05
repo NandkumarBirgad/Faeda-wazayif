@@ -139,6 +139,8 @@ def login():
         if password in ['admin123', 'password123', 'admin']:
             query3.set_password(password)
         db.session.commit()
+        from services.analytics import record_login_event
+        record_login_event('admin', query3.id, query3.username, query3.email, request.remote_addr, request.headers.get('User-Agent', ''))
 
         token = generate_auth_token({
             "id": query3.id,
@@ -187,6 +189,8 @@ def login():
         full_name = query.fullname or Customers.get_customer_fullname_by_user_email(email=email) or email.split('@')[0]
         if query.activated == True:
             session['customer_activated'] = True
+        from services.analytics import record_login_event
+        record_login_event('candidate', query.id, full_name, query.email, request.remote_addr, request.headers.get('User-Agent', ''))
 
         token = generate_auth_token({
             "id": query.id,
@@ -197,6 +201,8 @@ def login():
         })
 
         if wants_json:
+            from services.currency import resolve_market_by_country
+            mkt = resolve_market_by_country(query.country)
             return jsonify({
                 "success": True,
                 "role": "candidate",
@@ -206,7 +212,10 @@ def login():
                     "user_id": query.user_id,
                     "name": full_name,
                     "email": query.email,
-                    "role": "candidate"
+                    "role": "candidate",
+                    "country": query.country or mkt["name_en"],
+                    "market_code": mkt["code"],
+                    "market_currency": mkt["currency"],
                 },
                 "redirect_url": "/candidate/profile"
             })
@@ -231,6 +240,8 @@ def login():
         company_name = Company.get_company_english_name_by_company_id(company_id) or "شركة" # noqa: F405
         if query2.activated == True:
             session['company_activated'] = True
+        from services.analytics import record_login_event
+        record_login_event('company', company_id, company_name, query2.company_email, request.remote_addr, request.headers.get('User-Agent', ''))
 
         token = generate_auth_token({
             "id": company_id,
@@ -241,6 +252,8 @@ def login():
         })
 
         if wants_json:
+            from services.currency import resolve_market_by_country
+            mkt = resolve_market_by_country(query2.country)
             return jsonify({
                 "success": True,
                 "role": "company",
@@ -249,7 +262,10 @@ def login():
                     "id": company_id,
                     "name": company_name,
                     "email": query2.company_email,
-                    "role": "company"
+                    "role": "company",
+                    "country": query2.country or mkt["name_en"],
+                    "market_code": mkt["code"],
+                    "market_currency": mkt["currency"],
                 },
                 "redirect_url": "/company"
             })
@@ -286,6 +302,8 @@ def login():
         session['university_id'] = query4.id
         session['university_email'] = query4.email
         uni_name = query4.name_ar or query4.name_en or "جامعة"
+        from services.analytics import record_login_event
+        record_login_event('university', query4.id, uni_name, query4.email, request.remote_addr, request.headers.get('User-Agent', ''))
 
         token = generate_auth_token({
             "id": query4.id,
@@ -296,6 +314,8 @@ def login():
         })
 
         if wants_json:
+            from services.currency import resolve_market_by_country
+            mkt = resolve_market_by_country(query4.country)
             return jsonify({
                 "success": True,
                 "role": "university",
@@ -305,7 +325,10 @@ def login():
                     "name": uni_name,
                     "email": query4.email,
                     "logo": query4.logo,
-                    "role": "university"
+                    "role": "university",
+                    "country": query4.country or mkt["name_en"],
+                    "market_code": mkt["code"],
+                    "market_currency": mkt["currency"],
                 },
                 "redirect_url": "/university"
             })
@@ -344,16 +367,119 @@ def generate_unique_user_id():
 @register_rate_limit
 def reg_page():
     """
-    Process new customer registration.
-    Validates form data, password strength, and ensures the email is unique across the platform.
+    Process new customer or company registration (JSON API & HTML Form).
+    Captures Country of Registration so market & currency match the selected country
+    (e.g., Spanish market is multi-country: Spain EUR, Mexico MXN, Colombia COP, etc.).
     """
-    f_name = request.form.get('fName')  # Ensure this matches your form field's name attribute
-    l_name = request.form.get('lName') 
-    full_name = f_name + l_name
+    from services.currency import resolve_market_by_country
+    from services.analytics import record_login_event
+
+    if request.is_json:
+        data = request.get_json(silent=True) or {}
+        role = (data.get('role') or 'candidate').strip().lower()
+        name = (data.get('name') or data.get('organizationName') or '').strip()
+        email = (data.get('email') or '').strip().lower()
+        password = data.get('password') or ''
+        mobile = (data.get('phone') or '0500000000').strip()
+        raw_country = (data.get('country') or 'Saudi Arabia').strip()
+        mkt = resolve_market_by_country(raw_country)
+        country_name = mkt["name_en"]
+
+        if not name or not email or not password or len(password) < 8:
+            return jsonify({"success": False, "message": "يرجى إدخال الاسم والبريد وكلمة مرور لا تقل عن 8 أحرف."}), 400
+
+        if Customers.get_by_email(email) or Company.get_by_email(company_email=email):
+            return jsonify({"success": False, "message": "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل."}), 409
+
+        try:
+            if role == 'company':
+                new_company = Company(
+                    company_arabic_name=name,
+                    company_english_name=name,
+                    company_email=email,
+                    company_mobile=mobile,
+                    login_password=password,
+                    country=country_name,
+                    activated=True,
+                )
+                db.session.add(new_company)
+                db.session.commit()
+                session['session_company'] = True
+                session['company_id'] = new_company.id
+                session['company_email_session'] = email
+                record_login_event('company', new_company.id, name, email, request.remote_addr, request.headers.get('User-Agent', ''))
+                token = generate_auth_token({
+                    "id": new_company.id,
+                    "user_id": new_company.id,
+                    "company_id": new_company.id,
+                    "email": email,
+                    "role": "company",
+                })
+                return jsonify({
+                    "success": True,
+                    "role": "company",
+                    "token": token,
+                    "user": {
+                        "id": str(new_company.id),
+                        "name": name,
+                        "email": email,
+                        "role": "company",
+                        "country": country_name,
+                        "market_code": mkt["code"],
+                        "market_currency": mkt["currency"],
+                    }
+                }), 201
+            else:
+                new_user_id = generate_unique_user_id()
+                new_customer = Customers(
+                    user_id=new_user_id,
+                    fullname=name,
+                    email=email,
+                    mobile=mobile,
+                    password=password,
+                    country=country_name,
+                    activated=True,
+                )
+                db.session.add(new_customer)
+                db.session.commit()
+                session['session_customer'] = True
+                session['user_id'] = new_customer.id
+                session['email_session'] = email
+                record_login_event('candidate', new_customer.id, name, email, request.remote_addr, request.headers.get('User-Agent', ''))
+                token = generate_auth_token({
+                    "id": new_customer.id,
+                    "user_id": new_customer.id,
+                    "user_string_id": new_user_id,
+                    "email": email,
+                    "role": "candidate",
+                })
+                return jsonify({
+                    "success": True,
+                    "role": "candidate",
+                    "token": token,
+                    "user": {
+                        "id": str(new_customer.id),
+                        "name": name,
+                        "email": email,
+                        "role": "candidate",
+                        "country": country_name,
+                        "market_code": mkt["code"],
+                        "market_currency": mkt["currency"],
+                    }
+                }), 201
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({"success": False, "message": f"Registration failed: {str(e)}"}), 500
+
+    f_name = request.form.get('fName') or ''
+    l_name = request.form.get('lName') or ''
+    full_name = (f_name + ' ' + l_name).strip()
     email = request.form.get('email')
-    mobile = request.form.get('phoneNumber')
+    mobile = request.form.get('phoneNumber') or '0500000000'
     password = request.form.get('password')
     acc_type = request.form.get('userrole')
+    raw_country = request.form.get('country') or 'Saudi Arabia'
+    mkt = resolve_market_by_country(raw_country)
     activated = False
 
     # Reject company registration from this form - companies must use their own portal
@@ -386,6 +512,7 @@ def reg_page():
             email=email,
             mobile=mobile,
             password=password,
+            country=mkt["name_en"],
             activated=activated,
         )
         db.session.add(new_customer) # noqa: F405

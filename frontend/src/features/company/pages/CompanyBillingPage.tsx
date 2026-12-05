@@ -39,6 +39,8 @@ import {
 } from "../services/billing.service"
 import { MoyasarCheckoutModal, type HardwareProductPayload } from "../components/MoyasarCheckoutModal"
 import { TaxInvoiceModal } from "../components/TaxInvoiceModal"
+import { SUPPORTED_CURRENCIES, convertFromSar, formatMoney, getCountryMarket, type SupportedCurrency } from "@/lib/currency"
+import { useAuthStore } from "@/store/auth.store"
 
 const DEFAULT_PLANS: BillingPlan[] = [
   {
@@ -204,8 +206,11 @@ function UsageBar({
 export function CompanyBillingPage() {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const authUser = useAuthStore((s) => s.user)
+  const initialCurr = (authUser?.market_currency as SupportedCurrency) || getCountryMarket(authUser?.country).currency || "USD"
 
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly")
+  const [selectedCurrency, setSelectedCurrency] = useState<SupportedCurrency>(initialCurr)
   const [plans, setPlans] = useState<BillingPlan[]>(DEFAULT_PLANS)
   const [subscription, setSubscription] = useState<CompanySubscription | null>(null)
   const [invoices, setInvoices] = useState<InvoiceItem[]>([])
@@ -385,12 +390,17 @@ export function CompanyBillingPage() {
                     <ShieldCheck className="w-3.5 h-3.5" /> {L("نشط ومفعل", "Active Tier")}
                   </span>
                 </div>
-                <p className="text-sm text-muted-foreground mt-0.5">
+              <p className="text-sm text-muted-foreground mt-0.5">
                   <span className="font-mono font-bold text-white">
-                    {billing === "yearly"
-                      ? Math.round((activePlan?.price_yearly || 0) / 12)
-                      : activePlan?.price_monthly}{" "}
-                    SAR
+                    {formatMoney(
+                      convertFromSar(
+                        billing === "yearly"
+                          ? Math.round((activePlan?.price_yearly || 0) / 12)
+                          : (activePlan?.price_monthly || 0),
+                        selectedCurrency
+                      ),
+                      selectedCurrency
+                    )}
                   </span>{" "}
                   / {L("شهر", "month")} · {L("التجديد في:", "Renewal on:")}{" "}
                   <span className="font-mono text-foreground font-bold">
@@ -435,8 +445,8 @@ export function CompanyBillingPage() {
         </div>
       )}
 
-      {/* Billing Cycle Toggle */}
-      <div className="flex items-center justify-center pt-2">
+      {/* Billing Cycle & Multi-Currency Toggle */}
+      <div className="flex items-center justify-center gap-4 flex-wrap pt-2">
         <div className="inline-flex items-center gap-1 rounded-2xl bg-card/60 border border-border p-1.5 shadow-md">
           {(["monthly", "yearly"] as const).map((cycle) => (
             <button
@@ -459,6 +469,23 @@ export function CompanyBillingPage() {
                   </span>
                 </span>
               )}
+            </button>
+          ))}
+        </div>
+
+        <div className="inline-flex items-center gap-1 rounded-2xl bg-card/60 border border-border p-1.5 shadow-md">
+          {SUPPORTED_CURRENCIES.map((c) => (
+            <button
+              key={c.code}
+              type="button"
+              onClick={() => setSelectedCurrency(c.code)}
+              className={`px-3 py-2 rounded-xl text-xs font-mono font-black transition-all cursor-pointer ${
+                selectedCurrency === c.code
+                  ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20"
+                  : "text-muted-foreground hover:text-white"
+              }`}
+            >
+              {c.symbol} {c.code}
             </button>
           ))}
         </div>
@@ -536,15 +563,20 @@ export function CompanyBillingPage() {
               ) : (
                 <div className="mb-6">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-black text-white font-mono tracking-tight">{price}</span>
+                    <span className="text-3xl font-black text-white font-mono tracking-tight">
+                      {convertFromSar(price, selectedCurrency)}
+                    </span>
                     <span className="text-xs text-muted-foreground font-bold">
-                      {L("ر.س / شهر", "SAR / mo")}
+                      {selectedCurrency} / {L("شهر", "mo")}
                     </span>
                   </div>
                   {billing === "yearly" && (
                     <p className="text-[11px] text-emerald-400 mt-1 font-bold flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
-                      {L(`يُدفع ${p.price_yearly} ر.س سنوياً شامل التخفيض`, `Billed annually at ${p.price_yearly} SAR`)}
+                      {L(
+                        `يُدفع ${formatMoney(convertFromSar(p.price_yearly, selectedCurrency), selectedCurrency)} سنوياً`,
+                        `Billed annually at ${formatMoney(convertFromSar(p.price_yearly, selectedCurrency), selectedCurrency)}`
+                      )}
                     </p>
                   )}
                 </div>
@@ -855,7 +887,7 @@ export function CompanyBillingPage() {
                       </span>
                     </div>
                     <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
-                      {inv.date} · {inv.plan_name} · VAT: {inv.vat_amount?.toFixed(2)} SAR
+                      {inv.date} · {inv.plan_name} · VAT: {inv.vat_amount?.toFixed(2)} {inv.currency || "USD"}
                     </p>
                   </div>
                 </div>
@@ -863,7 +895,7 @@ export function CompanyBillingPage() {
                 <div className="flex items-center gap-4">
                   <div className="text-right rtl:text-left">
                     <span className="text-sm font-black text-white font-mono">
-                      {inv.amount.toFixed(2)} SAR
+                      {inv.amount.toFixed(2)} {inv.currency || "USD"}
                     </span>
                     <p className="text-[10px] text-muted-foreground">
                       {L("شامل ضريبة 15%", "Incl. 15% VAT")}
@@ -907,6 +939,7 @@ export function CompanyBillingPage() {
           }}
           plan={checkoutPlan}
           billingCycle={billing}
+          currency={selectedCurrency}
           onPaymentSuccess={handlePaymentSuccess}
           productDetails={checkoutHardwareProduct}
         />

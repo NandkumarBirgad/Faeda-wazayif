@@ -20,6 +20,7 @@ import {
   Star,
   MessageSquare,
   Sparkles,
+  MapPin,
 } from "lucide-react"
 
 interface StandardizedInterviewCardProps {
@@ -149,6 +150,19 @@ export function StandardizedInterviewCard({
             {userRole === "candidate"
               ? `${interview.interviewer_name} (${interview.interviewer_title})`
               : `${interview.candidate_name}`}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/5 sm:col-span-2">
+          {interview.meeting_type === "in_person" ? (
+            <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
+          ) : (
+            <Video className="w-4 h-4 text-sky-400 shrink-0" />
+          )}
+          <span className="truncate font-semibold">
+            {interview.meeting_type === "in_person"
+              ? `${L("حضوري:", "In-Person:")} ${interview.location || L("مقر الجهة", "On-Site Office")}`
+              : L("مقابلة أونلاين عبر الموقع", "Virtual Interview on Site")}
           </span>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Link } from "react-router-dom"
 import {
   Search,
@@ -13,15 +13,21 @@ import {
   ShieldCheck,
   CheckCircle2,
   Plus,
+  Hash,
 } from "lucide-react"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
-import type { ProfessionalActivityItem } from "../types/posts.types"
+import type { ProfessionalActivityItem, PostArticle, PostContributor } from "../types/posts.types"
 import { usePostsFeed } from "../hooks/usePostsFeed"
 import { ProfessionalActivityCard } from "../components/posts/ProfessionalActivityCard"
 import { ProfessionalActivityTimeline } from "../components/posts/ProfessionalActivityTimeline"
 import { MarketingCampaignsModule } from "../components/posts/MarketingCampaignsModule"
 import { CampaignCreateWizardModal } from "../components/CampaignCreateWizardModal"
 import { CandidateCVModal } from "../components/posts/CandidateCVModal"
+import { StoriesRibbon } from "../components/posts/StoriesRibbon"
+import { PostFeedCard } from "../components/posts/PostFeedCard"
+import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "../components/posts/CrossRoleProfileModal"
+import { CampaignShareModal } from "../components/CampaignShareModal"
+import { CampaignCommentsModal } from "../components/CampaignCommentsModal"
 import toast from "react-hot-toast"
 
 const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
@@ -202,24 +208,75 @@ const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
 
 export function PostsPage() {
   const { tl } = useTrilingual()
-  const { activePersonaRole, handleSwitchPersona } = usePostsFeed()
+  const {
+    posts,
+    followedAuthors,
+    activePersonaRole,
+    handleSwitchPersona,
+    handleToggleLike,
+    handleToggleFollow,
+    handleAddComment,
+    updatePostShares,
+    updatePostCommentsCount,
+  } = usePostsFeed()
 
-  // Main Page View Mode: Structured Activities | Career Timeline | Advertising Campaigns
-  const [viewMode, setViewMode] = useState<"activities" | "timeline" | "campaigns">("activities")
-  const [searchQuery, setSearchQuery] = useState("")
+  // Main Page View Mode: Professional Network Feed (Instagram-Style) | Structured Activities | Career Timeline | Advertising Campaigns
+  const [viewMode, setViewMode] = useState<"feed" | "activities" | "timeline" | "campaigns">("feed")
+  const [feedAccountFilter, setFeedAccountFilter] = useState<"all" | "university" | "company" | "candidate">("all")
+  const [activeHashtag, setActiveHashtag] = useState<string | null>(null)
+  const [feedSearchQuery, setFeedSearchQuery] = useState("")
+
+  // Filter structured activities
+  const [activitySearchQuery, setActivitySearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
+
+  // Modals
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [selectedCVPost, setSelectedCVPost] = useState<any | null>(null)
+  const [selectedProfileTarget, setSelectedProfileTarget] = useState<CrossRoleProfileTarget | null>(null)
+  const [selectedSharePost, setSelectedSharePost] = useState<PostArticle | null>(null)
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false)
+  const [selectedCommentsPost, setSelectedCommentsPost] = useState<PostArticle | null>(null)
+  const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false)
+
+  // Network Feed Posts Filter (Account Type, Hashtags, Search)
+  const networkFeedPosts = useMemo(() => {
+    let list = posts
+    if (feedAccountFilter !== "all") {
+      list = list.filter((p) => p.accountType === feedAccountFilter)
+    }
+    if (activeHashtag) {
+      const cleanH = activeHashtag.toLowerCase().replace(/^#/, "")
+      list = list.filter((p) => {
+        const inTags = p.tags?.some((t) => t.toLowerCase().includes(cleanH))
+        const inHashtags = p.hashtags?.some((h) => h.toLowerCase().includes(cleanH))
+        const inContent = p.content?.toLowerCase().includes(cleanH)
+        return inTags || inHashtags || inContent
+      })
+    }
+    if (feedSearchQuery.trim()) {
+      const q = feedSearchQuery.toLowerCase()
+      list = list.filter(
+        (p) =>
+          p.title?.toLowerCase().includes(q) ||
+          p.content?.toLowerCase().includes(q) ||
+          p.author?.name?.toLowerCase().includes(q) ||
+          p.contributor?.name?.toLowerCase().includes(q) ||
+          p.tags?.some((t) => t.toLowerCase().includes(q))
+      )
+    }
+    return list
+  }, [posts, feedAccountFilter, activeHashtag, feedSearchQuery])
 
   // Filter structured activities
   const filteredActivities = STRUCTURED_ACTIVITIES.filter((act) => {
     const matchesSearch =
-      searchQuery === "" ||
-      act.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      act.currentPosition.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      act.companyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      activitySearchQuery === "" ||
+      act.employeeName.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
+      act.currentPosition.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
+      act.companyName.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
       (act.details?.description &&
-        act.details.description.toLowerCase().includes(searchQuery.toLowerCase()))
+        act.details.description.toLowerCase().includes(activitySearchQuery.toLowerCase()))
 
     const matchesFilter =
       filterType === "all" ||
@@ -232,6 +289,51 @@ export function PostsPage() {
 
     return matchesSearch && matchesFilter
   })
+
+  // Handlers for 360° Profile inspection
+  const handleOpenAuthorProfile = (author: any) => {
+    setSelectedProfileTarget({
+      name: author.name,
+      title: author.title,
+      role: author.title,
+      avatar: author.avatar,
+      accountType: author.accountType || "company",
+      isVerified: author.isVerified,
+      bio: author.bio,
+      organizationName: author.organizationName,
+      department: author.department,
+      followersCount: author.followersCount,
+      postsCount: author.postsCount,
+    })
+  }
+
+  const handleOpenContributorProfile = (contributor: PostContributor) => {
+    setSelectedProfileTarget({
+      name: contributor.name,
+      title: contributor.role,
+      role: contributor.role,
+      avatar: contributor.avatar,
+      accountType: "team",
+      isVerified: true,
+      bio: contributor.contributionSummary,
+      department: contributor.department,
+      skills: contributor.skills,
+      contributor,
+    })
+  }
+
+  const handleOpenStoryProfile = (story: any) => {
+    setSelectedProfileTarget({
+      name: story.authorName,
+      title: story.authorRole,
+      role: story.authorRole,
+      avatar: story.authorAvatar,
+      accountType: story.accountType,
+      isVerified: story.isVerified,
+      contributor: story.contributor,
+      bio: story.contributor?.contributionSummary,
+    })
+  }
 
   return (
     <div className="min-h-screen bg-[#060d19] text-foreground pt-24 pb-20 relative selection:bg-emerald-500/30 font-cairo">
@@ -250,9 +352,9 @@ export function PostsPage() {
             <span>/</span>
             <span className="text-emerald-400 font-bold font-mono">
               {tl(
-                "النشاط المهني والتطوير الوظيفي",
-                "Professional Activity & Career Development",
-                "व्यावसायिक गतिविधि"
+                "الحملات والمحتوى والشبكة المهنية",
+                "Campaigns, Content & Professional Network",
+                "अभियान और सामग्री"
               )}
             </span>
             <span className="text-slate-600">•</span>
@@ -315,7 +417,7 @@ export function PostsPage() {
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{tl("سجل الأنشطة والمسارات الوظيفية", "Verified Professional Activities", "सत्यापित व्यावसायिक गतिविधियां")}</span>
+                  <span>{tl("الشبكة المهنية والحملات المؤسسية", "Professional Network & Campaigns", "व्यावसायिक नेटवर्क")}</span>
                 </span>
                 <span className="text-xs text-slate-400 font-mono hidden sm:inline">
                   {tl("رؤية 2030 وسوق العمل السعودي", "Saudi Vision 2030 Aligned", "सऊदी विज़न 2030")}
@@ -324,16 +426,16 @@ export function PostsPage() {
 
               <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
                 {tl(
-                  "النشاط المهني والتطوير الوظيفي",
-                  "Professional Activity & Career Development",
-                  "व्यावसायिक गतिविधि और करियर विकास"
+                  "الحملات والمحتوى والشبكة التفاعلية",
+                  "Campaigns, Content & Interactive Network",
+                  "अभियान और सामग्री"
                 )}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 {tl(
-                  "توثيق هيكلي للانتقالات الوظيفية، تسليم المشاريع المؤسسية، إنجاز التدريب التعاوني (400 ساعة)، والشهادات المعتمدة في بيئة الأعمال السعودية.",
-                  "Structured tracking of verified career transitions, enterprise projects, completed co-op training, and institutional milestones.",
-                  "सत्यापित करियर परिवर्तनों, उद्यम परियोजनाओं और सहकारी प्रशिक्षण की संरचित ट्रैकिंग।"
+                  "منظومة تفاعلية متكاملة تجمع بين الجامعات، الشركات، الباحثين عن عمل، والفرق المتخصصة في شبكة احترافية غير جافة لعرض الحملات، القصص اليومية، والمشاريع.",
+                  "Interactive network connecting universities, companies, job seekers, and specialized teams with multi-slide carousels, daily stories, and transparent attribution.",
+                  "विश्वविद्यालयों, कंपनियों और उम्मीदवारों को जोड़ने वाला इंटरैक्टिव नेटवर्क।"
                 )}
               </p>
             </div>
@@ -343,26 +445,50 @@ export function PostsPage() {
               <button
                 type="button"
                 onClick={() => {
-                  toast.success(
-                    tl(
-                      "يرجى تحديث خبراتك أو مشاريعك في صفحة ملفك المهني لتوثيق إنجاز جديد تلقائياً.",
-                      "Update your experience or projects in your profile to post a verified milestone.",
-                      "नया मील का पत्थर पोस्ट करने के लिए अपनी प्रोफ़ाइल अपडेट करें।"
+                  if (activePersonaRole === "candidate") {
+                    toast.success(
+                      tl(
+                        "يرجى تحديث خبراتك أو مشاريعك في صفحة ملفك المهني لتوثيق إنجاز جديد تلقائياً.",
+                        "Update your experience or projects in your profile to post a verified milestone.",
+                        "नया मील का पत्थर पोस्ट करने के लिए अपनी प्रोफ़ाइल अपडेट करें।"
+                      )
                     )
-                  )
+                  } else {
+                    setIsCreateModalOpen(true)
+                  }
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-card/80 border border-white/10 hover:border-emerald-500/40 text-white text-xs font-bold transition-all shadow-md"
               >
                 <Plus className="w-4 h-4 text-emerald-400" />
-                <span>{tl("توثيق إنجاز مهني", "Add Milestone", "मील का पत्थर जोड़ें")}</span>
+                <span>
+                  {activePersonaRole === "candidate"
+                    ? tl("توثيق إنجاز مهني", "Add Milestone", "मील का पत्थर जोड़ें")
+                    : tl("إطلاق حملة / منشور جديد", "Create Post / Campaign", "नया अभियान")}
+                </span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* ── TOP-LEVEL VIEW MODE TABS (ACTIVITIES vs TIMELINE vs CAMPAIGNS) ── */}
+        {/* ── TOP-LEVEL VIEW MODE TABS ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-[#0a1424]/90 border border-white/10 backdrop-blur-xl">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setViewMode("feed")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                viewMode === "feed"
+                  ? "bg-gradient-to-r from-emerald-500 to-secondary text-white shadow-lg shadow-emerald-500/25"
+                  : "text-slate-300 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-amber-300" />
+              <span>{tl("شبكة المحتوى والحملات (Instagram-Style)", "Network Feed & Stories", "नेटवर्क फ़ीड")}</span>
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/40 font-mono">
+                {networkFeedPosts.length}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setViewMode("activities")}
@@ -410,14 +536,179 @@ export function PostsPage() {
           </div>
         </div>
 
-        {/* ── SECTION 1 & 2 ROUTING BASED ON ACTIVE VIEW MODE ── */}
-        {viewMode === "campaigns" ? (
-          /* Separate Marketing & Advertising Campaigns Module */
+        {/* ── ROUTING BASED ON ACTIVE VIEW MODE ── */}
+        {viewMode === "feed" ? (
+          /* ── 1. INSTAGRAM-STYLE PROFESSIONAL NETWORK FEED & STORIES ── */
+          <div className="space-y-6">
+            {/* Interactive Stories Ribbon */}
+            <StoriesRibbon onOpenProfile={handleOpenStoryProfile} />
+
+            {/* Audience Segment & Hashtag Filter Bar */}
+            <div className="p-4 rounded-3xl bg-[#0c1626]/85 border border-white/10 backdrop-blur-xl shadow-xl space-y-3">
+              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                {/* Account Type Filters (Matches Screenshot 2) */}
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
+                  <button
+                    type="button"
+                    onClick={() => setFeedAccountFilter("all")}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                      feedAccountFilter === "all"
+                        ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
+                        : "bg-white/5 text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {tl("جميع الفئات", "All Categories", "सभी श्रेणियां")}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFeedAccountFilter("university")}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                      feedAccountFilter === "university"
+                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
+                        : "bg-white/5 text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    <span>{tl("الجامعات والأبحاث", "Universities & Research", "विश्वविद्यालय")}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFeedAccountFilter("company")}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                      feedAccountFilter === "company"
+                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
+                        : "bg-white/5 text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    <Building2 className="w-3.5 h-3.5" />
+                    <span>{tl("الشركات والحملات", "Companies & Campaigns", "कंपनियां")}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFeedAccountFilter("candidate")}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                      feedAccountFilter === "candidate"
+                        ? "bg-amber-600 text-white shadow-md shadow-amber-600/20"
+                        : "bg-white/5 text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>{tl("الباحثون عن عمل", "Job Seekers", "नौकरी चाहने वाले")}</span>
+                  </button>
+                </div>
+
+                {/* Real-time search */}
+                <div className="relative min-w-[220px]">
+                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-emerald-400" />
+                  <input
+                    type="text"
+                    value={feedSearchQuery}
+                    onChange={(e) => setFeedSearchQuery(e.target.value)}
+                    placeholder={tl(
+                      "ابحث بالمنشور، الكاتب، أو الوسم...",
+                      "Search posts, authors, or hashtags...",
+                      "खोजें..."
+                    )}
+                    className="w-full ps-9 pe-8 py-2 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-emerald-500/60"
+                  />
+                  {feedSearchQuery && (
+                    <button
+                      onClick={() => setFeedSearchQuery("")}
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Active Hashtag Filter Chip if present */}
+              {activeHashtag && (
+                <div className="flex items-center gap-2 pt-2 border-t border-white/5">
+                  <span className="text-xs text-slate-400">{tl("تصفية بالوسم النشط:", "Filtered by hashtag:", "सक्रिय टैग:")}</span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold font-mono">
+                    <Hash className="w-3 h-3" />
+                    <span>{activeHashtag}</span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveHashtag(null)}
+                      className="p-0.5 rounded-full hover:bg-white/20 text-white"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Posts Feed Cards List */}
+            {networkFeedPosts.length === 0 ? (
+              <div className="p-12 text-center rounded-3xl bg-card/40 border border-white/5 space-y-3">
+                <CheckCircle2 className="w-10 h-10 text-muted-foreground mx-auto opacity-50" />
+                <h3 className="text-base font-bold text-white">
+                  {tl("لا توجد منشورات مطابقة لمعايير البحث الحالية", "No posts match current filters", "कोई परिणाम नहीं")}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeedAccountFilter("all")
+                    setActiveHashtag(null)
+                    setFeedSearchQuery("")
+                  }}
+                  className="text-xs text-emerald-400 font-bold hover:underline"
+                >
+                  {tl("إعادة ضبط الفلاتر وعرض الكل", "Reset Filters & Show All", "फ़िल्टर रीसेट करें")}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {networkFeedPosts.map((post) => (
+                  <PostFeedCard
+                    key={post.id}
+                    post={post}
+                    isFollowed={Boolean(followedAuthors[post.author.username])}
+                    onToggleFollow={handleToggleFollow}
+                    onToggleLike={handleToggleLike}
+                    onAddComment={handleAddComment}
+                    onOpenDossier={(p) => setSelectedCVPost(p)}
+                    onOpenCV={(p) => setSelectedCVPost(p)}
+                    onOpenApply={() => {
+                      toast.success(
+                        tl(
+                          "تم استلام طلب التقديم المباشر بنجاح! سيتم التواصل معك عبر المنصة.",
+                          "1-Click Application received successfully!",
+                          "आवेदन प्राप्त हुआ!"
+                        )
+                      )
+                    }}
+                    onOpenShareModal={(p) => {
+                      setSelectedSharePost(p)
+                      setIsShareModalOpen(true)
+                    }}
+                    onOpenCommentsModal={(p) => {
+                      setSelectedCommentsPost(p)
+                      setIsCommentsModalOpen(true)
+                    }}
+                    onTagClick={(tag) => {
+                      setActiveHashtag(tag === activeHashtag ? null : tag)
+                    }}
+                    onOpenProfile={handleOpenAuthorProfile}
+                    onViewContributor={handleOpenContributorProfile}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : viewMode === "campaigns" ? (
+          /* ── 2. SEPARATE MARKETING & ADVERTISING CAMPAIGNS MODULE ── */
           <MarketingCampaignsModule
             onOpenCreateModal={() => setIsCreateModalOpen(true)}
           />
         ) : (
-          /* Professional Activity & Career Development Stream */
+          /* ── 3. STRUCTURED PROFESSIONAL ACTIVITY & CAREER DEVELOPMENT ── */
           <div className="space-y-6">
             {/* Search and Category Filter Bar */}
             <div className="flex flex-col md:flex-row gap-3 p-4 rounded-3xl bg-[#0c1626]/85 border border-white/10 backdrop-blur-xl shadow-xl">
@@ -425,8 +716,8 @@ export function PostsPage() {
                 <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
                 <input
                   type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={activitySearchQuery}
+                  onChange={(e) => setActivitySearchQuery(e.target.value)}
                   placeholder={tl(
                     "ابحث بالاسم، المنصب، الشركة، أو المشروع المنجز...",
                     "Search by employee name, position, company, or project...",
@@ -434,9 +725,9 @@ export function PostsPage() {
                   )}
                   className="w-full ps-10 pe-4 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-emerald-500/60 transition-colors"
                 />
-                {searchQuery && (
+                {activitySearchQuery && (
                   <button
-                    onClick={() => setSearchQuery("")}
+                    onClick={() => setActivitySearchQuery("")}
                     className="absolute end-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -504,7 +795,7 @@ export function PostsPage() {
               </div>
             </div>
 
-            {/* Render viewMode */}
+            {/* Render viewMode activities or timeline */}
             {viewMode === "activities" ? (
               <div className="space-y-4">
                 {filteredActivities.length === 0 ? (
@@ -516,7 +807,7 @@ export function PostsPage() {
                     <button
                       onClick={() => {
                         setFilterType("all")
-                        setSearchQuery("")
+                        setActivitySearchQuery("")
                       }}
                       className="text-xs text-emerald-400 font-bold hover:underline"
                     >
@@ -568,9 +859,39 @@ export function PostsPage() {
           onSuccess={() => {
             setIsCreateModalOpen(false)
             toast.success(
-              tl("تم إطلاق ونشر الحملة المؤسسية بنجاح!", "Campaign published!", "अभियान प्रकाशित!")
+              tl("تم إطلاق ونشر الحملة المؤسسية بنجاح!", "Campaign published!", "अभियाن प्रकाशित!")
             )
           }}
+        />
+
+        {/* 360° Cross-Role Profile Inspection Modal */}
+        {selectedProfileTarget && (
+          <CrossRoleProfileModal
+            target={selectedProfileTarget}
+            onClose={() => setSelectedProfileTarget(null)}
+          />
+        )}
+
+        {/* Share & Repost Modal */}
+        <CampaignShareModal
+          isOpen={isShareModalOpen}
+          onClose={() => {
+            setIsShareModalOpen(false)
+            setSelectedSharePost(null)
+          }}
+          post={selectedSharePost}
+          onShared={updatePostShares}
+        />
+
+        {/* Comments Modal */}
+        <CampaignCommentsModal
+          isOpen={isCommentsModalOpen}
+          onClose={() => {
+            setIsCommentsModalOpen(false)
+            setSelectedCommentsPost(null)
+          }}
+          post={selectedCommentsPost}
+          onCommentsUpdated={updatePostCommentsCount}
         />
 
         {selectedCVPost && (

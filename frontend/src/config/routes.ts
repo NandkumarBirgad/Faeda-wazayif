@@ -73,6 +73,7 @@ export const ROUTES = {
     SETTINGS: "/candidate/settings",
     CAMPAIGNS: "/candidate/campaigns",
     COOP: "/candidate/coop-training",
+    VIDEO_INTERVIEW: "/candidate/video-interview",
   },
   COMPANY: {
     ROOT: "/company",
@@ -128,5 +129,7 @@ export const ROUTES = {
     CLIENT_HALL: "/admin/client-hall",
     SCIENTIFIC_RESEARCH: "/admin/scientific-research",
     TASKS: "/admin/tasks",
+    EMPLOYEES: "/admin/employees",
+    INTERVIEWS: "/admin/interviews",
   },
 } as const

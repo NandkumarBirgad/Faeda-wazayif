@@ -114,4 +114,24 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight;
   }
+
+  /* Dynamic Arabic Typography Theming */
+  body[data-font="alexandria"], body[data-font="alexandria"] * {
+    font-family: "Alexandria", sans-serif !important;
+  }
+  body[data-font="cairo"], body[data-font="cairo"] * {
+    font-family: "Cairo", sans-serif !important;
+  }
+  body[data-font="readex"], body[data-font="readex"] * {
+    font-family: "Readex Pro", sans-serif !important;
+  }
+  body[data-font="ibm"], body[data-font="ibm"] * {
+    font-family: "IBM Plex Sans Arabic", sans-serif !important;
+  }
+  body[data-font="almarai"], body[data-font="almarai"] * {
+    font-family: "Almarai", sans-serif !important;
+  }
+  body[data-font="tajawal"], body[data-font="tajawal"] * {
+    font-family: "Tajawal", sans-serif !important;
+  }
 }

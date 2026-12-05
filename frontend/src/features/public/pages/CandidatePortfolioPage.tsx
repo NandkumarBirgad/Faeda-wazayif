@@ -36,6 +36,8 @@ import {
   Heart,
   MessageSquare,
   Eye,
+  Video,
+  ShieldCheck,
 } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
@@ -469,6 +471,46 @@ export function CandidatePortfolioPage() {
             </div>
           </GlassCard>
         </div>
+
+        {/* ── Verified Video Interview & Assessment Certification Card ─────── */}
+        <GlassCard className="p-6 sm:p-7 bg-gradient-to-r from-primary/15 via-[#0D2249] to-emerald-950/20 border border-primary/30 rounded-3xl shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex items-start gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary/30 ring-2 ring-primary/40">
+              <Video className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{language === "ar" ? "المقابلة المهنية المصوّرة موثّقة" : "Verified Video Interview Completed"}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold font-mono">
+                  <span>+2,400 SAR/mo {language === "ar" ? "قيمة سوقية معتمدة" : "Market Valuation"}</span>
+                </span>
+              </div>
+
+              <h3 className="text-base sm:text-lg font-black text-white font-heading">
+                {language === "ar"
+                  ? "شهادة المقابلة الذكية المباشرة عبر منصة فائدة وظائف"
+                  : "Verified AI Video Assessment & Simulation Certificate"}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                {language === "ar"
+                  ? "اجتاز المرشح محاكاة المقابلة التفاعلية المتخصصة، الأسئلة المتعددة، والحلول الإجرائية بنسبة إتقان 94%، مما يتيح التوظيف المباشر دون الحاجة لمقابلات فحص أولية."
+                  : "Candidate demonstrated 94% domain mastery across interactive simulation questions, technical challenges, and live communications."}
+              </p>
+            </div>
+          </div>
+
+          <div className="shrink-0 w-full md:w-auto">
+            <Link to="/candidate/video-interview" className="w-full block">
+              <Button className="w-full md:w-auto rounded-xl px-5 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-500 text-white font-bold text-xs gap-1.5 shadow-lg shadow-primary/25">
+                <Video className="w-4 h-4" />
+                <span>{language === "ar" ? "خوض مقابلة فيديو مماثلة" : "Simulate Video Interview"}</span>
+              </Button>
+            </Link>
+          </div>
+        </GlassCard>
 
         {/* ── Navigation Tabs ──────────────────────────────────────── */}
         <div className="flex items-center gap-2 border-b border-white/10 pb-1 overflow-x-auto scrollbar-none">

@@ -31,7 +31,9 @@ class SmartCSRFProtect(CSRFProtect):
         if auth_header.strip().startswith('Bearer '):
             return True
 
-        # 3. Stateless JSON API requests: Cross-origin JSON payloads require CORS preflight and cannot be forged via HTML forms
+        # 3. Stateless JSON API requests & analytics beacon
+        if request.path == '/api/v1/analytics/track':
+            return True
         if request.is_json and (request.path.startswith('/api/') or request.path in ['/login', '/register', '/api/v1/auth/login']):
             return True
 

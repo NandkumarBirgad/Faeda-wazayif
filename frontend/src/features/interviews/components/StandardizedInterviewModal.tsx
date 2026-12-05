@@ -26,6 +26,7 @@ import {
   User,
   FileText,
   Loader2,
+  MapPin,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -71,6 +72,12 @@ export function StandardizedInterviewModal({
   const [scheduledDate, setScheduledDate] = useState("2026-11-20")
   const [scheduledTime, setScheduledTime] = useState("11:00")
   const [durationMinutes, setDurationMinutes] = useState(45)
+  const [meetingType, setMeetingType] = useState<"in_person" | "virtual">(
+    interview?.meeting_type || "in_person"
+  )
+  const [locationAddress, setLocationAddress] = useState(
+    interview?.location || "الرياض - طريق الملك فهد، مقر الشركة، قاعة المقابلات (A)"
+  )
   const [meetingLink, setMeetingLink] = useState("")
   const [interviewerName, setInterviewerName] = useState("")
   const [interviewerTitle, setInterviewerTitle] = useState("")
@@ -102,7 +109,9 @@ export function StandardizedInterviewModal({
         job_id: jobId || interview?.job_id || undefined,
         scheduled_at: scheduledAt,
         duration_minutes: durationMinutes,
-        meeting_link: meetingLink || undefined,
+        meeting_type: meetingType,
+        location: meetingType === "in_person" ? locationAddress : "منصة فائدة - غرفة الفيديو المباشرة",
+        meeting_link: meetingType === "virtual" ? (meetingLink || undefined) : undefined,
         interviewer_name: interviewerName || undefined,
         interviewer_title: interviewerTitle || undefined,
         candidate_notes: notes || undefined,
@@ -205,6 +214,26 @@ export function StandardizedInterviewModal({
                   <span className="block text-slate-400">{L("المُقيّم / المحاور", "Interviewer")}</span>
                   <span className="font-bold text-white truncate">
                     {interview.interviewer_name} ({interview.interviewer_title})
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/5 flex items-center gap-2.5 sm:col-span-2">
+                {interview.meeting_type === "in_person" ? (
+                  <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
+                ) : (
+                  <Video className="w-4 h-4 text-sky-400 shrink-0" />
+                )}
+                <div>
+                  <span className="block text-slate-400">
+                    {interview.meeting_type === "in_person"
+                      ? L("موقع المقابلة الحضورية", "In-Person Interview Venue")
+                      : L("صيغة المقابلة", "Interview Mode")}
+                  </span>
+                  <span className="font-bold text-white">
+                    {interview.meeting_type === "in_person"
+                      ? `${L("حضوري:", "In-Person:")} ${interview.location || L("مقر الشركة", "Company Office")}`
+                      : L("مقابلة فيديو عبر الموقع", "On-Site Live Video Interview")}
                   </span>
                 </div>
               </div>
@@ -374,16 +403,64 @@ export function StandardizedInterviewModal({
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                  {L("رابط غرفة الفيديو (اختياري - يتم التوليد تلقائياً)", "Virtual Video Link (Optional)")}
+                  {L("طريقة إجراء المقابلة", "Interview Format")}
                 </label>
-                <input
-                  type="url"
-                  value={meetingLink}
-                  onChange={(e) => setMeetingLink(e.target.value)}
-                  placeholder="https://meet.google.com/..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-sky-500 text-white text-sm font-mono"
-                />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMeetingType("in_person")}
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      meetingType === "in_person"
+                        ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
+                        : "bg-white/5 border-white/10 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    <MapPin className="w-4 h-4" />
+                    <span>{L("مقابلة حضورية (في المقر)", "In-Person (On-Site)")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMeetingType("virtual")}
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      meetingType === "virtual"
+                        ? "bg-sky-500/20 border-sky-500/50 text-sky-300"
+                        : "bg-white/5 border-white/10 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    <Video className="w-4 h-4" />
+                    <span>{L("مقابلة فيديو عبر الموقع", "Virtual / Video Room")}</span>
+                  </button>
+                </div>
               </div>
+
+              {meetingType === "in_person" ? (
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {L("عنوان وموقع المقابلة الحضورية", "Physical Venue & Room Address")}
+                  </label>
+                  <input
+                    type="text"
+                    value={locationAddress}
+                    onChange={(e) => setLocationAddress(e.target.value)}
+                    required
+                    placeholder={L("المدينة، الحي، اسم المبنى، رقم القاعة...", "City, District, Building, Room #...")}
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-amber-500/30 focus:border-amber-400 text-white text-sm"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    {L("رابط غرفة الفيديو (اختياري - يستخدم استوديو الموقع تلقائياً)", "Virtual Video Link (Optional — defaults to Site Studio)")}
+                  </label>
+                  <input
+                    type="text"
+                    value={meetingLink}
+                    onChange={(e) => setMeetingLink(e.target.value)}
+                    placeholder="/video-interview"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-sky-500 text-white text-sm font-mono"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">

@@ -92,9 +92,14 @@ export interface PaymentVerificationPayload {
   plan_id: string | number
   billing_cycle: "monthly" | "yearly"
   payment_method: "mada" | "creditcard" | "applepay"
+  currency?: string
   payment_id?: string
   cardholder_name?: string
   card_last4?: string
+  hardware_price_sar?: number
+  shipping_city?: string
+  shipping_district?: string
+  shipping_phone?: string
 }
 
 export const billingService = {
@@ -178,13 +183,14 @@ export const billingService = {
   /**
    * Request checkout quote with 15% VAT breakdown
    */
-  async initiateCheckout(planId: string | number, billingCycle: "monthly" | "yearly"): Promise<CheckoutQuote> {
+  async initiateCheckout(planId: string | number, billingCycle: "monthly" | "yearly", currency: string = "USD"): Promise<CheckoutQuote> {
     const resp = await apiClient.post<{
       success: boolean
       order: CheckoutQuote
     }>("/api/v1/billing/checkout", {
       plan_id: planId,
-      billing_cycle: billingCycle
+      billing_cycle: billingCycle,
+      currency
     })
     return resp.data.order
   },

@@ -12,7 +12,7 @@ import { useState } from "react"
 import { useTranslation } from "@/i18n"
 import type { Language } from "@/store/language.store"
 import { getLocalizedKPIs, tl } from "../utils/universityLocalization"
-import type { GraduateEmploymentKPIs } from "../types/university.types"
+import type { GraduateEmploymentKPIs, DetailedGraduateKPI } from "../types/university.types"
 import {
   Briefcase,
   Clock,
@@ -21,6 +21,8 @@ import {
   Users,
   CheckCircle2,
   Sparkles,
+  GraduationCap,
+  Search,
 } from "lucide-react"
 
 interface EmploymentKPIsCardProps {
@@ -33,7 +35,9 @@ export function EmploymentKPIsCard({
   isRtl: _propIsRtl,
 }: EmploymentKPIsCardProps) {
   const { language, isRTL } = useTranslation()
-  const [activeTab, setActiveTab] = useState<"overview" | "salaries" | "duration" | "departments">("overview")
+  const [activeTab, setActiveTab] = useState<"overview" | "graduates" | "salaries" | "duration" | "departments">("overview")
+  const [gradSearch, setGradSearch] = useState("")
+  const [collegeFilter, setCollegeFilter] = useState("all")
 
   const localizedKpis = getLocalizedKPIs(kpis, language)
   const {
@@ -43,6 +47,7 @@ export function EmploymentKPIsCard({
     unemployment_duration,
     labor_market_status,
     performance_indicators,
+    detailed_graduates = [],
   } = localizedKpis
 
   return (
@@ -88,7 +93,7 @@ export function EmploymentKPIsCard({
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-background/80 border border-border">
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-background/80 border border-border flex-wrap">
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
@@ -99,6 +104,17 @@ export function EmploymentKPIsCard({
             }`}
           >
             {tl(language, "نظرة عامة", "Overview", "अवलोकन")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("graduates")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === "graduates"
+                ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25 font-black"
+                : "text-muted-foreground hover:text-white"
+            }`}
+          >
+            {tl(language, "تفاصيل الخريجين (الاسم والكلية والخبرة)", "Detailed Graduates KPI", "स्नातक विवरण")}
           </button>
           <button
             type="button"
@@ -404,6 +420,135 @@ export function EmploymentKPIsCard({
       {activeTab === "departments" && (
         <DepartmentBreakdownPanel departmentRates={department_rates} language={language} isRtl={isRTL} />
       )}
+
+      {/* Tab 5 (and Quick Panel): Detailed Graduate Outcomes (Name, College, Graduate Job Title, Years of Experience) */}
+      {(activeTab === "graduates" || activeTab === "overview") && (
+        <DetailedGraduatesKPIPanel
+          graduates={detailed_graduates}
+          gradSearch={gradSearch}
+          setGradSearch={setGradSearch}
+          collegeFilter={collegeFilter}
+          setCollegeFilter={setCollegeFilter}
+          language={language}
+        />
+      )}
+    </div>
+  )
+}
+
+function DetailedGraduatesKPIPanel({
+  graduates,
+  gradSearch,
+  setGradSearch,
+  collegeFilter,
+  setCollegeFilter,
+  language,
+}: {
+  graduates: DetailedGraduateKPI[]
+  gradSearch: string
+  setGradSearch: (v: string) => void
+  collegeFilter: string
+  setCollegeFilter: (v: string) => void
+  language: Language
+}) {
+  const colleges = Array.from(new Set(graduates.map((g) => g.college).filter(Boolean)))
+  const filtered = graduates.filter((g) => {
+    const matchCollege = collegeFilter === "all" || g.college === collegeFilter
+    const q = gradSearch.trim().toLowerCase()
+    const matchQ =
+      !q ||
+      `${g.name} ${g.college} ${g.graduate_job_title} ${g.company_name || ""}`.toLowerCase().includes(q)
+    return matchCollege && matchQ
+  })
+
+  return (
+    <div className="space-y-4 pt-2 border-t border-border/70">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
+            <GraduationCap className="w-4 h-4 text-emerald-400" />
+            <span>
+              {tl(
+                language,
+                "مؤشرات الأداء التفصيلية للخريجين (الاسم، الكلية، المسمى الوظيفي، سنوات الخبرة)",
+                "Detailed University Graduate Performance Indicators",
+                "विस्तृत स्नातक प्रदर्शन संकेतक"
+              )}
+            </span>
+          </h3>
+          <p className="text-[11px] text-muted-foreground">
+            {tl(
+              language,
+              "سجل تفصيلي لكل خريج يوضح الكلية والمسمى الوظيفي الحالي وعدد سنوات الخبرة المهنية.",
+              "Granular record per graduate showing Name, College, Graduate Job Title, and Years of Experience."
+            )}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-muted-foreground absolute top-2.5 start-3" />
+            <input
+              type="text"
+              value={gradSearch}
+              onChange={(e) => setGradSearch(e.target.value)}
+              placeholder={tl(language, "بحث بالاسم أو المسمى...", "Search name or title...")}
+              className="ps-8 pe-3 py-1.5 rounded-xl bg-background border border-border text-xs text-white focus:border-primary focus:outline-none"
+            />
+          </div>
+          <select
+            value={collegeFilter}
+            onChange={(e) => setCollegeFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl bg-background border border-border text-xs text-white focus:border-primary focus:outline-none"
+          >
+            <option value="all">{tl(language, "جميع الكليات", "All Colleges")}</option>
+            {colleges.map((col) => (
+              <option key={col} value={col}>
+                {col}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border overflow-x-auto bg-card/60">
+        <table className="w-full text-xs text-start border-collapse">
+          <thead>
+            <tr className="bg-background/80 border-b border-border text-[11px] font-bold text-muted-foreground uppercase">
+              <th className="p-3.5 text-start">{tl(language, "اسم الخريج", "Name")}</th>
+              <th className="p-3.5 text-start">{tl(language, "الكلية / القسم", "College")}</th>
+              <th className="p-3.5 text-start">{tl(language, "المسمى الوظيفي للخريج", "Graduate Job Title")}</th>
+              <th className="p-3.5 text-center">{tl(language, "سنوات الخبرة", "Years of Experience")}</th>
+              <th className="p-3.5 text-start">{tl(language, "جهة التوظيف", "Employer")}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/80">
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-6 text-center text-muted-foreground">
+                  {tl(language, "لا توجد نتائج مطابقة للبحث", "No matching graduate records")}
+                </td>
+              </tr>
+            ) : (
+              filtered.map((g) => (
+                <tr key={g.id} className="hover:bg-white/5 transition-colors">
+                  <td className="p-3.5 font-bold text-white">{g.name}</td>
+                  <td className="p-3.5 text-sky-300 font-semibold">{g.college}</td>
+                  <td className="p-3.5 text-slate-200 font-medium">{g.graduate_job_title}</td>
+                  <td className="p-3.5 text-center">
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">
+                      {g.years_of_experience} {tl(language, "سنوات", g.years_of_experience === 1 ? "yr" : "yrs")}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-muted-foreground">
+                    {g.company_name || "-"} {g.graduation_year ? `(${g.graduation_year})` : ""}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

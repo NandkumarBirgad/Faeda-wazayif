@@ -19,6 +19,228 @@ import type {
 } from "../types/posts.types"
 
 const FALLBACK_ARTICLES: PostArticle[] = [
+  // ── FLAGSHIP STEP 3: Creative Squad UI/UX Post by Zaid Al-Tamimi ─────
+  {
+    id: 991,
+    title: "إطلاق نظام التصميم التفاعلي الموحد لمنصة فائدة المهنية: مكونات رقمية وتجربة عميل غير جافة 🎨✨",
+    slug: "creative-squad-zaid-design-system-launch",
+    summary:
+      "استعراض شامل لمخرجات الفريق الإبداعي بقيادة مصمم الواجهات زيد التميمي: دمج الخطوط العربية العصرية، المكونات التفاعلية، والربط المرن بين الشركات والجامعات.",
+    content: `يسر الفريق الإبداعي (Creative Squad) الإعلان عن تدشين وتفعيل نظام التصميم التفاعلي الموحد لمنصة فائدة المهنية! 🚀
+    
+هدفنا الأساسي هو كسر النمطية وتقديم تجربة مستخدم وتجربة عميل راقية، سلسة، وغير جافة تليق بطموح المنشآت والكوادر الوطنية.
+
+📌 أهم المخرجات المنجزة في هذا الإصدار:
+1. دمج عائلة الخطوط العربية العصرية (Alexandria, Readex Pro, Cairo) لتحسين القراءة وجمالية الواجهات.
+2. بناء معرض الوسائط التفاعلي المتعدد (Carousel 2-5 شرائح) لعرض الحملات الإعلانية ومشاريع التخرج باحترافية.
+3. شريط القصص الحية (Live Stories Ribbon) لربط الجامعات والشركات والفرق التقنية في شبكة تواصل حيوية.
+4. بطاقة الإسناد المهني (Contributor Attribution) لتوثيق مساهمة كل فرد داخل الفريق بدقة وتكريم جهوده.
+
+نتطلع لآرائكم وملاحظاتكم التطويرية! 👇`,
+    category: "تصميم النظم وتجربة المستخدم",
+    accountType: "company",
+    postType: "team_spotlight",
+    tags: ["الفريق_الإبداعي", "زيد_التميمي", "UIUX_Design", "نظام_التصميم", "رؤية_2030"],
+    hashtags: ["#الفريق_الإبداعي", "#زيد_التميمي", "#UIUX_Design", "#نظام_التصميم", "#رؤية_2030"],
+    coverImage:
+      "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=1200&h=600&fit=crop",
+    mediaSlides: [
+      {
+        id: 1,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=1200&h=800&fit=crop",
+        title: "الشريحة 1: لوحة نظام التصميم ومكتبة المكونات التفاعلية في Figma",
+      },
+      {
+        id: 2,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop",
+        title: "الشريحة 2: لوحات تحكم تفاعلية مع تجربة عميل نابضة بالحياة للمنشآت والجامعات",
+      },
+      {
+        id: 3,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=1200&h=800&fit=crop",
+        title: "الشريحة 3: هندسة التجاوب السريع مع مختلف الشاشات والأجهزة اللوحية والمحمولة",
+      },
+      {
+        id: 4,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop",
+        title: "الشريحة 4: مؤشرات الأداء اللحظية وسجل الأنشطة المهنية المعتمدة",
+      },
+    ],
+    contributor: {
+      name: "زيد التميمي",
+      role: "مصمم واجهات وتجربة المستخدم (UI/UX Designer)",
+      department: "الفريق الإبداعي • Creative Squad",
+      field: "تصميم النظم التفاعلية وتجربة المستخدم المتقدمة",
+      contributionSummary:
+        "المصمم الرئيسي لنظام واجهات فائدة التفاعلي، حيث قاد دراسة رحلة العميل وتطوير مكتبة المكونات وتوحيد الهوية الرقمية.",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+      skills: ["Figma", "Design Systems", "User Experience (UX)", "Micro-interactions", "React"],
+    },
+    publishedAt: "2026-11-19T10:00:00Z",
+    readTime: "منذ 25 دقيقة",
+    views: 4890,
+    likes: 1840,
+    commentsCount: 94,
+    sharesCount: 62,
+    savesCount: 310,
+    isLiked: true,
+    author: {
+      name: "الفريق الإبداعي • FAEDA Creative",
+      title: "فريق تصميم وتطوير النظم الرقمية الموحدة",
+      avatar:
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "faeda-creative-squad",
+      accountType: "company",
+      organizationName: "FAEDA Ecosystem",
+      badge: "🎨 فريق إبداعي موثق",
+      bio: "فريق التصميم والتطوير الإبداعي المسؤول عن بناء وصقل تجربة المستخدم ومنظومة التفاعل في منصة فائدة.",
+      followersCount: 3420,
+      postsCount: 24,
+    },
+    comments: [
+      {
+        id: 9911,
+        author: "م. عبد الله الشهري",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
+        text: "عمل مبهر من الزميل زيد والفريق الإبداعي! تجربة الاستخدام فرقت بشكل ملحوظ والمكونات التفاعلية سريعة ومريحة للعين.",
+        time: "15 دقيقة مضت",
+      },
+    ],
+  },
+
+  // ── FLAGSHIP STEP 3: Saudi Aramco Digital Multi-Slide Campaign ─────
+  {
+    id: 992,
+    title: "أرامكو الرقمية: تحدي تسريع ابتكارات الطاقة وشبكات الذكاء الاصطناعي (Aramco AI Sprint 2026) ⚡🇸🇦",
+    slug: "aramco-digital-ai-sprint-campaign",
+    summary:
+      "حملة مؤسسية موجهة لاستقطاب المطورين وطلاب التدريب التعاوني والمبتكرين في تقنيات البيانات والذكاء الاصطناعي مع جوائز وحوافز 85,000 ر.س.",
+    content: `تعلن شركة أرامكو السعودية الرقمية (Saudi Aramco Digital) عن فتح باب التنافس في تحدي تسريع الذكاء الاصطناعي للطاقة الذكية! 🌟
+    
+الحملة مصممة بنظام متعدد الوسائط لاستعراض محاور التحدي، معايير التحكيم، والفرص الوظيفية المباشرة للمتميزين.
+
+💡 مزايا المشاركة:
+- جوائز نقدية وتمويل مشاريع بقيمة 85,000 ر.س
+- إشراف ميداني من كبار خبراء الذكاء الاصطناعي بأرامكو
+- فرصة توظيف وتدريب تعاوني (400 ساعة) في مركز الأبحاث المتقدمة`,
+    category: "استقطاب كفاءات وحملات تسويقية",
+    accountType: "company",
+    postType: "company_innovation",
+    tags: ["أرامكو_السعودية", "Aramco_AI", "الطاقة_الذكية", "تدريب_تعاوني", "رؤية_2030"],
+    hashtags: ["#أرامكو_السعودية", "#Aramco_AI", "#الطاقة_الذكية", "#تدريب_تعاوني", "#رؤية_2030"],
+    coverImage:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=600&fit=crop",
+    mediaSlides: [
+      {
+        id: 1,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=800&fit=crop",
+        title: "الشريحة 1: إطلاق تحدي خوارزميات التنبؤ بالأحمال والشبكات الذكية",
+      },
+      {
+        id: 2,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=800&fit=crop",
+        title: "الشريحة 2: مرافق مركز الأبحاث المتقدمة بالظهران والرياض للمشاركين",
+      },
+      {
+        id: 3,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1200&h=800&fit=crop",
+        title: "الشريحة 3: جلسات التوجيه المباشر مع خبراء هندسة البيانات والذكاء الاصطناعي",
+      },
+    ],
+    publishedAt: "2026-11-19T08:00:00Z",
+    readTime: "منذ ساعتين",
+    views: 8420,
+    likes: 2950,
+    commentsCount: 160,
+    sharesCount: 124,
+    savesCount: 540,
+    isLiked: false,
+    author: {
+      name: "أرامكو الرقمية (Aramco Digital)",
+      title: "مركز استقطاب الابتكارات والتدريب الميداني",
+      avatar:
+        "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "aramco-digital",
+      accountType: "company",
+      organizationName: "Saudi Aramco",
+      badge: "🏢 شريك وطني رائد",
+      bio: "ذراع التحول الرقمي وحلول الطاقة الذكية لشركة أرامكو السعودية.",
+      followersCount: 18500,
+      postsCount: 56,
+    },
+    comments: [],
+  },
+
+  // ── FLAGSHIP STEP 3: King Saud University Incubator Showcase ───────
+  {
+    id: 993,
+    title: "جامعة الملك فيصل: استعراض مخرجات 20 مشروع تخرج ريادي وتدشين صندوق التمويل الأولي 🎓💡",
+    slug: "kfu-senior-projects-venture-fund-showcase",
+    summary:
+      "معرض افتراضي متعدد الوسائط يستعرض ابتكارات طلاب كلية علوم الحاسب وتقنية المعلومات المنجزة بالشراكة مع الشركات الوطنية الرائدة.",
+    content: `يسعد عمادة البحث والابتكار بجامعة الملك فيصل تقديم المعرض التفاعلي لمشاريع التخرج التقنية المتميزة للفصل الدراسي الأول! 🏛️
+    
+تم ربط أكثر من 20 مشروعاً تطبيقياً باحتياجات حقيقية في قطاعات الصحة الرقمية، الطاقة، والأمن السيبراني، مع استكمال متطلبات التدريب التعاوني (400 ساعة) لكل طالب مشارك.`,
+    category: "أبحاث وابتكارات الجامعات",
+    accountType: "university",
+    postType: "innovation",
+    tags: ["جامعة_الملك_فيصل", "مشاريع_التخرج", "حاضنة_الأعمال", "التدريب_التعاوني", "KFU"],
+    hashtags: ["#جامعة_الملك_فيصل", "#مشاريع_التخرج", "#حاضنة_الأعمال", "#التدريب_التعاوني", "#KFU"],
+    coverImage:
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&h=600&fit=crop",
+    mediaSlides: [
+      {
+        id: 1,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&h=800&fit=crop",
+        title: "الشريحة 1: جناح المعرض والابتكارات الطلابية المحكمة أكاديمياً",
+      },
+      {
+        id: 2,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1200&h=800&fit=crop",
+        title: "الشريحة 2: معمل النمذجة السريعة وتطوير براءات الاختراع والحلول التقنية",
+      },
+      {
+        id: 3,
+        type: "image",
+        url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=800&fit=crop",
+        title: "الشريحة 3: حفل توقيع مذكرات التفاهم للتدريب التعاوني المباشر",
+      },
+    ],
+    publishedAt: "2026-11-19T06:00:00Z",
+    readTime: "منذ 4 ساعات",
+    views: 6100,
+    likes: 1420,
+    commentsCount: 48,
+    sharesCount: 39,
+    savesCount: 220,
+    isLiked: false,
+    author: {
+      name: "جامعة الملك فيصل (KFU)",
+      title: "عمادة البحث والابتكار • كلية علوم الحاسب",
+      avatar:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+      isVerified: true,
+      username: "kfu-innovation",
+      accountType: "university",
+      organizationName: "جامعة الملك فيصل",
+      badge: "🏛️ صرح أكاديمي معتمد",
+      bio: "منارة أكاديمية وبحثية رائدة ترعى المواهب الوطنية وتدعم التدريب التعاوني الميداني.",
+      followersCount: 9800,
+      postsCount: 42,
+    },
+    comments: [],
+  },
   // ── SEERAT FAEDA Flagship Post (Matches Screenshot) ─────────────────
   {
     id: 1,

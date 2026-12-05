@@ -1456,15 +1456,23 @@ def get_rate_limiting_status():
 @admin_api_required('dashboard')
 def get_client_hall_analytics(admin):
     """
-    Comprehensive telemetry covering:
-    - Registered clients (total, candidates, companies, universities, teams)
-    - Client logins & active sessions (daily logins, weekly active, peak hours)
-    - Advertising campaigns running (active campaigns, impressions, clicks, CTR)
-    - Dwell time on pages (average session duration, bounce rate, retention)
-    - Number of pages & pageview distribution
+    Comprehensive real-time telemetry covering:
+    - Registered clients & detailed recent registrations
+    - Actual logged-in users, active sessions & login audit list
+    - Advertising campaigns running
+    - Real dwell time on site & per-page time spent (from PageVisitEvent)
     """
     try:
         from datetime import timedelta
+        from sqlalchemy import func
+        from services.analytics import UserLoginEvent, PageVisitEvent
+        from services.campaign import Campaign
+
+        now = datetime.utcnow()
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        week_start = now - timedelta(days=7)
+        active_cutoff = now - timedelta(minutes=15)
+
         total_candidates = Customers.query.filter(Customers.deleted_at.is_(None)).count()
         total_companies = Company.query.filter(Company.deleted_at.is_(None)).count()
         verified_companies = Company.query.filter(Company.deleted_at.is_(None), Company.is_verified.is_(True)).count()
@@ -1472,10 +1480,131 @@ def get_client_hall_analytics(admin):
         total_teams = Teams.query.count()
         total_registered = total_candidates + total_companies + total_universities + total_teams
 
-        # Campaign metrics
-        from services.campaign import Campaign
-        total_campaigns = Campaign.query.count() if hasattr(Campaign, 'query') else 18
-        active_campaigns = Campaign.query.filter_by(status='active').count() if hasattr(Campaign, 'query') else 12
+        # New registrations this week & detailed recent registrations
+        new_cand_week = Customers.query.filter(Customers.deleted_at.is_(None), Customers.timestamp >= week_start).count()
+        new_comp_week = Company.query.filter(Company.deleted_at.is_(None), Company.timestamp >= week_start).count()
+        new_this_week = new_cand_week + new_comp_week
+
+        recent_registrations = []
+        for c in Customers.query.filter(Customers.deleted_at.is_(None)).order_by(Customers.id.desc()).limit(8).all():
+            recent_registrations.append({
+                "id": f"cand-{c.id}",
+                "name": c.fullname or c.email,
+                "email": c.email,
+                "type": "candidate",
+                "city": c.country or "السعودية",
+                "created_at": c.timestamp.strftime("%Y-%m-%d %H:%M") if c.timestamp else "",
+            })
+        for comp in Company.query.filter(Company.deleted_at.is_(None)).order_by(Company.id.desc()).limit(6).all():
+            recent_registrations.append({
+                "id": f"comp-{comp.id}",
+                "name": comp.company_english_name or comp.company_arabic_name or comp.company_email,
+                "email": comp.company_email,
+                "type": "company",
+                "city": getattr(comp, 'location', None) or getattr(comp, 'country', None) or "الرياض",
+                "created_at": comp.timestamp.strftime("%Y-%m-%d %H:%M") if comp.timestamp else "",
+            })
+        recent_registrations.sort(key=lambda x: x["created_at"], reverse=True)
+        recent_registrations = recent_registrations[:10]
+
+        # Country / Market distribution across registered entities
+        from services.currency import resolve_market_by_country
+        country_counts = {}
+        for row_c, in db.session.query(Customers.country).filter(Customers.deleted_at.is_(None)).all():
+            m = resolve_market_by_country(row_c)
+            key = m["code"]
+            if key not in country_counts:
+                country_counts[key] = {"code": m["code"], "country_en": m["name_en"], "country_ar": m["name_ar"], "region": m["region"], "currency": m["currency"], "candidates": 0, "companies": 0, "total": 0}
+            country_counts[key]["candidates"] += 1
+            country_counts[key]["total"] += 1
+        for row_c, in db.session.query(Company.country).filter(Company.deleted_at.is_(None)).all():
+            m = resolve_market_by_country(row_c)
+            key = m["code"]
+            if key not in country_counts:
+                country_counts[key] = {"code": m["code"], "country_en": m["name_en"], "country_ar": m["name_ar"], "region": m["region"], "currency": m["currency"], "candidates": 0, "companies": 0, "total": 0}
+            country_counts[key]["companies"] += 1
+            country_counts[key]["total"] += 1
+        by_country = sorted(country_counts.values(), key=lambda x: x["total"], reverse=True)
+
+        # Real login events
+        today_logins = UserLoginEvent.query.filter(UserLoginEvent.logged_in_at >= today_start).count()
+        total_logins = UserLoginEvent.query.count()
+        weekly_unique_logins = db.session.query(
+            func.count(func.distinct(UserLoginEvent.user_email))
+        ).filter(UserLoginEvent.logged_in_at >= week_start).scalar() or 0
+        recent_login_rows = UserLoginEvent.query.order_by(UserLoginEvent.logged_in_at.desc()).limit(15).all()
+
+        # Peak hours breakdown from real logins
+        morning_cnt = UserLoginEvent.query.filter(
+            func.extract('hour', UserLoginEvent.logged_in_at).between(6, 12)
+        ).count()
+        afternoon_cnt = UserLoginEvent.query.filter(
+            func.extract('hour', UserLoginEvent.logged_in_at).between(13, 18)
+        ).count()
+        evening_cnt = max(0, total_logins - morning_cnt - afternoon_cnt)
+        denom = max(total_logins, 1)
+
+        # Real page visits & dwell time
+        active_sessions_now = db.session.query(
+            func.count(func.distinct(PageVisitEvent.session_id))
+        ).filter(PageVisitEvent.last_seen_at >= active_cutoff).scalar() or 0
+
+        total_pageviews = PageVisitEvent.query.count()
+        distinct_pages = db.session.query(func.count(func.distinct(PageVisitEvent.page_path))).scalar() or 0
+
+        # Average session duration across tracked sessions
+        session_totals = db.session.query(
+            PageVisitEvent.session_id,
+            func.sum(PageVisitEvent.duration_seconds).label("total_sec")
+        ).group_by(PageVisitEvent.session_id).all()
+        if session_totals:
+            avg_sess_sec = sum((r.total_sec or 0) for r in session_totals) / len(session_totals)
+            single_page_sessions = db.session.query(
+                PageVisitEvent.session_id
+            ).group_by(PageVisitEvent.session_id).having(func.count(PageVisitEvent.id) == 1).count()
+            bounce_pct = round((single_page_sessions / len(session_totals)) * 100, 1)
+        else:
+            avg_sess_sec = 0.0
+            bounce_pct = 0.0
+
+        avg_page_sec = db.session.query(func.avg(PageVisitEvent.duration_seconds)).scalar() or 0.0
+
+        def _fmt_duration(sec: float) -> str:
+            sec_i = int(round(sec or 0))
+            mins, rem = divmod(sec_i, 60)
+            if mins > 0:
+                return f"{mins}m {rem}s"
+            return f"{rem}s"
+
+        # Per-page aggregation
+        page_rows = db.session.query(
+            PageVisitEvent.page_path,
+            func.max(PageVisitEvent.page_title).label("title"),
+            func.count(PageVisitEvent.id).label("views"),
+            func.sum(PageVisitEvent.duration_seconds).label("total_sec"),
+            func.avg(PageVisitEvent.duration_seconds).label("avg_sec"),
+        ).group_by(PageVisitEvent.page_path).order_by(desc("views")).limit(20).all()
+
+        popular_pages = []
+        for pr in page_rows:
+            share = round((pr.views / max(total_pageviews, 1)) * 100, 1)
+            popular_pages.append({
+                "path": pr.page_path,
+                "title": pr.title or pr.page_path,
+                "views": int(pr.views or 0),
+                "total_time": _fmt_duration(pr.total_sec or 0),
+                "avg_time": _fmt_duration(pr.avg_sec or 0),
+                "avg_seconds": int(round(pr.avg_sec or 0)),
+                "share": share,
+            })
+
+        total_campaigns = Campaign.query.count() if hasattr(Campaign, 'query') else 0
+        active_campaigns = Campaign.query.filter_by(status='active').count() if hasattr(Campaign, 'query') else 0
+        impr_sum = db.session.query(func.sum(Campaign.impressions_count)).scalar() if hasattr(Campaign, 'impressions_count') else 0
+        clicks_sum = db.session.query(func.sum(Campaign.clicks_count)).scalar() if hasattr(Campaign, 'clicks_count') else 0
+        impr_val = int(impr_sum or 0)
+        clicks_val = int(clicks_sum or 0)
+        ctr_val = f"{round((clicks_val / impr_val) * 100, 2)}%" if impr_val > 0 else "0.0%"
 
         data = {
             "success": True,
@@ -1486,45 +1615,43 @@ def get_client_hall_analytics(admin):
                 "verified_companies_count": verified_companies,
                 "universities_count": total_universities,
                 "teams_count": total_teams,
-                "weekly_growth_rate": "+12.4%",
-                "new_this_week": 42
+                "weekly_growth_rate": f"+{round((new_this_week / max(total_registered, 1)) * 100, 1)}%",
+                "new_this_week": new_this_week,
+                "recent": recent_registrations,
+                "by_country": by_country,
             },
             "logins": {
-                "today_logins": 264,
-                "weekly_active_clients": 1420,
-                "active_sessions_now": 48,
+                "today_logins": today_logins,
+                "total_logins": total_logins,
+                "weekly_active_clients": weekly_unique_logins,
+                "active_sessions_now": active_sessions_now,
+                "recent_logins": [r.to_dict() for r in recent_login_rows],
                 "peak_hours": [
-                    {"label": "09:00 - 12:00 (صباحاً)", "percentage": 38, "volume": 102},
-                    {"label": "13:00 - 17:00 (ظهراً)", "percentage": 34, "volume": 92},
-                    {"label": "19:00 - 23:00 (مساءً)", "percentage": 28, "volume": 70}
+                    {"label": "06:00 - 12:00 (صباحاً)", "percentage": round((morning_cnt / denom) * 100), "volume": morning_cnt},
+                    {"label": "13:00 - 18:00 (ظهراً)", "percentage": round((afternoon_cnt / denom) * 100), "volume": afternoon_cnt},
+                    {"label": "19:00 - 05:00 (مساءً)", "percentage": round((evening_cnt / denom) * 100), "volume": evening_cnt},
                 ]
             },
             "campaigns": {
-                "total_campaigns": max(total_campaigns, 18),
-                "active_campaigns": max(active_campaigns, 12),
-                "companies_running_campaigns": 14,
-                "total_impressions": 58400,
-                "total_clicks": 3620,
-                "average_ctr": "6.2%"
+                "total_campaigns": total_campaigns,
+                "active_campaigns": active_campaigns,
+                "companies_running_campaigns": db.session.query(func.count(func.distinct(Campaign.company_id))).scalar() if hasattr(Campaign, 'company_id') else 0,
+                "total_impressions": impr_val,
+                "total_clicks": clicks_val,
+                "average_ctr": ctr_val
             },
             "dwell_time": {
-                "avg_session_duration_minutes": 4.8,
-                "avg_session_duration_formatted": "4 د و 48 ثانية",
-                "avg_time_on_page_minutes": 2.4,
-                "avg_time_on_page_formatted": "2 د و 24 ثانية",
-                "bounce_rate_percentage": 24.8,
-                "retention_rate_percentage": 75.2
+                "avg_session_duration_minutes": round(avg_sess_sec / 60, 2),
+                "avg_session_duration_formatted": _fmt_duration(avg_sess_sec),
+                "avg_time_on_page_minutes": round(avg_page_sec / 60, 2),
+                "avg_time_on_page_formatted": _fmt_duration(avg_page_sec),
+                "bounce_rate_percentage": bounce_pct,
+                "retention_rate_percentage": round(max(0.0, 100.0 - bounce_pct), 1),
             },
             "pages": {
-                "total_indexed_pages": 586,
-                "total_pageviews": 68450,
-                "popular_pages": [
-                    {"path": "/jobs", "title": "كتالوج الوظائف والفرص", "views": 25400, "avg_time": "3m 45s", "share": 37.1},
-                    {"path": "/posts", "title": "الشبكة المهنية والحملات", "views": 19200, "avg_time": "4m 20s", "share": 28.0},
-                    {"path": "/teams", "title": "سوق الفرق التخصصية", "views": 11800, "avg_time": "2m 55s", "share": 17.2},
-                    {"path": "/companies", "title": "دليل الشركات الموثقة", "views": 7200, "avg_time": "2m 15s", "share": 10.5},
-                    {"path": "/university/incubator", "title": "حاضنة الأعمال الرقمية", "views": 4850, "avg_time": "5m 10s", "share": 7.2}
-                ]
+                "total_indexed_pages": distinct_pages,
+                "total_pageviews": total_pageviews,
+                "popular_pages": popular_pages,
             }
         }
         return jsonify(data), 200
@@ -1807,3 +1934,306 @@ def delete_employee_task(admin, task_id):
     db.session.delete(task)
     db.session.commit()
     return jsonify({"success": True, "message": "تم حذف المهمة بنجاح"}), 200
+
+
+# ─────────────────────────────────────────────────────────────
+# Admin Profile, Employee Hierarchy & Granular RBAC Permissions
+# ─────────────────────────────────────────────────────────────
+
+@admin_v1_bp.route('/me', methods=['GET'])
+@admin_api_required()
+def get_admin_me(admin):
+    """Return authenticated admin profile, role, and effective permission keys."""
+    return jsonify({
+        "success": True,
+        "admin": {
+            "id": admin.id,
+            "username": admin.username,
+            "email": admin.email,
+            "role": admin.role,
+            "role_label": admin.role_label,
+            "is_active": bool(admin.is_active),
+            "permissions": admin.get_effective_permissions(),
+        }
+    }), 200
+
+
+@admin_v1_bp.route('/employees', methods=['GET'])
+@admin_api_required('settings.admins')
+def list_admin_employees(admin):
+    """List all internal admin employees, their structured roles, and effective permissions."""
+    employees = Admin.query.order_by(Admin.created_at.desc()).all()
+    return jsonify({
+        "success": True,
+        "roles": [
+            {
+                "key": r,
+                "label": ROLE_LABELS.get(r, r),
+                "default_permissions": sorted(ROLE_PERMISSIONS.get(r, set())),
+            }
+            for r in [ROLE_SUPER_ADMIN, ROLE_FINANCE_ADMIN, ROLE_MARKETING_ADMIN, ROLE_CONTENT_MODERATOR, ROLE_SUPPORT_MODERATOR]
+        ],
+        "all_permissions": sorted(ROLE_PERMISSIONS.get(ROLE_SUPER_ADMIN, set())),
+        "employees": [
+            {
+                "id": e.id,
+                "username": e.username,
+                "email": e.email,
+                "role": e.role,
+                "role_label": e.role_label,
+                "is_active": bool(e.is_active),
+                "permissions": e.get_effective_permissions(),
+                "has_custom_permissions": bool(e.custom_permissions),
+                "last_login": e.last_login.strftime("%Y-%m-%d %H:%M") if e.last_login else None,
+                "created_at": e.created_at.strftime("%Y-%m-%d") if e.created_at else None,
+            }
+            for e in employees
+        ],
+    }), 200
+
+
+@admin_v1_bp.route('/employees', methods=['POST'])
+@admin_api_required('settings.admins')
+def create_admin_employee(admin):
+    """Super Admin creates a structured employee account with role & permissions."""
+    if admin.role != ROLE_SUPER_ADMIN:
+        return jsonify({"success": False, "message": "فقط المدير العام يمكنه إضافة موظفين وصلاحيات"}), 403
+
+    data = request.get_json() or {}
+    username = (data.get("username") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    role = data.get("role") or ROLE_SUPPORT_MODERATOR
+    custom_perms = data.get("permissions")
+
+    if not username or not email or not password:
+        return jsonify({"success": False, "message": "اسم المستخدم والبريد وكلمة المرور مطلوبة"}), 400
+    if Admin.get_by_email(email) or Admin.get_by_username(username):
+        return jsonify({"success": False, "message": "البريد الإلكتروني أو اسم المستخدم مستخدم بالفعل"}), 409
+
+    emp = Admin(username=username, email=email, password=password, role=role)
+    if isinstance(custom_perms, list):
+        emp.custom_permissions = json.dumps(custom_perms)
+    db.session.add(emp)
+    db.session.commit()
+    log_action(admin, "create_admin", "admin", emp.id, {"username": username, "role": role})
+
+    return jsonify({
+        "success": True,
+        "message": "تم إنشاء حساب الموظف وتحديد صلاحياته بنجاح",
+        "employee": {
+            "id": emp.id,
+            "username": emp.username,
+            "email": emp.email,
+            "role": emp.role,
+            "role_label": emp.role_label,
+            "is_active": bool(emp.is_active),
+            "permissions": emp.get_effective_permissions(),
+        }
+    }), 201
+
+
+@admin_v1_bp.route('/employees/<int:emp_id>', methods=['PATCH'])
+@admin_api_required('settings.admins')
+def update_admin_employee(admin, emp_id):
+    """Super Admin updates employee role, active status, or individual permission keys."""
+    if admin.role != ROLE_SUPER_ADMIN:
+        return jsonify({"success": False, "message": "فقط المدير العام يمكنه تعديل صلاحيات الموظفين"}), 403
+
+    emp = Admin.query.get_or_404(emp_id)
+    data = request.get_json() or {}
+
+    if "role" in data and data["role"] in ROLE_PERMISSIONS:
+        emp.role = data["role"]
+    if "is_active" in data:
+        if emp.id == admin.id and not data["is_active"]:
+            return jsonify({"success": False, "message": "لا يمكنك تعطيل حساب المدير العام الخاص بك"}), 400
+        emp.is_active = bool(data["is_active"])
+    if "permissions" in data:
+        if data["permissions"] is None:
+            emp.custom_permissions = None
+        elif isinstance(data["permissions"], list):
+            emp.custom_permissions = json.dumps(data["permissions"])
+
+    db.session.commit()
+    log_action(admin, "update_admin_permissions", "admin", emp.id, {"role": emp.role, "is_active": emp.is_active})
+    return jsonify({
+        "success": True,
+        "message": "تم تحديث هيكل وصلاحيات الموظف بنجاح",
+        "employee": {
+            "id": emp.id,
+            "username": emp.username,
+            "email": emp.email,
+            "role": emp.role,
+            "role_label": emp.role_label,
+            "is_active": bool(emp.is_active),
+            "permissions": emp.get_effective_permissions(),
+        }
+    }), 200
+
+
+@admin_v1_bp.route('/employees/<int:emp_id>', methods=['DELETE'])
+@admin_api_required('settings.admins')
+def delete_admin_employee(admin, emp_id):
+    """Super Admin deletes an employee account."""
+    if admin.role != ROLE_SUPER_ADMIN:
+        return jsonify({"success": False, "message": "فقط المدير العام يمكنه حذف الموظفين"}), 403
+    if emp_id == admin.id:
+        return jsonify({"success": False, "message": "لا يمكنك حذف حسابك الخاص"}), 400
+
+    emp = Admin.query.get_or_404(emp_id)
+    db.session.delete(emp)
+    db.session.commit()
+    log_action(admin, "delete_admin", "admin", emp_id, {"username": emp.username})
+    return jsonify({"success": True, "message": "تم حذف حساب الموظف بنجاح"}), 200
+
+
+# ─────────────────────────────────────────────────────────────
+# Detailed Live Payers & Subscription Plans Governance API
+# ─────────────────────────────────────────────────────────────
+
+@admin_v1_bp.route('/billing/payments', methods=['GET'])
+@admin_api_required('billing')
+def admin_list_detailed_payments(admin):
+    """
+    Return complete detailed payer records (subscriber name, email, phone, company CR,
+    plan, currency, subtotal, VAT, total, payment method, status, date) — never just counts.
+    """
+    from services.subscription import Payment, SubscriptionPlan
+    search = (request.args.get("q") or "").strip().lower()
+    currency_filter = (request.args.get("currency") or "").strip().upper()
+    status_filter = (request.args.get("status") or "").strip().lower()
+
+    payments = Payment.query.order_by(Payment.created_at.desc()).all()
+    items = []
+    totals_by_currency = {}
+
+    for p in payments:
+        sub = p.subscription
+        plan_name = sub.plan.name_en if (sub and sub.plan) else "Custom / Hardware"
+        payer_name = "Subscriber"
+        payer_email = ""
+        payer_phone = ""
+        company_cr = ""
+        subscriber_type = sub.subscriber_type if sub else "company"
+
+        if sub:
+            if sub.subscriber_type == "company":
+                comp = Company.query.get(sub.subscriber_id)
+                if comp:
+                    payer_name = comp.company_english_name or comp.company_arabic_name or comp.company_email or payer_name
+                    payer_email = comp.company_email or ""
+                    payer_phone = comp.company_mobile or ""
+                    company_cr = comp.commercial_register or ""
+            elif sub.subscriber_type == "candidate":
+                cand = Customers.query.get(sub.subscriber_id)
+                if cand:
+                    payer_name = cand.fullname or cand.email or payer_name
+                    payer_email = cand.email or ""
+                    payer_phone = cand.mobile or ""
+
+        row_curr = (p.currency or "SAR").upper()
+        if currency_filter and currency_filter != "ALL" and row_curr != currency_filter:
+            continue
+        if status_filter and status_filter != "all" and (p.status or "").lower() != status_filter:
+            continue
+        if search:
+            hay = f"{payer_name} {payer_email} {p.invoice_number or ''} {plan_name} {company_cr}".lower()
+            if search not in hay:
+                continue
+
+        if p.status == "completed":
+            totals_by_currency[row_curr] = round(totals_by_currency.get(row_curr, 0.0) + float(p.amount or 0.0), 2)
+
+        items.append({
+            "id": p.id,
+            "invoice_number": p.invoice_number or f"INV-{p.id:04d}",
+            "payer_name": payer_name,
+            "payer_email": payer_email,
+            "payer_phone": payer_phone,
+            "subscriber_type": subscriber_type,
+            "company_cr": company_cr or "-",
+            "plan_name": plan_name,
+            "subtotal": float(p.subtotal if p.subtotal is not None else p.amount),
+            "vat_amount": float(p.vat_amount or 0.0),
+            "amount": float(p.amount or 0.0),
+            "currency": row_curr,
+            "payment_method": p.payment_method or "mada",
+            "transaction_id": p.transaction_id or "",
+            "status": p.status,
+            "notes": p.notes or "",
+            "date": p.created_at.strftime("%Y-%m-%d %H:%M") if p.created_at else "",
+        })
+
+    plans = SubscriptionPlan.query.order_by(SubscriptionPlan.sort_order).all()
+    return jsonify({
+        "success": True,
+        "total": len(items),
+        "totals_by_currency": totals_by_currency,
+        "payments": items,
+        "plans": [pl.to_dict() for pl in plans],
+    }), 200
+
+
+@admin_v1_bp.route('/billing/plans', methods=['POST'])
+@admin_api_required('billing.crud')
+def admin_create_plan(admin):
+    """Super Admin / Finance Admin creates a new subscription plan."""
+    from services.subscription import SubscriptionPlan
+    data = request.get_json() or {}
+    name_en = (data.get("name_en") or "").strip()
+    name_ar = (data.get("name_ar") or name_en).strip()
+    if not name_en:
+        return jsonify({"success": False, "message": "Plan name is required"}), 400
+
+    price = float(data.get("price") or 0)
+    yearly_price = float(data.get("yearly_price") or (price * 10))
+    currency = (data.get("currency") or "USD").upper()
+    slug = (data.get("slug") or name_en.lower().replace(" ", "-"))[:50]
+
+    plan = SubscriptionPlan(
+        slug=slug,
+        name_ar=name_ar,
+        name_en=name_en,
+        price=price,
+        yearly_price=yearly_price,
+        currency=currency,
+        max_jobs=int(data.get("max_jobs") or 10),
+        max_teams=int(data.get("max_teams") or 5),
+        max_campaigns=int(data.get("max_campaigns") or 5),
+        features=data.get("features") or [],
+        badge=data.get("badge"),
+    )
+    db.session.add(plan)
+    db.session.commit()
+    log_action(admin, "create_plan", "plan", plan.id, {"name_en": name_en, "price": price, "currency": currency})
+    return jsonify({"success": True, "plan": plan.to_dict()}), 201
+
+
+@admin_v1_bp.route('/billing/plans/<int:plan_id>', methods=['PUT'])
+@admin_api_required('billing.crud')
+def admin_update_plan(admin, plan_id):
+    """Super Admin updates plan pricing, currency, quotas, or active state."""
+    from services.subscription import SubscriptionPlan
+    plan = SubscriptionPlan.query.get_or_404(plan_id)
+    data = request.get_json() or {}
+    if "name_ar" in data:
+        plan.name_ar = data["name_ar"]
+    if "name_en" in data:
+        plan.name_en = data["name_en"]
+    if "price" in data:
+        plan.price = float(data["price"])
+    if "yearly_price" in data:
+        plan.yearly_price = float(data["yearly_price"])
+    if "currency" in data:
+        plan.currency = str(data["currency"]).upper()[:3]
+    if "max_jobs" in data:
+        plan.max_jobs = int(data["max_jobs"])
+    if "max_campaigns" in data:
+        plan.max_campaigns = int(data["max_campaigns"])
+    if "is_active" in data:
+        plan.is_active = bool(data["is_active"])
+    db.session.commit()
+    log_action(admin, "edit_plan", "plan", plan.id, {"price": plan.price, "currency": plan.currency})
+    return jsonify({"success": True, "plan": plan.to_dict()}), 200
+

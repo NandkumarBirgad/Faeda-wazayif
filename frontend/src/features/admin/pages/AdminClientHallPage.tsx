@@ -119,7 +119,7 @@ export function AdminClientHallPage() {
               </div>
             </div>
             <div className="text-3xl font-extrabold text-white font-heading">
-              {reg?.total_registered?.toLocaleString() || "621"}
+              {(reg?.total_registered ?? 0).toLocaleString()}
             </div>
             <p className="text-xs text-muted-foreground">
               {L("يشمل جميع الباحثين والشركات والجامعات", "Across Candidates, Companies & Universities")}
@@ -134,7 +134,7 @@ export function AdminClientHallPage() {
               </div>
             </div>
             <div className="text-3xl font-extrabold text-white font-heading">
-              {reg?.candidates_count?.toLocaleString() || "522"}
+              {(reg?.candidates_count ?? 0).toLocaleString()}
             </div>
             <p className="text-xs text-sky-400/80 font-medium">
               {L("ملفات مكتملة وجاهزة للتوظيف والتدريب", "Active profiles with CV & Market Value")}
@@ -149,9 +149,9 @@ export function AdminClientHallPage() {
               </div>
             </div>
             <div className="text-3xl font-extrabold text-white font-heading flex items-baseline gap-2">
-              <span>{reg?.companies_count?.toLocaleString() || "63"}</span>
+              <span>{(reg?.companies_count ?? 0).toLocaleString()}</span>
               <span className="text-xs text-emerald-400 font-semibold font-mono">
-                ({reg?.verified_companies_count || "48"} {L("موثقة", "Verified")})
+                ({reg?.verified_companies_count ?? 0} {L("موثقة", "Verified")})
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -167,7 +167,7 @@ export function AdminClientHallPage() {
               </div>
             </div>
             <div className="text-3xl font-extrabold text-white font-heading">
-              {reg?.universities_count?.toLocaleString() || "24"}
+              {(reg?.universities_count ?? 0).toLocaleString()}
             </div>
             <p className="text-xs text-amber-400/80 font-medium">
               {L("شراكات أكاديمية وتدريب تعاوني", "Academic partners, Co-op & Research")}
@@ -192,7 +192,7 @@ export function AdminClientHallPage() {
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>{logins?.active_sessions_now || 48} {L("متصل الآن", "Online Now")}</span>
+              <span>{logins?.active_sessions_now ?? 0} {L("متصل الآن", "Online Now")}</span>
             </div>
           </div>
 
@@ -200,13 +200,13 @@ export function AdminClientHallPage() {
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
               <span className="text-xs text-muted-foreground">{L("تسجيلات دخول اليوم", "Today's Logins")}</span>
               <div className="text-2xl font-extrabold text-white font-heading">
-                {logins?.today_logins || 264}
+                {logins?.today_logins ?? 0}
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
               <span className="text-xs text-muted-foreground">{L("عملاء نشطون هذا الأسبوع", "Weekly Active Clients")}</span>
               <div className="text-2xl font-extrabold text-white font-heading">
-                {logins?.weekly_active_clients?.toLocaleString() || "1,420"}
+                {(logins?.weekly_active_clients ?? 0).toLocaleString()}
               </div>
             </div>
           </div>
@@ -248,22 +248,22 @@ export function AdminClientHallPage() {
               </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-bold font-mono">
-              {camp?.active_campaigns || 12} {L("حملة نشطة", "Active Campaigns")}
+              {camp?.active_campaigns ?? 0} {L("حملة نشطة", "Active Campaigns")}
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
               <span className="text-[11px] text-muted-foreground block">{L("شركات معلنة", "Advertisers")}</span>
-              <span className="text-xl font-extrabold text-white font-heading">{camp?.companies_running_campaigns || 14}</span>
+              <span className="text-xl font-extrabold text-white font-heading">{camp?.companies_running_campaigns ?? 0}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
               <span className="text-[11px] text-muted-foreground block">{L("إجمالي الظهور", "Impressions")}</span>
-              <span className="text-xl font-extrabold text-sky-400 font-heading">{camp?.total_impressions?.toLocaleString() || "58,400"}</span>
+              <span className="text-xl font-extrabold text-sky-400 font-heading">{(camp?.total_impressions ?? 0).toLocaleString()}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
               <span className="text-[11px] text-muted-foreground block">{L("النقرات (CTR)", "Clicks (CTR)")}</span>
-              <span className="text-xl font-extrabold text-emerald-400 font-heading">{camp?.average_ctr || "6.2%"}</span>
+              <span className="text-xl font-extrabold text-emerald-400 font-heading">{camp?.average_ctr || "0.0%"}</span>
             </div>
           </div>
 
@@ -272,15 +272,15 @@ export function AdminClientHallPage() {
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-white flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-primary" />
-                {L("متوسط مكوث المستخدم في الصفحة", "Average Page Dwell Time")}
+                {L("متوسط الوقت المستغرق في الموقع", "Average Time Spent on Site")}
               </span>
               <span className="text-primary font-mono font-bold text-sm">
-                {dwell?.avg_session_duration_formatted || "4 د و 48 ثانية"}
+                {dwell?.avg_session_duration_formatted || "0s"}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-white/5">
-              <span>{L("معدل الارتداد (Bounce Rate):", "Bounce Rate:")} <b className="text-white">{dwell?.bounce_rate_percentage || 24.8}%</b></span>
-              <span>{L("نسبة الاحتفاظ بالزوار:", "Retention Rate:")} <b className="text-emerald-400">{dwell?.retention_rate_percentage || 75.2}%</b></span>
+              <span>{L("معدل الارتداد (Bounce Rate):", "Bounce Rate:")} <b className="text-white">{dwell?.bounce_rate_percentage ?? 0}%</b></span>
+              <span>{L("نسبة الاحتفاظ بالزوار:", "Retention Rate:")} <b className="text-emerald-400">{dwell?.retention_rate_percentage ?? 100}%</b></span>
             </div>
           </div>
         </GlassCard>
@@ -303,10 +303,10 @@ export function AdminClientHallPage() {
           </div>
           <div className="flex items-center gap-4 text-xs font-mono font-bold">
             <span className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white">
-              {pages?.total_indexed_pages || 586} {L("صفحة مفهرسة", "Indexed Pages")}
+              {pages?.total_indexed_pages ?? 0} {L("صفحة مفتوحة", "Tracked Pages")}
             </span>
             <span className="px-3 py-1.5 rounded-xl bg-primary/20 border border-primary/30 text-primary">
-              {pages?.total_pageviews?.toLocaleString() || "68,450"} {L("مشاهدة كلية", "Total Views")}
+              {(pages?.total_pageviews ?? 0).toLocaleString()} {L("مشاهدة كلية", "Total Views")}
             </span>
           </div>
         </div>
@@ -317,45 +317,174 @@ export function AdminClientHallPage() {
               <tr className="border-b border-white/10 text-muted-foreground font-semibold">
                 <th className="py-3 px-4">{L("عنوان الصفحة والمسار", "Page Title & Route")}</th>
                 <th className="py-3 px-4">{L("المشاهدات الكلية", "Pageviews")}</th>
-                <th className="py-3 px-4">{L("متوسط المكوث", "Avg Dwell Time")}</th>
+                <th className="py-3 px-4">{L("متوسط الوقت / الإجمالي", "Avg Time / Total Time")}</th>
                 <th className="py-3 px-4">{L("الحصة من الزيارات", "Traffic Share")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 font-medium">
-              {pages?.popular_pages?.map((p, idx) => (
-                <tr key={idx} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-[10px] font-mono">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div>{p.title}</div>
-                      <span className="text-[11px] font-mono text-muted-foreground font-normal">{p.path}</span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 font-mono font-bold text-white">
-                    {p.views.toLocaleString()}
-                  </td>
-                  <td className="py-3.5 px-4 text-cyan-400 font-mono font-semibold">
-                    {p.avg_time}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-24 bg-white/10 h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-primary h-full rounded-full"
-                          style={{ width: `${p.share}%` }}
-                        />
-                      </div>
-                      <span className="text-xs font-mono font-bold text-muted-foreground">{p.share}%</span>
-                    </div>
+              {(pages?.popular_pages?.length ?? 0) === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-8 text-center text-muted-foreground">
+                    {L("لم يتم تسجيل زيارات صفحات بعد — سيتم التحديث تلقائياً عند تصفح الموقع.", "No tracked pageviews yet — updates live as pages are opened.")}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                pages?.popular_pages?.map((p, idx) => (
+                  <tr key={idx} className="hover:bg-white/5 transition-colors">
+                    <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-[10px] font-mono">
+                        {idx + 1}
+                      </span>
+                      <div>
+                        <div>{p.title}</div>
+                        <span className="text-[11px] font-mono text-muted-foreground font-normal">{p.path}</span>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-white">
+                      {p.views.toLocaleString()}
+                    </td>
+                    <td className="py-3.5 px-4 text-cyan-400 font-mono font-semibold">
+                      {p.avg_time} {p.total_time ? `(${p.total_time} total)` : ""}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-24 bg-white/10 h-1.5 rounded-full overflow-hidden">
+                          <div
+                            className="bg-primary h-full rounded-full"
+                            style={{ width: `${p.share}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-mono font-bold text-muted-foreground">{p.share}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </GlassCard>
+
+      {/* Row 4: Detailed Names of Registered Clients & Recent Logins */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <GlassCard className="p-6 bg-card/60 border-white/10 space-y-4">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <Users className="w-4 h-4 text-sky-400" />
+            <span>{L("تفاصيل العملاء المسجلين مؤخراً (الأسماء والبيانات)", "Detailed Registered Clients (Names & Info)")}</span>
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-start">
+              <thead>
+                <tr className="border-b border-white/10 text-muted-foreground">
+                  <th className="py-2.5 px-3">{L("الاسم / البريد", "Name & Email")}</th>
+                  <th className="py-2.5 px-3">{L("النوع", "Type")}</th>
+                  <th className="py-2.5 px-3">{L("تاريخ التسجيل", "Registered At")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {(reg?.recent?.length ?? 0) === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-6 text-center text-muted-foreground">
+                      {L("لا توجد بيانات حديثة", "No recent registrations")}
+                    </td>
+                  </tr>
+                ) : (
+                  reg?.recent?.map((item) => (
+                    <tr key={item.id} className="hover:bg-white/5">
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-white">{item.name}</div>
+                        <div className="text-[11px] font-mono text-muted-foreground">{item.email}</div>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold uppercase text-sky-300">
+                          {item.type}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-muted-foreground">{item.created_at || "-"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </GlassCard>
+
+        <GlassCard className="p-6 bg-card/60 border-white/10 space-y-4">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <Flame className="w-4 h-4 text-emerald-400" />
+            <span>{L("سجل العملاء الذين قاموا بتسجيل الدخول", "Recent Logged-In Clients (Names & Timestamps)")}</span>
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-start">
+              <thead>
+                <tr className="border-b border-white/10 text-muted-foreground">
+                  <th className="py-2.5 px-3">{L("الاسم / البريد", "User & Email")}</th>
+                  <th className="py-2.5 px-3">{L("الفئة", "Role")}</th>
+                  <th className="py-2.5 px-3">{L("وقت الدخول", "Login Time")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {(logins?.recent_logins?.length ?? 0) === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-6 text-center text-muted-foreground">
+                      {L("سيتم تسجيل أسماء المستخدمين عند كل عملية دخول جديدة.", "Actual login events appear here as users sign in.")}
+                    </td>
+                  </tr>
+                ) : (
+                  logins?.recent_logins?.map((ev) => (
+                    <tr key={ev.id} className="hover:bg-white/5">
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-white">{ev.user_name}</div>
+                        <div className="text-[11px] font-mono text-muted-foreground">{ev.user_email}</div>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-[10px] font-bold uppercase text-emerald-300">
+                          {ev.user_type}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-muted-foreground">{ev.logged_in_str}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </GlassCard>
+      </div>
+
+      {/* Row 5: Country-Based Multi-Market Distribution */}
+      {(reg?.by_country?.length ?? 0) > 0 && (
+        <GlassCard className="p-6 bg-card/60 border-white/10 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-emerald-400" />
+              <span>{L("الأسواق حسب دولة التسجيل (Multi-Country Markets)", "Markets by Country of Registration")}</span>
+            </h3>
+            <span className="text-xs text-muted-foreground">
+              {L("يُحدد السوق والعملة بناءً على الدولة المختارة عند التسجيل", "Independent market & currency per registered country")}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {reg?.by_country?.map((c) => (
+              <div key={c.code} className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-white text-sm">
+                    {language === "ar" ? c.country_ar : c.country_en}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-primary/20 text-primary text-[10px] font-mono font-bold">
+                    {c.code} · {c.currency}
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted-foreground">{c.region}</p>
+                <div className="flex items-center justify-between text-xs pt-1 border-t border-white/5">
+                  <span className="text-sky-300">{L("مرشحون:", "Candidates:")} {c.candidates}</span>
+                  <span className="text-emerald-300">{L("شركات:", "Companies:")} {c.companies}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      )}
     </div>
   )
 }

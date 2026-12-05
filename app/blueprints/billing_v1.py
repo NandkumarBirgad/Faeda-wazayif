@@ -19,8 +19,10 @@ from services.moyasar_service import (
     create_moyasar_invoice,
     fetch_moyasar_payment,
     process_subscription_upgrade,
+    is_live_moyasar_key,
     MOYASAR_PUBLISHABLE_KEY
 )
+from services.currency import normalize_currency, convert_from_sar, get_currency_list
 from services.job import Jobs
 from services.campaign import Campaign
 
@@ -43,11 +45,14 @@ def _get_current_company_id():
 
 @billing_v1_bp.route("/plans", methods=["GET"])
 def get_plans():
-    """Return all active subscription plans."""
+    """Return all active subscription plans and supported multi-currency metadata."""
     try:
+        currency = normalize_currency(request.args.get("currency"), "USD")
         plans = SubscriptionPlan.get_active_plans()
         return jsonify({
             "success": True,
+            "currency": currency,
+            "currencies": get_currency_list(),
             "plans": [p.to_dict() for p in plans]
         }), 200
     except Exception as e:
@@ -100,6 +105,7 @@ def initiate_checkout():
     data = request.get_json(silent=True) or {}
     plan_slug = data.get("plan_id", "professional")
     billing_cycle = data.get("billing_cycle", BILLING_MONTHLY)
+    currency = normalize_currency(data.get("currency"), "USD")
 
     plan = SubscriptionPlan.get_by_id_or_slug(plan_slug)
     if not plan:
@@ -112,8 +118,8 @@ def initiate_checkout():
             "message": "Please contact enterprise sales for customized SLA agreements."
         }), 200
 
-    base_price = plan.yearly_price if (billing_cycle == BILLING_YEARLY and plan.yearly_price is not None) else plan.price
-    subtotal = round(float(base_price), 2)
+    base_price_sar = plan.yearly_price if (billing_cycle == BILLING_YEARLY and plan.yearly_price is not None) else plan.price
+    subtotal = convert_from_sar(float(base_price_sar), currency)
     # If company has no VAT number, VAT is 0.0% (Non-VAT registered under ZATCA threshold)
     vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
     vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
@@ -130,8 +136,8 @@ def initiate_checkout():
             "vat_rate": "15%" if vat_enabled else "0%",
             "vat_amount": vat_amount,
             "total_amount": total_amount,
-            "currency": "SAR",
-            "amount_halalas": int(round(total_amount * 100)),
+            "currency": currency,
+            "amount_minor": int(round(total_amount * 100)),
             "moyasar_publishable_key": os.environ.get("MOYASAR_PUBLISHABLE_KEY", MOYASAR_PUBLISHABLE_KEY),
             "supported_methods": ["mada", "creditcard", "applepay"],
             "vat_registered": vat_enabled
@@ -154,12 +160,15 @@ def verify_payment_and_upgrade():
     billing_cycle = data.get("billing_cycle", BILLING_MONTHLY)
     payment_method = data.get("payment_method", "mada")
     moyasar_payment_id = data.get("payment_id")
+    currency = normalize_currency(data.get("currency"), "USD")
 
-    # If real Moyasar payment ID provided, verify it with Moyasar API
+    # If live Moyasar key is active, enforce strict remote status == "paid"
     if moyasar_payment_id:
         verify_result = fetch_moyasar_payment(moyasar_payment_id)
-        if "error" in verify_result:
-            logger.warning("Moyasar verification returned error: %s", verify_result)
+        if "error" in verify_result or (is_live_moyasar_key() and verify_result.get("status") != "paid"):
+            logger.warning("Moyasar verification failed: %s", verify_result)
+            if is_live_moyasar_key():
+                return jsonify({"success": False, "error": "Payment could not be verified with gateway"}), 400
 
     result = process_subscription_upgrade(
         company_id=company_id,
@@ -167,7 +176,8 @@ def verify_payment_and_upgrade():
         billing_cycle=billing_cycle,
         payment_method=payment_method,
         moyasar_payment_id=moyasar_payment_id,
-        client_metadata=data
+        client_metadata=data,
+        currency=currency
     )
 
     if not result.get("success"):
@@ -277,7 +287,8 @@ def moyasar_webhook():
                 plan_slug_or_id=plan_id,
                 billing_cycle=cycle,
                 payment_method=data.get("source", {}).get("type", "mada"),
-                moyasar_payment_id=payment_id
+                moyasar_payment_id=payment_id,
+                currency=data.get("currency", "USD")
             )
 
     return jsonify({"received": True}), 200

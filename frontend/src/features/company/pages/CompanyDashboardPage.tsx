@@ -31,6 +31,8 @@ import {
   MessageSquare,
   Wifi,
   Laptop,
+  CreditCard,
+  Calendar,
 } from "lucide-react"
 
 export function CompanyDashboardPage() {
@@ -149,21 +151,37 @@ export function CompanyDashboardPage() {
           </div>
 
           {/* Quick Action buttons */}
-          <div className="flex flex-wrap items-center gap-3 self-start lg:self-center">
+          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
+            <Link
+              to={ROUTES.COMPANY.APPLICATIONS}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 text-xs font-bold transition-all shadow-md cursor-pointer"
+            >
+              <Calendar className="h-4 w-4 text-sky-400" />
+              <span>{isRTL ? "المتقدمون والمقابلات" : "Applicants & Interviews"}</span>
+            </Link>
+
+            <Link
+              to={ROUTES.COMPANY.BILLING}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold transition-all shadow-md cursor-pointer"
+            >
+              <CreditCard className="h-4 w-4 text-amber-400" />
+              <span>{isRTL ? "الباقات والفوترة" : "Plans & Multi-Currency Billing"}</span>
+            </Link>
+
             <Link
               to={ROUTES.COMPANY.CHAT}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md hover:border-emerald-500/40 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md hover:border-emerald-500/40 cursor-pointer"
             >
               <MessageSquare className="h-4 w-4 text-emerald-400" />
-              <span>{isRTL ? "الرسائل المهنية" : "Messages"}</span>
+              <span>{isRTL ? "الرسائل" : "Messages"}</span>
             </Link>
 
             <Link
               to={ROUTES.COMPANY.TALENT}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md hover:border-cyan-500/40 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md hover:border-cyan-500/40 cursor-pointer"
             >
               <Search className="h-4 w-4 text-cyan-400" />
-              <span>{isRTL ? "استكشاف الكفاءات" : "Discover Talent"}</span>
+              <span>{isRTL ? "الكفاءات" : "Discover Talent"}</span>
             </Link>
 
             <button

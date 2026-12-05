@@ -426,6 +426,54 @@ export interface PostAuthor {
   accountType?: "university" | "company" | "candidate"
   organizationName?: string
   badge?: string
+  bio?: string
+  department?: string
+  website?: string
+  followersCount?: number
+  postsCount?: number
+}
+
+export interface PostMediaSlide {
+  id: number | string
+  type: "image" | "video"
+  url: string
+  thumbnail?: string
+  title?: string
+  aspectRatio?: "square" | "landscape" | "portrait"
+}
+
+export interface PostContributor {
+  name: string
+  role: string
+  department?: string
+  squad?: string
+  avatar?: string
+  field: string
+  contributionSummary?: string
+  profileUrl?: string
+  skills?: string[]
+}
+
+export interface StorySlide {
+  id: string | number
+  mediaUrl: string
+  mediaType: "image" | "video"
+  duration?: number
+  caption?: string
+  ctaText?: string
+  ctaUrl?: string
+}
+
+export interface StoryItem {
+  id: string
+  authorName: string
+  authorRole: string
+  authorAvatar: string
+  accountType: "university" | "company" | "candidate" | "team"
+  isVerified?: boolean
+  hasUnseen?: boolean
+  slides: StorySlide[]
+  contributor?: PostContributor
 }
 
 export interface PostComment {
@@ -489,6 +537,12 @@ export interface PostArticle {
   status?: string
   author: PostAuthor
   comments?: PostComment[]
+  // Instagram-Style Multi-Media Carousel (2-5 slides)
+  mediaSlides?: PostMediaSlide[]
+  // Team Member Contributor Attribution (e.g. Zaid - UI Designer from Creative Squad)
+  contributor?: PostContributor
+  // Clickable Hashtags
+  hashtags?: string[]
   // Role-Specific High-Impact Dwell Time Artifacts
   coopDetails?: {
     completedHours: number

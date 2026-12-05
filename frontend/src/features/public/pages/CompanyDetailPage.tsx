@@ -8,8 +8,10 @@ import { useState, useEffect, useRef } from "react"
 import { useParams, Link } from "react-router-dom"
 import {
   Building2, MapPin, CheckCircle2, Briefcase, ExternalLink, ArrowLeft, ArrowRight, ChevronRight, ChevronLeft, ShieldCheck,
-  Newspaper, UserPlus, UserCheck, Eye, Heart, MessageSquare, Sparkles, Clock
+  Newspaper, UserPlus, UserCheck, Eye, Heart, MessageSquare, Sparkles, Clock,
+  Users, Palette, Award, Video, Star, Share2
 } from "lucide-react"
+import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "@/features/public/components/posts/CrossRoleProfileModal"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { useCompanyDetail } from "@/features/companies/hooks/useCompanies"
@@ -53,11 +55,127 @@ export function CompanyDetailPage() {
   const { t, language, isRTL } = useTranslation()
   const jobsSectionRef = useRef<HTMLDivElement>(null)
 
-  const [activeTab, setActiveTab] = useState<"jobs" | "posts" | "about">("jobs")
+  const [activeTab, setActiveTab] = useState<"jobs" | "posts" | "team" | "about">("jobs")
+  const [selectedProfile, setSelectedProfile] = useState<CrossRoleProfileTarget | null>(null)
   const [isFollowing, setIsFollowing] = useState(false)
   const [followerCount, setFollowerCount] = useState(142)
   const [companyPosts, setCompanyPosts] = useState<PostArticle[]>([])
   const [isLoadingPosts, setIsLoadingPosts] = useState(false)
+
+  const creativeSquadMembers: CrossRoleProfileTarget[] = [
+    {
+      name: language === "ar" ? "زيد التميمي" : language === "hi" ? "झैद अल-तमीमी" : "Zaid Al-Tamimi",
+      title: language === "ar" ? "مصمم واجهات وتجربة المستخدم الرئيسي (UI/UX Designer)" : "Lead UI/UX & Design Systems Designer",
+      role: language === "ar" ? "الفريق الإبداعي وتجربة المنظومة" : "Creative & Experience Squad",
+      department: language === "ar" ? "إدارة التصميم الرقمي والابتكار التفاعلي" : "Digital Design & Interactive UX",
+      organizationName: company ? getLocalizedCompanyName(company, language) : "شركة رائدة",
+      location: company?.location || (language === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia"),
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "15,800 SAR",
+      atsScore: 95,
+      bio: language === "ar"
+        ? "مصمم نظم تفاعلية وتجربة مستخدم بالفريق الإبداعي. متخصص في هندسة واجهات المستخدم الحديثة، نماذج البروتوتايب الحية، وإثراء تجربة الباحثين عن عمل والشركات عبر منصة فائدة."
+        : "Lead Interactive Systems & UI Designer in the Creative Squad. Specialized in design systems, high-fidelity prototypes, and enriching cross-role hiring workflows.",
+      skills: ["Figma", "UI/UX Design", "Design Systems", "Interactive Prototyping", "UX Research", "Micro-interactions"],
+      postsCount: 18,
+      followersCount: 1240,
+      followingCount: 290,
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      contributor: {
+        name: language === "ar" ? "زيد التميمي" : "Zaid Al-Tamimi",
+        role: language === "ar" ? "مصمم واجهات وتجربة المستخدم" : "UI/UX Designer",
+        department: language === "ar" ? "الفريق الإبداعي وتجربة المنظومة" : "Creative & Experience Squad",
+        field: language === "ar" ? "تصميم الواجهات والنظم التفاعلية (Design Systems)" : "Design Systems & Interactive UX",
+        squad: language === "ar" ? "الفريق الإبداعي (Creative Squad)" : "Creative Squad",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      },
+    },
+    {
+      name: language === "ar" ? "سارة الشمري" : language === "hi" ? "सारा अल-शम्मरी" : "Sara Al-Shammari",
+      title: language === "ar" ? "كبير مهندسي الذكاء الاصطناعي والمقابلات" : "Principal AI & Assessment Engineer",
+      role: language === "ar" ? "فريق الابتكار والذكاء الاصطناعي" : "AI Research & Innovation Squad",
+      department: language === "ar" ? "أبحاث الذكاء الاصطناعي والتحليل الصوتي" : "AI & Audio/Visual Analytics",
+      organizationName: company ? getLocalizedCompanyName(company, language) : "شركة رائدة",
+      location: company?.location || (language === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia"),
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "18,200 SAR",
+      atsScore: 96,
+      bio: language === "ar"
+        ? "مهندسة تعلم آلي متخصصة في خوارزميات تقييم المقابلات الشخصية عبر الفيديو والتحليل التلقائي للكفاءات المهنية."
+        : "Machine learning engineer specialized in video interview assessment algorithms and automatic competency scoring.",
+      skills: ["Python", "FastAPI", "Speech Analysis", "AI Models", "Video Interviewing"],
+      postsCount: 14,
+      followersCount: 890,
+      followingCount: 180,
+      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+      contributor: {
+        name: language === "ar" ? "سارة الشمري" : "Sara Al-Shammari",
+        role: language === "ar" ? "كبير مهندسي الذكاء الاصطناعي" : "Senior AI Engineer",
+        department: language === "ar" ? "أبحاث الذكاء الاصطناعي" : "AI Research Squad",
+        field: language === "ar" ? "محركات التقييم الذكي للمقابلات" : "AI Assessment Engines",
+        squad: language === "ar" ? "فريق الذكاء الاصطناعي" : "AI Squad",
+        avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+      },
+    },
+    {
+      name: language === "ar" ? "م. عمر القحطاني" : language === "hi" ? "इंजी. उमर अल-क़हतानी" : "Eng. Omar Al-Qahtani",
+      title: language === "ar" ? "مدير هندسة البرمجيات والمنصات" : "Head of Platform Architecture",
+      role: language === "ar" ? "فريق البنية التحتية الأساسية" : "Cloud & Core Infrastructure",
+      department: language === "ar" ? "هندسة النظم السحابية" : "Platform Engineering",
+      organizationName: company ? getLocalizedCompanyName(company, language) : "شركة رائدة",
+      location: company?.location || (language === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia"),
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "19,500 SAR",
+      atsScore: 95,
+      bio: language === "ar"
+        ? "مهندس معماري سحابي يقود البنية التحتية لمنصة فائدة وربط حلول بطاقات NFC وحملات الشركات الذكية."
+        : "Cloud architect leading Faeda core platform architecture, NFC smart card endpoints, and recruitment campaigns.",
+      skills: ["Cloud Architecture", "PostgreSQL", "Docker", "DevOps", "Microservices"],
+      postsCount: 22,
+      followersCount: 1450,
+      followingCount: 310,
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+      contributor: {
+        name: language === "ar" ? "م. عمر القحطاني" : "Eng. Omar Al-Qahtani",
+        role: language === "ar" ? "مدير هندسة المنصات" : "Head of Platform Architecture",
+        department: language === "ar" ? "هندسة المنصات الأساسية" : "Core Engineering Squad",
+        field: language === "ar" ? "البنية التحتية والنظم الموزعة" : "Distributed Systems & Cloud",
+        squad: language === "ar" ? "فريق الهندسة الأساسية" : "Core Engineering Squad",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+      },
+    },
+    {
+      name: language === "ar" ? "ليلى العتيبي" : language === "hi" ? "लैला अल-ओतैबी" : "Layla Al-Otaibi",
+      title: language === "ar" ? "مسؤولة الشراكات الأكاديمية والتدريب التعاوني" : "Academic & Coop Partnerships Lead",
+      role: language === "ar" ? "فريق الربط الأكاديمي والتوظيف" : "University & Coop Liaison",
+      department: language === "ar" ? "تطوير الكفاءات الجامعية" : "Talent & University Affairs",
+      organizationName: company ? getLocalizedCompanyName(company, language) : "شركة رائدة",
+      location: company?.location || (language === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia"),
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "13,200 SAR",
+      atsScore: 92,
+      bio: language === "ar"
+        ? "خبيرة تطوير شراكات الجامعات وربط خريجي برامج التدريب التعاوني (Coop) بالفرص الوظيفية المباشرة في كبرى الشركات."
+        : "Leading university liaison and coop placement programs connecting top graduates with premier enterprise employers.",
+      skills: ["Coop Program Management", "University Relations", "Talent Acquisition", "Career Mentoring"],
+      postsCount: 11,
+      followersCount: 760,
+      followingCount: 150,
+      avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80",
+      contributor: {
+        name: language === "ar" ? "ليلى العتيبي" : "Layla Al-Otaibi",
+        role: language === "ar" ? "مسؤولة التدريب التعاوني" : "Coop Training Lead",
+        department: language === "ar" ? "شراكات الجامعات والتدريب" : "University & Coop Liaison",
+        field: language === "ar" ? "الربط الأكاديمي وسوق العمل" : "Academic & Industry Alignment",
+        squad: language === "ar" ? "فريق الشراكات" : "Partnerships Squad",
+        avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80",
+      },
+    },
+  ]
 
   const handleToggleFollow = () => {
     if (isFollowing) {
@@ -357,6 +475,23 @@ export function CompanyDetailPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab("team")}
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
+              activeTab === "team"
+                ? "bg-primary text-white shadow-lg shadow-primary/25"
+                : "text-muted-foreground hover:text-white hover:bg-white/5"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>{language === "ar" ? "الفريق الإبداعي والكوادر" : language === "hi" ? "क्रिएटिव्ह टीम व मेंबर्स" : "Creative Squad & Team"}</span>
+            <span className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold ${
+              activeTab === "team" ? "bg-white/20 text-white" : "bg-white/10 text-slate-300"
+            }`}>
+              {formatLocalizedNumber(creativeSquadMembers.length, language)}
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab("about")}
             className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
               activeTab === "about"
@@ -542,6 +677,225 @@ export function CompanyDetailPage() {
               </div>
             )}
 
+            {/* TAB: TEAM & CREATIVE SQUAD */}
+            {activeTab === "team" && (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-1">
+                  <div>
+                    <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
+                      <Users className="w-5 h-5 text-primary" />
+                      <span>{language === "ar" ? "فريق العمل والكوادر الإبداعية" : language === "hi" ? "कंपनी टीम व क्रिएटिव्ह मेंबर्स" : "Creative Squad & Key Talents"}</span>
+                      <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-primary">
+                        {formatLocalizedNumber(creativeSquadMembers.length, language)}
+                      </span>
+                    </h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {language === "ar"
+                        ? "شبكة المواهب المشتركة بين الباحثين عن عمل، الشركات والجامعات — تصفح كوادر الفريق الإبداعي ومجالات عملهم ومساهماتهم"
+                        : "Cross-role talent network connecting Job Seekers, Enterprises & Universities — view squad contributions and specializations"}
+                    </p>
+                  </div>
+
+                  <Link to="/candidate/video-interview">
+                    <Button size="sm" className="rounded-xl bg-gradient-to-r from-primary to-indigo-600 text-white font-bold text-xs gap-1.5 shadow-lg shadow-primary/25">
+                      <Video className="w-3.5 h-3.5" />
+                      <span>{language === "ar" ? "استوديو المقابلات التفاعلي" : "Interactive Interview"}</span>
+                    </Button>
+                  </Link>
+                </div>
+
+                {/* FEATURED SQUAD HERO: Zaid Al-Tamimi */}
+                {(() => {
+                  const zaid = creativeSquadMembers[0]
+                  return (
+                    <GlassCard className="p-6 sm:p-8 bg-gradient-to-br from-primary/15 via-card/70 to-indigo-950/30 border border-primary/30 shadow-2xl relative overflow-hidden group">
+                      <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10" />
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <span>{language === "ar" ? "عضو الفريق الإبداعي المميّز • تصميم وتجربة المستخدم" : "Featured Creative Specialist • UI/UX"}</span>
+                        </span>
+
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-white text-xs font-mono">
+                          <Palette className="w-3 h-3 text-primary" />
+                          <span>{language === "ar" ? "الفريق الإبداعي" : "Creative Squad"}</span>
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col md:flex-row items-start gap-6">
+                        <div className="relative shrink-0">
+                          <img
+                            src={zaid.avatar}
+                            alt={zaid.name}
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-primary/40 shadow-xl shadow-primary/20"
+                          />
+                          <span className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-background ring-2 ring-emerald-500/20" />
+                        </div>
+
+                        <div className="flex-1 min-w-0 space-y-3">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-xl sm:text-2xl font-black font-heading text-white">
+                                {zaid.name}
+                              </h3>
+                              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                              <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                                {language === "ar" ? "كادر موثّق" : "Verified Specialist"}
+                              </span>
+                            </div>
+                            <p className="text-sm font-semibold text-primary mt-0.5">
+                              {zaid.title}
+                            </p>
+                          </div>
+
+                          {/* Field of Work Box */}
+                          <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                              <Briefcase className="w-3.5 h-3.5 text-primary" />
+                              <span>{language === "ar" ? "المجال التخصصي ومسار العمل:" : "Field of Specialization & Scope:"}</span>
+                            </span>
+                            <p className="text-xs sm:text-sm text-slate-200 font-medium">
+                              {language === "ar"
+                                ? "تصميم النظم التفاعلية، هندسة واجهات المستخدم (UI/UX)، بناء وتطوير نظام التصميم الموحد (Faeda Design System 2.0)، والنماذج الحية عالية الدقة."
+                                : "Interactive systems design, UI/UX architecture, Faeda Design System 2.0 unification, and high-fidelity live prototyping."}
+                            </p>
+                          </div>
+
+                          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            {zaid.bio}
+                          </p>
+
+                          {/* Skills */}
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {zaid.skills?.map((skill, sIdx) => (
+                              <span
+                                key={sIdx}
+                                className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary/10 border border-primary/20 text-slate-200"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+
+                          {/* Action Buttons */}
+                          <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
+                            <Button
+                              onClick={() => setSelectedProfile(zaid)}
+                              className="rounded-xl px-4 bg-primary hover:bg-primary/90 text-white font-bold text-xs gap-1.5 shadow-lg shadow-primary/20"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>{language === "ar" ? "عرض الملف المهني 360°" : "View 360° Profile"}</span>
+                            </Button>
+
+                            <Link to="/candidate/video-interview">
+                              <Button
+                                variant="outline"
+                                className="rounded-xl px-4 border-white/15 bg-white/5 hover:bg-white/10 text-white font-bold text-xs gap-1.5"
+                              >
+                                <Video className="w-3.5 h-3.5 text-primary" />
+                                <span>{language === "ar" ? "محاكاة مقابلة الفيديو التفاعلية" : "Simulate Video Interview"}</span>
+                              </Button>
+                            </Link>
+
+                            <Button
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(window.location.href)
+                                toast.success(language === "ar" ? "تم نسخ رابط ملف الكادر الإبداعي!" : "Profile link copied!")
+                              }}
+                              className="rounded-xl text-xs text-muted-foreground hover:text-white gap-1.5"
+                            >
+                              <Share2 className="w-3.5 h-3.5" />
+                              <span>{language === "ar" ? "مشاركة" : "Share"}</span>
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </GlassCard>
+                  )
+                })()}
+
+                {/* OTHER SQUAD MEMBERS GRID */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                  {creativeSquadMembers.slice(1).map((member, mIdx) => (
+                    <GlassCard
+                      key={mIdx}
+                      className="p-5 bg-card/60 backdrop-blur-md border-white/10 hover:border-primary/40 transition-all flex flex-col justify-between space-y-4 group"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={member.avatar}
+                            alt={member.name}
+                            className="w-14 h-14 rounded-xl object-cover border border-white/10 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <h4 className="font-extrabold text-white text-sm truncate">{member.name}</h4>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            </div>
+                            <p className="text-xs text-primary font-medium truncate mt-0.5">{member.title}</p>
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-white/5 text-muted-foreground">
+                              {member.role}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Specialization Box */}
+                        <div className="p-2.5 rounded-lg bg-white/5 border border-white/5 text-xs">
+                          <span className="text-[10px] uppercase font-bold text-muted-foreground block mb-0.5">
+                            {language === "ar" ? "مجال العمل والمساهمة:" : "Specialization & Scope:"}
+                          </span>
+                          <p className="text-slate-300 text-xs line-clamp-2">
+                            {member.contributor?.field || member.department}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                        <Button
+                          onClick={() => setSelectedProfile(member)}
+                          size="sm"
+                          variant="outline"
+                          className="w-full rounded-xl border-white/10 bg-white/5 hover:bg-primary hover:text-white text-xs gap-1.5 transition-all"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>{language === "ar" ? "عرض الملف" : "View Profile"}</span>
+                        </Button>
+                      </div>
+                    </GlassCard>
+                  ))}
+                </div>
+
+                {/* CROSS-ROLE ENGAGEMENT BANNER */}
+                <GlassCard className="p-5 bg-gradient-to-r from-emerald-500/10 via-card/70 to-primary/10 border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                      <Award className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-white">
+                        {language === "ar" ? "شبكة المقابلات الموثقة للباحثين عن عمل" : "Verified Video Assessment Network"}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {language === "ar"
+                          ? "يمكن للباحثين عن عمل إتمام المقابلة المهنية المصوّرة ورفع قيمتهم السوقية المعتمدة أمام الشركات والجامعات"
+                          : "Job seekers can complete simulated video interviews, boosting their certified market valuation for employers"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link to="/candidate/video-interview" className="shrink-0 w-full sm:w-auto">
+                    <Button size="sm" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs gap-1.5 shadow-lg shadow-emerald-600/20">
+                      <Video className="w-3.5 h-3.5" />
+                      <span>{language === "ar" ? "ابدأ المقابلة الشخصية" : "Start Video Interview"}</span>
+                    </Button>
+                  </Link>
+                </GlassCard>
+              </div>
+            )}
+
             {/* TAB: ABOUT */}
             {activeTab === "about" && (
               <GlassCard className="p-6 sm:p-8 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
@@ -633,6 +987,14 @@ export function CompanyDetailPage() {
         </div>
 
       </div>
+
+      {/* Cross-Role Profile 360° Modal for Creative Team Members */}
+      {selectedProfile && (
+        <CrossRoleProfileModal
+          target={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
+      )}
     </div>
   )
 }

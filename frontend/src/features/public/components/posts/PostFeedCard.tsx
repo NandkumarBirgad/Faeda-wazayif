@@ -19,7 +19,9 @@ import {
 import { Link } from "react-router-dom"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import toast from "react-hot-toast"
-import type { PostArticle, PostComment } from "../../types/posts.types"
+import type { PostArticle, PostComment, PostContributor } from "../../types/posts.types"
+import { PostMediaCarousel } from "./PostMediaCarousel"
+import { ContributorAttributionBadge } from "./ContributorAttributionBadge"
 
 interface PostFeedCardProps {
   post: PostArticle
@@ -33,6 +35,8 @@ interface PostFeedCardProps {
   onOpenShareModal: (post: PostArticle) => void
   onOpenCommentsModal: (post: PostArticle) => void
   onTagClick?: (tag: string) => void
+  onOpenProfile?: (author: any) => void
+  onViewContributor?: (contributor: PostContributor) => void
 }
 
 export const PostFeedCard: React.FC<PostFeedCardProps> = ({
@@ -47,6 +51,8 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
   onOpenShareModal,
   onOpenCommentsModal,
   onTagClick,
+  onOpenProfile,
+  onViewContributor,
 }) => {
   const { tl } = useTrilingual()
   const [isCommentsOpen, setIsCommentsOpen] = useState(false)
@@ -67,6 +73,8 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
     toast.success(tl("تم نسخ رابط المنشور بنجاح!", "Post link copied!", "लिंक कॉपी हो गया!"))
   }
 
+  const allTags = Array.from(new Set([...(post.tags || []), ...(post.hashtags || [])]))
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -77,18 +85,24 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
       {/* Post Header: Avatar, Name, Verified, Role, Time, Follow Button */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="relative shrink-0">
+          <div
+            onClick={() => onOpenProfile?.(post.author)}
+            className="relative shrink-0 cursor-pointer group/avatar"
+          >
             <img
               src={post.author.avatar}
               alt={post.author.name}
-              className="w-13 h-13 rounded-full object-cover ring-2 ring-emerald-500/30 border-2 border-white/10 shadow-md"
+              className="w-13 h-13 rounded-full object-cover ring-2 ring-emerald-500/30 border-2 border-white/10 shadow-md group-hover/avatar:ring-emerald-400 group-hover/avatar:scale-105 transition-all"
             />
             <div className="absolute -bottom-0.5 -end-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#0c1626]" />
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-bold text-white text-sm sm:text-base hover:text-emerald-400 transition-colors">
+              <span
+                onClick={() => onOpenProfile?.(post.author)}
+                className="font-bold text-white text-sm sm:text-base hover:text-emerald-400 cursor-pointer transition-colors"
+              >
                 {post.author.name}
               </span>
               {post.author.isVerified && (
@@ -101,6 +115,13 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
             <p className="text-xs text-slate-300 truncate max-w-lg mt-0.5 font-medium">
               {post.author.title}
             </p>
+
+            {/* Author Bio Snippet if available */}
+            {post.author.bio && (
+              <p className="text-[11px] text-slate-400 truncate max-w-md mt-0.5 font-normal">
+                {post.author.bio}
+              </p>
+            )}
 
             {/* Role Badge Indicator */}
             {post.author.badge && (
@@ -313,8 +334,18 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
         </div>
       )}
 
-      {/* Post Cover Media */}
-      {post.coverImage && (
+      {/* ── CONTRIBUTOR ATTRIBUTION (e.g. Zaid - UI Designer from Creative Squad) ── */}
+      {post.contributor && (
+        <ContributorAttributionBadge
+          contributor={post.contributor}
+          onViewContributor={onViewContributor}
+        />
+      )}
+
+      {/* ── MULTI-MEDIA CAROUSEL (Instagram-Style 2 to 5 slides) OR SINGLE COVER ── */}
+      {post.mediaSlides && post.mediaSlides.length > 0 ? (
+        <PostMediaCarousel slides={post.mediaSlides} postTitle={post.title} />
+      ) : post.coverImage ? (
         <div className="rounded-2xl overflow-hidden border border-white/10 max-h-96 relative group-hover:border-emerald-500/35 transition-colors shadow-lg">
           <img
             src={post.coverImage}
@@ -322,20 +353,24 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
             className="w-full h-full object-cover max-h-80 group-hover:scale-[1.01] transition-transform duration-500"
           />
         </div>
-      )}
+      ) : null}
 
-      {/* Tags */}
-      {post.tags && post.tags.length > 0 && (
+      {/* ── CLICKABLE HASHTAGS & TOPIC PILLS ── */}
+      {allTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {post.tags.map((tag, idx) => (
-            <span
-              key={idx}
-              onClick={() => onTagClick?.(tag)}
-              className="text-[11px] font-mono text-emerald-400/90 hover:underline cursor-pointer bg-emerald-500/5 px-2 py-0.5 rounded-md border border-emerald-500/10"
-            >
-              #{tag}
-            </span>
-          ))}
+          {allTags.map((tag, idx) => {
+            const cleanTag = tag.replace(/^#/, "")
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => onTagClick?.(cleanTag)}
+                className="text-[11px] font-mono font-medium text-emerald-400 hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-500/20 transition-all cursor-pointer shadow-sm hover:scale-[1.02]"
+              >
+                #{cleanTag}
+              </button>
+            )
+          })}
         </div>
       )}
 

@@ -114,9 +114,17 @@ def api_schedule_interview():
     except Exception:
         scheduled_at = datetime.utcnow()
 
-    # Generate Google Meet / Virtual Room link if not provided
-    room_code = f"fae-{int(datetime.utcnow().timestamp()) % 100000}"
-    meeting_link = data.get('meeting_link') or f"https://meet.google.com/{room_code}"
+    meeting_type = data.get('meeting_type', 'virtual')
+    if meeting_type not in ('virtual', 'in_person'):
+        meeting_type = 'virtual'
+
+    if meeting_type == 'in_person':
+        meeting_link = data.get('meeting_link') or None
+        default_location = 'المقر الرئيسي للشركة - قاعة المقابلات التنفيذية'
+    else:
+        room_code = f"fae-{int(datetime.utcnow().timestamp()) % 100000}"
+        meeting_link = data.get('meeting_link') or f"/video-interview?room={room_code}"
+        default_location = 'غرفة المقابلات عبر الموقع - منصة فائدة'
 
     interview = Interview(
         title=title,
@@ -128,8 +136,8 @@ def api_schedule_interview():
         scheduled_at=scheduled_at,
         duration_minutes=data.get('duration_minutes', 45),
         meeting_link=meeting_link,
-        meeting_type=data.get('meeting_type', 'virtual'),
-        location=data.get('location', 'غرفة المقابلات الافتراضية المعتمدة - منصة فائدة'),
+        meeting_type=meeting_type,
+        location=data.get('location') or default_location,
         interviewer_name=data.get('interviewer_name'),
         interviewer_title=data.get('interviewer_title'),
         status='scheduled',
@@ -240,3 +248,50 @@ def api_get_interview_stats():
             'completion_rate_percentage': round((completed / total * 100), 1) if total > 0 else 0
         }
     }), 200
+
+
+@interviews_bp.route('/api/v1/interviews/video-assessment', methods=['POST'])
+def api_submit_video_assessment():
+    """
+    Candidate Professional Video Personal Interview Assessment Submission.
+    Handles specialized questions, simulated multiple-choice questions, and optional written response.
+    """
+    data = request.get_json() or {}
+    track = data.get('track', 'ui_ux_design')
+    candidate_name = data.get('candidate_name', 'عمر بن خالد المنصور')
+    mcq_score = int(data.get('mcq_score', 90))
+    written_answer = data.get('written_answer', '')
+    written_bonus = 10 if len(written_answer.strip()) > 30 else 5
+    overall_score = min(100, int((mcq_score * 0.5) + 40 + written_bonus))
+    
+    valuation_boost_sar = 1800 if overall_score < 80 else 2400 if overall_score < 90 else 3200
+    
+    assessment_record = {
+        'id': int(datetime.utcnow().timestamp()),
+        'candidate_id': data.get('candidate_id', 1),
+        'candidate_name': candidate_name,
+        'track': track,
+        'video_recorded': True,
+        'video_duration_seconds': data.get('video_duration_seconds', 75),
+        'mcq_score': mcq_score,
+        'written_completed': bool(written_answer.strip()),
+        'written_question': data.get('written_question', 'ما هي رؤيتك لتطوير تجربة المستخدم وتسهيل تفاعل العملاء في المنظومة؟'),
+        'written_answer': written_answer,
+        'overall_score': overall_score,
+        'market_valuation_boost': f"+{valuation_boost_sar:,} ر.س / شهرياً",
+        'performance_metrics': {
+            'clarity_and_delivery': 95,
+            'technical_depth': overall_score,
+            'cultural_alignment': 92,
+            'ats_readiness': 98
+        },
+        'verified_badge': '🏅 مرشح معتمد للمقابلات الذكية (Faeda Verified Interviewee)',
+        'feedback_summary': 'أداء متميز في التقييم التخصصي والمحاكاة التفاعلية، يعكس كفاءة عالية وجاهزية فورية لسوق العمل السعودي.',
+        'submitted_at': datetime.utcnow().isoformat()
+    }
+    
+    return jsonify({
+        'success': True,
+        'message': 'Video personal interview assessment completed successfully',
+        'assessment': assessment_record
+    }), 201

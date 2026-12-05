@@ -30,6 +30,7 @@ import {
   ChevronLeft,
   Rocket,
   GraduationCap,
+  Video,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
@@ -99,6 +100,13 @@ export function CandidateLayout() {
       to: ROUTES.CANDIDATE.APPLICATIONS,
       icon: Briefcase,
       label: localize("طلبات التقديم", "My Applications", "मेरे आवेदन"),
+      isPrimary: true,
+      end: false,
+    },
+    {
+      to: ROUTES.CANDIDATE.VIDEO_INTERVIEW,
+      icon: Video,
+      label: localize("المقابلة بالفيديو والتقييم الذكي", "Video Interview Studio", "वीडियो साक्षात्कार"),
       isPrimary: true,
       end: false,
     },

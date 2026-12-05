@@ -20,6 +20,7 @@ import {
   Package,
 } from "lucide-react"
 import { billingService, type BillingPlan } from "../services/billing.service"
+import { convertFromSar, formatMoney, SUPPORTED_CURRENCIES, type SupportedCurrency } from "@/lib/currency"
 
 export interface HardwareProductPayload {
   isHardware: boolean
@@ -35,6 +36,7 @@ interface MoyasarCheckoutModalProps {
   onClose: () => void
   plan: BillingPlan
   billingCycle: "monthly" | "yearly"
+  currency?: SupportedCurrency
   onPaymentSuccess: (invoice: any) => void
   productDetails?: HardwareProductPayload | null
 }
@@ -71,13 +73,15 @@ export function MoyasarCheckoutModal({
   onClose,
   plan,
   billingCycle,
+  currency: initialCurrency = "USD",
   onPaymentSuccess,
   productDetails,
 }: MoyasarCheckoutModalProps) {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
-  const [paymentMethod, setPaymentMethod] = useState<"mada" | "creditcard" | "applepay">("mada")
+  const [selectedCurrency, setSelectedCurrency] = useState<SupportedCurrency>(initialCurrency)
+  const [paymentMethod, setPaymentMethod] = useState<"mada" | "creditcard" | "applepay">("creditcard")
   const [cardNumber, setCardNumber] = useState("")
   const [cardHolder, setCardHolder] = useState("")
   const [expiry, setExpiry] = useState("")
@@ -94,14 +98,14 @@ export function MoyasarCheckoutModal({
   if (!isOpen) return null
 
   const isHardware = Boolean(productDetails?.isHardware)
-  const basePrice = productDetails?.price !== undefined
+  const basePriceSar = productDetails?.price !== undefined
     ? productDetails.price
     : (billingCycle === "yearly" ? plan.price_yearly : plan.price_monthly)
 
+  const subtotal = convertFromSar(basePriceSar, selectedCurrency)
   const vatRate = 0.15
-  const vatAmount = Math.round(basePrice * vatRate * 100) / 100
-  const subtotal = Math.round(basePrice * 100) / 100
-  const totalAmount = subtotal // Inclusive of standard VAT
+  const vatAmount = Math.round(subtotal * vatRate * 100) / 100
+  const totalAmount = Math.round((subtotal + vatAmount) * 100) / 100
 
   // Format Card Number input
   const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -174,9 +178,14 @@ export function MoyasarCheckoutModal({
         plan_id: isHardware ? `hardware_${productDetails?.titleEn?.replace(/\s+/g, "_")}` : (plan.slug || plan.id),
         billing_cycle: billingCycle,
         payment_method: paymentMethod,
+        currency: selectedCurrency,
         payment_id: mockMoyasarId,
         cardholder_name: cardHolder || "Authorized Employer",
         card_last4: cardNumber.replace(/\s/g, "").slice(-4) || (paymentMethod === "applepay" ? "APPLE" : "4242"),
+        hardware_price_sar: isHardware ? productDetails?.price : undefined,
+        shipping_city: isHardware ? shippingCity : undefined,
+        shipping_district: isHardware ? shippingDistrict : undefined,
+        shipping_phone: isHardware ? shippingPhone : undefined,
       })
 
       if (res.success || res.invoice) {
@@ -188,7 +197,7 @@ export function MoyasarCheckoutModal({
           subtotal: subtotal,
           vat_amount: vatAmount,
           vat_rate: "15%",
-          currency: "SAR",
+          currency: selectedCurrency,
           payment_method: paymentMethod.toUpperCase(),
           status: "paid",
           date: new Date().toISOString().slice(0, 10),
@@ -277,7 +286,7 @@ export function MoyasarCheckoutModal({
               </p>
               <p className="text-muted-foreground">
                 {L("المجموع الكلي المدفوع:", "Total Amount Paid:")}{" "}
-                <span className="font-mono font-bold text-emerald-400">{success.amount?.toFixed(2)} SAR</span>
+                <span className="font-mono font-bold text-emerald-400">{formatMoney(success.amount ?? totalAmount, success.currency || selectedCurrency)}</span>
               </p>
               {isHardware && (
                 <p className="text-cyan-400 text-[11px] pt-1">
@@ -294,20 +303,39 @@ export function MoyasarCheckoutModal({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5">
-            {/* Order Summary Strip */}
-            <div className="p-4 rounded-2xl bg-card/60 border border-border flex items-center justify-between">
+            {/* Order Summary Strip + Multi-Currency Selector */}
+            <div className="p-4 rounded-2xl bg-card/60 border border-border flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <span className="text-[10px] text-muted-foreground uppercase font-mono">
                   {isHardware ? L("المنتج المطلوب", "Selected Hardware") : L("الباقة المختارة", "Selected Plan")}
                 </span>
                 <div className="text-sm font-bold text-white mt-0.5">{displayTitle}</div>
+                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                  {SUPPORTED_CURRENCIES.map((c) => (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => setSelectedCurrency(c.code)}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border transition-all cursor-pointer ${
+                        selectedCurrency === c.code
+                          ? "bg-primary text-white border-primary"
+                          : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
+                      }`}
+                    >
+                      {c.symbol} {c.code}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="text-end">
                 <span className="text-xs text-muted-foreground">
                   {isHardware ? L("رسوم العتاد", "Hardware Fee") : (billingCycle === "yearly" ? L("سنوي", "Annual") : L("شهري", "Monthly"))}
                 </span>
                 <div className="text-lg font-black text-emerald-400 font-mono">
-                  {totalAmount.toFixed(2)} SAR
+                  {formatMoney(totalAmount, selectedCurrency)}
+                </div>
+                <div className="text-[10px] text-slate-400 font-mono">
+                  {L("شامل 15% ضريبة:", "Incl. 15% VAT:")} {formatMoney(vatAmount, selectedCurrency)}
                 </div>
               </div>
             </div>
@@ -539,8 +567,8 @@ export function MoyasarCheckoutModal({
                       <Lock className="w-4 h-4 text-secondary" />
                       <span>
                         {L(
-                          `تأكيد ودفع ${totalAmount.toFixed(2)} ر.س عبر ميسر`,
-                          `Confirm & Pay ${totalAmount.toFixed(2)} SAR via Moyasar`
+                          `تأكيد ودفع ${formatMoney(totalAmount, selectedCurrency)} عبر ميسر`,
+                          `Confirm & Pay ${formatMoney(totalAmount, selectedCurrency)}`
                         )}
                       </span>
                     </>
@@ -562,7 +590,7 @@ export function MoyasarCheckoutModal({
                     <span className="text-lg leading-none"></span>
                     <span>Pay</span>
                     <span className="mx-1">•</span>
-                    <span>{totalAmount.toFixed(2)} SAR</span>
+                    <span>{formatMoney(totalAmount, selectedCurrency)}</span>
                   </>
                 )}
               </button>
