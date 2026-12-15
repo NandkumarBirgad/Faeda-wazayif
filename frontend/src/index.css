@@ -1,16 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&family=Almarai:wght@300;400;700;800&family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=Almarai:wght@400;700;800&family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
 @theme {
-  --font-sans: "Tajawal", "sans-serif";
-  --font-heading: "Alexandria", "Cairo", "sans-serif";
-  --font-alexandria: "Alexandria", "sans-serif";
-  --font-cairo: "Cairo", "sans-serif";
-  --font-readex: "Readex Pro", "sans-serif";
-  --font-ibm: "IBM Plex Sans Arabic", "sans-serif";
-  --font-almarai: "Almarai", "sans-serif";
-  --font-tajawal: "Tajawal", "sans-serif";
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", "Cairo", sans-serif;
+  --font-heading: "Cairo", "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
+  --font-alexandria: "Alexandria", "Plus Jakarta Sans", sans-serif;
+  --font-cairo: "Cairo", "Plus Jakarta Sans", sans-serif;
+  --font-readex: "Readex Pro", "Plus Jakarta Sans", sans-serif;
+  --font-ibm: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  --font-almarai: "Almarai", "Plus Jakarta Sans", sans-serif;
+  --font-tajawal: "Tajawal", "Plus Jakarta Sans", sans-serif;
 }
 
 :root {
@@ -110,28 +110,32 @@
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-primary;
     overflow-x: hidden;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading tracking-tight;
+    @apply font-heading tracking-tight font-extrabold;
   }
 
-  /* Dynamic Arabic Typography Theming */
-  body[data-font="alexandria"], body[data-font="alexandria"] * {
-    font-family: "Alexandria", sans-serif !important;
+  /* Dynamic Typography Theming (Preserving monospace for numbers/metrics) */
+  body[data-font="alexandria"], body[data-font="alexandria"] *:not(.font-mono):not(code) {
+    font-family: "Alexandria", "Plus Jakarta Sans", sans-serif !important;
   }
-  body[data-font="cairo"], body[data-font="cairo"] * {
-    font-family: "Cairo", sans-serif !important;
+  body[data-font="cairo"], body[data-font="cairo"] *:not(.font-mono):not(code) {
+    font-family: "Cairo", "Plus Jakarta Sans", sans-serif !important;
   }
-  body[data-font="readex"], body[data-font="readex"] * {
-    font-family: "Readex Pro", sans-serif !important;
+  body[data-font="readex"], body[data-font="readex"] *:not(.font-mono):not(code) {
+    font-family: "Readex Pro", "Plus Jakarta Sans", sans-serif !important;
   }
-  body[data-font="ibm"], body[data-font="ibm"] * {
-    font-family: "IBM Plex Sans Arabic", sans-serif !important;
+  body[data-font="ibm"], body[data-font="ibm"] *:not(.font-mono):not(code) {
+    font-family: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif !important;
   }
-  body[data-font="almarai"], body[data-font="almarai"] * {
-    font-family: "Almarai", sans-serif !important;
+  body[data-font="almarai"], body[data-font="almarai"] *:not(.font-mono):not(code) {
+    font-family: "Almarai", "Plus Jakarta Sans", sans-serif !important;
   }
-  body[data-font="tajawal"], body[data-font="tajawal"] * {
-    font-family: "Tajawal", sans-serif !important;
+  body[data-font="tajawal"], body[data-font="tajawal"] *:not(.font-mono):not(code) {
+    font-family: "Tajawal", "Plus Jakarta Sans", sans-serif !important;
   }
 }

@@ -5,8 +5,18 @@ import { env } from "./env"
  * Endpoints map directly to the Flask backend blueprints and services.
  * Do NOT scatter fetch/axios calls in UI components — use service modules instead.
  */
+const isLocalEnvApiUrl =
+  !env.VITE_API_URL ||
+  env.VITE_API_URL.includes("127.0.0.1") ||
+  env.VITE_API_URL.includes("localhost")
+
+const resolvedBaseUrl =
+  typeof window !== "undefined" && window.location.port !== "5173" && isLocalEnvApiUrl
+    ? ""
+    : env.VITE_API_URL
+
 export const API_CONFIG = {
-  BASE_URL: env.VITE_API_URL,
+  BASE_URL: resolvedBaseUrl,
   TIMEOUT: 10000,
   HEADERS: {
     Accept: "application/json",

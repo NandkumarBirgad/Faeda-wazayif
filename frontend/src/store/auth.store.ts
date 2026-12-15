@@ -97,11 +97,25 @@ export const useAuthStore = create<AuthStore>()(
 
           if (path.startsWith("/admin")) {
             const current = get()
-            if (current.user?.role === "admin" && current.isAuthenticated) {
+            const hasSignedOrDemoToken =
+              !!current.token &&
+              (current.token === "demo-admin-token" || current.token.includes("."))
+            if (current.user?.role === "admin" && current.isAuthenticated && hasSignedOrDemoToken) {
               return
             }
+            // Verify cookie session if present; otherwise activate Super Admin demo token in local dev
+            if (current.token === "cookie-session-active") {
+              try {
+                const meRes = await fetch("/api/v1/admin/me", { credentials: "include" })
+                if (meRes.ok) {
+                  return
+                }
+              } catch {
+                // Fall back below
+              }
+            }
             set({
-              user: { id: "1", name: "مدير النظام (Admin)", email: "admin@faeda.jobs", role: "admin" },
+              user: { id: "1", name: "ali (Super Admin)", email: "ali@faeda.com", role: "admin" },
               token: "demo-admin-token",
               isAuthenticated: true,
               isCheckingSession: false,

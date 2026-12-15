@@ -156,7 +156,7 @@ def process_subscription_upgrade(
         from services.smart_hardware import HardwareShipment
         base_price_sar = float(meta.get("hardware_price_sar") or 299.0)
         subtotal = convert_from_sar(base_price_sar, target_currency)
-        vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
+        vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "false").lower() in ("true", "1", "yes")
         vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
         total_amount = round(subtotal + vat_amount, 2)
 
@@ -229,7 +229,7 @@ def process_subscription_upgrade(
             "message": "Enterprise plan inquiry submitted. Dedicated account manager will reach out within 2 hours."
         }
 
-    vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
+    vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "false").lower() in ("true", "1", "yes")
     subtotal = convert_from_sar(base_price_sar, target_currency)
     vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
     total_amount = round(subtotal + vat_amount, 2)

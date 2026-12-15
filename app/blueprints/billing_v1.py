@@ -48,10 +48,13 @@ def get_plans():
     """Return all active subscription plans and supported multi-currency metadata."""
     try:
         currency = normalize_currency(request.args.get("currency"), "USD")
+        vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "false").lower() in ("true", "1", "yes")
         plans = SubscriptionPlan.get_active_plans()
         return jsonify({
             "success": True,
             "currency": currency,
+            "vat_registered": vat_enabled,
+            "vat_rate": 0.15 if vat_enabled else 0.0,
             "currencies": get_currency_list(),
             "plans": [p.to_dict() for p in plans]
         }), 200
@@ -86,9 +89,12 @@ def get_current_subscription():
             "max_applications": 500 if (sub.plan and sub.plan.slug == "professional") else (50 if sub.plan and sub.plan.slug == "starter" else 9999),
         }
 
+        vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "false").lower() in ("true", "1", "yes")
         return jsonify({
             "success": True,
             "subscription": sub_data,
+            "vat_registered": vat_enabled,
+            "vat_rate": 0.15 if vat_enabled else 0.0,
             "moyasar_publishable_key": os.environ.get("MOYASAR_PUBLISHABLE_KEY", MOYASAR_PUBLISHABLE_KEY),
         }), 200
     except Exception as e:
@@ -120,8 +126,8 @@ def initiate_checkout():
 
     base_price_sar = plan.yearly_price if (billing_cycle == BILLING_YEARLY and plan.yearly_price is not None) else plan.price
     subtotal = convert_from_sar(float(base_price_sar), currency)
-    # If company has no VAT number, VAT is 0.0% (Non-VAT registered under ZATCA threshold)
-    vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "true").lower() in ("true", "1", "yes")
+    # Micro companies below threshold default to 0% VAT
+    vat_enabled = os.environ.get("COMPANY_VAT_ENABLED", "false").lower() in ("true", "1", "yes")
     vat_amount = round(subtotal * 0.15, 2) if vat_enabled else 0.0
     total_amount = round(subtotal + vat_amount, 2)
 

@@ -126,14 +126,25 @@ export function Login() {
     }
 
     if (role === "admin") {
-      const demoUser = {
-        id: "admin-demo-1",
-        email: "admin@faeda.jobs",
-        name: "مدير النظام (Admin)",
-        role: "admin" as const,
-      }
-      loginStore(demoUser, "demo-admin-token")
-      navigate(ROUTES.ADMIN.DASHBOARD, { replace: true })
+      setIsLoading(true)
+      setErrorMessage(null)
+      authService
+        .login({ email: "ali@faeda.com", password: "admin123" })
+        .then((res) => {
+          loginStore(res.user, res.token)
+          navigate(ROUTES.ADMIN.ROOT, { replace: true })
+        })
+        .catch(() => {
+          const demoUser = {
+            id: "1",
+            email: "ali@faeda.com",
+            name: "ali (Super Admin)",
+            role: "admin" as const,
+          }
+          loginStore(demoUser, "demo-admin-token")
+          navigate(ROUTES.ADMIN.ROOT, { replace: true })
+        })
+        .finally(() => setIsLoading(false))
       return
     }
 

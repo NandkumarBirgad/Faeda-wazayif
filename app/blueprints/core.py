@@ -12,14 +12,26 @@ from services.ticket import Ticket
 # Create a Blueprint named 'core'
 core_bp = Blueprint('core', __name__)
 
-@core_bp.route('/')
-def home():
-    """Clean API gateway / SPA root handler."""
+def _get_frontend_dist_dir():
     base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-    frontend_dist = os.path.join(base_dir, 'frontend', 'dist')
+    return os.path.join(base_dir, 'frontend', 'dist')
+
+
+def serve_spa_index():
+    """Serve the compiled React SPA entrypoint (frontend/dist/index.html)."""
+    frontend_dist = _get_frontend_dist_dir()
     if os.path.exists(os.path.join(frontend_dist, 'index.html')):
         from flask import send_from_directory
         return send_from_directory(frontend_dist, 'index.html')
+    return None
+
+
+@core_bp.route('/')
+def home():
+    """Clean API gateway / SPA root handler."""
+    spa = serve_spa_index()
+    if spa is not None:
+        return spa
     return jsonify({
         "service": "Faeda Jobs REST API Engine",
         "status": "online",
@@ -31,35 +43,32 @@ def home():
 @core_bp.route('/assets/<path:path>')
 def serve_frontend_assets(path):
     """Serve compiled frontend assets (JS, CSS, images)."""
-    base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-    assets_dir = os.path.join(base_dir, 'frontend', 'dist', 'assets')
+    assets_dir = os.path.join(_get_frontend_dist_dir(), 'assets')
     from flask import send_from_directory
     return send_from_directory(assets_dir, path)
 
 
-@core_bp.route('/candidate', defaults={'path': ''})
-@core_bp.route('/candidate/<path:path>')
-@core_bp.route('/company/billing')
-@core_bp.route('/company', defaults={'path': ''})
-@core_bp.route('/company/<path:path>')
-@core_bp.route('/university', defaults={'path': ''})
-@core_bp.route('/university/<path:path>')
-@core_bp.route('/auth', defaults={'path': ''})
-@core_bp.route('/auth/<path:path>')
-@core_bp.route('/card', defaults={'path': ''})
-@core_bp.route('/card/<path:path>')
-@core_bp.route('/c/<path:path>')
-@core_bp.route('/stand', defaults={'path': ''})
-@core_bp.route('/stand/<path:path>')
-@core_bp.route('/s/<path:path>')
-def serve_unified_spa(path=''):
-    """Unified Single-Page Application (SPA) client router fallback."""
-    base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-    frontend_dist = os.path.join(base_dir, 'frontend', 'dist')
-    if os.path.exists(os.path.join(frontend_dist, 'index.html')):
-        from flask import send_from_directory
-        return send_from_directory(frontend_dist, 'index.html')
-    return redirect('/')
+@core_bp.route('/favicon.svg')
+@core_bp.route('/grid.svg')
+@core_bp.route('/icons.svg')
+@core_bp.route('/manifest.webmanifest')
+def serve_frontend_public_file():
+    """Serve root public files built into frontend/dist."""
+    from flask import send_from_directory
+    filename = request.path.lstrip('/')
+    return send_from_directory(_get_frontend_dist_dir(), filename)
+
+
+@core_bp.app_errorhandler(404)
+def spa_not_found_fallback(error):
+    """Serve the main React SPA for all non-API GET routes so browser navigation and refreshes never 404."""
+    if request.method == 'GET' and not request.path.startswith(('/api/', '/static/', '/assets/')):
+        spa = serve_spa_index()
+        if spa is not None:
+            return spa, 200
+    if request.path.startswith('/api/'):
+        return jsonify({"success": False, "error": "Not Found"}), 404
+    return error
 
 @core_bp.route('/api/v1/card/<card_id>', methods=['GET'])
 def api_resolve_seerat_faeda_card(card_id):

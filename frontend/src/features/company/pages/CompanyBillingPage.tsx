@@ -473,21 +473,19 @@ export function CompanyBillingPage() {
           ))}
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-2xl bg-card/60 border border-border p-1.5 shadow-md">
-          {SUPPORTED_CURRENCIES.map((c) => (
-            <button
-              key={c.code}
-              type="button"
-              onClick={() => setSelectedCurrency(c.code)}
-              className={`px-3 py-2 rounded-xl text-xs font-mono font-black transition-all cursor-pointer ${
-                selectedCurrency === c.code
-                  ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20"
-                  : "text-muted-foreground hover:text-white"
-              }`}
-            >
-              {c.symbol} {c.code}
-            </button>
-          ))}
+        <div className="inline-flex items-center gap-2 rounded-2xl bg-card/60 border border-border px-3 py-1.5 shadow-md">
+          <span className="text-[11px] font-bold text-muted-foreground">{L("العملة:", "Currency:")}</span>
+          <select
+            value={selectedCurrency}
+            onChange={(e) => setSelectedCurrency(e.target.value as SupportedCurrency)}
+            className="bg-slate-900 text-emerald-400 font-mono text-xs font-black rounded-xl px-3 py-2 border border-white/10 focus:border-emerald-500 focus:outline-none cursor-pointer"
+          >
+            {SUPPORTED_CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} ({c.symbol}) — {language === "ar" ? c.labelAr : c.labelEn}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -898,7 +896,9 @@ export function CompanyBillingPage() {
                       {inv.amount.toFixed(2)} {inv.currency || "USD"}
                     </span>
                     <p className="text-[10px] text-muted-foreground">
-                      {L("شامل ضريبة 15%", "Incl. 15% VAT")}
+                      {inv.vat_amount && inv.vat_amount > 0
+                        ? L("شامل ضريبة 15%", "Incl. 15% VAT")
+                        : L("معفى من الضريبة (0% VAT)", "0% VAT (Micro Company)")}
                     </p>
                   </div>
 
@@ -940,6 +940,7 @@ export function CompanyBillingPage() {
           plan={checkoutPlan}
           billingCycle={billing}
           currency={selectedCurrency}
+          vatRegistered={false}
           onPaymentSuccess={handlePaymentSuccess}
           productDetails={checkoutHardwareProduct}
         />

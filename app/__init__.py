@@ -133,6 +133,31 @@ def create_app():
         def authenticate_token():
             process_request_auth()
 
+        @app.before_request
+        def serve_main_react_spa_for_ui_routes():
+            """Route browser GET page requests on React portals (/admin, /login, /register, /company, etc.) to the main React UI instead of legacy Jinja templates."""
+            from flask import request
+            if request.method != 'GET':
+                return None
+
+            path = request.path
+            # Never intercept API endpoints, static assets, auth helper endpoints, or CV file downloads
+            if path.startswith(('/api/', '/static/', '/assets/', '/company/download_cv/', '/company/view_cv/')):
+                return None
+            if path in ('/logout', '/redirects'):
+                return None
+
+            exact_spa_paths = {'/login', '/register', '/forgot-password', '/reset-password'}
+            prefix_spa_paths = ('/admin', '/auth', '/candidate', '/company', '/university', '/card', '/c/', '/stand', '/s/')
+            matches_exact = path in exact_spa_paths
+            matches_prefix = any(path == p.rstrip('/') or path.startswith(p.rstrip('/') + '/') for p in prefix_spa_paths)
+            if matches_exact or matches_prefix:
+                from app.blueprints.core import serve_spa_index
+                spa = serve_spa_index()
+                if spa is not None:
+                    return spa
+            return None
+
         @app.after_request
         def enforce_security_and_cors_headers(response):
             from flask import request

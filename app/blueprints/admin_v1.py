@@ -1544,6 +1544,27 @@ def get_client_hall_analytics(admin):
         evening_cnt = max(0, total_logins - morning_cnt - afternoon_cnt)
         denom = max(total_logins, 1)
 
+        # Returning users (logged in 2+ times)
+        returning_login_rows = db.session.query(
+            UserLoginEvent.user_email,
+            func.max(UserLoginEvent.user_name).label("user_name"),
+            func.max(UserLoginEvent.user_type).label("user_type"),
+            func.count(UserLoginEvent.id).label("login_count"),
+            func.max(UserLoginEvent.logged_in_at).label("last_login"),
+        ).group_by(UserLoginEvent.user_email).having(func.count(UserLoginEvent.id) >= 2).order_by(desc("login_count")).limit(20).all()
+
+        returning_users = [
+            {
+                "email": r.user_email,
+                "name": r.user_name or r.user_email,
+                "user_type": r.user_type,
+                "login_count": int(r.login_count or 0),
+                "last_login": r.last_login.strftime("%Y-%m-%d %H:%M") if r.last_login else "",
+            }
+            for r in returning_login_rows
+        ]
+        unique_logged_in_count = db.session.query(func.count(func.distinct(UserLoginEvent.user_email))).scalar() or 0
+
         # Real page visits & dwell time
         active_sessions_now = db.session.query(
             func.count(func.distinct(PageVisitEvent.session_id))
@@ -1552,29 +1573,83 @@ def get_client_hall_analytics(admin):
         total_pageviews = PageVisitEvent.query.count()
         distinct_pages = db.session.query(func.count(func.distinct(PageVisitEvent.page_path))).scalar() or 0
 
-        # Average session duration across tracked sessions
-        session_totals = db.session.query(
-            PageVisitEvent.session_id,
-            func.sum(PageVisitEvent.duration_seconds).label("total_sec")
-        ).group_by(PageVisitEvent.session_id).all()
-        if session_totals:
-            avg_sess_sec = sum((r.total_sec or 0) for r in session_totals) / len(session_totals)
-            single_page_sessions = db.session.query(
-                PageVisitEvent.session_id
-            ).group_by(PageVisitEvent.session_id).having(func.count(PageVisitEvent.id) == 1).count()
-            bounce_pct = round((single_page_sessions / len(session_totals)) * 100, 1)
-        else:
-            avg_sess_sec = 0.0
-            bounce_pct = 0.0
-
-        avg_page_sec = db.session.query(func.avg(PageVisitEvent.duration_seconds)).scalar() or 0.0
-
         def _fmt_duration(sec: float) -> str:
             sec_i = int(round(sec or 0))
             mins, rem = divmod(sec_i, 60)
             if mins > 0:
                 return f"{mins}m {rem}s"
             return f"{rem}s"
+
+        # Overall, Weekly (7d), and Monthly (30d) session stay averages
+        month_start = now - timedelta(days=30)
+        session_totals = db.session.query(
+            PageVisitEvent.session_id,
+            func.max(PageVisitEvent.user_name).label("user_name"),
+            func.max(PageVisitEvent.user_type).label("user_type"),
+            func.count(PageVisitEvent.id).label("pages_count"),
+            func.sum(PageVisitEvent.duration_seconds).label("total_sec"),
+            func.min(PageVisitEvent.entered_at).label("started_at"),
+        ).group_by(PageVisitEvent.session_id).order_by(desc("started_at")).all()
+
+        if session_totals:
+            avg_sess_sec = sum((r.total_sec or 0) for r in session_totals) / len(session_totals)
+            single_page_sessions = sum(1 for r in session_totals if (r.pages_count or 0) <= 1)
+            bounce_pct = round((single_page_sessions / len(session_totals)) * 100, 1)
+        else:
+            avg_sess_sec = 0.0
+            bounce_pct = 0.0
+
+        weekly_sess = [r.total_sec or 0 for r in session_totals if r.started_at and r.started_at >= week_start]
+        monthly_sess = [r.total_sec or 0 for r in session_totals if r.started_at and r.started_at >= month_start]
+        weekly_avg_sec = (sum(weekly_sess) / len(weekly_sess)) if weekly_sess else avg_sess_sec
+        monthly_avg_sec = (sum(monthly_sess) / len(monthly_sess)) if monthly_sess else avg_sess_sec
+
+        recent_sessions = [
+            {
+                "session_id": r.session_id,
+                "user_name": r.user_name or "Visitor / Guest",
+                "user_type": r.user_type or "guest",
+                "pages_count": int(r.pages_count or 1),
+                "duration_seconds": int(r.total_sec or 0),
+                "duration_formatted": _fmt_duration(r.total_sec or 0),
+                "started_at": r.started_at.strftime("%Y-%m-%d %H:%M") if r.started_at else "",
+            }
+            for r in session_totals[:12]
+        ]
+
+        avg_page_sec = db.session.query(func.avg(PageVisitEvent.duration_seconds)).scalar() or 0.0
+
+        def _infer_stay_reason(path: str, avg_sec: float, is_high: bool) -> dict:
+            p = (path or "").lower()
+            if "video-interview" in p or "interview" in p:
+                return {
+                    "en": "High interaction: candidates record answers, run webcam/mic checks, and review questions.",
+                    "ar": "تفاعل عالٍ: يقوم المرشحون بتسجيل إجابات الفيديو وفحص الكاميرا ومراجعة الأسئلة.",
+                }
+            if "/jobs" in p or "/candidate" in p or "/company" in p:
+                return {
+                    "en": "Deep workflow engagement: users filter listings, inspect details, or manage applications.",
+                    "ar": "تفاعل عميق: يتصفح المستخدمون الفرص والملفات أو يديرون طلبات التوظيف.",
+                }
+            if "/billing" in p or "/finance" in p:
+                return {
+                    "en": "Transactional review: comparing subscription tiers, currencies, and tax invoices.",
+                    "ar": "مراجعة معاملات: مقارنة باقات الاشتراك والعملات والفواتير.",
+                }
+            if "/admin" in p:
+                return {
+                    "en": "Operational governance: admins inspect live reports, staff RBAC, and analytics.",
+                    "ar": "حوكمة وتشغيل: مراجعة التقارير وصلاحيات الفريق والتحليلات.",
+                }
+            if is_high or avg_sec >= 60:
+                return {
+                    "en": "Strong content engagement: visitors read full details and explore linked sections.",
+                    "ar": "اهتمام قوي بالمحتوى: يقرأ الزوار التفاصيل الكاملة ويتنقلون بين الأقسام.",
+                }
+            return {
+                "en": "Quick navigation hop: users check brief info or use it mainly as a quick entry/exit route.",
+                "ar": "مرور سريع: يطّلع الزائر على معلومات مختصرة ثم ينتقل مباشرة لصفحة أخرى.",
+            }
 
         # Per-page aggregation
         page_rows = db.session.query(
@@ -1587,16 +1662,114 @@ def get_client_hall_analytics(admin):
 
         popular_pages = []
         for pr in page_rows:
+            avg_s = float(pr.avg_sec or 0)
             share = round((pr.views / max(total_pageviews, 1)) * 100, 1)
             popular_pages.append({
                 "path": pr.page_path,
                 "title": pr.title or pr.page_path,
                 "views": int(pr.views or 0),
                 "total_time": _fmt_duration(pr.total_sec or 0),
-                "avg_time": _fmt_duration(pr.avg_sec or 0),
-                "avg_seconds": int(round(pr.avg_sec or 0)),
+                "avg_time": _fmt_duration(avg_s),
+                "avg_seconds": int(round(avg_s)),
                 "share": share,
+                "reason_en": _infer_stay_reason(pr.page_path, avg_s, avg_s >= 60)["en"],
+                "reason_ar": _infer_stay_reason(pr.page_path, avg_s, avg_s >= 60)["ar"],
             })
+
+        pages_by_dwell = sorted(popular_pages, key=lambda x: x["avg_seconds"], reverse=True)
+        highest_stay_page = pages_by_dwell[0] if pages_by_dwell else None
+        lowest_stay_page = pages_by_dwell[-1] if pages_by_dwell else None
+
+        # Subscriptions & Returning Subscribers (specifying exact subscription plan)
+        from services.subscription import Payment, Subscription, SubscriptionPlan
+        login_counts_map = {
+            row[0].lower(): int(row[1])
+            for row in db.session.query(UserLoginEvent.user_email, func.count(UserLoginEvent.id)).group_by(UserLoginEvent.user_email).all()
+            if row[0]
+        }
+        completed_payments = Payment.query.filter_by(status='completed').order_by(Payment.created_at.desc()).all()
+        subscriber_summary = {}
+        for pay in completed_payments:
+            sub = pay.subscription
+            if not sub:
+                continue
+            key = f"{sub.subscriber_type}:{sub.subscriber_id}"
+            plan_name = sub.plan.name_en if sub.plan else "Standard Subscription"
+            if key not in subscriber_summary:
+                s_name = "Subscriber"
+                s_email = ""
+                if sub.subscriber_type == "company":
+                    comp = Company.query.get(sub.subscriber_id)
+                    if comp:
+                        s_name = comp.company_english_name or comp.company_arabic_name or comp.company_email or s_name
+                        s_email = comp.company_email or ""
+                elif sub.subscriber_type == "candidate":
+                    cand = Customers.query.get(sub.subscriber_id)
+                    if cand:
+                        s_name = cand.fullname or cand.email or s_name
+                        s_email = cand.email or ""
+                ret_logins = login_counts_map.get(s_email.lower(), 0) if s_email else 0
+                subscriber_summary[key] = {
+                    "subscriber_key": key,
+                    "subscriber_name": s_name,
+                    "email": s_email,
+                    "subscriber_type": sub.subscriber_type,
+                    "subscription_plan": plan_name,
+                    "billing_cycle": sub.billing_cycle or "monthly",
+                    "currency": (pay.currency or "USD").upper(),
+                    "total_paid": 0.0,
+                    "payments_count": 0,
+                    "login_return_count": ret_logins,
+                    "returned_again": ret_logins >= 2,
+                    "last_paid_at": pay.created_at.strftime("%Y-%m-%d") if pay.created_at else "",
+                }
+            subscriber_summary[key]["total_paid"] = round(subscriber_summary[key]["total_paid"] + float(pay.amount or 0.0), 2)
+            subscriber_summary[key]["payments_count"] += 1
+            if subscriber_summary[key]["payments_count"] >= 2:
+                subscriber_summary[key]["returned_again"] = True
+
+        subscribers_list = list(subscriber_summary.values())
+        returning_subscribers = [s for s in subscribers_list if s["returned_again"]]
+
+        retention_pct = round((len(returning_users) / max(unique_logged_in_count, 1)) * 100, 1) if unique_logged_in_count > 0 else round(max(0.0, 100.0 - bounce_pct), 1)
+        goals_and_kpis = [
+            {
+                "id": "goal-registrations",
+                "title_en": "Registered Clients Goal",
+                "title_ar": "هدف إجمالي العملاء المسجلين",
+                "current": total_registered,
+                "target": 1000,
+                "unit": "",
+                "progress_pct": min(100, round((total_registered / 1000) * 100, 1)),
+            },
+            {
+                "id": "goal-returning-users",
+                "title_en": "Repeat Login Retention Rate",
+                "title_ar": "معدل عودة المستخدمين لتسجيل الدخول",
+                "current": retention_pct,
+                "target": 40,
+                "unit": "%",
+                "progress_pct": min(100, round((retention_pct / 40) * 100, 1)),
+            },
+            {
+                "id": "goal-avg-stay",
+                "title_en": "Average Session Stay Goal (3m)",
+                "title_ar": "هدف متوسط بقاء المستخدم (3 دقائق)",
+                "current": round(avg_sess_sec / 60, 1),
+                "target": 3.0,
+                "unit": "m",
+                "progress_pct": min(100, round(((avg_sess_sec / 60) / 3.0) * 100, 1)),
+            },
+            {
+                "id": "goal-subscribers",
+                "title_en": "Active Paid Subscriptions Goal",
+                "title_ar": "هدف الاشتراكات المدفوعة النشطة",
+                "current": len(subscribers_list),
+                "target": 50,
+                "unit": "",
+                "progress_pct": min(100, round((len(subscribers_list) / 50) * 100, 1)),
+            },
+        ]
 
         total_campaigns = Campaign.query.count() if hasattr(Campaign, 'query') else 0
         active_campaigns = Campaign.query.filter_by(status='active').count() if hasattr(Campaign, 'query') else 0
@@ -1625,6 +1798,8 @@ def get_client_hall_analytics(admin):
                 "total_logins": total_logins,
                 "weekly_active_clients": weekly_unique_logins,
                 "active_sessions_now": active_sessions_now,
+                "returning_users_count": len(returning_users),
+                "returning_users": returning_users,
                 "recent_logins": [r.to_dict() for r in recent_login_rows],
                 "peak_hours": [
                     {"label": "06:00 - 12:00 (صباحاً)", "percentage": round((morning_cnt / denom) * 100), "volume": morning_cnt},
@@ -1643,16 +1818,27 @@ def get_client_hall_analytics(admin):
             "dwell_time": {
                 "avg_session_duration_minutes": round(avg_sess_sec / 60, 2),
                 "avg_session_duration_formatted": _fmt_duration(avg_sess_sec),
+                "weekly_avg_session_formatted": _fmt_duration(weekly_avg_sec),
+                "monthly_avg_session_formatted": _fmt_duration(monthly_avg_sec),
                 "avg_time_on_page_minutes": round(avg_page_sec / 60, 2),
                 "avg_time_on_page_formatted": _fmt_duration(avg_page_sec),
                 "bounce_rate_percentage": bounce_pct,
                 "retention_rate_percentage": round(max(0.0, 100.0 - bounce_pct), 1),
+                "recent_sessions": recent_sessions,
             },
             "pages": {
                 "total_indexed_pages": distinct_pages,
                 "total_pageviews": total_pageviews,
                 "popular_pages": popular_pages,
-            }
+                "highest_stay_page": highest_stay_page,
+                "lowest_stay_page": lowest_stay_page,
+            },
+            "subscriptions_retention": {
+                "total_subscribers": len(subscribers_list),
+                "returning_subscribers_count": len(returning_subscribers),
+                "subscribers": subscribers_list,
+            },
+            "goals_and_kpis": goals_and_kpis,
         }
         return jsonify(data), 200
     except Exception as e:

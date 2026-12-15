@@ -119,7 +119,7 @@ function App() {
   }, [checkSession])
 
   useEffect(() => {
-    const savedFont = localStorage.getItem("faeda_font") || "cairo"
+    const savedFont = localStorage.getItem("faeda_font") || "ibm"
     document.body.setAttribute("data-font", savedFont)
   }, [])
 

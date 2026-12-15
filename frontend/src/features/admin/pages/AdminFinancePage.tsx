@@ -12,6 +12,7 @@ import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
 import type { DetailedPaymentRecord } from "../types/admin.types"
+import { SUPPORTED_CURRENCIES } from "@/lib/currency"
 import {
   DollarSign,
   TrendingUp,
@@ -511,21 +512,19 @@ export function AdminFinancePage() {
                 className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none"
               />
             </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {["ALL", "USD", "EUR", "AED", "GBP", "SAR"].map((curr) => (
-                <button
-                  key={curr}
-                  type="button"
-                  onClick={() => setCurrencyFilter(curr)}
-                  className={`px-3 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
-                    currencyFilter === curr
-                      ? "bg-emerald-500 text-slate-950"
-                      : "bg-white/5 text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {curr}
-                </button>
-              ))}
+            <div className="flex items-center gap-2">
+              <select
+                value={currencyFilter}
+                onChange={(e) => setCurrencyFilter(e.target.value)}
+                className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none cursor-pointer"
+              >
+                <option value="ALL">{L("جميع العملات", "ALL CURRENCIES")}</option>
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol}) — {language === "ar" ? c.labelAr : c.labelEn}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

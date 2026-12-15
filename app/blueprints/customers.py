@@ -371,7 +371,7 @@ def reg_page():
     Captures Country of Registration so market & currency match the selected country
     (e.g., Spanish market is multi-country: Spain EUR, Mexico MXN, Colombia COP, etc.).
     """
-    from services.currency import resolve_market_by_country
+    from services.currency import resolve_market_by_country, is_country_allowed
     from services.analytics import record_login_event
 
     if request.is_json:
@@ -382,6 +382,8 @@ def reg_page():
         password = data.get('password') or ''
         mobile = (data.get('phone') or '0500000000').strip()
         raw_country = (data.get('country') or 'Saudi Arabia').strip()
+        if not is_country_allowed(raw_country):
+            return jsonify({"success": False, "message": "Selected country/entity is not supported."}), 400
         mkt = resolve_market_by_country(raw_country)
         country_name = mkt["name_en"]
 

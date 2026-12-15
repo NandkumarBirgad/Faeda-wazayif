@@ -325,6 +325,14 @@ export interface ClientHallAnalytics {
     total_logins?: number
     weekly_active_clients: number
     active_sessions_now: number
+    returning_users_count?: number
+    returning_users?: Array<{
+      email: string
+      name: string
+      user_type: string
+      login_count: number
+      last_login: string
+    }>
     recent_logins?: Array<{
       id: number
       user_type: string
@@ -352,10 +360,21 @@ export interface ClientHallAnalytics {
   dwell_time: {
     avg_session_duration_minutes: number
     avg_session_duration_formatted: string
+    weekly_avg_session_formatted?: string
+    monthly_avg_session_formatted?: string
     avg_time_on_page_minutes: number
     avg_time_on_page_formatted: string
     bounce_rate_percentage: number
     retention_rate_percentage: number
+    recent_sessions?: Array<{
+      session_id: string
+      user_name: string
+      user_type: string
+      pages_count: number
+      duration_seconds: number
+      duration_formatted: string
+      started_at: string
+    }>
   }
   pages: {
     total_indexed_pages: number
@@ -368,8 +387,53 @@ export interface ClientHallAnalytics {
       avg_time: string
       avg_seconds?: number
       share: number
+      reason_en?: string
+      reason_ar?: string
+    }>
+    highest_stay_page?: {
+      path: string
+      title: string
+      views: number
+      avg_time: string
+      reason_en?: string
+      reason_ar?: string
+    } | null
+    lowest_stay_page?: {
+      path: string
+      title: string
+      views: number
+      avg_time: string
+      reason_en?: string
+      reason_ar?: string
+    } | null
+  }
+  subscriptions_retention?: {
+    total_subscribers: number
+    returning_subscribers_count: number
+    subscribers: Array<{
+      subscriber_key: string
+      subscriber_name: string
+      email: string
+      subscriber_type: string
+      subscription_plan: string
+      billing_cycle: string
+      currency: string
+      total_paid: number
+      payments_count: number
+      login_return_count: number
+      returned_again: boolean
+      last_paid_at: string
     }>
   }
+  goals_and_kpis?: Array<{
+    id: string
+    title_en: string
+    title_ar: string
+    current: number
+    target: number
+    unit: string
+    progress_pct: number
+  }>
 }
 
 export interface ScientificResearchItem {

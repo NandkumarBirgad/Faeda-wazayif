@@ -37,6 +37,7 @@ interface MoyasarCheckoutModalProps {
   plan: BillingPlan
   billingCycle: "monthly" | "yearly"
   currency?: SupportedCurrency
+  vatRegistered?: boolean
   onPaymentSuccess: (invoice: any) => void
   productDetails?: HardwareProductPayload | null
 }
@@ -74,6 +75,7 @@ export function MoyasarCheckoutModal({
   plan,
   billingCycle,
   currency: initialCurrency = "USD",
+  vatRegistered = false,
   onPaymentSuccess,
   productDetails,
 }: MoyasarCheckoutModalProps) {
@@ -103,7 +105,7 @@ export function MoyasarCheckoutModal({
     : (billingCycle === "yearly" ? plan.price_yearly : plan.price_monthly)
 
   const subtotal = convertFromSar(basePriceSar, selectedCurrency)
-  const vatRate = 0.15
+  const vatRate = vatRegistered ? 0.15 : 0.0
   const vatAmount = Math.round(subtotal * vatRate * 100) / 100
   const totalAmount = Math.round((subtotal + vatAmount) * 100) / 100
 
@@ -196,7 +198,7 @@ export function MoyasarCheckoutModal({
           amount: totalAmount,
           subtotal: subtotal,
           vat_amount: vatAmount,
-          vat_rate: "15%",
+          vat_rate: vatRegistered ? "15%" : "0%",
           currency: selectedCurrency,
           payment_method: paymentMethod.toUpperCase(),
           status: "paid",
@@ -310,21 +312,18 @@ export function MoyasarCheckoutModal({
                   {isHardware ? L("المنتج المطلوب", "Selected Hardware") : L("الباقة المختارة", "Selected Plan")}
                 </span>
                 <div className="text-sm font-bold text-white mt-0.5">{displayTitle}</div>
-                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  {SUPPORTED_CURRENCIES.map((c) => (
-                    <button
-                      key={c.code}
-                      type="button"
-                      onClick={() => setSelectedCurrency(c.code)}
-                      className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border transition-all cursor-pointer ${
-                        selectedCurrency === c.code
-                          ? "bg-primary text-white border-primary"
-                          : "bg-white/5 text-slate-400 border-white/10 hover:text-white"
-                      }`}
-                    >
-                      {c.symbol} {c.code}
-                    </button>
-                  ))}
+                <div className="mt-2">
+                  <select
+                    value={selectedCurrency}
+                    onChange={(e) => setSelectedCurrency(e.target.value as SupportedCurrency)}
+                    className="bg-slate-900 text-emerald-400 font-mono text-[11px] font-bold rounded-lg px-2.5 py-1.5 border border-white/10 focus:border-primary focus:outline-none cursor-pointer"
+                  >
+                    {SUPPORTED_CURRENCIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} ({c.symbol}) — {language === "ar" ? c.labelAr : c.labelEn}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div className="text-end">
@@ -335,7 +334,9 @@ export function MoyasarCheckoutModal({
                   {formatMoney(totalAmount, selectedCurrency)}
                 </div>
                 <div className="text-[10px] text-slate-400 font-mono">
-                  {L("شامل 15% ضريبة:", "Incl. 15% VAT:")} {formatMoney(vatAmount, selectedCurrency)}
+                  {vatRegistered
+                    ? `${L("شامل 15% ضريبة:", "Incl. 15% VAT:")} ${formatMoney(vatAmount, selectedCurrency)}`
+                    : L("شركة متناهية الصغر (0% ضريبة VAT)", "Micro Company — 0% VAT Exempt")}
                 </div>
               </div>
             </div>
