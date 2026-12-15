@@ -119,7 +119,7 @@ export function LanguageSelector({
         <Globe className="w-3.5 h-3.5 text-secondary shrink-0 transition-transform group-hover:rotate-12 duration-300" />
         
         {/* Active Language Label */}
-        <span className="font-bold tracking-tight text-white">
+        <span className="font-bold tracking-tight text-white whitespace-nowrap">
           {currentOption.nativeLabel}
         </span>
 

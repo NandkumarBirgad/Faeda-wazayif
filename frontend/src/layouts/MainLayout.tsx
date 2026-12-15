@@ -2,7 +2,6 @@ import { Outlet } from "react-router-dom"
 import { Navbar } from "@/components/shared/Navbar"
 import { Footer } from "@/components/shared/Footer"
 import { MobileAppDock } from "@/shared/components/MobileAppDock"
-import { PwaInstallBanner } from "@/shared/components/PwaInstallBanner"
 
 /**
  * PublicLayout — The shell for all public/guest-facing routes.
@@ -17,7 +16,6 @@ export function PublicLayout() {
       </main>
       <Footer />
       <MobileAppDock />
-      <PwaInstallBanner />
     </div>
   )
 }

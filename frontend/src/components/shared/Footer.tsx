@@ -5,13 +5,15 @@
  * Uses official white Faeda logo, fully localized with language switcher support and RTL/LTR arrow directions.
  */
 import { Link } from "react-router-dom"
-import { ArrowLeft, ArrowRight, Mail, MapPin, Sparkles } from "lucide-react"
+import { ArrowLeft, ArrowRight, Download, Mail, MapPin, Smartphone, Sparkles } from "lucide-react"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
+import { usePwaInstall } from "@/shared/hooks/usePwaInstall"
 import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
 
 export function Footer() {
   const { t, language, isRTL } = useTranslation()
+  const { isInstalled, promptInstall } = usePwaInstall()
 
   const platformLinks = [
     { label: t("common.nav.home"), href: ROUTES.PUBLIC.HOME },
@@ -125,7 +127,7 @@ export function Footer() {
                 ))}
               </ul>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-2">
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-2 mb-4">
                 <p className="text-xs font-bold text-white">
                   {language === "ar" ? "جاهز للانضمام لشبكة فائدة؟" : language === "hi" ? "फ़ायदा नेटवर्क में शामिल होने के लिए तैयार हैं?" : "Ready to join Faeda ecosystem?"}
                 </p>
@@ -138,6 +140,32 @@ export function Footer() {
                   </span>
                 </Link>
               </div>
+
+              {!isInstalled && (
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0E244E]/80 to-[#0A1A36]/90 border border-primary/25 space-y-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+                      <Smartphone className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white">
+                        {language === "ar" ? "تطبيق منصة فائدة الذكي" : language === "hi" ? "फ़ायदा स्मार्ट ऐप" : "Faeda Smart App (PWA)"}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {language === "ar" ? "تصفح أسرع وتنبيهات وظائف مباشرة." : language === "hi" ? "तेज़ ब्राउज़िंग और लाइव जॉब अलर्ट।" : "Faster browsing & live job alerts."}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => promptInstall(language)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold shadow-md shadow-primary/20 transition-all cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{language === "ar" ? "تثبيت التطبيق" : language === "hi" ? "ऐप इंस्टॉल करें" : "Install App"}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
           </div>
