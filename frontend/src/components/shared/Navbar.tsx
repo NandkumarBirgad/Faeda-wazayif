@@ -15,15 +15,16 @@ import {
   User,
   ExternalLink,
   Palette,
-  ChevronDown,
   TrendingUp,
   Newspaper,
   Info,
   Mail,
   Download,
   LogOut,
-  Rocket,
-  Home,
+  LayoutDashboard,
+  Megaphone,
+  MessageSquare,
+  BarChart3,
   Users,
   Briefcase,
   Video,
@@ -77,15 +78,49 @@ export function Navbar() {
     setIsOpen(false)
   }, [location.pathname])
 
+  const dashboardHref =
+    user?.role === "company"
+      ? ROUTES.COMPANY.DASHBOARD
+      : user?.role === "university"
+      ? ROUTES.UNIVERSITY.DASHBOARD
+      : user?.role === "admin"
+      ? ROUTES.ADMIN.ROOT
+      : ROUTES.CANDIDATE.DASHBOARD
+
+  const dashboardLabel =
+    user?.role === "company"
+      ? L("لوحة الشركة", "Company", "कंपनी")
+      : user?.role === "university"
+      ? L("بوابة الجامعة", "University", "यूनिवर्सिटी")
+      : user?.role === "admin"
+      ? L("لوحة الإدارة", "Admin", "एडमिन")
+      : L("لوحتي", "Dashboard", "डैशबोर्ड")
+
   const primaryLinks = [
-    { label: t("common.nav.home"), href: "/", icon: Home },
-    { label: t("common.nav.jobs"), href: "/jobs", icon: Briefcase },
-    { label: t("common.nav.companies"), href: "/companies", icon: Building2 },
-    { label: t("common.nav.teams"), href: "/teams", icon: Users },
+    { label: L("لوحتي", "Dashboard", "डैशबोर्ड"), href: isAuthenticated && user ? dashboardHref : ROUTES.AUTH.LOGIN, icon: LayoutDashboard, match: "/dashboard-link" },
+    { label: L("الشبكة المهنية", "Network", "नेटवर्क"), href: ROUTES.POSTS.LIST, icon: Newspaper, match: "/posts" },
+    { label: L("الفرق", "Teams", "टीमें"), href: "/teams", icon: Users, match: "/teams" },
+    { label: L("الوظائف", "Jobs", "नौकरियां"), href: "/jobs", icon: Briefcase, match: "/jobs" },
+    { label: L("الحملات", "Campaigns", "अभियान"), href: "/candidate/campaigns", icon: Megaphone, match: "/candidate/campaigns" },
+    { label: L("المقابلات", "Interviews", "साक्षात्कार"), href: "/meeting", icon: Video, match: "/meeting" },
     {
-      label: L("المقابلات", "Interviews", "इंटरव्यू"),
-      href: "/candidate/video-interview",
-      icon: Video,
+      label: L("البريد", "Mail", "मेल"),
+      href: user?.role === "company" ? "/company/mail" : user?.role === "university" ? "/university/mail" : "/candidate/mail",
+      icon: Mail,
+      match: "/mail",
+    },
+    {
+      label: L("الدردشة", "Chat", "चैट"),
+      href: user?.role === "company" ? "/company/chat" : user?.role === "university" ? "/university/chat" : "/candidate/chat",
+      icon: MessageSquare,
+      match: "/chat",
+    },
+    { label: L("القيمة السوقية", "Market Value", "बाजार मूल्य"), href: "/market-trends", icon: TrendingUp, match: "/market-trends" },
+    {
+      label: L("تقاريري", "My Reports", "मेरी रिपोर्ट"),
+      href: user?.role === "university" ? "/university/coop-reports" : "/candidate/reports",
+      icon: BarChart3,
+      match: "/reports",
     },
   ]
 
@@ -122,82 +157,62 @@ export function Navbar() {
     },
   ]
 
-  const dashboardHref =
-    user?.role === "company"
-      ? ROUTES.COMPANY.DASHBOARD
-      : user?.role === "university"
-      ? ROUTES.UNIVERSITY.DASHBOARD
-      : user?.role === "admin"
-      ? ROUTES.ADMIN.ROOT
-      : ROUTES.CANDIDATE.DASHBOARD
-
-  const dashboardLabel =
-    user?.role === "company"
-      ? L("لوحة الشركة", "Company", "कंपनी")
-      : user?.role === "university"
-      ? L("بوابة الجامعة", "University", "यूनिवर्सिटी")
-      : user?.role === "admin"
-      ? L("لوحة الإدارة", "Admin", "एडमिन")
-      : L("لوحتي", "Dashboard", "डैशबोर्ड")
-
-  const isExploreActive = exploreLinks.some(
-    (item) => location.pathname === item.href || location.pathname.startsWith(item.href + "/")
-  )
-
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-2xl shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Official White Card Brand Logo */}
-        <Link to="/" className="flex items-center shrink-0 group py-1">
-          <FaedaBrandMark compact className="transition-transform duration-300 group-hover:scale-105" />
-        </Link>
+    <header className="sticky top-0 z-40 w-full border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl">
+      <div className="mx-auto flex h-[68px] max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-6">
+        {/* Start: Brand Logo Card (PDF Page 18) */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link to="/" className="focus:outline-none">
+            <FaedaBrandMark compact />
+          </Link>
+        </div>
 
-        {/* Center Executive Navigation Pill (NO overflow-x-auto so dropdowns never clip!) */}
+        {/* Center: 10 Icon-Above-Label Nav Items matching PDF Page 18 */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-1 rounded-2xl bg-[#091936] border border-[#1E3B75] p-1"
+          className="hidden lg:flex items-center justify-center gap-0.5 overflow-x-auto scrollbar-none"
         >
           {primaryLinks.map((link) => {
             const Icon = link.icon
             const isActive =
-              link.href === "/"
-                ? location.pathname === "/"
-                : location.pathname === link.href || location.pathname.startsWith(link.href + "/")
+              location.pathname === link.href ||
+              (link.match !== "/dashboard-link" && location.pathname.startsWith(link.match))
 
             return (
               <Link
                 key={link.href}
                 to={link.href}
                 className={cn(
-                  "whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150",
+                  "relative flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[64px] transition-all border-b-2",
                   isActive
-                    ? "bg-[#2F6BF0] text-white shadow-sm"
-                    : "text-[#D7E3F8] hover:text-white hover:bg-[#0C1F44]"
+                    ? "border-[#2F6BF0] text-white font-bold"
+                    : "border-transparent text-[#A9BCDC] hover:text-white font-medium"
                 )}
               >
-                <Icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-white" : "text-[#8FB4FF]")} />
-                <span>{link.label}</span>
+                <Icon className={cn("w-4 h-4", isActive && "text-[#8FB4FF]")} />
+                <span className="text-[11px] whitespace-nowrap mt-1">{link.label}</span>
               </Link>
             )
           })}
+        </nav>
 
-          {/* Grouped Explore Dropdown ("المزيد") */}
+        {/* End: Minimal Notifications Bell + Profile Avatar Menu (PDF Page 18) */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <NotificationsPopover />
+
           <div className="relative" ref={moreRef}>
             <button
               type="button"
               onClick={() => setIsMoreOpen((prev) => !prev)}
               aria-expanded={isMoreOpen}
-              className={cn(
-                "whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer",
-                isMoreOpen || isExploreActive
-                  ? "bg-[#2F6BF0] text-white shadow-sm"
-                  : "text-[#D7E3F8] hover:text-white hover:bg-[#0C1F44]"
-              )}
+              title={isAuthenticated && user ? user.name || dashboardLabel : t("common.nav.login")}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors overflow-hidden cursor-pointer"
             >
-              <span>{L("المزيد", "More", "अधिक")}</span>
-              <ChevronDown
-                className={cn("w-3.5 h-3.5 transition-transform duration-200", isMoreOpen && "rotate-180")}
-              />
+              {isAuthenticated && user?.name ? (
+                user.name.slice(0, 1).toUpperCase()
+              ) : (
+                <User className="w-4 h-4 text-[#8FB4FF]" />
+              )}
             </button>
 
             <AnimatePresence>
@@ -207,165 +222,93 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full end-0 mt-3 w-80 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] z-50"
+                  className="absolute top-full end-0 mt-3 w-72 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] z-50 space-y-1.5"
                 >
-                  <div className="space-y-1">
+                  {isAuthenticated && user ? (
+                    <Link
+                      to={dashboardHref}
+                      onClick={() => setIsMoreOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 bg-[#2F6BF0] text-white text-xs font-extrabold"
+                    >
+                      <User className="w-4 h-4 shrink-0" />
+                      <span>{dashboardLabel}</span>
+                    </Link>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <Link
+                        to={ROUTES.AUTH.LOGIN}
+                        onClick={() => setIsMoreOpen(false)}
+                        className="rounded-xl px-3 py-2 text-center border border-[#1E3B75] bg-[#091936] text-xs font-bold text-white"
+                      >
+                        {t("common.nav.login")}
+                      </Link>
+                      <Link
+                        to={ROUTES.AUTH.REGISTER}
+                        onClick={() => setIsMoreOpen(false)}
+                        className="rounded-xl px-3 py-2 text-center bg-[#2F6BF0] text-xs font-extrabold text-white"
+                      >
+                        {t("common.nav.register")}
+                      </Link>
+                    </div>
+                  )}
+
+                  <div className="border-t border-[#1E3B75] pt-1.5 space-y-1">
                     {exploreLinks.map((item) => {
                       const Icon = item.icon
-                      const active = location.pathname === item.href
                       return (
                         <Link
                           key={item.href}
                           to={item.href}
                           onClick={() => setIsMoreOpen(false)}
-                          className={cn(
-                            "flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors border",
-                            active
-                              ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
-                              : "border-transparent text-[#D7E3F8] hover:bg-[#091936] hover:border-[#1E3B75] hover:text-white"
-                          )}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-[#D7E3F8] hover:bg-[#091936] hover:text-white transition-colors"
                         >
-                          <div
-                            className={cn(
-                              "w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5",
-                              active
-                                ? "bg-white/15 border-white/25 text-white"
-                                : "bg-[#091936] border-[#1E3B75] text-[#8FB4FF]"
-                            )}
-                          >
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-extrabold leading-tight text-white">{item.label}</p>
-                            <p
-                              className={cn(
-                                "text-[11px] mt-0.5 truncate",
-                                active ? "text-white/85" : "text-[#A9BCDC]"
-                              )}
-                            >
-                              {item.desc}
-                            </p>
-                          </div>
+                          <Icon className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                          <span>{item.label}</span>
                         </Link>
                       )
                     })}
-
-                    <div className="my-1.5 border-t border-[#1E3B75]" />
-
-                    {/* Digital Incubator Bridge inside Explore */}
-                    <a
-                      href="https://faedadigitalincubator2.vercel.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      to="/companies"
                       onClick={() => setIsMoreOpen(false)}
-                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-white transition-all"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-[#D7E3F8] hover:bg-[#091936] hover:text-white transition-colors"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 flex items-center justify-center shrink-0">
-                          <Rocket className="w-4 h-4 text-[#8FB4FF]" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-extrabold flex items-center gap-1.5 text-white">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#2F6BF0]" />
-                            <span>{L("حاضنة فائدة الرقمية", "Digital Incubator", "डिजिटल इनक्यूबेटर")}</span>
-                          </p>
-                          <p className="text-[10px] text-[#A9BCDC]">
-                            {L("بوابة الابتكار والمشاريع", "Startup & innovation portal", "स्टार्टअप पोर्टल")}
-                          </p>
-                        </div>
-                      </div>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#8FB4FF]" />
-                    </a>
-
-                    {!isInstalled && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMoreOpen(false)
-                          promptInstall(language)
-                        }}
-                        className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-start text-[#D7E3F8] hover:bg-[#091936] border border-transparent hover:border-[#1E3B75] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF] shrink-0">
-                          <Download className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-extrabold text-white">{L("تثبيت التطبيق", "Install App (PWA)", "ऐप इंस्टॉल करें")}</p>
-                          <p className="text-[10px] text-[#A9BCDC]">{L("أضف فائدة إلى جهازك", "Quick desktop & mobile access", "त्वरित एक्सेस")}</p>
-                        </div>
-                      </button>
-                    )}
+                      <Building2 className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                      <span>{t("common.nav.companies")}</span>
+                    </Link>
                   </div>
+
+                  <div className="border-t border-[#1E3B75] pt-2 px-1 flex items-center justify-between gap-2">
+                    <LanguageSelector variant="compact" dropdownAlign="end" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMoreOpen(false)
+                        setIsFontModalOpen(true)
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#1E3B75] bg-[#091936] text-[11px] font-bold text-[#8FB4FF] hover:text-white cursor-pointer"
+                    >
+                      <Palette className="w-3.5 h-3.5" />
+                      <span>{L("الخطوط", "Fonts", "फ़ॉन्ट")}</span>
+                    </button>
+                  </div>
+
+                  {isAuthenticated && user && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMoreOpen(false)
+                        logout()
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] py-2 text-xs font-bold text-rose-300 hover:bg-[#061329] cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>{t("common.nav.logout")}</span>
+                    </button>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </nav>
-
-        {/* Right/End Utilities & Auth Actions */}
-        <div className="hidden lg:flex items-center gap-2 shrink-0">
-          {/* Font Switcher Icon Button */}
-          <button
-            type="button"
-            onClick={() => setIsFontModalOpen(true)}
-            title={L("تغيير الخط العربي الفاخر", "Customize Fonts", "फ़ॉन्ट बदलें")}
-            aria-label={L("تغيير الخط العربي الفاخر", "Customize Fonts", "फ़ॉन्ट बदलें")}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
-          >
-            <Palette className="w-4 h-4" />
-          </button>
-
-          {/* Compact Language Selector */}
-          <LanguageSelector variant="compact" dropdownAlign="end" />
-
-          {/* Social Notifications */}
-          <NotificationsPopover />
-
-          {/* Auth Buttons */}
-          {isAuthenticated && user ? (
-            <div className="flex items-center gap-1.5">
-              <Button
-                asChild
-                size="sm"
-                className="h-9 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-3.5 text-xs font-extrabold text-white whitespace-nowrap"
-              >
-                <Link to={dashboardHref}>
-                  <User className="h-3.5 w-3.5 me-1.5 shrink-0" />
-                  <span>{dashboardLabel}</span>
-                </Link>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => logout()}
-                title={t("common.nav.logout")}
-                className="h-9 rounded-xl border-[#1E3B75] bg-[#091936] hover:bg-[#0C1F44] px-2.5 text-xs text-rose-300 hover:text-rose-200 whitespace-nowrap"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="sr-only xl:not-sr-only xl:ms-1.5">{t("common.nav.logout")}</span>
-              </Button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-9 rounded-xl border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] hover:bg-[#0C1F44] px-3.5 text-xs font-bold text-[#D7E3F8] hover:text-white whitespace-nowrap"
-              >
-                <Link to={ROUTES.AUTH.LOGIN}>{t("common.nav.login")}</Link>
-              </Button>
-
-              <Button
-                asChild
-                size="sm"
-                className="h-9 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 text-xs font-extrabold text-white whitespace-nowrap"
-              >
-                <Link to={ROUTES.AUTH.REGISTER}>{t("common.nav.register")}</Link>
-              </Button>
-            </div>
-          )}
         </div>
 
         {/* Mobile Menu Button & Font Selector */}
@@ -399,7 +342,7 @@ export function Navbar() {
             exit={{ opacity: 0, height: 0 }}
             className="border-b border-[#1E3B75] bg-[#07152E] lg:hidden overflow-hidden"
           >
-            <div className="container mx-auto px-4 py-5 space-y-4">
+            <div className="container mx-auto px-4 py-5 space-y-4 max-h-[82vh] overflow-y-auto">
               <div className="flex flex-col space-y-1.5">
                 {[...primaryLinks, ...exploreLinks].map((link) => (
                   <Link

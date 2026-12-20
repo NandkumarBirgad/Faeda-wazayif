@@ -1,20 +1,22 @@
-import { Outlet } from "react-router-dom"
+import { Outlet, useLocation } from "react-router-dom"
 import { Navbar } from "@/components/shared/Navbar"
 import { Footer } from "@/components/shared/Footer"
 import { MobileAppDock } from "@/shared/components/MobileAppDock"
 
 /**
  * PublicLayout — The shell for all public/guest-facing routes.
- * Contains: Public Navbar → Main Content → Public Footer → Mobile App Dock
+ * Contains: Public Navbar → Main Content → Public Footer (on secondary public routes; omitted on `/` to match PDF Page 18) → Mobile App Dock
  */
 export function PublicLayout() {
+  const location = useLocation()
+  const isHome = location.pathname === "/"
   return (
-    <div className="relative flex min-h-screen flex-col bg-background text-foreground pb-16 lg:pb-0">
+    <div className="relative flex min-h-screen w-full overflow-x-hidden flex-col bg-[#061329] text-white pb-16 lg:pb-0">
       <Navbar />
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {!isHome && <Footer />}
       <MobileAppDock />
     </div>
   )
