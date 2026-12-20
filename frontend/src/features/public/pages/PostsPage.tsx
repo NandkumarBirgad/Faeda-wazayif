@@ -28,6 +28,8 @@ import { CampaignShareModal } from "../components/CampaignShareModal"
 import { CampaignCommentsModal } from "../components/CampaignCommentsModal"
 import { NetworkPostStudioModal } from "../components/posts/NetworkPostStudioModal"
 import { NetworkSidebarsShell } from "../components/posts/NetworkSidebarsShell"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 import toast from "react-hot-toast"
 
 const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
@@ -210,6 +212,9 @@ export function PostsPage() {
   const { tl } = useTrilingual()
   const [searchParams] = useSearchParams()
   const initialTeamId = searchParams.get("teamId") || undefined
+  const getCopy = useSitePreviewStore((s) => s.getCopy)
+  const networkTitle = getCopy("posts", "hero_title", "الشبكة المهنية", "Professional Network", "ar")
+  const networkSubtitle = getCopy("posts", "hero_subtitle", "منشورات الفرق والأعضاء، فرص التعاون، وبناء العلاقات المهنية عبر فائدة", "Team & member showcases, collaborative opportunities, and verified network connections", "ar")
 
   const {
     posts,
@@ -342,16 +347,29 @@ export function PostsPage() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 space-y-5">
         {/* ── COMPACT NETWORK HEADER BAR matching Screenshot #22 ── */}
         <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-b border-[#1E3B75]">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-              {tl("الشبكة المهنية", "Professional Network", "व्यावसायिक नेटवर्क")}
-            </h1>
-            <p className="text-xs text-[#A9BCDC] mt-0.5">
-              {tl(
-                "منشورات الفرق والأعضاء، فرص التعاون، وبناء العلاقات المهنية عبر فائدة",
-                "Team & member showcases, collaborative opportunities, and verified network connections"
-              )}
-            </p>
+          <div className="space-y-1">
+            <EditableRegion
+              pageKey="posts"
+              sectionKey="hero_title"
+              label="عنوان الشبكة المهنية"
+              valueAr={networkTitle}
+              valueEn="Professional Network"
+            >
+              <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
+                {networkTitle}
+              </h1>
+            </EditableRegion>
+            <EditableRegion
+              pageKey="posts"
+              sectionKey="hero_subtitle"
+              label="وصف الشبكة المهنية"
+              valueAr={networkSubtitle}
+              valueEn="Team & member showcases, collaborative opportunities, and verified network connections"
+            >
+              <p className="text-xs text-[#A9BCDC] mt-0.5">
+                {networkSubtitle}
+              </p>
+            </EditableRegion>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

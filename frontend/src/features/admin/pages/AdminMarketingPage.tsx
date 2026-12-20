@@ -9,7 +9,7 @@
  * Elevated with luxury dark-navy aesthetics, luminous telemetry, and rich creative previews.
  */
 import { useState, useEffect, useRef } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useSearchParams, Link } from "react-router-dom"
 import { apiClient } from "@/lib/api-client"
 import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
@@ -660,6 +660,13 @@ export function AdminMarketingPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              to="/?preview=cms"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-xs font-extrabold text-emerald-300 transition-all"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{L("معاينة وتعديل الموقع مباشرة", "Live Preview & Edit Site")}</span>
+            </Link>
             <button
               type="button"
               onClick={() => setActiveTab("content")}
@@ -1135,6 +1142,32 @@ export function AdminMarketingPage() {
               <Plus className="w-4 h-4" />
               <span>{L("إضافة قسم / أيقونة جديدة", "Add New Page Block")}</span>
             </button>
+          </div>
+
+          {/* Live Direct Click-to-Edit Page Preview Launcher */}
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs">
+              <div className="font-extrabold text-white">{L("الدخول وتعديل الصفحات مباشرة على الموقع", "Open Live Site in Click-to-Edit Preview")}</div>
+              <div className="text-[11px] text-[#A9BCDC]">{L("اختر أي صفحة للدخول بصفة القسم المصرح له والنقر لتعديل النصوص مع إرسال التعديل للاعتماد.", "Open any public page with Admin/Department Click-to-Edit mode.")}</div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { to: "/?preview=cms", label: L("الرئيسية", "Home") },
+                { to: "/posts?preview=cms", label: L("الشبكة المهنية", "Network") },
+                { to: "/universities?preview=cms", label: L("الجامعات", "Universities") },
+                { to: "/companies?preview=cms", label: L("الشركات", "Companies") },
+                { to: "/jobs?preview=cms", label: L("الوظائف", "Jobs") },
+              ].map((pg) => (
+                <Link
+                  key={pg.to}
+                  to={pg.to}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-colors"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{pg.label}</span>
+                </Link>
+              ))}
+            </div>
           </div>
 
           {/* Filter by Page */}

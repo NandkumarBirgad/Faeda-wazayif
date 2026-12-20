@@ -8,8 +8,15 @@ from datetime import datetime
 from flask import Blueprint, request, jsonify, current_app, url_for
 from werkzeug.utils import secure_filename
 from app import db
-from services.marketing_asset import MarketingContent, MarketingDesign, SitePageBlock, seed_default_site_blocks
-from app.blueprints.admin_v1 import admin_api_required
+from services.marketing_asset import (
+    MarketingContent,
+    MarketingDesign,
+    SitePageBlock,
+    SiteContentProposal,
+    seed_default_site_blocks,
+    ensure_cms_proposal_table,
+)
+from app.blueprints.admin_v1 import admin_api_required, get_current_admin
 
 marketing_v1_bp = Blueprint('marketing_v1_bp', __name__)
 
@@ -376,3 +383,202 @@ def api_delete_cms_block(admin, block_id):
     db.session.delete(block)
     db.session.commit()
     return jsonify({'success': True, 'message': 'Site block deleted successfully'}), 200
+
+
+def _upsert_page_copy_block(page_key, section_key, payload, actor_name):
+    """Create or update a live published SitePageBlock override for any page section."""
+    block = SitePageBlock.query.filter_by(page_key=page_key, section_key=section_key).first()
+    if not block:
+        block = SitePageBlock(
+            page_key=page_key,
+            section_key=section_key,
+            target_group=payload.get('target_group') or 'all',
+            icon_name=payload.get('icon_name') or 'Sparkles',
+            title_ar=payload.get('new_text_ar') or payload.get('title_ar') or '',
+            title_en=payload.get('new_text_en') or payload.get('title_en') or '',
+            body_ar=payload.get('body_ar') or '',
+            body_en=payload.get('body_en') or '',
+            cta_text_ar=payload.get('cta_text_ar') or '',
+            cta_text_en=payload.get('cta_text_en') or '',
+            cta_link=payload.get('cta_link') or '',
+            is_active=True,
+            updated_by=actor_name,
+        )
+        db.session.add(block)
+    else:
+        if payload.get('new_text_ar') or payload.get('title_ar'):
+            block.title_ar = payload.get('new_text_ar') or payload.get('title_ar')
+        if payload.get('new_text_en') is not None or payload.get('title_en') is not None:
+            block.title_en = (payload.get('new_text_en') or payload.get('title_en') or block.title_en)
+        if 'body_ar' in payload and payload['body_ar'] is not None:
+            block.body_ar = payload['body_ar']
+        if 'cta_text_ar' in payload and payload['cta_text_ar'] is not None:
+            block.cta_text_ar = payload['cta_text_ar']
+        if 'cta_link' in payload and payload['cta_link'] is not None:
+            block.cta_link = payload['cta_link']
+        block.is_active = True
+        block.updated_by = actor_name
+    return block
+
+
+@marketing_v1_bp.route('/api/v1/cms/page-copy', methods=['GET'])
+def api_get_cms_page_copy():
+    """Public endpoint returning all active page-copy overrides keyed by `page_key:section_key`."""
+    seed_default_site_blocks()
+    ensure_cms_proposal_table()
+    page_key = (request.args.get('page_key') or '').strip()
+    query = SitePageBlock.query.filter_by(is_active=True)
+    if page_key and page_key != 'all':
+        query = query.filter_by(page_key=page_key)
+    blocks = query.order_by(SitePageBlock.display_order.asc(), SitePageBlock.id.asc()).all()
+    overrides = {}
+    for b in blocks:
+        overrides[f"{b.page_key}:{b.section_key}"] = b.to_dict()
+    return jsonify({
+        'success': True,
+        'overrides': overrides,
+        'blocks': [b.to_dict() for b in blocks],
+    }), 200
+
+
+@marketing_v1_bp.route('/api/v1/cms/preview-context', methods=['GET'])
+def api_cms_preview_context():
+    """Check whether the active caller has Admin/Department site preview & edit permissions."""
+    ensure_cms_proposal_table()
+    admin = get_current_admin()
+    if not admin:
+        return jsonify({
+            'authorized': False,
+            'can_preview': False,
+            'can_propose_edit': False,
+            'can_publish_direct': False,
+            'can_approve': False,
+        }), 200
+
+    can_edit = admin.has_permission('marketing.crud') or admin.role == 'super_admin'
+    can_approve = admin.has_permission('approvals.approve') or admin.role == 'super_admin'
+    return jsonify({
+        'authorized': True,
+        'can_preview': True,
+        'can_propose_edit': bool(can_edit),
+        'can_publish_direct': bool(can_approve),
+        'can_approve': bool(can_approve),
+        'admin_name': admin.username,
+        'role': admin.role,
+        'role_label': admin.role_label,
+    }), 200
+
+
+@marketing_v1_bp.route('/api/v1/cms/propose-or-publish', methods=['POST'])
+@admin_api_required('marketing.crud')
+def api_cms_propose_or_publish(admin):
+    """
+    Authorized department (e.g. Marketing) or Admin clicks an element on a page to edit it.
+    - Super Admin / approvers can publish directly (unless publish_mode=='approval') + log diff.
+    - Department editors submit a Before/After proposal for approval on /admin/approvals.
+    """
+    ensure_cms_proposal_table()
+    data = request.get_json() or {}
+    page_key = (data.get('page_key') or 'home').strip()
+    section_key = (data.get('section_key') or 'hero_title').strip()
+    new_text_ar = (data.get('new_text_ar') or '').strip()
+    if not new_text_ar:
+        return jsonify({'success': False, 'message': 'النص الجديد مطلوب'}), 400
+
+    existing = SitePageBlock.query.filter_by(page_key=page_key, section_key=section_key).first()
+    old_text_ar = (data.get('old_text_ar') or (existing.title_ar if existing else '') or '').strip()
+    old_text_en = (data.get('old_text_en') or (existing.title_en if existing else '') or '').strip()
+    new_text_en = (data.get('new_text_en') or old_text_en or '').strip()
+
+    publish_mode = (data.get('publish_mode') or 'auto').strip()
+    can_direct = admin.role == 'super_admin' or admin.has_permission('approvals.approve')
+    is_direct = can_direct and publish_mode != 'approval'
+
+    proposal = SiteContentProposal(
+        page_key=page_key,
+        section_key=section_key,
+        target_group=(data.get('target_group') or 'all').strip(),
+        block_id=existing.id if existing else None,
+        proposal_type=(data.get('proposal_type') or 'edit_copy').strip(),
+        title=(data.get('title') or f"تعديل {section_key} في صفحة {page_key}").strip(),
+        old_text_ar=old_text_ar,
+        new_text_ar=new_text_ar,
+        old_text_en=old_text_en,
+        new_text_en=new_text_en,
+        cta_text_ar=(data.get('cta_text_ar') or '').strip(),
+        cta_link=(data.get('cta_link') or '').strip(),
+        reason=(data.get('reason') or 'تحديث محتوى الصفحة من وضع المعاينة المباشرة').strip(),
+        proposed_by=admin.username,
+        department=admin.role_label or 'التسويق والمحتوى',
+        status='approved' if is_direct else 'pending',
+        reviewed_by=admin.username if is_direct else None,
+    )
+    db.session.add(proposal)
+
+    block_dict = None
+    if is_direct:
+        block = _upsert_page_copy_block(page_key, section_key, {
+            'new_text_ar': new_text_ar,
+            'new_text_en': new_text_en,
+            'body_ar': data.get('body_ar'),
+            'cta_text_ar': data.get('cta_text_ar'),
+            'cta_link': data.get('cta_link'),
+            'target_group': data.get('target_group'),
+        }, admin.username)
+        db.session.flush()
+        proposal.block_id = block.id
+        block_dict = block.to_dict()
+
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'published_immediately': is_direct,
+        'proposal': proposal.to_dict(),
+        'block': block_dict,
+        'message': 'تم نشر التعديل مباشرة على الموقع!' if is_direct else 'تم إرسال التعديل للاعتماد في صفحة الصلاحيات والموافقات',
+    }), 200
+
+
+@marketing_v1_bp.route('/api/v1/cms/proposals', methods=['GET'])
+@admin_api_required()
+def api_cms_list_proposals(admin):
+    """List CMS content edit proposals (Before/After diffs) for Approvals console."""
+    ensure_cms_proposal_table()
+    rows = SiteContentProposal.query.order_by(SiteContentProposal.created_at.desc(), SiteContentProposal.id.desc()).all()
+    return jsonify({
+        'success': True,
+        'proposals': [r.to_dict() for r in rows],
+    }), 200
+
+
+@marketing_v1_bp.route('/api/v1/cms/proposals/<int:prop_id>/decide', methods=['POST'])
+@admin_api_required('approvals.approve')
+def api_cms_decide_proposal(admin, prop_id):
+    """Approve & publish a pending CMS edit proposal to live site, or reject it."""
+    ensure_cms_proposal_table()
+    proposal = SiteContentProposal.query.get_or_404(prop_id)
+    data = request.get_json() or {}
+    action = (data.get('action') or 'approve').strip()
+    note = (data.get('note') or '').strip()
+
+    if action == 'approve':
+        block = _upsert_page_copy_block(proposal.page_key, proposal.section_key, {
+            'new_text_ar': proposal.new_text_ar,
+            'new_text_en': proposal.new_text_en,
+            'cta_text_ar': proposal.cta_text_ar,
+            'cta_link': proposal.cta_link,
+            'target_group': proposal.target_group,
+        }, admin.username)
+        db.session.flush()
+        proposal.block_id = block.id
+        proposal.status = 'approved'
+        proposal.reviewed_by = admin.username
+        proposal.review_note = note or 'تم الاعتماد والنشر'
+        db.session.commit()
+        return jsonify({'success': True, 'proposal': proposal.to_dict(), 'block': block.to_dict()}), 200
+
+    proposal.status = 'rejected'
+    proposal.reviewed_by = admin.username
+    proposal.review_note = note or 'مرفوض'
+    db.session.commit()
+    return jsonify({'success': True, 'proposal': proposal.to_dict()}), 200

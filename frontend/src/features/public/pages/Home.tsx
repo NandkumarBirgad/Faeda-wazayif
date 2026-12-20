@@ -23,6 +23,8 @@ import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 import {
   FaedaCard,
   FaedaStatusBadge,
@@ -34,8 +36,13 @@ type PersonaTab = "candidates" | "companies" | "universities"
 export function Home() {
   const { language, isRTL } = useTranslation()
   const [activePersona, setActivePersona] = useState<PersonaTab>("candidates")
+  const getCopy = useSitePreviewStore((s) => s.getCopy)
 
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const heroBadgeText = getCopy("home", "hero_badge", "شبكة مهنية للفرق والشركات والجهات التعليمية", "Professional Network for Teams, Companies & Universities", language)
+  const heroSubtitleText = getCopy("home", "hero_subtitle", "كوّن فريقك، اعرف قيمتك السوقية، وتواصل مع الشركات والجهات التعليمية عبر بريد ومقابلات ودردشة داخل منصة واحدة.", "Build your team, benchmark your market value, and collaborate with employers and universities through mail, live video interviews, and chat on one platform.", language)
+  const ctaBannerTitle = getCopy("home", "cta_banner_title", "ابدأ ببناء فريقك اليوم", "Start Building Your Team Today", language)
+  const ctaBannerSub = getCopy("home", "cta_banner_sub", "أنشئ فريقاً وانشر أعمالكم أمام الشركات.", "Form a team and showcase your projects directly to verified employers.", language)
 
   const personaCards = {
     candidates: [
@@ -115,9 +122,17 @@ export function Home() {
         {/* ── Hero Section matching PDF Page 18 ── */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center py-2">
           <div className="lg:col-span-6 space-y-5 text-start">
-            <FaedaStatusBadge tone="primary" className="px-3.5 py-1 text-xs">
-              {L("شبكة مهنية للفرق والشركات والجهات التعليمية", "Professional Network for Teams, Companies & Universities")}
-            </FaedaStatusBadge>
+            <EditableRegion
+              pageKey="home"
+              sectionKey="hero_badge"
+              label="شارة القسم الرئيسي"
+              valueAr={heroBadgeText}
+              valueEn="Professional Network for Teams, Companies & Universities"
+            >
+              <FaedaStatusBadge tone="primary" className="px-3.5 py-1 text-xs">
+                {heroBadgeText}
+              </FaedaStatusBadge>
+            </EditableRegion>
 
             <h1 className="text-3xl sm:text-5xl font-black text-white leading-[1.28] tracking-tight">
               {L("تُقدَّر قيمتك", "Discover Your Worth")}{" "}
@@ -128,12 +143,17 @@ export function Home() {
               {L("في سوق العمل", "In Today's Job Market")}
             </h1>
 
-            <p className="text-sm sm:text-base text-[var(--faeda-ink-muted)] leading-relaxed max-w-xl">
-              {L(
-                "كوّن فريقك، اعرف قيمتك السوقية، وتواصل مع الشركات والجهات التعليمية عبر بريد ومقابلات ودردشة داخل منصة واحدة.",
-                "Build your team, benchmark your market value, and collaborate with employers and universities through mail, live video interviews, and chat on one platform."
-              )}
-            </p>
+            <EditableRegion
+              pageKey="home"
+              sectionKey="hero_subtitle"
+              label="الوصف الرئيسي"
+              valueAr={heroSubtitleText}
+              valueEn="Build your team, benchmark your market value, and collaborate with employers and universities through mail, live video interviews, and chat on one platform."
+            >
+              <p className="text-sm sm:text-base text-[var(--faeda-ink-muted)] leading-relaxed max-w-xl">
+                {heroSubtitleText}
+              </p>
+            </EditableRegion>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -268,12 +288,28 @@ export function Home() {
         {/* ── Bottom Gradient CTA Banner matching PDF Page 18 ── */}
         <section className="rounded-3xl bg-gradient-to-l from-[#1C4AC6] via-[#265DE0] to-[#3B7BFA] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[var(--faeda-shadow-glow)]">
           <div className="text-center sm:text-start space-y-1">
-            <h2 className="text-xl sm:text-2xl font-black text-white">
-              {L("ابدأ ببناء فريقك اليوم", "Start Building Your Team Today")}
-            </h2>
-            <p className="text-xs sm:text-sm text-white/90">
-              {L("أنشئ فريقاً وانشر أعمالكم أمام الشركات.", "Form a team and showcase your projects directly to verified employers.")}
-            </p>
+            <EditableRegion
+              pageKey="home"
+              sectionKey="cta_banner_title"
+              label="عنوان دعوة البناء"
+              valueAr={ctaBannerTitle}
+              valueEn="Start Building Your Team Today"
+            >
+              <h2 className="text-xl sm:text-2xl font-black text-white">
+                {ctaBannerTitle}
+              </h2>
+            </EditableRegion>
+            <EditableRegion
+              pageKey="home"
+              sectionKey="cta_banner_sub"
+              label="وصف دعوة البناء"
+              valueAr={ctaBannerSub}
+              valueEn="Form a team and showcase your projects directly to verified employers."
+            >
+              <p className="text-xs sm:text-sm text-white/90">
+                {ctaBannerSub}
+              </p>
+            </EditableRegion>
           </div>
           <Link
             to="/candidate/teams/create"

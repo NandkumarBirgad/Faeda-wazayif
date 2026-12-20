@@ -9,6 +9,8 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { apiClient } from "@/lib/api-client"
 import { useTranslation } from "@/i18n"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 import {
   GraduationCap,
   Briefcase,
@@ -79,6 +81,7 @@ export function CmsTargetHighlights({
   const { language, isRTL } = useTranslation()
   const [blocks, setBlocks] = useState<CmsPageBlock[]>([])
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+  const overrides = useSitePreviewStore((s) => s.overrides)
 
   useEffect(() => {
     let active = true
@@ -88,14 +91,14 @@ export function CmsTargetHighlights({
       })
       .then((res) => {
         if (active && res.data?.success && Array.isArray(res.data.blocks)) {
-          setBlocks(res.data.blocks)
+          setBlocks(res.data.blocks.filter((b) => !b.section_key.startsWith("hero_") && !b.section_key.startsWith("cta_")))
         }
       })
       .catch(() => {})
     return () => {
       active = false
     }
-  }, [pageKey])
+  }, [pageKey, overrides])
 
   if (blocks.length === 0) return null
 
@@ -123,43 +126,52 @@ export function CmsTargetHighlights({
           const ctaText = language === "ar" ? block.cta_text_ar : block.cta_text_en || block.cta_text_ar
 
           return (
-            <div
+            <EditableRegion
               key={block.id}
-              className="group relative rounded-3xl border border-white/10 bg-gradient-to-b from-[#0F2247]/90 to-[#081628]/95 p-6 shadow-xl hover:border-[#22C7F2]/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between gap-4 text-start"
+              pageKey={block.page_key}
+              sectionKey={block.section_key}
+              label={block.title_ar}
+              valueAr={block.title_ar}
+              valueEn={block.title_en}
+              ctaLink={block.cta_link}
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#124BC9]/25 border border-[#22C7F2]/35 flex items-center justify-center text-[#22C7F2] shadow-md group-hover:scale-105 transition-transform">
-                    <IconComponent className="w-6 h-6" />
+              <div
+                className="group relative h-full rounded-3xl border border-white/10 bg-gradient-to-b from-[#0F2247]/90 to-[#081628]/95 p-6 shadow-xl hover:border-[#22C7F2]/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between gap-4 text-start"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#124BC9]/25 border border-[#22C7F2]/35 flex items-center justify-center text-[#22C7F2] shadow-md group-hover:scale-105 transition-transform">
+                      <IconComponent className="w-6 h-6" />
+                    </div>
+                    {badge && (
+                      <span className="px-3 py-1 rounded-full bg-[#124BC9]/20 border border-[#22C7F2]/25 text-[#22C7F2] text-[11px] font-bold">
+                        {badge}
+                      </span>
+                    )}
                   </div>
-                  {badge && (
-                    <span className="px-3 py-1 rounded-full bg-[#124BC9]/20 border border-[#22C7F2]/25 text-[#22C7F2] text-[11px] font-bold">
-                      {badge}
-                    </span>
+
+                  <h3 className="text-base sm:text-lg font-extrabold font-heading text-white leading-snug">
+                    {title}
+                  </h3>
+
+                  {body && (
+                    <p className="text-xs sm:text-sm font-medium text-slate-300 leading-relaxed">
+                      {body}
+                    </p>
                   )}
                 </div>
 
-                <h3 className="text-base sm:text-lg font-extrabold font-heading text-white leading-snug">
-                  {title}
-                </h3>
-
-                {body && (
-                  <p className="text-xs sm:text-sm font-medium text-slate-300 leading-relaxed">
-                    {body}
-                  </p>
+                {ctaText && block.cta_link && (
+                  <Link
+                    to={block.cta_link}
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#22C7F2] hover:text-white transition-colors pt-2 border-t border-white/10"
+                  >
+                    <span>{ctaText}</span>
+                    <ArrowIcon className="w-3.5 h-3.5" />
+                  </Link>
                 )}
               </div>
-
-              {ctaText && block.cta_link && (
-                <Link
-                  to={block.cta_link}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#22C7F2] hover:text-white transition-colors pt-2 border-t border-white/10"
-                >
-                  <span>{ctaText}</span>
-                  <ArrowIcon className="w-3.5 h-3.5" />
-                </Link>
-              )}
-            </div>
+            </EditableRegion>
           )
         })}
       </div>

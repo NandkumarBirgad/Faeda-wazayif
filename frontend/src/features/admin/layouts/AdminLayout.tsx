@@ -341,6 +341,15 @@ export function AdminLayout() {
           </form>
 
           <div className="flex items-center gap-2 shrink-0">
+            {canSee("marketing") && (
+              <Link
+                to="/?preview=cms"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-extrabold text-white px-3 py-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] shadow-sm transition-colors"
+              >
+                <PenTool className="w-3.5 h-3.5" />
+                <span>{L("معاينة وتعديل الموقع", "Preview & Edit Site")}</span>
+              </Link>
+            )}
             <Link
               to={ROUTES.PUBLIC.HOME}
               target="_blank"

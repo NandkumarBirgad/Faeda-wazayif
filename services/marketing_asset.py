@@ -258,3 +258,66 @@ def seed_default_site_blocks():
             db.session.commit()
     except Exception:
         db.session.rollback()
+
+
+class SiteContentProposal(db.Model):
+    """
+    Stores Maker-Checker content edit proposals (Before/After diff) submitted
+    from Live Site Preview / Marketing Content Editor before or upon publishing.
+    """
+    __tablename__ = 'site_content_proposals'
+
+    id = db.Column(db.Integer, primary_key=True)
+    page_key = db.Column(db.String(60), nullable=False, index=True)
+    section_key = db.Column(db.String(80), nullable=False)
+    target_group = db.Column(db.String(60), nullable=False, default='all')
+    block_id = db.Column(db.Integer, nullable=True)
+    proposal_type = db.Column(db.String(40), nullable=False, default='edit_copy')
+    title = db.Column(db.String(255), nullable=False)
+    old_text_ar = db.Column(db.Text, nullable=True)
+    new_text_ar = db.Column(db.Text, nullable=False)
+    old_text_en = db.Column(db.Text, nullable=True)
+    new_text_en = db.Column(db.Text, nullable=True)
+    cta_text_ar = db.Column(db.String(120), nullable=True)
+    cta_link = db.Column(db.String(255), nullable=True)
+    reason = db.Column(db.Text, nullable=True)
+    proposed_by = db.Column(db.String(120), nullable=True)
+    department = db.Column(db.String(120), nullable=True)
+    status = db.Column(db.String(30), nullable=False, default='pending')  # pending, approved, rejected
+    reviewed_by = db.Column(db.String(120), nullable=True)
+    review_note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'code': f"CMS-{self.created_at.strftime('%Y') if self.created_at else '2026'}-{self.id:04d}",
+            'page_key': self.page_key,
+            'section_key': self.section_key,
+            'target_group': self.target_group,
+            'block_id': self.block_id,
+            'proposal_type': self.proposal_type,
+            'title': self.title,
+            'old_text_ar': self.old_text_ar or '',
+            'new_text_ar': self.new_text_ar or '',
+            'old_text_en': self.old_text_en or '',
+            'new_text_en': self.new_text_en or '',
+            'cta_text_ar': self.cta_text_ar or '',
+            'cta_link': self.cta_link or '',
+            'reason': self.reason or '',
+            'proposed_by': self.proposed_by or 'Marketing Team',
+            'department': self.department or 'التسويق والمحتوى',
+            'status': self.status,
+            'reviewed_by': self.reviewed_by or '',
+            'review_note': self.review_note or '',
+            'created_at': self.created_at.strftime('%Y-%m-%d %H:%M') if self.created_at else '',
+        }
+
+
+def ensure_cms_proposal_table():
+    """Ensure site_content_proposals table exists safely in existing SQLite DBs."""
+    try:
+        SiteContentProposal.__table__.create(db.engine, checkfirst=True)
+    except Exception:
+        pass

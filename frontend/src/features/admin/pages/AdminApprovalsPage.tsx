@@ -7,8 +7,10 @@
  * - Preserves full Maker-Checker 4-Eyes Approval Pipeline (Dept Review -> Super Admin -> Live Deploy)
  * - Uses unified Midnight Navy & Electric Cobalt design tokens (--faeda-*).
  */
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useTranslation } from "@/i18n"
+import { apiClient } from "@/lib/api-client"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 import {
   ShieldCheck,
   CheckCircle2,
@@ -41,7 +43,8 @@ import toast from "react-hot-toast"
 
 interface ApprovalRequest {
   id: string
-  request_type: "price_change" | "product_add" | "product_delete" | "marketing_budget"
+  cmsId?: number
+  request_type: "price_change" | "product_add" | "product_delete" | "marketing_budget" | "cms_content"
   title: string
   proposed_by: string
   department: string
@@ -163,11 +166,59 @@ export function AdminApprovalsPage() {
     { id: 3, actor: "خالد السلمان", target: "APR-2026-0042", action: "تقديم مقترح خفض تسعير الباقة بنسبة ٢٠٪", time: "أمس · ٠٩:٣٠ ص", tone: "warning" as const },
   ])
 
-  const handleApprove = (id: string) => {
+  useEffect(() => {
+    let active = true
+    apiClient
+      .get<{ success: boolean; proposals: any[] }>("/api/v1/cms/proposals")
+      .then((res) => {
+        if (!active || !res.data?.success || !Array.isArray(res.data.proposals)) return
+        const cmsRequests: ApprovalRequest[] = res.data.proposals.map((p) => ({
+          id: p.code || `CMS-${p.id}`,
+          cmsId: p.id,
+          request_type: "cms_content",
+          title: p.title || `تعديل صفحة ${p.page_key}`,
+          proposed_by: p.proposed_by || "فريق التسويق",
+          department: p.department || "التسويق والمحتوى",
+          department_key: "marketing",
+          old_value: p.old_text_ar || "—",
+          new_value: p.new_text_ar || "—",
+          delta_badge: { label: `صفحة: ${p.page_key}`, type: "new" },
+          reason: p.reason || "تعديل من وضع معاينة الموقع",
+          status:
+            p.status === "approved"
+              ? "approved"
+              : p.status === "rejected"
+                ? "rejected"
+                : "dept_approved",
+          reviewer_name: p.reviewed_by || undefined,
+          date: p.created_at || "الآن",
+        }))
+        setRequests([...cmsRequests, ...DEFAULT_REQUESTS])
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleApprove = async (id: string) => {
+    const target = requests.find((r) => r.id === id)
+    if (target?.cmsId) {
+      try {
+        await apiClient.post(`/api/v1/cms/proposals/${target.cmsId}/decide`, {
+          action: "approve",
+          note: "تم الاعتماد والنشر من صفحة الصلاحيات والموافقات",
+        })
+        await useSitePreviewStore.getState().loadOverrides(true)
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || L("ليس لديك صلاحية الاعتماد النهائي", "Approval permission denied"))
+        return
+      }
+    }
     setRequests((prev) =>
       prev.map((r) => {
         if (r.id === id) {
-          if (r.status === "pending_review") {
+          if (r.status === "pending_review" && !r.cmsId) {
             setChangeLog((logs) => [
               { id: Date.now(), actor: "رئيس القسم", target: r.id, action: "اعتماد مرحلة القسم (Checker 1)", time: L("الآن", "Just now"), tone: "primary" },
               ...logs,
@@ -186,9 +237,19 @@ export function AdminApprovalsPage() {
     toast.success(L("تم اعتماد التغيير ونشره في مسار الحوكمة!", "Change approved and published!"))
   }
 
-  const handleRejectConfirm = (e: React.FormEvent) => {
+  const handleRejectConfirm = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!rejectModalTarget) return
+    if (rejectModalTarget.cmsId) {
+      try {
+        await apiClient.post(`/api/v1/cms/proposals/${rejectModalTarget.cmsId}/decide`, {
+          action: "reject",
+          note: rejectReason,
+        })
+      } catch {
+        // continue gracefully
+      }
+    }
     setRequests((prev) => prev.map((r) => (r.id === rejectModalTarget.id ? { ...r, status: "rejected" } : r)))
     setChangeLog((logs) => [
       { id: Date.now(), actor: "المدير العام", target: rejectModalTarget.id, action: `رفض مع التوضيح: ${rejectReason}`, time: L("الآن", "Just now"), tone: "warning" },

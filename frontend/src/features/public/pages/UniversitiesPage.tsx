@@ -21,6 +21,8 @@ import {
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 import { CmsTargetHighlights } from "@/components/shared/CmsTargetHighlights"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 
 const PARTNER_UNIVERSITIES = [
   {
@@ -74,30 +76,52 @@ export function UniversitiesPage() {
   const L = (ar: string, en: string, hi?: string) =>
     language === "ar" ? ar : language === "hi" ? hi || en : en
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+  const getCopy = useSitePreviewStore((s) => s.getCopy)
+  const univBadge = getCopy("universities", "hero_badge", "بوابة الجامعات والمؤسسات التعليمية", "Educational Institutions & Universities Hub", language)
+  const univTitle = getCopy("universities", "hero_title", "جسر مباشر بين الجامعات السعودية، الطلاب الباحثين عن عمل، والشركات الرائدة", "Connecting Saudi Universities, Ambitious Job Seekers, and Verified Employers", language)
+  const univSub = getCopy("universities", "hero_subtitle", "نمنح المؤسسات التعليمية أيقونات ومسارات واضحة لجذب الطلبة والخريجين، ومتابعة ساعات التدريب التعاوني، وإبراز التصنيفات الأكاديمية مباشرة أمام مسؤولي التوظيف.", "Dedicated academic pathways designed to attract students and graduates, streamline co-op training, and showcase university excellence directly to hiring companies.", language)
 
   return (
     <div className="min-h-screen bg-[#061329] pt-24 pb-20 relative overflow-x-hidden text-start font-sans" dir={isRTL ? "rtl" : "ltr"}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-10">
         {/* Hero */}
         <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-7 sm:p-10 shadow-xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-bold">
-            <GraduationCap className="w-4 h-4 text-[#2F6BF0]" />
-            <span>{L("بوابة الجامعات والمؤسسات التعليمية", "Educational Institutions & Universities Hub")}</span>
-          </div>
+          <EditableRegion
+            pageKey="universities"
+            sectionKey="hero_badge"
+            label="شارة بوابة الجامعات"
+            valueAr={univBadge}
+            valueEn="Educational Institutions & Universities Hub"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-bold">
+              <GraduationCap className="w-4 h-4 text-[#2F6BF0]" />
+              <span>{univBadge}</span>
+            </div>
+          </EditableRegion>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold font-heading text-white leading-tight max-w-4xl tracking-tight">
-            {L(
-              "جسر مباشر بين الجامعات السعودية، الطلاب الباحثين عن عمل، والشركات الرائدة",
-              "Connecting Saudi Universities, Ambitious Job Seekers, and Verified Employers"
-            )}
-          </h1>
+          <EditableRegion
+            pageKey="universities"
+            sectionKey="hero_title"
+            label="عنوان صفحة الجامعات"
+            valueAr={univTitle}
+            valueEn="Connecting Saudi Universities, Ambitious Job Seekers, and Verified Employers"
+          >
+            <h1 className="text-2xl sm:text-4xl font-extrabold font-heading text-white leading-tight max-w-4xl tracking-tight">
+              {univTitle}
+            </h1>
+          </EditableRegion>
 
-          <p className="text-sm sm:text-base font-normal text-[#A9BCDC] leading-relaxed max-w-4xl">
-            {L(
-              "نمنح المؤسسات التعليمية أيقونات ومسارات واضحة لجذب الطلبة والخريجين، ومتابعة ساعات التدريب التعاوني، وإبراز التصنيفات الأكاديمية مباشرة أمام مسؤولي التوظيف.",
-              "Dedicated academic pathways designed to attract students and graduates, streamline co-op training, and showcase university excellence directly to hiring companies."
-            )}
-          </p>
+          <EditableRegion
+            pageKey="universities"
+            sectionKey="hero_subtitle"
+            label="وصف صفحة الجامعات"
+            valueAr={univSub}
+            valueEn="Dedicated academic pathways designed to attract students and graduates, streamline co-op training, and showcase university excellence directly to hiring companies."
+          >
+            <p className="text-sm sm:text-base font-normal text-[#A9BCDC] leading-relaxed max-w-4xl">
+              {univSub}
+            </p>
+          </EditableRegion>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link

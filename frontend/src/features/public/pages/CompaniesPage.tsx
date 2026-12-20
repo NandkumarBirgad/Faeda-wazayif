@@ -16,12 +16,17 @@ import { CompanyFilters } from "@/features/companies/components/CompanyFilters"
 import { CompanyRowSkeleton } from "@/features/companies/components/CompanySkeleton"
 import { ROUTES } from "@/config/routes"
 import { CmsTargetHighlights } from "@/components/shared/CmsTargetHighlights"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 import { useTranslation } from "@/i18n"
 import { formatLocalizedNumber } from "@/lib/localization.utils"
 
 export function CompaniesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { t, language, isRTL } = useTranslation()
+  const getCopy = useSitePreviewStore((s) => s.getCopy)
+  const compTitle = getCopy("companies", "hero_title", t("companies.header.title"), t("companies.header.title"), language)
+  const compSubtitle = getCopy("companies", "hero_subtitle", t("companies.header.subtitle"), t("companies.header.subtitle"), language)
 
   const query = searchParams.get("q") || ""
   const location = searchParams.get("location") || ""
@@ -81,18 +86,26 @@ export function CompaniesPage() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl">
         
         {/* Header */}
-        <div className="text-center max-w-4xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-[#22C7F2] mb-4">
+        <div className="text-center max-w-4xl mx-auto mb-8 space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-[#22C7F2]">
             <Building2 className="w-4 h-4" />
-            <span>{t("companies.header.title")}</span>
+            <span>{compTitle}</span>
           </div>
 
-          <h1 className="text-3xl font-extrabold font-heading tracking-tight sm:text-4xl lg:text-5xl text-white mb-4 leading-tight">
-            {t("companies.header.title")}{" "}
-            <span className="text-[#22C7F2]">
-              {t("companies.header.subtitle")}
-            </span>
-          </h1>
+          <EditableRegion
+            pageKey="companies"
+            sectionKey="hero_title"
+            label="عنوان صفحة الشركات"
+            valueAr={compTitle}
+            valueEn={t("companies.header.title")}
+          >
+            <h1 className="text-3xl font-extrabold font-heading tracking-tight sm:text-4xl lg:text-5xl text-white leading-tight">
+              {compTitle}{" "}
+              <span className="text-[#22C7F2]">
+                {compSubtitle}
+              </span>
+            </h1>
+          </EditableRegion>
         </div>
 
         {/* Client-Editable Strategic Icons for Companies & Employers */}
