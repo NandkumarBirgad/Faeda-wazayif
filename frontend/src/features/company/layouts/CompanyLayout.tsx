@@ -53,16 +53,15 @@ export function CompanyLayout() {
     { to: ROUTES.COMPANY.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), match: "/company/jobs" },
     { to: ROUTES.COMPANY.CAMPAIGNS, icon: Megaphone, label: L("الحملات", "Campaigns", "अभियान"), match: "/company/campaigns" },
     { to: "/company/interviews", icon: Video, label: L("المقابلات", "Interviews", "साक्षात्कार"), match: "/company/interviews" },
-    { to: `${ROUTES.COMPANY.CHAT}?mode=mail`, icon: Mail, label: L("البريد", "Mail", "मेल"), match: "mail" },
+    { to: "/company/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/company/mail" },
     { to: ROUTES.COMPANY.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/company/chat" },
     { to: ROUTES.COMPANY.PROFILE, icon: Building2, label: L("المنشأة", "Company", "कंपनी"), match: "/company/profile" },
     { to: ROUTES.COMPANY.BILLING, icon: CreditCard, label: L("الاشتراك", "Billing", "बिलिंग"), match: "/company/billing" },
   ]
 
   const isNavItemActive = (to: string, match: string) => {
-    const isMailUrl = location.search.includes("mode=mail")
-    if (match === "mail") return location.pathname.includes("/chat") && isMailUrl
-    if (match === "/company/chat") return location.pathname.includes("/chat") && !isMailUrl
+    if (match === "/company/mail") return location.pathname.startsWith("/company/mail") || (location.pathname.includes("/chat") && location.search.includes("mode=mail"))
+    if (match === "/company/chat") return location.pathname.includes("/chat") && !location.search.includes("mode=mail")
     if (match === "/company/dashboard") {
       return location.pathname === "/company" || location.pathname === "/company/dashboard"
     }

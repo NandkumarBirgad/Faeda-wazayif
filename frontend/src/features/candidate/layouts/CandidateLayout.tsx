@@ -50,24 +50,26 @@ export function CandidateLayout() {
     language === "ar" ? ar : language === "hi" ? hi || en : en
 
   const navItems = [
-    { to: ROUTES.CANDIDATE.DASHBOARD, icon: LayoutDashboard, label: L("لوحتي", "Dashboard", "डैशबोर्ड"), match: "/candidate" },
+    { to: ROUTES.CANDIDATE.DASHBOARD, icon: LayoutDashboard, label: L("لوحتي", "Dashboard", "डैशबोर्ड"), match: "/candidate/dashboard" },
     { to: ROUTES.POSTS.LIST, icon: Newspaper, label: L("الشبكة المهنية", "Network", "नेटवर्क"), match: "/posts" },
     { to: ROUTES.CANDIDATE.TEAMS, icon: Users, label: L("الفرق", "Teams", "टीमें"), match: "/candidate/teams" },
-    { to: ROUTES.CANDIDATE.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), match: "/candidate/jobs" },
+    { to: ROUTES.CANDIDATE.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), match: "/candidate/opportunities" },
     { to: ROUTES.CANDIDATE.CAMPAIGNS, icon: Megaphone, label: L("الحملات", "Campaigns", "अभियान"), match: "/candidate/campaigns" },
     { to: ROUTES.CANDIDATE.INTERVIEWS, icon: Video, label: L("المقابلات", "Interviews", "साक्षात्कार"), match: "/candidate/interviews" },
-    { to: `${ROUTES.CANDIDATE.CHAT}?mode=mail`, icon: Mail, label: L("البريد", "Mail", "मेल"), match: "mail" },
+    { to: "/candidate/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/candidate/mail" },
     { to: ROUTES.CANDIDATE.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/candidate/chat" },
     { to: ROUTES.CANDIDATE.MARKET_VALUE, icon: TrendingUp, label: L("القيمة السوقية", "Market Value", "बाजार मूल्य"), match: "/candidate/market-value" },
-    { to: ROUTES.CANDIDATE.PROFILE, icon: BarChart3, label: L("تقاريري", "My Profile", "प्रोफ़ाइल"), match: "/candidate/profile" },
+    { to: "/candidate/reports", icon: BarChart3, label: L("تقاريري", "My Reports", "मेरी रिपोर्ट"), match: "/candidate/reports" },
   ]
 
   const isNavItemActive = (to: string, match: string) => {
-    const isMailUrl = location.search.includes("mode=mail")
-    if (match === "mail") return location.pathname.includes("/chat") && isMailUrl
-    if (match === "/candidate/chat") return location.pathname.includes("/chat") && !isMailUrl
-    if (match === "/candidate") {
-      return location.pathname === "/candidate" || location.pathname === "/candidate/dashboard"
+    if (match === "/candidate/mail") return location.pathname.startsWith("/candidate/mail") || (location.pathname.includes("/chat") && location.search.includes("mode=mail"))
+    if (match === "/candidate/chat") return location.pathname.includes("/chat") && !location.search.includes("mode=mail")
+    if (match === "/candidate/dashboard") {
+      return location.pathname === "/candidate" || location.pathname === "/candidate/dashboard" || location.pathname.startsWith("/candidate/coop")
+    }
+    if (match === "/candidate/opportunities") {
+      return location.pathname.startsWith("/candidate/opportunities") || location.pathname.startsWith("/candidate/jobs")
     }
     return location.pathname.startsWith(to.split("?")[0])
   }

@@ -125,9 +125,9 @@ function App() {
 
   useEffect(() => {
     const stored = localStorage.getItem("faeda_font")
-    const savedFont = !stored || stored === "ibm" ? "cairo" : stored
-    if (!stored || stored === "ibm") {
-      localStorage.setItem("faeda_font", "cairo")
+    const savedFont = stored || "ibm"
+    if (!stored) {
+      localStorage.setItem("faeda_font", "ibm")
     }
     document.body.setAttribute("data-font", savedFont)
   }, [])

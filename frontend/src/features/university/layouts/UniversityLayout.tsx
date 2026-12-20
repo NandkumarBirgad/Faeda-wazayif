@@ -13,15 +13,13 @@ import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
 import {
   LayoutDashboard,
-  Layers,
-  BookOpen,
-  Rocket,
   Users,
-  Briefcase,
-  Lightbulb,
   UserCheck,
-  ShieldCheck,
+  Lightbulb,
   GraduationCap,
+  Mail,
+  FileBarChart2,
+  MessageSquare,
   LogOut,
   Menu,
   X,
@@ -47,16 +45,14 @@ export function UniversityLayout() {
     language === "ar" ? ar : language === "hi" ? hi || en : en
 
   const navItems = [
-    { to: ROUTES.UNIVERSITY.DASHBOARD, icon: LayoutDashboard, label: L("لوحتي", "Dashboard", "डैशबोर्ड"), match: "/university/dashboard" },
-    { to: ROUTES.UNIVERSITY.DEPARTMENTS, icon: Layers, label: L("الأقسام", "Departments", "विभाग"), match: "/university/departments" },
-    { to: ROUTES.UNIVERSITY.STUDENTS, icon: Users, label: L("الطلاب", "Students", "छात्र"), match: "/university/students" },
-    { to: ROUTES.UNIVERSITY.VERIFICATIONS, icon: ShieldCheck, label: L("التوثيق", "Verifications", "सत्यापन"), match: "/university/verifications" },
+    { to: ROUTES.UNIVERSITY.DASHBOARD, icon: LayoutDashboard, label: L("لوحة الجامعة", "Dashboard", "डैशबोर्ड"), match: "/university/dashboard" },
+    { to: ROUTES.UNIVERSITY.STUDENTS, icon: Users, label: L("الخريجون", "Graduates", "स्नातक"), match: "/university/students" },
     { to: ROUTES.UNIVERSITY.COOP, icon: UserCheck, label: L("التدريب التعاوني", "Co-op", "प्रशिक्षण"), match: "/university/coop-supervision" },
-    { to: ROUTES.UNIVERSITY.INCUBATOR, icon: Lightbulb, label: L("الحاضنة", "Incubator", "इनक्यूबेटर"), match: "/university/incubator" },
-    { to: ROUTES.UNIVERSITY.CAMPAIGNS, icon: Rocket, label: L("الحملات", "Campaigns", "अभियान"), match: "/university/campaigns" },
-    { to: ROUTES.UNIVERSITY.OPPORTUNITIES, icon: Briefcase, label: L("الفرص", "Opportunities", "अवसर"), match: "/university/opportunities" },
-    { to: ROUTES.UNIVERSITY.UPDATES, icon: BookOpen, label: L("التحديثات", "Updates", "अपडेट"), match: "/university/academic-updates" },
-    { to: ROUTES.UNIVERSITY.PROFILE, icon: GraduationCap, label: L("الجامعة", "Profile", "प्रोफ़ाइल"), match: "/university/profile" },
+    { to: ROUTES.UNIVERSITY.INCUBATOR, icon: Lightbulb, label: L("الابتكارات", "Innovations", "नवाचार"), match: "/university/incubator" },
+    { to: ROUTES.UNIVERSITY.PROFILE, icon: GraduationCap, label: L("صفحة الجامعة", "University Page", "विश्वविद्यालय"), match: "/university/profile" },
+    { to: "/university/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/university/mail" },
+    { to: "/university/coop-reports", icon: FileBarChart2, label: L("تقارير الطلاب", "Student Reports", "रिपोर्ट"), match: "/university/coop-reports" },
+    { to: "/university/chat", icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), match: "/university/chat" },
   ]
 
   const isNavItemActive = (to: string, match: string) => {
@@ -118,10 +114,22 @@ export function UniversityLayout() {
 
             <Link
               to={ROUTES.UNIVERSITY.PROFILE}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors overflow-hidden"
-              title={user?.name || L("حساب الجامعة", "University Profile")}
+              className="hidden sm:flex items-center gap-2 rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface)] px-2.5 py-1 hover:border-[var(--faeda-stroke-strong)] transition-colors"
+              title={user?.name || L("حساب جهة تعليمية", "University Profile")}
             >
-              <GraduationCap className="w-4 h-4 text-[#8FB4FF]" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--faeda-brand)] text-xs font-extrabold text-white">
+                ج
+              </span>
+              <span className="text-start leading-tight max-w-[140px]">
+                <span className="block text-[11px] font-bold text-white truncate">
+                  {user?.name || L("جامعة — نموذج", "University Hub")}
+                </span>
+                <span className="block text-[9px] text-[var(--faeda-ink-muted)] truncate">
+                  {user?.email?.includes("sulaiman")
+                    ? L("مشرف التدريب التعاوني", "Co-op Supervisor")
+                    : L("حساب جهة تعليمية", "Academic Account")}
+                </span>
+              </span>
             </Link>
 
             <button
