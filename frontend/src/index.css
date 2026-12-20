@@ -1,77 +1,40 @@
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=Almarai:wght@400;700;800&family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
+/* ═══════════════════════════════════════════════════════════════════════════
+ * FAEDA JOBS UNIFIED 50-SCREEN DESIGN SYSTEM TOKENS
+ * Palette extracted directly from UI PDF Screens 1–50:
+ *   Canvas: Midnight Navy Radial/Linear (#061329 -> #0A2049 -> #050E22)
+ *   Card Surface: Deep Executive Cobalt Navy (#0C1F44 / #091936 / #07152E)
+ *   Borders: Translucent Cobalt Slate (#1E3B75 / rgba(91,155,248,0.22))
+ *   Primary Brand Action: Electric Cobalt (#2F6BF0 -> #3C7BFF) + Soft Glow
+ *   Feedback: Emerald (#10B981), Amber (#F59E0B), Rose (#F43F5E)
+ * Typography: IBM Plex Sans Arabic & Tajawal (full RTL logical spacing)
+ * ═══════════════════════════════════════════════════════════════════════════ */
 @theme {
-  --font-sans: "Cairo", "Plus Jakarta Sans", "Alexandria", sans-serif;
-  --font-heading: "Alexandria", "Cairo", "Plus Jakarta Sans", sans-serif;
-  --font-alexandria: "Alexandria", "Plus Jakarta Sans", sans-serif;
-  --font-cairo: "Cairo", "Plus Jakarta Sans", sans-serif;
-  --font-readex: "Readex Pro", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Tajawal", "Plus Jakarta Sans", sans-serif;
+  --font-heading: "IBM Plex Sans Arabic", "Tajawal", "Plus Jakarta Sans", sans-serif;
   --font-ibm: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
-  --font-almarai: "Almarai", "Plus Jakarta Sans", sans-serif;
   --font-tajawal: "Tajawal", "Plus Jakarta Sans", sans-serif;
-}
+  --font-cairo: "Cairo", "Plus Jakarta Sans", sans-serif;
 
-:root {
-  /* Scale & Radii */
-  --radius-sm: 0.25rem;
-  --radius: 0.75rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: 2rem;
-  
-  --card-radius: 1.5rem;
+  /* Semantic Color Utilities */
+  --color-canvas: var(--faeda-canvas);
+  --color-surface: var(--faeda-surface);
+  --color-surface-sub: var(--faeda-surface-sub);
+  --color-surface-topbar: var(--faeda-surface-topbar);
+  --color-surface-hover: var(--faeda-surface-hover);
+  --color-stroke: var(--faeda-stroke);
+  --color-stroke-strong: var(--faeda-stroke-strong);
+  --color-brand: var(--faeda-brand);
+  --color-brand-hover: var(--faeda-brand-hover);
+  --color-brand-soft: var(--faeda-brand-soft);
+  --color-ink: var(--faeda-ink);
+  --color-ink-soft: var(--faeda-ink-soft);
+  --color-ink-muted: var(--faeda-ink-muted);
 
-  /* Unified Executive Dark Navy & Cobalt System - Wazif Faeda */
-  
-  /* Background: Deep Midnight Navy #061329 */
-  --background: 218 74% 9%;
-  --foreground: 210 40% 98%;
-  
-  /* Surface Colors: Executive Cobalt Navy #0C1F44 */
-  --card: 220 70% 16%;
-  --card-foreground: 210 40% 98%;
-  --popover: 220 70% 15%;
-  --popover-foreground: 210 40% 98%;
-  --surface-hover: 220 66% 20%;
-  
-  /* Primary Action: Electric Cobalt #2F6BF0 */
-  --primary: 221 86% 56%;
-  --primary-foreground: 0 0% 100%;
-  
-  /* Secondary Accent: Soft Cobalt Sky #5B9BF8 */
-  --secondary: 217 91% 65%;
-  --secondary-foreground: 218 74% 9%;
-  
-  /* Accent: Hover Cobalt #4A82F5 */
-  --accent: 221 89% 63%;
-  --accent-foreground: 0 0% 100%;
-
-  /* Muted */
-  --muted: 220 62% 18%;
-  /* Secondary Text: Soft Slate Blue #A9BCDC */
-  --muted-foreground: 218 38% 76%;
-  
-  /* Feedback Colors (Harmonized with Dark Cobalt UI) */
-  --success: 158 64% 48%;
-  --success-foreground: 157 33% 5%;
-  --warning: 42 92% 58%;
-  --warning-foreground: 38 92% 50%;
-  --danger: 0 74% 58%;
-  --danger-foreground: 210 40% 98%;
-  --destructive: 0 74% 58%;
-  --destructive-foreground: 210 40% 98%;
-  --info: 221 86% 56%;
-  --info-foreground: 0 0% 100%;
-
-  /* Borders & Inputs (#1E3B75) */
-  --border: 220 59% 28%;
-  --input: 220 55% 24%;
-  --ring: 221 86% 56%;
-}
-
-@theme {
+  /* Shadcn/Legacy Token Compatibility Bridges */
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
@@ -86,7 +49,6 @@
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
-  
   --color-success: hsl(var(--success));
   --color-success-foreground: hsl(var(--success-foreground));
   --color-warning: hsl(var(--warning));
@@ -97,59 +59,123 @@
   --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-info: hsl(var(--info));
   --color-info-foreground: hsl(var(--info-foreground));
-  
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 }
 
+:root {
+  /* Core Exact PDF Palette Tokens */
+  --faeda-canvas: #061329;
+  --faeda-surface: #0C1F44;
+  --faeda-surface-sub: #091936;
+  --faeda-surface-topbar: #07152E;
+  --faeda-surface-hover: #132C5C;
+  --faeda-stroke: #1E3B75;
+  --faeda-stroke-strong: #2F6BF0;
+  --faeda-brand: #2F6BF0;
+  --faeda-brand-hover: #3B7BF6;
+  --faeda-brand-soft: #8FB4FF;
+  --faeda-ink: #FFFFFF;
+  --faeda-ink-soft: #D7E3F8;
+  --faeda-ink-muted: #A9BCDC;
+  --faeda-ink-dim: #7C95BC;
+
+  /* Glow & Shadow Elevations */
+  --faeda-shadow-card: 0 12px 34px -8px rgba(2, 8, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --faeda-shadow-glow: 0 8px 26px -4px rgba(47, 107, 240, 0.36);
+
+  /* Radii Scale */
+  --radius-sm: 0.375rem;
+  --radius: 0.75rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  /* HSL Semantic Bridges */
+  --background: 218 74% 9%;
+  --foreground: 210 40% 98%;
+  --card: 220 70% 16%;
+  --card-foreground: 210 40% 98%;
+  --popover: 220 70% 15%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 221 86% 56%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 217 91% 65%;
+  --secondary-foreground: 218 74% 9%;
+  --muted: 220 62% 18%;
+  --muted-foreground: 218 38% 76%;
+  --accent: 221 89% 63%;
+  --accent-foreground: 0 0% 100%;
+  --success: 158 64% 48%;
+  --success-foreground: 157 33% 5%;
+  --warning: 42 92% 58%;
+  --warning-foreground: 38 92% 50%;
+  --danger: 350 86% 61%;
+  --danger-foreground: 210 40% 98%;
+  --destructive: 350 86% 61%;
+  --destructive-foreground: 210 40% 98%;
+  --info: 221 86% 56%;
+  --info-foreground: 0 0% 100%;
+  --border: 220 59% 28%;
+  --input: 220 55% 24%;
+  --ring: 221 86% 56%;
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
   }
+
+  html {
+    background-color: var(--faeda-canvas);
+    color: var(--faeda-ink);
+  }
+
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-primary;
-    overflow-x: hidden;
-    font-size: 16px;
+    background:
+      radial-gradient(ellipse 80% 50% at 85% 0%, rgba(47, 107, 240, 0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 65% 45% at 10% 90%, rgba(30, 59, 117, 0.25) 0%, transparent 60%),
+      linear-gradient(180deg, #071633 0%, #061329 55%, #040D1E 100%);
+    background-attachment: fixed;
+    color: var(--faeda-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
     font-weight: 500;
-    line-height: 1.7;
-    letter-spacing: -0.005em;
+    line-height: 1.65;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading tracking-tight font-extrabold;
-    letter-spacing: -0.02em;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
+
   p, li {
     text-wrap: pretty;
   }
+
   button, [role="button"], label, th, nav a {
     font-weight: 600;
   }
 
-  /* Dynamic Typography Theming (Preserving monospace for numbers/metrics) */
-  body[data-font="alexandria"], body[data-font="alexandria"] *:not(.font-mono):not(code) {
-    font-family: "Alexandria", "Plus Jakarta Sans", sans-serif !important;
-  }
-  body[data-font="cairo"], body[data-font="cairo"] *:not(.font-mono):not(code) {
-    font-family: "Cairo", "Plus Jakarta Sans", sans-serif !important;
-  }
-  body[data-font="readex"], body[data-font="readex"] *:not(.font-mono):not(code) {
-    font-family: "Readex Pro", "Plus Jakarta Sans", sans-serif !important;
-  }
+  /* Dynamic Typography Switcher */
   body[data-font="ibm"], body[data-font="ibm"] *:not(.font-mono):not(code) {
     font-family: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif !important;
-  }
-  body[data-font="almarai"], body[data-font="almarai"] *:not(.font-mono):not(code) {
-    font-family: "Almarai", "Plus Jakarta Sans", sans-serif !important;
   }
   body[data-font="tajawal"], body[data-font="tajawal"] *:not(.font-mono):not(code) {
     font-family: "Tajawal", "Plus Jakarta Sans", sans-serif !important;
   }
+  body[data-font="cairo"], body[data-font="cairo"] *:not(.font-mono):not(code) {
+    font-family: "Cairo", "Plus Jakarta Sans", sans-serif !important;
+  }
 
-  /* Crisp Executive Scrollbars & Clean Overflow Utilities */
+  /* Clean Executive Scrollbars */
   .no-scrollbar::-webkit-scrollbar,
   .scrollbar-none::-webkit-scrollbar {
     display: none;
@@ -159,19 +185,44 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+}
 
-  ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
-  }
-  ::-webkit-scrollbar-track {
-    background: rgba(8, 22, 40, 0.7);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(34, 199, 242, 0.25);
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(34, 199, 242, 0.45);
-  }
+/* Design System Reusable Component Utility Classes */
+.faeda-card {
+  background: linear-gradient(160deg, rgba(14, 34, 72, 0.88) 0%, rgba(10, 25, 56, 0.82) 100%);
+  border: 1px solid var(--faeda-stroke);
+  border-radius: 1.125rem;
+  box-shadow: var(--faeda-shadow-card);
+  backdrop-filter: blur(12px);
+}
+
+.faeda-card-sub {
+  background-color: rgba(9, 25, 54, 0.88);
+  border: 1px solid var(--faeda-stroke);
+  border-radius: 0.875rem;
+}
+
+.faeda-btn-primary {
+  background: linear-gradient(135deg, #2F6BF0 0%, #3E7BFA 100%);
+  color: #FFFFFF;
+  box-shadow: var(--faeda-shadow-glow);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+.faeda-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.faeda-section-title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.faeda-section-title::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 1rem;
+  border-radius: 9999px;
+  background-color: var(--faeda-brand);
 }
