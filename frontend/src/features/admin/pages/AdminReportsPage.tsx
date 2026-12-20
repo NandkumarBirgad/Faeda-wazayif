@@ -11,6 +11,7 @@ import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
 import type { AdminReport, AdminTicket } from "../types/admin.types"
 import { PlansTimelinePanel } from "../components/PlansTimelinePanel"
+import { MonthlyReportReaderPanel } from "../components/MonthlyReportReaderPanel"
 import {
   ShieldAlert,
   Headphones,
@@ -24,23 +25,26 @@ import {
   Clock,
   Mail,
   CalendarRange,
+  FileText,
 } from "lucide-react"
 
-type ViewSection = "plans" | "reports" | "tickets"
+type ViewSection = "reader" | "plans" | "reports" | "tickets"
 
 export function AdminReportsPage() {
   const { language } = useTranslation()
   const queryClient = useQueryClient()
 
   const [searchParams] = useSearchParams()
-  const [activeSection, setActiveSection] = useState<ViewSection>(() =>
-    searchParams.get("tab") === "reports" ? "reports" : searchParams.get("tab") === "tickets" ? "tickets" : "plans"
-  )
+  const [activeSection, setActiveSection] = useState<ViewSection>(() => {
+    const t = searchParams.get("tab")
+    if (t === "plans" || t === "reports" || t === "tickets") return t
+    return "reader"
+  })
 
   useEffect(() => {
     const t = searchParams.get("tab")
-    if (t === "reports" || t === "tickets" || t === "plans") setActiveSection(t)
-    else setActiveSection("plans")
+    if (t === "plans" || t === "reports" || t === "tickets" || t === "reader") setActiveSection(t)
+    else setActiveSection("reader")
   }, [searchParams])
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [ticketStatusFilter, setTicketStatusFilter] = useState<string>("all")
@@ -167,7 +171,9 @@ export function AdminReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E3B75] pb-5">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white flex items-center gap-3">
-            {activeSection === "plans" ? (
+            {activeSection === "reader" ? (
+              <FileText className="w-7 h-7 text-[#2F6BF0]" />
+            ) : activeSection === "plans" ? (
               <CalendarRange className="w-7 h-7 text-[#2F6BF0]" />
             ) : activeSection === "reports" ? (
               <ShieldAlert className="w-7 h-7 text-[#2F6BF0]" />
@@ -175,15 +181,21 @@ export function AdminReportsPage() {
               <Headphones className="w-7 h-7 text-[#2F6BF0]" />
             )}
             <span>
-              {activeSection === "plans"
-                ? language === "ar" ? "الخطط والتقارير" : "Plans & Reports"
-                : activeSection === "reports"
-                  ? language === "ar" ? "البلاغات وإدارة المخالفات" : "Abuse Reports & Moderation"
-                  : language === "ar" ? "تذاكر الدعم الفني" : "Support Tickets"}
+              {activeSection === "reader"
+                ? language === "ar" ? "التقارير وقارئ الأداء" : "Reports & Performance Reader"
+                : activeSection === "plans"
+                  ? language === "ar" ? "الخطط والتقارير" : "Plans & Reports"
+                  : activeSection === "reports"
+                    ? language === "ar" ? "البلاغات وإدارة المخالفات" : "Abuse Reports & Moderation"
+                    : language === "ar" ? "تذاكر الدعم الفني" : "Support Tickets"}
             </span>
           </h1>
           <p className="text-[#A9BCDC] text-xs sm:text-sm mt-1">
-            {activeSection === "plans"
+            {activeSection === "reader"
+              ? language === "ar"
+                ? "استعراض التقارير الشهرية داخل المنصة وسير اعتمادها والتعليق عليها."
+                : "Read monthly executive reports in-app, advance approval stages, and post review notes."
+              : activeSection === "plans"
               ? language === "ar"
                 ? "خطط الأقسام ومراحلها وأهدافها ومخاطرها ومتابعة البلاغات في مكان واحد."
                 : "Department plans, timelines, risks, and moderation reports."
@@ -197,8 +209,18 @@ export function AdminReportsPage() {
           </p>
         </div>
 
-        {/* Section Switcher (Plans vs Reports vs Support Tickets) */}
+        {/* Section Switcher (Reader vs Plans vs Reports vs Support Tickets) */}
         <div className="flex flex-wrap items-center bg-[#091936] p-1 rounded-2xl border border-[#1E3B75] self-start sm:self-auto gap-1">
+          <button
+            type="button"
+            onClick={() => setActiveSection("reader")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeSection === "reader" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>{language === "ar" ? "التقارير الشهرية" : "Monthly Reports"}</span>
+          </button>
           <button
             type="button"
             onClick={() => setActiveSection("plans")}
@@ -239,7 +261,7 @@ export function AdminReportsPage() {
       </div>
 
       {/* ── Sub Tabs (Reports/Tickets only) ────────────────────── */}
-      {activeSection !== "plans" && (
+      {(activeSection === "reports" || activeSection === "tickets") && (
         <div className="flex items-center gap-2 overflow-x-auto pb-2">
           {activeSection === "reports"
             ? statusTabs.map((tab) => (
@@ -278,7 +300,9 @@ export function AdminReportsPage() {
       )}
 
       {/* ── Main Content ───────────────────────────────────────── */}
-      {activeSection === "plans" ? (
+      {activeSection === "reader" ? (
+        <MonthlyReportReaderPanel />
+      ) : activeSection === "plans" ? (
         <PlansTimelinePanel />
       ) : activeSection === "reports" ? (
         /* REPORTS SECTION */

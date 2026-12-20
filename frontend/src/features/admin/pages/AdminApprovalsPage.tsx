@@ -1,13 +1,13 @@
 /**
  * features/admin/pages/AdminApprovalsPage.tsx
  *
- * Multi-Tier Change Approval Engine (Maker-Checker / 4-Eyes Principle).
- * Ensures that product/service additions, deletions, and pricing changes
- * cannot be made unilaterally and must receive department head and Super Admin sign-offs.
- * Upgraded with luxury dark-navy aesthetics, luminous telemetry, and step pipeline.
+ * Matches PDF Page 23 — "الصلاحيات والموافقات":
+ * - Top Approvals & Permissions Header + Summary KPIs
+ * - Tab Switcher: "مصفوفة الصلاحيات" (interactive RBAC table) | "مراجعة التعديلات (Diff قبل/بعد)" | "سجل التغييرات"
+ * - Preserves full Maker-Checker 4-Eyes Approval Pipeline (Dept Review -> Super Admin -> Live Deploy)
+ * - Uses unified Midnight Navy & Electric Cobalt design tokens (--faeda-*).
  */
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
 import { useTranslation } from "@/i18n"
 import {
   ShieldCheck,
@@ -16,15 +16,27 @@ import {
   Clock,
   AlertTriangle,
   Sparkles,
-  Layers,
   Building2,
-  FileCheck2,
   TrendingDown,
   TrendingUp,
   Tag,
-  UserCheck,
-  Activity,
+  History,
+  KeyRound,
+  Save,
+  Layers,
 } from "lucide-react"
+import {
+  FaedaCard,
+  FaedaSubCard,
+  FaedaButton,
+  FaedaStatusBadge,
+  FaedaSectionTitle,
+  FaedaTabs,
+  FaedaTable,
+  FaedaCheckbox,
+  FaedaModal,
+  FaedaTextarea,
+} from "@/components/ui/faeda-system"
 import toast from "react-hot-toast"
 
 interface ApprovalRequest {
@@ -53,12 +65,12 @@ const DEFAULT_REQUESTS: ApprovalRequest[] = [
     proposed_by: "خالد السلمان",
     department: "المحاسبة والمالية",
     department_key: "finance",
-    old_value: "499 ر.س / شهرياً",
-    new_value: "399 ر.س / شهرياً",
-    delta_badge: { label: "-20% خصم ترويجي", type: "discount" },
+    old_value: "٤٩٩ ر.س / شهرياً",
+    new_value: "٣٩٩ ر.س / شهرياً",
+    delta_badge: { label: "-٢٠٪ خصم ترويجي", type: "discount" },
     reason: "مواءمة أسعار الربع الرابع لزيادة وتيرة استقطاب الشركات المحتضنة الناشئة وتسهيل انضمام رواد الأعمال الجدد.",
     status: "pending_review",
-    date: "2026-10-24 14:30",
+    date: "٢٠٢٦-١٢-٢٠ ٠٩:٣٠",
   },
   {
     id: "APR-2026-0041",
@@ -68,483 +80,459 @@ const DEFAULT_REQUESTS: ApprovalRequest[] = [
     department: "التسويق وتطوير الأعمال",
     department_key: "products",
     old_value: "خدمة غير متوفرة (جديد)",
-    new_value: "باقة 150 ر.س لكل 10 شهادات موثقة",
+    new_value: "باقة ١٥٠ ر.س لكل ١٠ شهادات موثقة",
     delta_badge: { label: "خدمة جديدة", type: "new" },
-    reason: "طلب ملح من أكثر من 12 شركة شريكة للتأكد من مخرجات طلاب التدريب التعاوني المعتمدة من الجامعة.",
+    reason: "طلب ملح من أكثر من ١٢ شركة شريكة للتأكد من مخرجات طلاب التدريب التعاوني المعتمدة من الجامعة.",
     status: "dept_approved",
     reviewer_name: "د. طارق العيسى",
     reviewer_role: "رئيس قسم تطوير الأعمال الأكاديمية",
-    date: "2026-10-23 11:15",
+    date: "٢٠٢٦-١٢-١٩ ١١:١٥",
   },
   {
     id: "APR-2026-0040",
     request_type: "marketing_budget",
-    title: "اعتماد ميزانية الحملة الإعلانية للشركات الشريكة المستهدفة (30 شركة)",
+    title: "اعتماد ميزانية الحملة الإعلانية للشركات الشريكة المستهدفة (٣٠ شركة)",
     proposed_by: "منى الشمري",
     department: "التسويق والحملات الرقمية",
     department_key: "marketing",
-    old_value: "10,000 ر.س",
-    new_value: "15,000 ر.س",
-    delta_badge: { label: "+5,000 ر.س توسعة", type: "increase" },
+    old_value: "١٠,٠٠٠ ر.س",
+    new_value: "١٥,٠٠٠ ر.س",
+    delta_badge: { label: "+٥,٠٠٠ ر.س توسعة", type: "increase" },
     reason: "توسيع النطاق الجغرافي للحملة الإعلانية ليشمل المنطقة الشرقية والرياض بالتعاون مع حاضنة منشآت.",
     status: "approved",
     reviewer_name: "فهد العتيبي",
     reviewer_role: "مدير التسويق والاتصال المؤسسي",
     super_admin_name: "المدير العام (Super Admin)",
-    date: "2026-10-20 09:45",
+    date: "٢٠٢٦-١٢-١٨ ٠٩:٤٥",
   },
 ]
 
+interface PermissionMatrixRow {
+  moduleKey: string
+  moduleAr: string
+  moduleEn: string
+  view: boolean
+  edit: boolean
+  approve: boolean
+  exportData: boolean
+  deleteItem: boolean
+}
+
+const INITIAL_MATRIX: Record<string, PermissionMatrixRow[]> = {
+  "الإدارة العليا": [
+    { moduleKey: "pages", moduleAr: "صفحات الموقع والمحتوى", moduleEn: "Website Pages & CMS", view: true, edit: true, approve: true, exportData: true, deleteItem: true },
+    { moduleKey: "pricing", moduleAr: "الباقات والأسعار والقيود", moduleEn: "Plans, Pricing & Ledger", view: true, edit: true, approve: true, exportData: true, deleteItem: true },
+    { moduleKey: "users", moduleAr: "الشركات والأفراد والجامعات", moduleEn: "Clients & Accounts", view: true, edit: true, approve: true, exportData: true, deleteItem: true },
+    { moduleKey: "reports", moduleAr: "التقارير والخطط والاعتماد", moduleEn: "Reports & Plans", view: true, edit: true, approve: true, exportData: true, deleteItem: false },
+  ],
+  "قسم التسويق": [
+    { moduleKey: "pages", moduleAr: "صفحات الموقع والمحتوى", moduleEn: "Website Pages & CMS", view: true, edit: true, approve: false, exportData: true, deleteItem: false },
+    { moduleKey: "pricing", moduleAr: "الباقات والأسعار والقيود", moduleEn: "Plans, Pricing & Ledger", view: true, edit: false, approve: false, exportData: false, deleteItem: false },
+    { moduleKey: "users", moduleAr: "الشركات والأفراد والجامعات", moduleEn: "Clients & Accounts", view: true, edit: false, approve: false, exportData: true, deleteItem: false },
+    { moduleKey: "reports", moduleAr: "التقارير والخطط والاعتماد", moduleEn: "Reports & Plans", view: true, edit: true, approve: false, exportData: true, deleteItem: false },
+  ],
+  "المالية والمحاسبة": [
+    { moduleKey: "pages", moduleAr: "صفحات الموقع والمحتوى", moduleEn: "Website Pages & CMS", view: true, edit: false, approve: false, exportData: false, deleteItem: false },
+    { moduleKey: "pricing", moduleAr: "الباقات والأسعار والقيود", moduleEn: "Plans, Pricing & Ledger", view: true, edit: true, approve: true, exportData: true, deleteItem: false },
+    { moduleKey: "users", moduleAr: "الشركات والأفراد والجامعات", moduleEn: "Clients & Accounts", view: true, edit: false, approve: false, exportData: true, deleteItem: false },
+    { moduleKey: "reports", moduleAr: "التقارير والخطط والاعتماد", moduleEn: "Reports & Plans", view: true, edit: true, approve: true, exportData: true, deleteItem: false },
+  ],
+  "الموارد البشرية": [
+    { moduleKey: "pages", moduleAr: "صفحات الموقع والمحتوى", moduleEn: "Website Pages & CMS", view: true, edit: false, approve: false, exportData: false, deleteItem: false },
+    { moduleKey: "pricing", moduleAr: "الباقات والأسعار والقيود", moduleEn: "Plans, Pricing & Ledger", view: false, edit: false, approve: false, exportData: false, deleteItem: false },
+    { moduleKey: "users", moduleAr: "الشركات والأفراد والجامعات", moduleEn: "Clients & Accounts", view: true, edit: true, approve: true, exportData: true, deleteItem: false },
+    { moduleKey: "reports", moduleAr: "التقارير والخطط والاعتماد", moduleEn: "Reports & Plans", view: true, edit: true, approve: false, exportData: true, deleteItem: false },
+  ],
+}
+
 export function AdminApprovalsPage() {
   const { language, isRTL } = useTranslation()
-  const L = (ar: string, en: string, hi?: string) =>
-    language === "ar" ? ar : language === "hi" ? (hi || en) : en
+  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+
+  const [mainTab, setMainTab] = useState<"approvals" | "matrix" | "history">("approvals")
+  const [selectedDeptRole, setSelectedDeptRole] = useState<string>("قسم التسويق")
+  const [matrix, setMatrix] = useState<Record<string, PermissionMatrixRow[]>>(INITIAL_MATRIX)
 
   const [requests, setRequests] = useState<ApprovalRequest[]>(DEFAULT_REQUESTS)
   const [filter, setFilter] = useState<string>("all")
   const [rejectModalTarget, setRejectModalTarget] = useState<ApprovalRequest | null>(null)
   const [rejectReason, setRejectReason] = useState("")
+  const [changeLog, setChangeLog] = useState([
+    { id: 1, actor: "الإدارة العليا", target: "قسم التسويق · تعديل الصفحات", action: "منح صلاحية تعديل محتوى المنصة", time: "اليوم · ٠٩:٢٠ ص", tone: "success" as const },
+    { id: 2, actor: "د. طارق العيسى", target: "APR-2026-0041", action: "اعتماد المرحلة الأولى (رئيس القسم)", time: "أمس · ١١:١٥ ص", tone: "primary" as const },
+    { id: 3, actor: "خالد السلمان", target: "APR-2026-0042", action: "تقديم مقترح خفض تسعير الباقة بنسبة ٢٠٪", time: "أمس · ٠٩:٣٠ ص", tone: "warning" as const },
+  ])
 
   const handleApprove = (id: string) => {
-    setRequests(prev =>
-      prev.map(r => {
+    setRequests((prev) =>
+      prev.map((r) => {
         if (r.id === id) {
           if (r.status === "pending_review") {
-            return {
-              ...r,
-              status: "dept_approved",
-              reviewer_name: "د. خالد السليمان",
-              reviewer_role: "رئيس القسم المعتمد",
-            }
+            setChangeLog((logs) => [
+              { id: Date.now(), actor: "رئيس القسم", target: r.id, action: "اعتماد مرحلة القسم (Checker 1)", time: L("الآن", "Just now"), tone: "primary" },
+              ...logs,
+            ])
+            return { ...r, status: "dept_approved", reviewer_name: "د. خالد السليمان", reviewer_role: "رئيس القسم المعتمد" }
           }
-          return {
-            ...r,
-            status: "approved",
-            super_admin_name: "المدير العام (مصادقة نهائية)",
-          }
+          setChangeLog((logs) => [
+            { id: Date.now(), actor: "المدير العام", target: r.id, action: "موافقة ونشر التعديل نهائياً", time: L("الآن", "Just now"), tone: "success" },
+            ...logs,
+          ])
+          return { ...r, status: "approved", super_admin_name: "المدير العام (مصادقة نهائية)" }
         }
         return r
       })
     )
-    toast.success(
-      L(
-        "تم اعتماد التغيير بنجاح وتحديث مسار الحوكمة!",
-        "Change approved successfully and governance pipeline updated!"
-      )
-    )
+    toast.success(L("تم اعتماد التغيير ونشره في مسار الحوكمة!", "Change approved and published!"))
   }
 
   const handleRejectConfirm = (e: React.FormEvent) => {
     e.preventDefault()
     if (!rejectModalTarget) return
-
-    setRequests(prev =>
-      prev.map(r =>
-        r.id === rejectModalTarget.id ? { ...r, status: "rejected" } : r
-      )
-    )
-    toast.error(
-      L("تم رفض طلب التعديل وإرسال الملاحظات للمقدم.", "Change request rejected.")
-    )
+    setRequests((prev) => prev.map((r) => (r.id === rejectModalTarget.id ? { ...r, status: "rejected" } : r)))
+    setChangeLog((logs) => [
+      { id: Date.now(), actor: "المدير العام", target: rejectModalTarget.id, action: `رفض مع التوضيح: ${rejectReason}`, time: L("الآن", "Just now"), tone: "warning" },
+      ...logs,
+    ])
+    toast.error(L("تم رفض طلب التعديل وإرسال الملاحظات للمقدم.", "Change request rejected."))
     setRejectModalTarget(null)
     setRejectReason("")
   }
 
-  const filteredRequests = requests.filter(r => {
+  const toggleMatrixCell = (moduleKey: string, field: "view" | "edit" | "approve" | "exportData" | "deleteItem") => {
+    setMatrix((prev) => ({
+      ...prev,
+      [selectedDeptRole]: prev[selectedDeptRole].map((row) =>
+        row.moduleKey === moduleKey ? { ...row, [field]: !row[field] } : row
+      ),
+    }))
+  }
+
+  const saveMatrix = () => {
+    setChangeLog((logs) => [
+      { id: Date.now(), actor: "الإدارة العليا", target: selectedDeptRole, action: "تحديث مصفوفة الصلاحيات", time: L("الآن", "Just now"), tone: "success" },
+      ...logs,
+    ])
+    toast.success(L(`تم حفظ مصفوفة صلاحيات "${selectedDeptRole}" بنجاح`, `Saved RBAC matrix for "${selectedDeptRole}"`))
+  }
+
+  const filteredRequests = requests.filter((r) => {
     if (filter === "pending") return r.status === "pending_review" || r.status === "dept_approved"
     if (filter === "approved") return r.status === "approved"
     if (filter === "rejected") return r.status === "rejected"
     return true
   })
 
-  // Quick Telemetry Metrics
-  const totalCount = requests.length
-  const pendingDeptCount = requests.filter(r => r.status === "pending_review").length
-  const pendingSuperCount = requests.filter(r => r.status === "dept_approved").length
-  const approvedCount = requests.filter(r => r.status === "approved").length
+  const pendingCount = requests.filter((r) => r.status === "pending_review" || r.status === "dept_approved").length
+  const approvedCount = requests.filter((r) => r.status === "approved").length
 
   return (
-    <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── EXECUTIVE APPROVALS HEADER ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+    <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Header */}
+      <FaedaCard className="p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-2 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <FaedaStatusBadge tone="primary">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>{L("حوكمة الصلاحيات · Maker-Checker", "RBAC Governance · Maker-Checker")}</span>
+            </FaedaStatusBadge>
+            <FaedaStatusBadge tone="neutral">
+              <span>{L("مبدأ الأعين الأربعة", "4-Eyes Control")}</span>
+            </FaedaStatusBadge>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
+            {L("الصلاحيات والموافقات", "Permissions & Approvals")}
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--faeda-ink-muted)] leading-relaxed">
+            {L(
+              "تحكم كامل في مصفوفة صلاحيات الأقسام، ومراجعة الفروقات (قبل / بعد) قبل اعتماد ونشر أي تعديل.",
+              "Granular department RBAC matrix paired with before/after diff review before publishing changes."
+            )}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 shrink-0">
+          <FaedaSubCard className="text-center px-4 py-3">
+            <div className="text-[11px] text-[var(--faeda-ink-muted)] font-bold">{L("الكل", "Total")}</div>
+            <div className="text-xl font-black text-white tabular-nums">{requests.length}</div>
+          </FaedaSubCard>
+          <FaedaSubCard className="text-center px-4 py-3">
+            <div className="text-[11px] text-[#8FB4FF] font-bold">{L("قيد الانتظار", "Pending")}</div>
+            <div className="text-xl font-black text-white tabular-nums">{pendingCount}</div>
+          </FaedaSubCard>
+          <FaedaSubCard className="text-center px-4 py-3 border-[var(--faeda-brand)]/40 bg-[#102652]">
+            <div className="text-[11px] text-emerald-300 font-bold">{L("معتمد", "Approved")}</div>
+            <div className="text-xl font-black text-white tabular-nums">{approvedCount}</div>
+          </FaedaSubCard>
+        </div>
+      </FaedaCard>
+
+      {/* Main Tabs matching PDF Page 23 */}
+      <FaedaTabs
+        activeId={mainTab}
+        onChange={(v) => setMainTab(v as "approvals" | "matrix" | "history")}
+        tabs={[
+          { id: "approvals", label: L("مراجعة التعديلات (قبل / بعد)", "Approvals & Diff Review"), count: pendingCount, icon: <Layers className="w-3.5 h-3.5" /> },
+          { id: "matrix", label: L("مصفوفة الصلاحيات", "Permissions Matrix"), count: Object.keys(matrix).length, icon: <KeyRound className="w-3.5 h-3.5" /> },
+          { id: "history", label: L("سجل التغييرات", "Change Log"), count: changeLog.length, icon: <History className="w-3.5 h-3.5" /> },
+        ]}
+      />
+
+      {mainTab === "matrix" ? (
+        <FaedaCard className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <FaedaSectionTitle
+              title={L("مصفوفة صلاحيات الأقسام", "Department Permissions Matrix")}
+              subtitle={L("حدّد القسم واضبط صلاحيات العرض والتعديل والاعتماد والحذف", "Select department & toggle granular capabilities")}
+            />
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#2F6BF0]" />
-                <span>{L("نظام الرقابة والحوكمة وتعدد الموافقات (Maker-Checker)", "Dual-Control Governance (Maker-Checker)", "अनुमोदन नियंत्रण प्रणाली")}</span>
-              </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
-                <Activity className="w-3 h-3 text-[#2F6BF0]" />
-                <span>{L("مبدأ الأعين الأربعة (4-Eyes Principle)", "4-Eyes Principle Verification", "चार-नेत्र सुरक्षा सिद्धांत")}</span>
-              </span>
-            </div>
-
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
-              {L("طابور اعتمادات الأسعار، المنتجات، والخدمات", "Pricing, Product & Service Approvals Queue", "मूल्य निर्धारण एवं सेवा अनुमोदन कतार")}
-            </h1>
-
-            <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
-              {L(
-                "حوكمة مشددة تمنع تغيير أي سعر اشتراك أو إضافة أو إيقاف خدمة دون موافقة رئيس القسم المعني ثم المصادقة النهائية للمدير العام.",
-                "Strict dual-control change governance: no pricing modifications, service launches, or catalog deletions can take effect without department head review followed by Super Admin sign-off.",
-                "विभागाध्यक्ष एवं मुख्य व्यवस्थापक के सत्यापन के बिना कोई भी मूल्य परिवर्तन या उत्पाद संपादन लागू नहीं किया जा सकता।"
-              )}
-            </p>
-          </div>
-
-          {/* Quick Telemetry KPI Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="px-4 py-3 rounded-2xl bg-[#091936] border border-[#1E3B75] text-center space-y-0.5">
-              <span className="text-[10px] text-[#A9BCDC] uppercase font-mono">{L("الكل", "Total", "कुल")}</span>
-              <div className="text-xl font-black text-white">{totalCount}</div>
-            </div>
-            <div className="px-4 py-3 rounded-2xl bg-[#091936] border border-[#1E3B75] text-center space-y-0.5">
-              <span className="text-[10px] text-[#8FB4FF] uppercase font-mono">{L("فحص القسم", "Dept Review", "विभागीय")}</span>
-              <div className="text-xl font-black text-white">{pendingDeptCount}</div>
-            </div>
-            <div className="px-4 py-3 rounded-2xl bg-[#091936] border border-[#1E3B75] text-center space-y-0.5">
-              <span className="text-[10px] text-[#8FB4FF] uppercase font-mono">{L("اعتماد المدير", "Super Admin", "व्यवस्थापक")}</span>
-              <div className="text-xl font-black text-white">{pendingSuperCount}</div>
-            </div>
-            <div className="px-4 py-3 rounded-2xl bg-[#2F6BF0] border border-[#2F6BF0] text-center space-y-0.5">
-              <span className="text-[10px] text-white/90 uppercase font-mono">{L("مكتمل ومطبق", "Deployed", "लागू")}</span>
-              <div className="text-xl font-black text-white">{approvedCount}</div>
+              {Object.keys(matrix).map((dept) => (
+                <button
+                  key={dept}
+                  type="button"
+                  onClick={() => setSelectedDeptRole(dept)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    selectedDeptRole === dept
+                      ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                      : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC] hover:text-white"
+                  }`}
+                >
+                  {dept}
+                </button>
+              ))}
+              <FaedaButton size="sm" onClick={saveMatrix}>
+                <Save className="w-3.5 h-3.5" />
+                <span>{L("حفظ الصلاحيات", "Save Matrix")}</span>
+              </FaedaButton>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* ── VISUAL GOVERNANCE PIPELINE STEPPER ── */}
-      <div className="p-5 rounded-3xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl shadow-xl">
-        <div className="flex items-center justify-between text-xs font-bold text-amber-400 mb-3">
-          <span className="flex items-center gap-1.5 font-heading">
-            <Layers className="w-4 h-4 text-amber-400" />
-            <span>{L("مسار الحوكمة الرقمية للتغييرات المؤسسية (Governance Workflow)", "Maker-Checker Governance Workflow", "डिजिटल अनुमोदन कार्यप्रवाह")}</span>
-          </span>
-          <span className="text-[10px] text-slate-500 font-mono">POLICY-SEC-GOV-2026</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div className="p-3 rounded-2xl bg-background/50 border border-white/5 space-y-1 relative">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">1. {L("المقترح (Maker)", "Maker Stage", "चरण 1: प्रस्तावक")}</span>
-              <FileCheck2 className="w-3.5 h-3.5 text-slate-400" />
+          <FaedaTable
+            headers={[
+              L("الوحدة / الصفحة", "Module"),
+              L("عرض", "View"),
+              L("تعديل", "Edit"),
+              L("اعتماد", "Approve"),
+              L("تصدير", "Export"),
+              L("حذف", "Delete"),
+            ]}
+          >
+            {matrix[selectedDeptRole].map((row) => (
+              <tr key={row.moduleKey}>
+                <td className="py-3 px-3 font-extrabold text-white">{language === "ar" ? row.moduleAr : row.moduleEn}</td>
+                <td className="py-3 px-3">
+                  <FaedaCheckbox checked={row.view} onChange={() => toggleMatrixCell(row.moduleKey, "view")} label={L("متاح", "Allow")} />
+                </td>
+                <td className="py-3 px-3">
+                  <FaedaCheckbox checked={row.edit} onChange={() => toggleMatrixCell(row.moduleKey, "edit")} label={L("متاح", "Allow")} />
+                </td>
+                <td className="py-3 px-3">
+                  <FaedaCheckbox checked={row.approve} onChange={() => toggleMatrixCell(row.moduleKey, "approve")} label={L("متاح", "Allow")} />
+                </td>
+                <td className="py-3 px-3">
+                  <FaedaCheckbox checked={row.exportData} onChange={() => toggleMatrixCell(row.moduleKey, "exportData")} label={L("متاح", "Allow")} />
+                </td>
+                <td className="py-3 px-3">
+                  <FaedaCheckbox checked={row.deleteItem} onChange={() => toggleMatrixCell(row.moduleKey, "deleteItem")} label={L("مقيد", "Admin")} />
+                </td>
+              </tr>
+            ))}
+          </FaedaTable>
+        </FaedaCard>
+      ) : mainTab === "history" ? (
+        <FaedaCard className="space-y-4">
+          <FaedaSectionTitle
+            title={L("سجل التغييرات والاعتمادات", "Permissions & Approvals Audit Log")}
+            subtitle={L("توثيق فوري لكل تعديل في الصلاحيات أو الأسعار", "Chronological governance trace")}
+          />
+          <div className="space-y-2.5">
+            {changeLog.map((entry) => (
+              <FaedaSubCard key={entry.id} className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-white">{entry.target}</span>
+                    <FaedaStatusBadge tone={entry.tone}>{entry.actor}</FaedaStatusBadge>
+                  </div>
+                  <p className="text-xs text-[var(--faeda-ink-soft)]">{entry.action}</p>
+                </div>
+                <span className="text-[11px] text-[var(--faeda-ink-muted)] font-mono">{entry.time}</span>
+              </FaedaSubCard>
+            ))}
+          </div>
+        </FaedaCard>
+      ) : (
+        /* Approvals & Diff Review Queue */
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#091936] border border-[#1E3B75]">
+              {[
+                { id: "all", label: L("جميع الطلبات", "All") },
+                { id: "pending", label: L("بانتظار الاعتماد", "Pending") },
+                { id: "approved", label: L("المعتمدة", "Approved") },
+                { id: "rejected", label: L("المرفوضة", "Rejected") },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    filter === tab.id ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
-            <div className="font-bold text-white text-sm">{L("رفع المقترح والمبررات", "Draft Proposal", "प्रस्ताव दर्ज करें")}</div>
-            <p className="text-[11px] text-slate-400 leading-snug">
-              {L("إدخال بيانات التعديل، الأسعار الجديدة، والمبررات الاقتصادية.", "Enter proposed change, pricing delta, and economic rationale.")}
-            </p>
+            <span className="text-xs text-[var(--faeda-ink-muted)]">
+              {L(`عرض ${filteredRequests.length} طلب تعديل`, `Showing ${filteredRequests.length} requests`)}
+            </span>
           </div>
 
-          <div className="p-3 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-1 relative">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-amber-400 uppercase">2. {L("فحص القسم (Checker 1)", "Dept Review", "चरण 2: विभागाध्यक्ष")}</span>
-              <UserCheck className="w-3.5 h-3.5 text-amber-400" />
-            </div>
-            <div className="font-bold text-amber-300 text-sm">{L("مصادقة رئيس القسم", "Dept Head Sign-off", "विभागाध्यक्ष समीक्षा")}</div>
-            <p className="text-[11px] text-slate-400 leading-snug">
-              {L("مراجعة الجدوى الفنية والمالية من قبل مدير الإدارة المختصة.", "Technical, financial, and regulatory review by department head.")}
-            </p>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-sky-500/5 border border-sky-500/20 space-y-1 relative">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-sky-400 uppercase">3. {L("الاعتماد النهائي (Checker 2)", "Super Admin Sign-off", "चरण 3: मुख्य व्यवस्थापक")}</span>
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-            </div>
-            <div className="font-bold text-sky-300 text-sm">{L("اعتماد المدير العام", "Executive Approval", "कार्यकारी अनुमोदन")}</div>
-            <p className="text-[11px] text-slate-400 leading-snug">
-              {L("التفويض النهائي والتحقق من التوافق الاستراتيجي للمنصة.", "Executive authorization ensuring complete alignment with platform policy.")}
-            </p>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-1 relative">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase">4. {L("التطبيق والتفعيل", "Live Deployment", "चरण 4: सक्रिय")}</span>
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            </div>
-            <div className="font-bold text-emerald-300 text-sm">{L("التحديث الفوري بالداتابيز", "Sync to Live Catalog", "कैटलॉग में लाइव")}</div>
-            <p className="text-[11px] text-slate-400 leading-snug">
-              {L("يتم تحديث السعر وظهوره للشركات المشتركة تلقائياً مع توثيق الأثر.", "Automatic database update and instantaneous live catalog sync.")}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ── FILTER BAR ── */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
-          {[
-            { id: "all", label: L("جميع الطلبات", "All Requests", "सभी") },
-            { id: "pending", label: L("بانتظار الاعتماد", "Pending Review", "लंबित समीक्षा") },
-            { id: "approved", label: L("المعتمدة والمطبقة", "Approved", "स्वीकृत") },
-            { id: "rejected", label: L("المرفوضة", "Rejected", "अस्वीकृत") },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                filter === tab.id
-                  ? "bg-[#2F6BF0] text-white font-black"
-                  : "text-[#A9BCDC] hover:text-white"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <span className="text-xs text-slate-400">
-          {L("عرض", "Showing", "दिखा रहा है")} <strong className="text-white font-mono">{filteredRequests.length}</strong> {L("طلب تعديل", "requests", "अनुरोध")}
-        </span>
-      </div>
-
-      {/* ── APPROVALS CARDS LIST ── */}
-      <div className="space-y-5">
-        <AnimatePresence>
-          {filteredRequests.map((req) => (
-            <motion.div
-              key={req.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              className="group relative overflow-hidden p-6 sm:p-7 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all duration-300 shadow-xl"
-            >
-              <div className="relative z-10 space-y-5">
-                {/* Card Header */}
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/5 pb-5">
-                  <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-4">
+            {filteredRequests.map((req) => (
+              <FaedaCard key={req.id} className="space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--faeda-stroke)] pb-4">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-white/5 text-amber-300 font-mono text-xs font-black border border-white/10">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#091936] border border-[#1E3B75] text-xs font-mono font-bold text-[#8FB4FF]">
                         {req.id}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary/15 text-secondary border border-primary/25 text-xs font-bold">
+                      <FaedaStatusBadge tone="primary">
                         <Building2 className="w-3 h-3" />
                         <span>{req.department}</span>
-                      </span>
+                      </FaedaStatusBadge>
                       {req.delta_badge && (
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                            req.delta_badge.type === "discount"
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              : req.delta_badge.type === "new"
-                              ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
-                              : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
-                          }`}
-                        >
+                        <FaedaStatusBadge tone={req.delta_badge.type === "discount" ? "success" : "warning"}>
                           <Tag className="w-3 h-3" />
                           <span>{req.delta_badge.label}</span>
-                        </span>
+                        </FaedaStatusBadge>
                       )}
-                      <span className="text-xs text-slate-400 font-mono">{req.date}</span>
+                      <span className="text-[11px] text-[var(--faeda-ink-muted)]">{req.date}</span>
                     </div>
-
-                    <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                      {req.title}
-                    </h3>
-
-                    <p className="text-xs text-slate-300 flex items-center gap-1.5">
-                      <span className="text-slate-400">{L("مقدم الاقتراح:", "Proposed By:", "प्रस्तावक:")}</span>
-                      <strong className="text-white font-semibold">{req.proposed_by}</strong>
-                      <span className="text-[11px] text-slate-500 font-mono">({req.department})</span>
+                    <h3 className="text-base sm:text-lg font-extrabold text-white">{req.title}</h3>
+                    <p className="text-xs text-[var(--faeda-ink-muted)]">
+                      {L("مقدم المقترح:", "Proposed by:")} <strong className="text-white">{req.proposed_by}</strong>
                     </p>
                   </div>
 
-                  {/* Status Badges */}
-                  <div>
-                    {req.status === "pending_review" && (
-                      <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-lg shadow-amber-500/10">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                        </span>
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{L("المرحلة 1: بانتظار فحص رئيس القسم", "Stage 1: Dept Head Review", "चरण 1: विभागाध्यक्ष समीक्षा")}</span>
-                      </span>
-                    )}
-                    {req.status === "dept_approved" && (
-                      <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 shadow-lg shadow-sky-500/10">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
-                        </span>
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{L("المرحلة 2: معتمد قسمياً - بانتظار المدير العام", "Stage 2: Super Admin Sign-off", "चरण 2: मुख्य व्यवस्थापक अनुमोदन")}</span>
-                      </span>
-                    )}
-                    {req.status === "approved" && (
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-lg shadow-emerald-500/10">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{L("معتمد رسمياً ومطبق بالداتابيز", "Approved & Deployed Live", "लागू किया गया")}</span>
-                      </span>
-                    )}
-                    {req.status === "rejected" && (
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shadow-lg shadow-rose-500/10">
-                        <XCircle className="w-3.5 h-3.5" />
-                        <span>{L("تم الرفض", "Rejected", "अस्वीकृत")}</span>
-                      </span>
-                    )}
-                  </div>
+                  {req.status === "pending_review" && (
+                    <FaedaStatusBadge tone="warning">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{L("المرحلة ١: فحص رئيس القسم", "Stage 1: Dept Review")}</span>
+                    </FaedaStatusBadge>
+                  )}
+                  {req.status === "dept_approved" && (
+                    <FaedaStatusBadge tone="primary">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{L("المرحلة ٢: اعتماد الإدارة العليا", "Stage 2: Executive Approval")}</span>
+                    </FaedaStatusBadge>
+                  )}
+                  {req.status === "approved" && (
+                    <FaedaStatusBadge tone="success">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{L("موافق ومنشور", "Approved & Published")}</span>
+                    </FaedaStatusBadge>
+                  )}
+                  {req.status === "rejected" && (
+                    <FaedaStatusBadge tone="danger">
+                      <XCircle className="w-3.5 h-3.5" />
+                      <span>{L("مرفوض", "Rejected")}</span>
+                    </FaedaStatusBadge>
+                  )}
                 </div>
 
-                {/* Diff Comparison Grid */}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 font-bold uppercase font-mono">
-                      <span>{L("القيمة السابقة / الحالية", "Current Baseline", "पिछला मान")}</span>
-                      <TrendingDown className="w-3.5 h-3.5 text-slate-500" />
+                {/* Before / After Diff Comparison */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <FaedaSubCard className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[var(--faeda-ink-muted)]">
+                      <span>{L("قبل التعديل (الحالي)", "Before (Current)")}</span>
+                      <TrendingDown className="w-3.5 h-3.5" />
                     </div>
-                    <div className="text-sm sm:text-base font-bold text-slate-300">{req.old_value}</div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1 shadow-inner shadow-emerald-500/5">
-                    <div className="flex items-center justify-between text-[11px] text-emerald-400 font-bold uppercase font-mono">
-                      <span>{L("القيمة المقترحة الجديدة", "Proposed New Value", "प्रस्तावित नया मान")}</span>
-                      <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                    <div className="text-sm sm:text-base font-bold text-[var(--faeda-ink-soft)]">{req.old_value}</div>
+                  </FaedaSubCard>
+                  <FaedaSubCard className="space-y-1 border-[var(--faeda-brand)]/45 bg-[#102652]">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#8FB4FF]">
+                      <span>{L("بعد التعديل (المقترح)", "After (Proposed)")}</span>
+                      <TrendingUp className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-sm sm:text-base font-black text-white">{req.new_value}</div>
-                  </div>
+                  </FaedaSubCard>
                 </div>
 
-                {/* Business Justification */}
-                <div className="p-4 rounded-2xl bg-slate-950/60 border border-white/5 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{L("أسباب التعديل ودراسة الجدوى الاقتصادية والأكاديمية:", "Reasoning & Business Impact Rationale:", "संशोधन का कारण एवं प्रभाव:")}</span>
+                <FaedaSubCard className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#8FB4FF]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{L("سبب التعديل والأثر المتوقع:", "Justification & Impact:")}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-300/95 leading-relaxed">
-                    {req.reason}
-                  </p>
-                </div>
+                  <p className="text-xs sm:text-sm text-[var(--faeda-ink-soft)] leading-relaxed">{req.reason}</p>
+                </FaedaSubCard>
 
-                {/* Sign-off Chain & Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/5">
-                  <div className="flex flex-wrap items-center gap-4 text-xs">
-                    {req.reviewer_name ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>
-                          {L("فحص القسم:", "Dept Review:", "विभागीय:")} {req.reviewer_name}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 text-slate-400">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{L("بانتظار مصادقة رئيس القسم", "Awaiting Dept Head", "विभागाध्यक्ष की प्रतीक्षा")}</span>
-                      </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--faeda-stroke)]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {req.reviewer_name && (
+                      <FaedaStatusBadge tone="success">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{L("فحص القسم:", "Dept:")} {req.reviewer_name}</span>
+                      </FaedaStatusBadge>
                     )}
-
-                    {req.super_admin_name ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-300 font-semibold">
-                        <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-                        <span>
-                          {L("المدير العام:", "Super Admin:", "व्यवस्थापक:")} {req.super_admin_name}
-                        </span>
-                      </div>
-                    ) : (
-                      req.status === "dept_approved" && (
-                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300">
-                          <Clock className="w-3.5 h-3.5" />
-                          <span>{L("بانتظار مصادقة المدير العام", "Awaiting Super Admin", "व्यवस्थापक की प्रतीक्षा")}</span>
-                        </div>
-                      )
+                    {req.super_admin_name && (
+                      <FaedaStatusBadge tone="primary">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>{req.super_admin_name}</span>
+                      </FaedaStatusBadge>
                     )}
                   </div>
 
-                  {/* Actions */}
                   {(req.status === "pending_review" || req.status === "dept_approved") && (
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setRejectModalTarget(req)}
-                        className="px-4 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-white text-xs font-bold transition-all shadow-md"
-                      >
-                        {L("رفض الطلب", "Reject", "अस्वीकार")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleApprove(req.id)}
-                        className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black shadow-lg shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5"
-                      >
+                    <div className="flex items-center gap-2">
+                      <FaedaButton size="sm" variant="danger" onClick={() => setRejectModalTarget(req)}>
+                        {L("رفض", "Reject")}
+                      </FaedaButton>
+                      <FaedaButton size="sm" onClick={() => handleApprove(req.id)}>
                         <CheckCircle2 className="w-4 h-4" />
                         <span>
                           {req.status === "pending_review"
-                            ? L("مصادقة رئيس القسم (Checker 1)", "Approve Dept Review", "विभागीय स्वीकृति")
-                            : L("اعتماد المدير العام وتطبيق بالداتابيز", "Final Super Admin Sign-Off", "अंतिम स्वीकृति")}
+                            ? L("اعتماد رئيس القسم", "Approve Dept Review")
+                            : L("موافقة ونشر", "Approve & Publish")}
                         </span>
-                      </button>
+                      </FaedaButton>
                     </div>
                   )}
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-
-      {/* ── REJECTION MODAL ── */}
-      {rejectModalTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md rounded-3xl border border-rose-500/40 bg-slate-900 p-6 sm:p-7 shadow-2xl space-y-4"
-          >
-            <div className="flex items-center gap-3 text-rose-400">
-              <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-rose-400" />
-              </div>
-              <div>
-                <h3 className="text-base font-black text-white">
-                  {L("تأكيد رفض طلب التعديل", "Confirm Change Rejection", "संशोधन अस्वीकृति की पुष्टि")}
-                </h3>
-                <span className="text-[11px] text-slate-400 font-mono">{rejectModalTarget.id}</span>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {L(
-                "يرجى توضيح سبب الرفض بالتفصيل لمقدم الطلب ليتمكن من مراجعة الحسابات أو تعديل دراسة الجدوى:",
-                "Please specify the reason for rejection to send clear feedback to the proposer:",
-                "कृपया प्रस्तावक को स्पष्ट प्रतिक्रिया भेजने के लिए अस्वीकृति का कारण निर्दिष्ट करें:"
-              )}
-            </p>
-
-            <form onSubmit={handleRejectConfirm} className="space-y-4">
-              <textarea
-                rows={3}
-                required
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder={L(
-                  "اكتب أسباب الرفض أو الملاحظات المطلوب تعديلها...",
-                  "Provide detailed feedback or required changes...",
-                  "कारण या आवश्यक संशोधन लिखें..."
-                )}
-                className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 transition-all"
-              />
-
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-white/10">
-                <button
-                  type="button"
-                  onClick={() => setRejectModalTarget(null)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all"
-                >
-                  {L("إلغاء", "Cancel", "रद्द करें")}
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-black shadow-lg shadow-rose-600/30 transition-all"
-                >
-                  {L("تأكيد الرفض والإرسال", "Confirm Rejection", "अस्वीकृति की पुष्टि करें")}
-                </button>
-              </div>
-            </form>
-          </motion.div>
+              </FaedaCard>
+            ))}
+          </div>
         </div>
       )}
+
+      {/* Reject Modal */}
+      <FaedaModal
+        open={Boolean(rejectModalTarget)}
+        onClose={() => setRejectModalTarget(null)}
+        title={L("رفض طلب التعديل أو طلب توضيح", "Reject Change Request")}
+      >
+        <form onSubmit={handleRejectConfirm} className="space-y-4">
+          <div className="flex items-center gap-2 text-rose-300 text-xs">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{rejectModalTarget?.title}</span>
+          </div>
+          <FaedaTextarea
+            rows={3}
+            required
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder={L("اكتب سبب الرفض أو التعديلات المطلوبة...", "Enter rejection reason or clarification requested...")}
+          />
+          <div className="flex items-center justify-end gap-2">
+            <FaedaButton variant="outline" size="sm" onClick={() => setRejectModalTarget(null)}>
+              {L("إلغاء", "Cancel")}
+            </FaedaButton>
+            <FaedaButton variant="danger" size="sm" type="submit">
+              {L("تأكيد الرفض", "Confirm Rejection")}
+            </FaedaButton>
+          </div>
+        </form>
+      </FaedaModal>
     </div>
   )
 }
