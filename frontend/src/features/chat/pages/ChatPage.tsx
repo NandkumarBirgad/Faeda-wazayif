@@ -291,6 +291,49 @@ export function ChatPage() {
             onQuickSupport={user?.role !== "admin" ? handleQuickAdminSupport : undefined}
           />
         </div>
+
+        {/* PDF Page 7 — Third End Pane (Team Members & Shared PDF Files) for Candidate/Company/Team */}
+        {user?.role !== "admin" && (
+          <aside className="hidden xl:flex w-64 shrink-0 flex-col border-s border-[#1E3B75] bg-[#07152E] p-4 space-y-5 overflow-y-auto">
+            <div className="space-y-3">
+              <h3 className="faeda-section-title text-xs font-extrabold text-white">
+                {L("أعضاء الفريق", "Team Members")}
+              </h3>
+              <div className="space-y-2.5 text-xs">
+                {[
+                  { name: "فاطمة محمد", role: L("مطورة مواقع", "Web Developer"), ch: "ف" },
+                  { name: L("[اسم العضو]", "Member"), role: L("مطور خلفية", "Backend Dev"), ch: "ع" },
+                ].map((m, i) => (
+                  <div key={i} className="flex items-center gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] p-2.5">
+                    <span className="w-8 h-8 rounded-full bg-[#2F6BF0] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                      {m.ch}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-bold text-white truncate">{m.name}</div>
+                      <div className="text-[10px] text-[#A9BCDC] truncate">{m.role}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-2 border-t border-[#1E3B75]">
+              <h3 className="faeda-section-title text-xs font-extrabold text-white">
+                {L("الملفات", "Shared Files")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => toast.success(L("تم فتح ملف أعمال الفريق PDF", "Opened Team Portfolio PDF"))}
+                className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer"
+              >
+                <span className="font-bold text-[#D7E3F8] truncate">{L("ملف أعمال الفريق", "Team Portfolio")}</span>
+                <span className="px-2 py-0.5 rounded bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[10px] font-mono font-bold text-[#8FB4FF]">
+                  PDF
+                </span>
+              </button>
+            </div>
+          </aside>
+        )}
       </div>
         </>
       )}

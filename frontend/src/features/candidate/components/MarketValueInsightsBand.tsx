@@ -1,3 +1,9 @@
+import {
+  MOCK_PEER_BENCHMARKS,
+  MOCK_CITY_VALUES,
+  MOCK_WHAT_IF_SCENARIOS,
+  MOCK_GROWTH_ROADMAP,
+} from "@/mocks/marketAndReports.mock"
 import { useState } from "react"
 import { TrendingUp, Users, Sparkles, Building2, CheckCircle2, ArrowUpRight, SlidersHorizontal } from "lucide-react"
 import { Link } from "react-router-dom"
@@ -51,6 +57,16 @@ export function MarketValueInsightsBand({
   const [majorInput, setMajorInput] = useState(isAr ? "علوم الحاسب" : "Computer Science")
   const [expRangeInput, setExpRangeInput] = useState(isAr ? "3 إلى 5 سنوات" : "3-5 Years")
   const [cityInput, setCityInput] = useState(isAr ? "الرياض" : "Riyadh")
+  const [whatIfIds, setWhatIfIds] = useState<string[]>([])
+
+  const toggleWhatIf = (id: string) => {
+    setWhatIfIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  const whatIfBonus = MOCK_WHAT_IF_SCENARIOS.filter((s) => whatIfIds.includes(s.id)).reduce(
+    (sum, s) => sum + s.delta,
+    0
+  )
 
   const toggleBoost = (id: string) => {
     setSelectedBoosts((prev) =>
@@ -401,6 +417,160 @@ export function MarketValueInsightsBand({
                 : `Combined Team: ${Math.round(effectiveSalary * 2.1).toLocaleString()} – ${Math.round(effectiveSalary * 2.9).toLocaleString()} SAR`}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* ── PDF PAGE 8 BOTTOM BANDS: Peer Benchmarks + Value by City + What-If Simulator + 12-Month Roadmap ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* أنت مقابل أقرانك */}
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white">
+              {isAr ? "أنت مقابل أقرانك" : "You vs. Peers"}
+            </h3>
+            <span className="text-[11px] text-[#A9BCDC]">
+              {isAr ? "الراتب الشهري المرجح بالريال في تخصصك وخبرتك" : "Monthly SAR in your field"}
+            </span>
+          </div>
+          <div className="space-y-2.5">
+            {MOCK_PEER_BENCHMARKS.map((item) => {
+              const pct = Math.min(100, Math.round((item.value / 16000) * 100))
+              return (
+                <div key={item.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className={item.highlight ? "font-extrabold text-[#8FB4FF]" : "text-[#D7E3F8]"}>
+                      {item.label}
+                    </span>
+                    <span className="font-bold text-white tabular-nums">{item.formatted}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#091936] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${item.highlight ? "bg-[#2F6BF0]" : "bg-[#5B9BF8]/70"}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* القيمة بحسب المدينة */}
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white">
+              {isAr ? "القيمة بحسب المدينة" : "Value by City"}
+            </h3>
+            <span className="text-[11px] text-[#A9BCDC]">
+              {isAr ? "بنفس الملف في مدن مختلفة" : "Same profile across cities"}
+            </span>
+          </div>
+          <div className="space-y-2.5">
+            {MOCK_CITY_VALUES.map((c) => {
+              const pct = Math.min(100, Math.round((c.value / 12000) * 100))
+              return (
+                <div key={c.city} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#D7E3F8] font-semibold">{c.city}</span>
+                    <span className="font-bold text-white tabular-nums">{c.formatted}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#091936] overflow-hidden">
+                    <div className="h-full rounded-full bg-[#2F6BF0]" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ماذا لو؟ جرّب قبل أن تقرر */}
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 className="text-sm font-bold text-white">
+            {isAr ? "ماذا لو؟ جرّب قبل أن تقرر" : "What If? Test Scenarios"}
+          </h3>
+          <p className="text-[11px] text-[#A9BCDC] mt-0.5">
+            {isAr ? "اختر ما تنوي إضافته إلى ملفك وشاهد أثره المتوقع على قيمتك" : "Toggle milestones to simulate salary gains"}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div className="lg:col-span-5 rounded-2xl border border-[#1E3B75] bg-[#091936] p-5 text-center space-y-2">
+            <span className="text-xs text-[#A9BCDC] font-semibold block">
+              {isAr ? "قيمتك المتوقعة بعد هذه الخطوات" : "Projected Compensation"}
+            </span>
+            <div className="text-2xl sm:text-3xl font-black text-white tabular-nums">
+              {(minBand + whatIfBonus).toLocaleString()} – {(maxBand + whatIfBonus).toLocaleString()} {isAr ? "ر.س" : "SAR"}
+            </div>
+            <p className="text-[11px] text-[#8FB4FF]">
+              {whatIfBonus > 0
+                ? isAr
+                  ? `زيادة متوقعة قدرها +${whatIfBonus.toLocaleString()} ر.س شهرياً`
+                  : `+${whatIfBonus.toLocaleString()} SAR/month projected lift`
+                : isAr
+                ? "ر.س شهرياً · حدد خياراً لحساب الزيادة"
+                : "Select any milestone on the side to simulate"}
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 space-y-2.5">
+            {MOCK_WHAT_IF_SCENARIOS.map((sc) => {
+              const active = whatIfIds.includes(sc.id)
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => toggleWhatIf(sc.id)}
+                  className={`w-full text-start rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#112754] border-[#2F6BF0] shadow-md"
+                      : "bg-[#091936] border-[#1E3B75] hover:border-[#2F6BF0]"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white flex items-center gap-2">
+                      <CheckCircle2 className={`w-4 h-4 shrink-0 ${active ? "text-[#2F6BF0]" : "text-[#4C6599]"}`} />
+                      <span>{sc.title}</span>
+                    </div>
+                    <p className="text-[11px] text-[#A9BCDC] mt-0.5 ps-6">{sc.desc}</p>
+                  </div>
+                  <span className="rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 px-2.5 py-1 text-[11px] font-bold text-[#8FB4FF] shrink-0">
+                    {sc.badge}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* خارطة رفع قيمتك خلال 12 شهراً */}
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 className="text-sm font-bold text-white">
+            {isAr ? "خارطة رفع قيمتك خلال ١٢ شهراً" : "12-Month Value Growth Roadmap"}
+          </h3>
+          <p className="text-[11px] text-[#A9BCDC] mt-0.5">
+            {isAr ? "خطوات مرتبة بحسب أثرها على التقدير" : "Ordered milestones ranked by market impact"}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {MOCK_GROWTH_ROADMAP.map((item) => (
+            <div key={item.step} className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="w-7 h-7 rounded-full bg-[#2F6BF0] text-white text-xs font-extrabold flex items-center justify-center">
+                  {item.step}
+                </span>
+                <span className="rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 px-2 py-0.5 text-[11px] font-bold text-[#8FB4FF]">
+                  {item.delta}
+                </span>
+              </div>
+              <div className="text-xs font-bold text-white">{item.title}</div>
+              <p className="text-[11px] text-[#A9BCDC]">{item.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

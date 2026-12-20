@@ -38,6 +38,7 @@ import {
   MessageSquare,
   Award,
   FilePlus2,
+  GraduationCap,
   ArrowUpRight,
 } from "lucide-react"
 
@@ -214,6 +215,13 @@ export function CandidateDashboardPage() {
               <Users className="w-3.5 h-3.5" />
               <span>{L("فريق", "Team Mode")}</span>
             </button>
+            <Link
+              to="/candidate/coop-training"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#A9BCDC] hover:text-white hover:bg-[#091936] transition-all"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-[#8FB4FF]" />
+              <span>{L("طالب · التدريب التعاوني", "Student · Co-op")}</span>
+            </Link>
           </div>
         </div>
 

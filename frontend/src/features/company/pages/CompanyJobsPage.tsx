@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { useCompanyJobs } from "../hooks/useCompanyJobs"
 import { useCompanyActions } from "../hooks/useCompanyActions"
@@ -78,17 +79,25 @@ export function CompanyJobsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingJob(null)
-            setIsModalOpen(true)
-          }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#4A82F5] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/30 transition-all"
-        >
-          <Plus className="h-4 w-4" />
-          <span>{isRTL ? "نشر فرصة جديدة" : "Post Opportunity"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/company/jobs/publish-team"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-white text-xs font-bold transition-all"
+          >
+            <span>{isRTL ? "نشر وظيفة جماعية للفرق" : "Publish Group Team Job"}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingJob(null)
+              setIsModalOpen(true)
+            }}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#4A82F5] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/30 transition-all"
+          >
+            <Plus className="h-4 w-4" />
+            <span>{isRTL ? "نشر فرصة جديدة" : "Post Opportunity"}</span>
+          </button>
+        </div>
       </div>
 
       {/* ── Filters & Search ─────────────────────────────────────────── */}

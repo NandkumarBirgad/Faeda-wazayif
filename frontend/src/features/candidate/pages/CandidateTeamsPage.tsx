@@ -1,4 +1,5 @@
 import React, { useState } from "react"
+import { Link } from "react-router-dom"
 import { Users, Plus, Sparkles, Shield, Crown, Loader2 } from "lucide-react"
 import { useCandidateTeams } from "../hooks/useCandidateTeams"
 import { useCandidateTeamInvitations } from "../hooks/useCandidateTeamInvitations"
@@ -48,15 +49,23 @@ export const CandidateTeamsPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Action Trigger */}
-          <button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] px-5 py-3 text-xs font-bold text-white transition-all cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>{isRtl ? "تأسيس فريق جديد" : "Create New Team"}</span>
-          </button>
+          {/* Action Triggers: 5-Step Team Studio (PDF Page 1) + Quick Modal */}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to="/candidate/teams/create"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] px-5 py-3 text-xs font-bold text-white transition-all shadow-lg"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{isRtl ? "استوديو إنشاء فريق (٥ خطوات)" : "5-Step Team Studio"}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-4 py-3 text-xs font-bold text-white transition-all cursor-pointer"
+            >
+              <span>{isRtl ? "تأسيس سريع" : "Quick Create"}</span>
+            </button>
+          </div>
         </div>
 
         {/* Quick Stats Grid */}

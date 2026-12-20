@@ -249,7 +249,7 @@ export function CandidateCampaignsPage() {
   const [filterType, setFilterType] = useState("all")
   const [, setDeletingId] = useState<number | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [candCampView, setCandCampView] = useState<"studio" | "advanced">("studio")
+  const [candCampView, setCandCampView] = useState<"studio" | "tracks" | "advanced">("studio")
 
   const L = (ar: string, en: string, hi?: string) => {
     if (language === "ar") return ar
@@ -383,6 +383,15 @@ export function CandidateCampaignsPage() {
         </button>
         <button
           type="button"
+          onClick={() => setCandCampView("tracks")}
+          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+            candCampView === "tracks" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+          }`}
+        >
+          {L("مسارات الحملات (٣ جهات)", "Campaign Tracks Overview")}
+        </button>
+        <button
+          type="button"
           onClick={() => setCandCampView("advanced")}
           className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
             candCampView === "advanced" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
@@ -397,6 +406,83 @@ export function CandidateCampaignsPage() {
           language={language}
           onOpenFullWizard={() => setWizardOpen(true)}
         />
+      ) : candCampView === "tracks" ? (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {[
+              {
+                title: "حملات الشركات",
+                sub: "تستهدف المواهب والفرق للتوظيف والمشاريع",
+                points: [
+                  "الإعلان عن وظائف مفتوحة للأفراد والفرق",
+                  "استقطاب فرق متكاملة بعروض واضحة",
+                  "الوصول إلى المرشحين المطابقين تلقائياً",
+                ],
+                cta: "ابدأ حملة شركة",
+                to: "/company/campaigns",
+              },
+              {
+                title: "حملات الباحثين عن عمل والفرق",
+                sub: "تبني علامتك المهنية وتجلب فرصاً",
+                points: [
+                  "إبراز جاهزية الفرد أو الفريق أمام الشركات",
+                  "عرض باقات الخدمات وسجل المشاريع",
+                  "رفع ترتيب الظهور في نتائج الاستقطاب",
+                ],
+                cta: "إنشاء حملة من الاستوديو",
+                onClick: () => setCandCampView("studio"),
+              },
+              {
+                title: "حملات منصة فائدة",
+                sub: "حملات تعريفية للربط المؤسسي والأكاديمي",
+                points: [
+                  "ربط الجامعات وسوق العمل في مسارات موحدة",
+                  "مبادرات التدريب التعاوني وتبني الابتكارات",
+                  "تقارير أثر وقياس وصول مباشر للشركاء",
+                ],
+                cta: "استعراض مسار الجامعة",
+                to: "/universities",
+              },
+            ].map((track, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3">
+                  <div className="inline-flex px-3 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#8FB4FF]">
+                    مسار {idx + 1} من 3
+                  </div>
+                  <h3 className="text-base font-extrabold text-white font-heading">{track.title}</h3>
+                  <p className="text-xs text-[#A9BCDC]">{track.sub}</p>
+                  <ul className="space-y-2 pt-2">
+                    {track.points.map((pt, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs text-[#D7E3F8]">
+                        <CheckCircle2 className="w-4 h-4 text-[#2F6BF0] shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                {track.onClick ? (
+                  <button
+                    type="button"
+                    onClick={track.onClick}
+                    className="w-full py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold cursor-pointer transition-all"
+                  >
+                    {track.cta}
+                  </button>
+                ) : (
+                  <Link
+                    to={track.to || "/posts"}
+                    className="w-full py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] hover:text-white text-xs font-extrabold text-center transition-all"
+                  >
+                    {track.cta}
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
         <>
 

@@ -28,12 +28,17 @@ import { CandidateApplicationDetailPage } from "./features/candidate/pages/Candi
 import { CandidateSavedJobsPage } from "./features/candidate/pages/CandidateSavedJobsPage"
 import { CandidateTeamsPage } from "./features/candidate/pages/CandidateTeamsPage"
 import { CandidateTeamDetailPage } from "./features/candidate/pages/CandidateTeamDetailPage"
+import { TeamCreateStudioPage } from "./features/candidate/pages/TeamCreateStudioPage"
+import { CandidateReportsPage } from "./features/candidate/pages/CandidateReportsPage"
+import { CandidateCoopDashboardPage } from "./features/candidate/pages/CandidateCoopDashboardPage"
+import { CandidateCoopReportWriterPage } from "./features/candidate/pages/CandidateCoopReportWriterPage"
 import { CandidateSettingsPage } from "./features/candidate/pages/CandidateSettingsPage"
 import { CandidateCampaignsPage } from "./features/candidate/pages/CandidateCampaignsPage"
 import { CompanyLayout } from "./features/company/layouts/CompanyLayout"
 import { CompanyDashboardPage } from "./features/company/pages/CompanyDashboardPage"
 import { CompanyProfilePage } from "./features/company/pages/CompanyProfilePage"
 import { CompanyJobsPage } from "./features/company/pages/CompanyJobsPage"
+import { CompanyPublishTeamJobPage } from "./features/company/pages/CompanyPublishTeamJobPage"
 import { CompanyApplicationsPage } from "./features/company/pages/CompanyApplicationsPage"
 import { CompanyTalentPage } from "./features/company/pages/CompanyTalentPage"
 import { CompanyTeamsPage } from "./features/company/pages/CompanyTeamsPage"
@@ -55,6 +60,8 @@ import { UniversityCoopSupervisionPage } from "./features/university/pages/Unive
 import { UniversityAcademicUpdatesPage } from "./features/university/pages/UniversityAcademicUpdatesPage"
 import { UniversitySettingsPage } from "./features/university/pages/UniversitySettingsPage"
 import { ChatPage } from "./features/chat/pages/ChatPage"
+import { UserMailPage } from "./features/chat/pages/UserMailPage"
+import { MailComposePage } from "./features/chat/pages/MailComposePage"
 import { AdminLayout } from "./features/admin/layouts/AdminLayout"
 import { AdminDashboardPage } from "./features/admin/pages/AdminDashboardPage"
 import { AdminUsersPage } from "./features/admin/pages/AdminUsersPage"
@@ -198,12 +205,17 @@ function App() {
               <Route path="interviews" element={<CandidateInterviewsPage />} />
               <Route path="saved-jobs" element={<CandidateSavedJobsPage />} />
               <Route path="teams" element={<CandidateTeamsPage />} />
+              <Route path="teams/create" element={<TeamCreateStudioPage />} />
               <Route path="teams/:id" element={<CandidateTeamDetailPage />} />
+              <Route path="mail" element={<UserMailPage />} />
+              <Route path="mail/compose" element={<MailComposePage />} />
               <Route path="chat" element={<ChatPage />} />
+              <Route path="reports" element={<CandidateReportsPage />} />
               <Route path="settings" element={<CandidateSettingsPage />} />
               <Route path="campaigns" element={<CandidateCampaignsPage />} />
-              <Route path="coop-training" element={<UniversityCoopSupervisionPage initialPersona="student" />} />
-              <Route path="coop" element={<UniversityCoopSupervisionPage initialPersona="student" />} />
+              <Route path="coop-training" element={<CandidateCoopDashboardPage />} />
+              <Route path="coop" element={<CandidateCoopDashboardPage />} />
+              <Route path="coop-report" element={<CandidateCoopReportWriterPage />} />
               <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
               <Route path="*" element={<Navigate to="/candidate" replace />} />
             </Route>
@@ -218,12 +230,15 @@ function App() {
               <Route path="dashboard" element={<CompanyDashboardPage />} />
               <Route path="profile" element={<CompanyProfilePage />} />
               <Route path="jobs" element={<CompanyJobsPage />} />
+              <Route path="jobs/publish-team" element={<CompanyPublishTeamJobPage />} />
               <Route path="applications" element={<CompanyApplicationsPage />} />
               <Route path="campaigns" element={<CompanyCampaignsPage />} />
               <Route path="campaigns/:id" element={<CompanyCampaignDetailPage />} />
               <Route path="talent" element={<CompanyTalentPage />} />
               <Route path="teams" element={<CompanyTeamsPage />} />
               <Route path="interviews" element={<div className="py-2"><StandardizedInterviewHub userRole="company" allowScheduling={true} /></div>} />
+              <Route path="mail" element={<UserMailPage />} />
+              <Route path="mail/compose" element={<MailComposePage />} />
               <Route path="chat" element={<ChatPage />} />
               <Route path="settings" element={<CompanySettingsPage />} />
               <Route path="billing" element={<CompanyBillingPage />} />
@@ -250,6 +265,9 @@ function App() {
               <Route path="incubator" element={<UniversityIncubatorPage />} />
               <Route path="coop-supervision" element={<UniversityCoopSupervisionPage />} />
               <Route path="coop" element={<UniversityCoopSupervisionPage />} />
+              <Route path="mail" element={<UserMailPage />} />
+              <Route path="mail/compose" element={<MailComposePage />} />
+              <Route path="chat" element={<ChatPage />} />
               <Route path="settings" element={<UniversitySettingsPage />} />
               <Route path="*" element={<Navigate to="/university" replace />} />
             </Route>
