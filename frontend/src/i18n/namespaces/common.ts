@@ -44,6 +44,12 @@ export const common = {
     register: "إنشاء حساب",
     logout: "تسجيل خروج",
     dashboard: "لوحة التحكم",
+    language: "اللغة",
+  },
+  footer: {
+    platformLinks: "روابط المنصة",
+    accountLinks: "بوابة الحسابات",
+    rights: "وظائف فائدة — جميع الحقوق محفوظة.",
   },
   pagination: {
     previous: "السابق",

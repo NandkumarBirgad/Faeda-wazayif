@@ -6,7 +6,6 @@ import { useCompanyDashboard } from "../hooks/useCompanyDashboard"
 import { useCompanyActions } from "../hooks/useCompanyActions"
 import { CompanyStatsGrid } from "../components/CompanyStatsGrid"
 import { CompanyProfileHealthCard } from "../components/CompanyProfileHealthCard"
-import { HiringMarketInsightsSection } from "../../market-insights/components/HiringMarketInsightsSection"
 import { companyService, DEFAULT_COMPANY_DASHBOARD } from "../services/company.service"
 import { JobCard } from "../components/JobCard"
 import { ApplicationCard } from "../components/ApplicationCard"
@@ -434,9 +433,6 @@ export function CompanyDashboardPage() {
           </div>
         </div>
       </div>
-
-      {/* Hiring Market Insights */}
-      <HiringMarketInsightsSection companyId={company?.id} />
 
       {/* Modals */}
       <JobModal

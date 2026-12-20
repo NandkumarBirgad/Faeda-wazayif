@@ -48,6 +48,12 @@ export const hiLocale = {
       register: "साइन अप करें",
       logout: "साइन आउट करें",
       dashboard: "डैशबोर्ड",
+      language: "भाषा",
+    },
+    footer: {
+      platformLinks: "प्लेटफ़ॉर्म लिंक",
+      accountLinks: "खाता पोर्टल",
+      rights: "फ़ायदा जॉब्स — सर्वाधिकार सुरक्षित।",
     },
     pagination: {
       previous: "पिछला",

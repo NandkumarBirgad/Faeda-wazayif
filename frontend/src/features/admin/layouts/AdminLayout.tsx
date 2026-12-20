@@ -159,7 +159,7 @@ export function AdminLayout() {
 
   return (
     <div
-      className="min-h-screen bg-[#061329] text-white flex font-sans relative selection:bg-[#2F6BF0]/30"
+      className="min-h-screen w-full overflow-x-hidden bg-[#061329] text-white flex font-sans relative selection:bg-[#2F6BF0]/30"
       dir={isRTL ? "rtl" : "ltr"}
     >
       <BackPageWatermark />
@@ -300,7 +300,7 @@ export function AdminLayout() {
       )}
 
       {/* ── Main Content Column (Search Header + Canvas) ── */}
-      <div className="relative z-10 flex-1 flex flex-col min-w-0">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 max-w-full">
         {/* Top Utility & Centered Search Bar */}
         <header className="sticky top-0 z-30 flex h-[64px] items-center justify-between gap-4 border-b border-[#1E3B75]/70 bg-[#061329]/90 px-4 md:px-6 backdrop-blur-xl">
           <div className="flex items-center gap-3 md:hidden">
@@ -354,8 +354,8 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-7">
-          <div className="mx-auto max-w-[1260px]">
+        <main className="flex-1 min-w-0 p-4 md:p-7">
+          <div className="mx-auto max-w-[1260px] min-w-0">
             <Outlet />
           </div>
         </main>

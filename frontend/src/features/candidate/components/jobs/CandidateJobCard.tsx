@@ -57,8 +57,20 @@ export function CandidateJobCard({ job, onApplyClick }: CandidateJobCardProps) {
     }
   }
 
+  const formatWorkType = (wt?: string) => {
+    if (!wt) return ""
+    const key = wt.toLowerCase().trim()
+    if (!isRTL) return wt
+    if (key === "full_time" || key === "full time") return "دوام كامل"
+    if (key === "part_time" || key === "part time") return "دوام جزئي"
+    if (key === "contract") return "عقد مشروع"
+    if (key === "internship" || key === "coop") return "تدريب تعاوني"
+    if (key === "remote") return "عن بعد"
+    return wt
+  }
+
   return (
-    <div className="group relative rounded-2xl border border-slate-800/80 bg-slate-900/50 hover:bg-slate-850 hover:border-slate-700/80 p-5 flex flex-col justify-between transition-all duration-200 shadow-sm hover:shadow-md">
+    <div className="group relative rounded-2xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] p-5 flex flex-col justify-between transition-all duration-200 shadow-lg">
       {/* Top row: Company details + Match score + Bookmark */}
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
@@ -147,20 +159,20 @@ export function CandidateJobCard({ job, onApplyClick }: CandidateJobCardProps) {
         {/* Tags (Workplace, Work Type, Salary) */}
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
           {job.workType && (
-            <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/50">
-              {job.workType}
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#091936] text-[#D7E3F8] border border-[#1E3B75]">
+              {formatWorkType(job.workType)}
             </span>
           )}
           {job.isRemote && (
-            <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30">
               {isRTL ? "عن بعد" : "Remote"}
             </span>
           )}
           {job.salary && job.salary.isDisclosed && (
-            <span className="px-2 py-0.5 rounded-md bg-slate-800 text-emerald-300 font-medium border border-slate-700/50 flex items-center gap-1">
-              <Coins className="w-3 h-3 text-emerald-400" />
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#091936] text-[#8FB4FF] font-medium border border-[#1E3B75] flex items-center gap-1">
+              <Coins className="w-3 h-3 text-[#2F6BF0]" />
               <span>
-                {job.salary.min.toLocaleString()} - {job.salary.max.toLocaleString()} SAR
+                {job.salary.min.toLocaleString()} - {job.salary.max.toLocaleString()} {isRTL ? "ر.س" : "SAR"}
               </span>
             </span>
           )}

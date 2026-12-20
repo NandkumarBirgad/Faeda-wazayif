@@ -135,13 +135,6 @@ export function Home() {
                 <TrendingUp className="w-4 h-4 text-[var(--faeda-brand-soft)]" />
                 <span>{L("احسب قيمتك السوقية", "Calculate Market Value")}</span>
               </Link>
-              <Link
-                to={ROUTES.JOBS.LIST}
-                className="px-5 py-3 rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)] hover:border-[var(--faeda-stroke-strong)] text-[var(--faeda-ink-soft)] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all"
-              >
-                <Briefcase className="w-4 h-4 text-[var(--faeda-brand-soft)]" />
-                <span>{L("تصفح الوظائف", "Browse Jobs")}</span>
-              </Link>
             </div>
           </div>
 

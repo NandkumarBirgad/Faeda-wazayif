@@ -31,6 +31,7 @@ import { TeamOpportunitiesList } from "../components/teams/TeamOpportunitiesList
 import { EditTeamModal } from "../components/teams/EditTeamModal"
 import { TeamMemberSearchModal } from "../components/teams/TeamMemberSearchModal"
 import { TeamWeeklyWorkspacePanel } from "../components/teams/TeamWeeklyWorkspacePanel"
+import { TeamProfilePdfBand } from "../components/teams/TeamProfilePdfBand"
 import type { TeamCapabilityGap, TeamMember, PendingInvitationItem } from "../types/candidate.types"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
@@ -44,7 +45,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
   const { deleteTeamMutation, leaveTeamMutation, cancelInvitationMutation } =
     useCandidateTeamActions(id)
 
-  const [activeTab, setActiveTab] = useState<"org_tree" | "members" | "capabilities" | "opportunities" | "about">("org_tree")
+  const [activeTab, setActiveTab] = useState<"pdf_profile" | "org_tree" | "members" | "capabilities" | "opportunities" | "about">("pdf_profile")
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isInviteOpen, setIsInviteOpen] = useState(false)
   const [showDisbandConfirm, setShowDisbandConfirm] = useState(false)
@@ -249,6 +250,19 @@ export const CandidateTeamDetailPage: React.FC = () => {
         <div className="flex gap-2">
           <button
             type="button"
+            onClick={() => setActiveTab("pdf_profile")}
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === "pdf_profile"
+                ? "border-[#2F6BF0] text-white"
+                : "border-transparent text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            <Award className="h-4 w-4" />
+            <span>{isRtl ? "ملف الفريق والمهام الأسبوعية" : "Team Profile & Weekly Board"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("org_tree")}
             className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "org_tree"
@@ -329,6 +343,18 @@ export const CandidateTeamDetailPage: React.FC = () => {
       </div>
 
       {/* 4. Tab Contents */}
+
+      {/* Tab 00: PDF Page 3 + 30 Integrated Team Profile & Weekly Schedule */}
+      {activeTab === "pdf_profile" && (
+        <TeamProfilePdfBand
+          teamName={team.name}
+          about={team.about}
+          isRtl={isRtl}
+          members={team.members as any}
+          onShowOrgTree={() => setActiveTab("org_tree")}
+          onOpenChat={() => navigate("/candidate/chat")}
+        />
+      )}
 
       {/* Tab 0: Hierarchical Org Tree */}
       {activeTab === "org_tree" && (

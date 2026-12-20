@@ -149,7 +149,7 @@ export function AdminApprovalsPage() {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
-  const [mainTab, setMainTab] = useState<"approvals" | "matrix" | "history">("approvals")
+  const [mainTab, setMainTab] = useState<"all" | "approvals" | "matrix" | "history">("all")
   const [selectedDeptRole, setSelectedDeptRole] = useState<string>("قسم التسويق")
   const [matrix, setMatrix] = useState<Record<string, PermissionMatrixRow[]>>(INITIAL_MATRIX)
 
@@ -270,15 +270,16 @@ export function AdminApprovalsPage() {
       {/* Main Tabs matching PDF Page 23 */}
       <FaedaTabs
         activeId={mainTab}
-        onChange={(v) => setMainTab(v as "approvals" | "matrix" | "history")}
+        onChange={(v) => setMainTab(v as "all" | "approvals" | "matrix" | "history")}
         tabs={[
+          { id: "all", label: L("لوحة الحوكمة المتكاملة", "Full Governance View"), count: pendingCount, icon: <ShieldCheck className="w-3.5 h-3.5" /> },
           { id: "approvals", label: L("مراجعة التعديلات (قبل / بعد)", "Approvals & Diff Review"), count: pendingCount, icon: <Layers className="w-3.5 h-3.5" /> },
           { id: "matrix", label: L("مصفوفة الصلاحيات", "Permissions Matrix"), count: Object.keys(matrix).length, icon: <KeyRound className="w-3.5 h-3.5" /> },
           { id: "history", label: L("سجل التغييرات", "Change Log"), count: changeLog.length, icon: <History className="w-3.5 h-3.5" /> },
         ]}
       />
 
-      {mainTab === "matrix" ? (
+      {(mainTab === "all" || mainTab === "matrix") && (
         <FaedaCard className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <FaedaSectionTitle
@@ -339,7 +340,9 @@ export function AdminApprovalsPage() {
             ))}
           </FaedaTable>
         </FaedaCard>
-      ) : mainTab === "history" ? (
+      )}
+
+      {(mainTab === "all" || mainTab === "history") && (
         <FaedaCard className="space-y-4">
           <FaedaSectionTitle
             title={L("سجل التغييرات والاعتمادات", "Permissions & Approvals Audit Log")}
@@ -360,7 +363,9 @@ export function AdminApprovalsPage() {
             ))}
           </div>
         </FaedaCard>
-      ) : (
+      )}
+
+      {(mainTab === "all" || mainTab === "approvals") && (
         /* Approvals & Diff Review Queue */
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

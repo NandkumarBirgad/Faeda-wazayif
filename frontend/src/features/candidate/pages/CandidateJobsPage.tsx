@@ -150,8 +150,8 @@ export function CandidateJobsPage() {
             const activeGj = MOCK_GROUP_JOBS_SIDEBAR.find((x) => x.id === selectedGroupJobId) || MOCK_GROUP_JOBS_SIDEBAR[0]
             const membersRoster = [
               { id: "m1", name: "فاطمة محمد", sub: "مطورة مواقع", rolePill: "المنصب: واجهات" },
-              { id: "m2", name: "عضو ٢", sub: "مطور خلفية", rolePill: "المنصب: خلفية" },
-              { id: "m3", name: "عضو ٣", sub: "مصمم تجربة مستخدم", rolePill: "المنصب: تصميم" },
+              { id: "m2", name: "خالد المنصور", sub: "مطور خلفية", rolePill: "المنصب: خلفية" },
+              { id: "m3", name: "سارة العتيبي", sub: "مصممة تجربة مستخدم", rolePill: "المنصب: تصميم" },
             ]
             return (
               <div className="lg:col-span-5 rounded-2xl border border-[#2F6BF0]/50 bg-[#0C1F44] p-5 space-y-4 lg:sticky lg:top-24 shadow-2xl">

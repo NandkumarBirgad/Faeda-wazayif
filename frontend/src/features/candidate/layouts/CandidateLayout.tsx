@@ -76,7 +76,7 @@ export function CandidateLayout() {
 
   return (
     <div
-      className="min-h-screen bg-[#061329] text-white flex flex-col font-sans relative selection:bg-[#2F6BF0]/30"
+      className="min-h-screen w-full overflow-x-hidden bg-[#061329] text-white flex flex-col font-sans relative selection:bg-[#2F6BF0]/30"
       dir={isRTL ? "rtl" : "ltr"}
     >
       <BackPageWatermark />

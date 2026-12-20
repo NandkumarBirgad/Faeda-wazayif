@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useSearchParams, Link } from "react-router-dom"
 import {
   Search,
   Sparkles,
@@ -22,7 +22,6 @@ import { ProfessionalActivityTimeline } from "../components/posts/ProfessionalAc
 import { MarketingCampaignsModule } from "../components/posts/MarketingCampaignsModule"
 import { CampaignCreateWizardModal } from "../components/CampaignCreateWizardModal"
 import { CandidateCVModal } from "../components/posts/CandidateCVModal"
-import { StoriesRibbon } from "../components/posts/StoriesRibbon"
 import { PostFeedCard } from "../components/posts/PostFeedCard"
 import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "../components/posts/CrossRoleProfileModal"
 import { CampaignShareModal } from "../components/CampaignShareModal"
@@ -334,19 +333,6 @@ export function PostsPage() {
     })
   }
 
-  const handleOpenStoryProfile = (story: any) => {
-    setSelectedProfileTarget({
-      name: story.authorName,
-      title: story.authorRole,
-      role: story.authorRole,
-      avatar: story.authorAvatar,
-      accountType: story.accountType,
-      isVerified: story.isVerified,
-      contributor: story.contributor,
-      bio: story.contributor?.contributionSummary,
-    })
-  }
-
   return (
     <div className="min-h-screen bg-[#061329] text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-cairo">
       {/* Subtle Cobalt Ambient Glow */}
@@ -400,14 +386,13 @@ export function PostsPage() {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsNetworkPostStudioOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all cursor-pointer"
+            <Link
+              to="/posts/create"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>{tl("منشور جديد (5 عناصر)", "New Post")}</span>
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -488,11 +473,8 @@ export function PostsPage() {
 
         {/* ── ROUTING BASED ON ACTIVE VIEW MODE ── */}
         {viewMode === "feed" ? (
-          /* ── 1. INSTAGRAM-STYLE PROFESSIONAL NETWORK FEED & STORIES ── */
+          /* ── 1. PDF PAGE 2 3-COLUMN PROFESSIONAL NETWORK FEED ── */
           <div className="space-y-6">
-            {/* Interactive Stories Ribbon */}
-            <StoriesRibbon onOpenProfile={handleOpenStoryProfile} />
-
             {/* Audience Segment & Hashtag Filter Bar */}
             <div className="p-4 rounded-3xl bg-[#0c1626]/85 border border-white/10 backdrop-blur-xl shadow-xl space-y-3">
               <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -594,9 +576,49 @@ export function PostsPage() {
               )}
             </div>
 
-            {/* Quick Multi-Item Composer Strip + Feed & Network Bento (Screenshot #22) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-8 space-y-6">
+            {/* PDF Page 2 — 3-Column Network Workspace (Right Team Identity + Center Feed + Left Suggestions) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              {/* Right Column (3 cols in RTL start): Team Summary, Groups, Market Skills, Weekly Activity, Shortcuts */}
+              <aside className="hidden lg:block lg:col-span-3 space-y-4">
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3 text-center">
+                  <div className="w-12 h-12 rounded-2xl bg-[#2F6BF0] mx-auto flex items-center justify-center text-white font-black text-lg">ف</div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-white">{tl("فريق فائدة", "Faeda Squad")}</h3>
+                    <p className="text-[11px] text-[#A9BCDC]">{tl("تطوير المواقع · الرياض", "Web Dev · Riyadh")}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1E3B75] text-xs">
+                    <div><div className="font-black text-white">240</div><div className="text-[10px] text-[#A9BCDC]">{tl("متابع", "Followers")}</div></div>
+                    <div><div className="font-black text-white">14</div><div className="text-[10px] text-[#A9BCDC]">{tl("فرصة", "Opportunities")}</div></div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
+                  <div className="font-extrabold text-white mb-1">{tl("مهارات يطلبها السوق", "In-Demand Skills")}</div>
+                  {[
+                    { name: tl("تطوير الواجهات", "Frontend"), pct: "92%" },
+                    { name: tl("تحليل البيانات", "Data Analytics"), pct: "87%" },
+                    { name: tl("الأمن السيبراني", "Cybersecurity"), pct: "79%" },
+                  ].map((s) => (
+                    <div key={s.name} className="space-y-1">
+                      <div className="flex justify-between text-[11px]"><span className="text-[#D7E3F8]">{s.name}</span><span className="text-[#8FB4FF] font-bold">{s.pct}</span></div>
+                      <div className="h-1.5 rounded-full bg-[#091936] overflow-hidden"><div className="h-full bg-[#2F6BF0]" style={{ width: s.pct }} /></div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
+                  <div className="font-extrabold text-white">{tl("اختصارات سريعة", "Quick Actions")}</div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link to="/posts/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-white">+ {tl("منشور", "Post")}</Link>
+                    <Link to="/candidate/teams/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("فريق جديد", "New Team")}</Link>
+                    <Link to="/candidate/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("حملة", "Campaign")}</Link>
+                    <Link to="/candidate/reports" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("تقاريري", "Reports")}</Link>
+                  </div>
+                </div>
+              </aside>
+
+              {/* Center Column (6 cols): Composer + Network Posts Feed */}
+              <div className="lg:col-span-6 space-y-6">
                 {/* Inline Quick Post Box */}
                 <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
                   <div className="flex items-center justify-between">
@@ -679,8 +701,8 @@ export function PostsPage() {
             )}
               </div>
 
-              {/* Network Sidebar (Jobs Accepting Teams, Invitations, People & Suggested Teams) */}
-              <div className="lg:col-span-4">
+              {/* Left Column (3 cols in RTL end): Network Sidebar (Jobs Accepting Teams, Invitations & Suggested Teams) */}
+              <div className="lg:col-span-3">
                 <NetworkSidebarsShell isRtl={tl("1", "0") === "1"} />
               </div>
             </div>

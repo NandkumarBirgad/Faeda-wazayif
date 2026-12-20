@@ -147,7 +147,13 @@ export function AiChatbotWidget() {
   }
 
   return (
-    <div className={`fixed bottom-6 ${isRTL ? "left-6" : "right-6"} z-50 flex flex-col items-end`}>
+    <div
+      className={`fixed z-50 flex flex-col items-end ${
+        isOpen
+          ? `bottom-4 ${isRTL ? "left-4" : "right-4"}`
+          : `top-[58%] -translate-y-1/2 ${isRTL ? "left-0" : "right-0"}`
+      }`}
+    >
       {/* ── 1. The Chatbot Window ── */}
       <AnimatePresence>
         {isOpen && (
@@ -409,9 +415,15 @@ export function AiChatbotWidget() {
       <motion.button
         type="button"
         onClick={toggleOpen}
-        whileHover={{ scale: 1.08 }}
+        whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="relative group w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary via-primary to-sky-400 text-white shadow-xl shadow-primary/30 flex items-center justify-center border border-white/20 transition-all"
+        className={`relative group flex items-center justify-center bg-gradient-to-tr from-[#2F6BF0] to-[#38BDF8] text-white shadow-xl shadow-[#2F6BF0]/30 border border-white/20 transition-all ${
+          isOpen
+            ? "w-11 h-11 rounded-2xl"
+            : isRTL
+              ? "w-10 h-12 rounded-r-2xl border-l-0"
+              : "w-10 h-12 rounded-l-2xl border-r-0"
+        }`}
         aria-label="Open Faeda AI Assistant"
       >
         {/* Subtle Ambient Pulse Ring */}

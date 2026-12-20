@@ -10,7 +10,6 @@ import { Link } from "react-router-dom"
 import { useCandidateDashboard } from "../hooks/useCandidateDashboard"
 import { interviewService } from "@/features/interviews/services/interview.service"
 import type { InterviewItem } from "@/features/interviews/types/interview.types"
-import { DashboardSkeleton } from "../components/dashboard/DashboardSkeleton"
 import { MarketValueCard } from "../components/dashboard/MarketValueCard"
 import { ProfileHealthCard } from "../components/dashboard/ProfileHealthCard"
 import { NextBestActions } from "../components/dashboard/NextBestActions"
@@ -19,7 +18,6 @@ import { RecentActivityCard } from "../components/dashboard/RecentActivityCard"
 import { QuickActionsGrid } from "../components/dashboard/QuickActionsGrid"
 import { CandidateCampaignInvitesCard } from "../components/dashboard/CandidateCampaignInvitesCard"
 import { CandidateCoopCard } from "../components/dashboard/CandidateCoopCard"
-import { TalentMarketInsightsSection } from "../../market-insights/components/TalentMarketInsightsSection"
 import { DEFAULT_CANDIDATE_DASHBOARD } from "../services/candidate.service"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
@@ -100,8 +98,8 @@ export function CandidateDashboardPage() {
     }
   }, [])
 
-  if (isLoading) {
-    return <DashboardSkeleton />
+  if (isLoading && !dashboard) {
+    // Allow immediate baseline render using DEFAULT_CANDIDATE_DASHBOARD while API settles cleanly
   }
 
   const activeDashboard = dashboard || DEFAULT_CANDIDATE_DASHBOARD
@@ -347,6 +345,62 @@ export function CandidateDashboardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-6">
               <CandidateCampaignInvitesCard />
+
+              {/* PDF Page 36: تقديمات الفريق Table */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-extrabold text-white">{L("تقديمات الفريق", "Team Applications")}</h3>
+                  <Link to="/candidate/jobs" className="text-xs font-bold text-[#8FB4FF] hover:underline">{L("تقديم جديد", "Apply Now")}</Link>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-start">
+                    <thead>
+                      <tr className="border-b border-[#1E3B75] text-[#8FB4FF]">
+                        <th className="py-2 px-2">{L("الوظيفة", "Role")}</th>
+                        <th className="py-2 px-2">{L("الشركة", "Company")}</th>
+                        <th className="py-2 px-2">{L("المرحلة", "Stage")}</th>
+                        <th className="py-2 px-2">{L("الأعضاء", "Members")}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1E3B75]/40">
+                      <tr>
+                        <td className="py-2.5 px-2 font-bold text-white">{L("مطور مواقع", "Web Squad")}</td>
+                        <td className="py-2.5 px-2 text-[#A9BCDC]">{L("شركة — نموذج ١", "Partner Co 1")}</td>
+                        <td className="py-2.5 px-2"><span className="px-2 py-0.5 rounded bg-[#2F6BF0] text-white text-[10px] font-bold">{L("مقابلة", "Interview")}</span></td>
+                        <td className="py-2.5 px-2 text-[#D7E3F8]">{L("٣ من ٣", "3 of 3")}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 px-2 font-bold text-white">{L("مصمم واجهات", "UI Designer")}</td>
+                        <td className="py-2.5 px-2 text-[#A9BCDC]">{L("شركة — نموذج ٢", "Partner Co 2")}</td>
+                        <td className="py-2.5 px-2"><span className="px-2 py-0.5 rounded bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-[10px] font-bold">{L("فرز", "Screening")}</span></td>
+                        <td className="py-2.5 px-2 text-[#D7E3F8]">{L("٢ من ٣", "2 of 3")}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* PDF Page 36: مهام الأسبوع (3-Day Snapshot) & أداء منشورات الفريق */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-extrabold text-white">{L("مهام الأسبوع", "Weekly Tasks Snapshot")}</h3>
+                  <Link to={ROUTES.CANDIDATE.TEAMS} className="text-xs font-bold text-[#8FB4FF] hover:underline">{L("كل المهام", "All Tasks")}</Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[
+                    { day: L("الأحد", "Sun"), task: L("تصميم الصفحة", "Page UI"), owner: L("مصمم UX", "UX") },
+                    { day: L("الثلاثاء", "Tue"), task: L("ربط البيانات", "API Sync"), owner: L("مطور", "Dev") },
+                    { day: L("الخميس", "Thu"), task: L("تسليم العرض", "Delivery"), owner: L("الفريق", "Squad") },
+                  ].map((item) => (
+                    <div key={item.day} className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 space-y-1">
+                      <div className="text-[11px] font-bold text-[#8FB4FF]">{item.day}</div>
+                      <div className="text-xs font-extrabold text-white">{item.task}</div>
+                      <div className="text-[10px] text-[#A9BCDC]">{item.owner}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <RecommendedOpportunities jobs={activeDashboard.recommended_jobs} />
             </div>
             <div className="lg:col-span-4 space-y-6">
@@ -509,7 +563,6 @@ export function CandidateDashboardPage() {
               </div>
 
               <CandidateCoopCard />
-              <TalentMarketInsightsSection candidateProfile={candidate} />
             </div>
 
             {/* Sidebar Column (4 cols) */}

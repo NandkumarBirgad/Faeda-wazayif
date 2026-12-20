@@ -48,6 +48,12 @@ export const enLocale = {
       register: "Sign Up",
       logout: "Log Out",
       dashboard: "Dashboard",
+      language: "Language",
+    },
+    footer: {
+      platformLinks: "Platform Links",
+      accountLinks: "Account Portal",
+      rights: "Faeda Jobs — All rights reserved.",
     },
     pagination: {
       previous: "Previous",

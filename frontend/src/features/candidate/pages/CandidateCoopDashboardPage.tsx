@@ -279,7 +279,7 @@ export function CandidateCoopDashboardPage() {
           ))}
         </div>
 
-        {/* Visual Horizontal Work/Break Timeline (7ص - 5م) */}
+        {/* Visual Horizontal Work/Break Timeline (7ص - 5م) matching PDF Page 50 */}
         <div className="rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)]/85 p-4 space-y-2.5">
           <div className="flex items-center justify-between text-[10px] text-[var(--faeda-ink-muted)] px-14 font-mono">
             <span>٧ ص</span><span>٩ ص</span><span>١١ ص</span><span>١ م</span><span>٣ م</span><span>٥ م</span>
@@ -292,11 +292,19 @@ export function CandidateCoopDashboardPage() {
               </div>
               <div className="flex-1 h-7 rounded-lg bg-[var(--faeda-surface)] border border-[var(--faeda-stroke)]/60 relative overflow-hidden flex items-center px-2">
                 <div
-                  className="h-5 rounded-md bg-[var(--faeda-brand)] flex items-center justify-between px-2 text-[9px] font-bold text-white"
-                  style={{ width: `${Math.min(88, d.netHours * 9.5)}%`, marginInlineStart: `${d.barStartPct}%` }}
+                  className="h-5 rounded-md overflow-hidden flex items-stretch text-[9px] font-bold text-white"
+                  style={{ width: `${Math.min(88, (d.barWorkPct + d.barBreakPct + d.barEndWorkPct))}%`, marginInlineStart: `${d.barStartPct}%` }}
                 >
-                  <span>{d.start}</span>
-                  <span>{d.end}</span>
+                  <div className="flex-1 bg-[var(--faeda-brand)] flex items-center ps-2">{d.start}</div>
+                  <div
+                    className="w-12 sm:w-16 shrink-0 border-x border-[#061329]/50"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(135deg, rgba(143,180,255,0.22) 0px, rgba(143,180,255,0.22) 4px, rgba(9,25,54,0.85) 4px, rgba(9,25,54,0.85) 8px)",
+                    }}
+                    title={L("استراحة", "Break")}
+                  />
+                  <div className="flex-1 bg-[var(--faeda-brand)] flex items-center justify-end pe-2">{d.end}</div>
                 </div>
               </div>
               <span className="w-14 text-end text-[11px] font-extrabold text-[var(--faeda-brand-soft)] shrink-0">
@@ -304,6 +312,22 @@ export function CandidateCoopDashboardPage() {
               </span>
             </div>
           ))}
+          <div className="flex items-center gap-4 pt-1 px-14 text-[10px] text-[var(--faeda-ink-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-2 rounded-sm bg-[var(--faeda-brand)] inline-block" />
+              <span>{L("فترة العمل", "Work Period")}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="w-3 h-2 rounded-sm inline-block border border-[var(--faeda-stroke)]"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(135deg, rgba(143,180,255,0.35) 0px, rgba(143,180,255,0.35) 2px, #091936 2px, #091936 4px)",
+                }}
+              />
+              <span>{L("استراحة", "Break")}</span>
+            </span>
+          </div>
         </div>
 
         {/* Weekly Summary Table */}
@@ -315,7 +339,7 @@ export function CandidateCoopDashboardPage() {
               <td className="py-2.5 px-3 text-[var(--faeda-ink-soft)]">{d.end}</td>
               <td className="py-2.5 px-3 text-[var(--faeda-ink-muted)]">{d.breakMin}</td>
               <td className="py-2.5 px-3 font-extrabold text-white">{d.netHours} {L("ساعات", "hrs")}</td>
-              <td className="py-2.5 px-3"><FaedaStatusBadge tone="success">{L("مسجل", "Logged")}</FaedaStatusBadge></td>
+              <td className="py-2.5 px-3"><FaedaStatusBadge tone="success">{L("بانتظار اعتماد المشرف", "Awaiting Mentor Approval")}</FaedaStatusBadge></td>
             </tr>
           ))}
         </FaedaTable>
@@ -354,6 +378,15 @@ export function CandidateCoopDashboardPage() {
               </div>
             </div>
           ))}
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=الرياض"
+            target="_blank"
+            rel="noreferrer"
+            className="w-full py-2.5 rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)] hover:border-[var(--faeda-stroke-strong)] text-xs font-bold text-[var(--faeda-ink-soft)] hover:text-white inline-flex items-center justify-center gap-2 transition-all"
+          >
+            <MapPin className="w-3.5 h-3.5 text-[var(--faeda-brand-soft)]" />
+            <span>{L("موقع الجهة على الخريطة", "Host Site Location on Map")}</span>
+          </a>
         </FaedaCard>
 
         <FaedaCard className="space-y-3">
@@ -384,6 +417,10 @@ export function CandidateCoopDashboardPage() {
           </div>
         </FaedaCard>
       </div>
+
+      <p className="text-[11px] text-[var(--faeda-ink-muted)] pt-1">
+        {L("الأسماء والبيانات في هذه الصفحة أمثلة للعرض فقط.", "Sample names and hours shown for display.")}
+      </p>
     </div>
   )
 }

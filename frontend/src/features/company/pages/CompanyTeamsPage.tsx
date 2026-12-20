@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { useCompanyTeams } from "../hooks/useCompanyTeams"
@@ -13,13 +13,33 @@ import {
   X,
   CheckCircle2,
   MessageSquare,
+  Users,
+  GitBranch,
+  UserPlus,
 } from "lucide-react"
+import toast from "react-hot-toast"
 
 export function CompanyTeamsPage() {
   const { isRTL } = useTranslation()
+  const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState("")
   const [specializationFilter, setSpecializationFilter] = useState("")
+  const [recruitMode, setRecruitMode] = useState<"full" | "members" | "structured" | "flat">("full")
+  const [selectedMembersByTeam, setSelectedMembersByTeam] = useState<Record<string, string[]>>({
+    squad1: ["m1", "m2"],
+    squad2: ["m4"],
+  })
   const [selectedTeam, setSelectedTeam] = useState<CompanyTeamItem | null>(null)
+
+  const toggleTeamMemberPick = (teamKey: string, memberKey: string) => {
+    setSelectedMembersByTeam((prev) => {
+      const cur = prev[teamKey] || []
+      return {
+        ...prev,
+        [teamKey]: cur.includes(memberKey) ? cur.filter((x) => x !== memberKey) : [...cur, memberKey],
+      }
+    })
+  }
 
   const { data, isLoading, error } = useCompanyTeams({
     q: searchQuery || undefined,
@@ -41,6 +61,138 @@ export function CompanyTeamsPage() {
               : "Hire high-performing, cross-functional squads with complementary capabilities"}
           </p>
         </div>
+      </div>
+
+      {/* ── PDF Page 5 Recruitment Mode Switcher ("طريقة الاستقطاب") ── */}
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-extrabold text-white">{isRTL ? "طريقة الاستقطاب" : "Recruitment Mode"}</div>
+          <div className="text-[11px] text-[#A9BCDC]">{isRTL ? "اختر أكثر من شخص، من فريق واحد أو أكثر" : "Hire whole team or select individual members"}</div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { id: "full" as const, icon: Users, label: isRTL ? "فريق كامل" : "Full Squad" },
+            { id: "members" as const, icon: UserPlus, label: isRTL ? "+ أعضاء محددون" : "+ Pick Members" },
+            { id: "structured" as const, icon: GitBranch, label: isRTL ? "بهيكلة الفريق" : "Hierarchical" },
+            { id: "flat" as const, icon: Layers, label: isRTL ? "بلا هيكلة" : "Flat Squad" },
+          ].map((m) => {
+            const Icon = m.icon
+            const active = recruitMode === m.id
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setRecruitMode(m.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                    : "bg-[#091936] border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{m.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* ── PDF Page 5 Dual Selective Recruitment Cards ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {[
+          {
+            key: "squad1",
+            name: isRTL ? "فريق فائدة" : "Faeda Product Squad",
+            field: isRTL ? "تطوير المواقع" : "Web Engineering",
+            badge: isRTL ? "متاح" : "Available",
+            members: [
+              { id: "m1", name: "فاطمة محمد", role: isRTL ? "مطورة مواقع" : "Frontend Dev" },
+              { id: "m2", name: "خالد المنصور", role: isRTL ? "مطور خلفية" : "Backend Dev" },
+              { id: "m3", name: "سارة العتيبي", role: isRTL ? "مصممة تجربة مستخدم" : "UX Designer" },
+            ],
+          },
+          {
+            key: "squad2",
+            name: isRTL ? "فريق نموذج ٢" : "Design & UI Squad 2",
+            field: isRTL ? "التصميم والمنتجات" : "Product Design",
+            badge: isRTL ? "متاح" : "Available",
+            members: [
+              { id: "m4", name: "نورة القحطاني", role: isRTL ? "مديرة تصميم" : "Design Lead" },
+              { id: "m5", name: "فيصل الحربي", role: isRTL ? "مصمم واجهات" : "UI Designer" },
+            ],
+          },
+        ].map((card) => {
+          const picked = selectedMembersByTeam[card.key] || []
+          return (
+            <div key={card.key} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-2xl bg-[#2F6BF0] text-white font-black flex items-center justify-center">
+                    {card.name.charAt(0)}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-white">{card.name}</h3>
+                    <p className="text-[11px] text-[#A9BCDC]">{card.field}</p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-lg bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#8FB4FF]">
+                  {card.badge}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {card.members.map((mem) => {
+                  const checked = picked.includes(mem.id)
+                  return (
+                    <button
+                      key={mem.id}
+                      type="button"
+                      onClick={() => toggleTeamMemberPick(card.key, mem.id)}
+                      className={`w-full rounded-xl border p-3 flex items-center justify-between text-xs cursor-pointer transition-all ${
+                        checked
+                          ? "border-[#2F6BF0] bg-[#102652]"
+                          : "border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0]/70"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[#2F6BF0]/25 border border-[#2F6BF0]/50 flex items-center justify-center font-bold text-[#8FB4FF]">
+                          {mem.name.charAt(0)}
+                        </span>
+                        <span className="font-bold text-white">{mem.name} · <span className="text-[#A9BCDC] font-normal">{mem.role}</span></span>
+                      </div>
+                      <span className={`w-5 h-5 rounded-md border flex items-center justify-center ${checked ? "bg-[#2F6BF0] border-[#2F6BF0] text-white" : "border-[#1E3B75]"}`}>
+                        {checked ? "✓" : ""}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    toast.success(
+                      isRTL
+                        ? `تم إرسال دعوة استقطاب إلى ${picked.length || card.members.length} عضو من ${card.name}`
+                        : `Invited ${picked.length || card.members.length} members from ${card.name}`
+                    )
+                  }
+                  className="flex-1 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold cursor-pointer"
+                >
+                  {isRTL ? `استقطاب المحددين (${picked.length})` : `Recruit Selected (${picked.length})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/teams/1")}
+                  className="px-4 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] cursor-pointer"
+                >
+                  {isRTL ? "الملف" : "Profile"}
+                </button>
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       {/* ── Search & Filter ─────────────────────────────────────────── */}

@@ -302,7 +302,7 @@ export function ChatPage() {
               <div className="space-y-2.5 text-xs">
                 {[
                   { name: "فاطمة محمد", role: L("مطورة مواقع", "Web Developer"), ch: "ف" },
-                  { name: L("[اسم العضو]", "Member"), role: L("مطور خلفية", "Backend Dev"), ch: "ع" },
+                  { name: "خالد المنصور", role: L("مطور خلفية", "Backend Dev"), ch: "خ" },
                 ].map((m, i) => (
                   <div key={i} className="flex items-center gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] p-2.5">
                     <span className="w-8 h-8 rounded-full bg-[#2F6BF0] text-white text-xs font-extrabold flex items-center justify-center shrink-0">

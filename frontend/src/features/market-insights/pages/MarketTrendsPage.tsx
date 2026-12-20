@@ -25,11 +25,14 @@ import {
   Flame,
   CheckCircle,
 } from "lucide-react"
+import { useTranslation } from "@/i18n"
 import { GlassCard } from "@/components/ui/glass-card"
 import type { MarketTrendsData } from "../types/market-insights.types"
 import { marketInsightsService, DEFAULT_MARKET_TRENDS } from "../services/market-insights.service"
 
 export const MarketTrendsPage: React.FC = () => {
+  const { language, isRTL } = useTranslation()
+  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const [trends, setTrends] = useState<MarketTrendsData>(DEFAULT_MARKET_TRENDS)
 
   // Filters state
@@ -110,21 +113,24 @@ export const MarketTrendsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 text-white">
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 text-white" dir={isRTL ? "rtl" : "ltr"}>
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-400">
+            <div className="p-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#8FB4FF]">
               <TrendingUp className="w-6 h-6" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Market Trends & Benchmarks</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              Regional Index
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{L("مؤشرات السوق والمعايير المرجعية", "Market Trends & Benchmarks")}</h1>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#2F6BF0]/20 text-[#8FB4FF] border border-[#2F6BF0]/30">
+              {L("المؤشر الإقليمي", "Regional Index")}
             </span>
           </div>
-          <p className="text-sm text-white/60 mt-1 max-w-2xl">
-            Live macroeconomic talent movements, industry demand velocity, and salary compensation trends across roles, locations, and specializations.
+          <p className="text-sm text-[#A9BCDC] mt-1 max-w-2xl">
+            {L(
+              "تحليلات الطلب المهني ومؤشرات الرواتب ونمو المهارات عبر التخصصات والقطاعات والمدن.",
+              "Live macroeconomic talent movements, industry demand velocity, and salary compensation trends across roles, locations, and specializations."
+            )}
           </p>
         </div>
 
@@ -323,10 +329,12 @@ export const MarketTrendsPage: React.FC = () => {
                 <div className="flex justify-between text-xs mb-1.5">
                   <span className="font-semibold text-white">{exp.experience}</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#8FB4FF]">{(exp.salary_sar ?? (exp as any).average_salary ?? 10000).toLocaleString()} SAR/mo</span>
-                    <span className="text-[10px] text-white bg-[#2F6BF0] px-2 py-0.5 rounded font-bold">
-                      {exp.salary_lpa ?? (exp as any).range ?? "SAR"}
-                    </span>
+                    <span className="font-bold text-[#8FB4FF]">{(exp.salary_sar ?? (exp as any).average_salary ?? 10000).toLocaleString()} {isRTL ? "ر.س / شهر" : "SAR/mo"}</span>
+                    {!isRTL && (
+                      <span className="text-[10px] text-white bg-[#2F6BF0] px-2 py-0.5 rounded font-bold">
+                        {exp.salary_lpa ?? (exp as any).range ?? "SAR"}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="w-full bg-[#061329] h-2 rounded-full overflow-hidden border border-[#1E3B75]">

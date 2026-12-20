@@ -323,50 +323,9 @@ export function ClientDirectoryBroadcastPanel({
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Correspondence Sidebar */}
-        <div className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
-          <div>
-            <h3 className="text-sm font-extrabold text-white">{L("سجل المراسلات", "Correspondence Log")}</h3>
-            <p className="text-xs text-[#8FB4FF] mt-0.5">{selectedClient.name}</p>
-          </div>
-
-          <div className="space-y-2.5">
-            {selectedClient.logs.map((lg, idx) => (
-              <div key={idx} className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${lg.direction === "inbound" ? "bg-[#2F6BF0] text-white" : "bg-[#0C1F44] border border-[#1E3B75] text-[#8FB4FF]"}`}>
-                    {lg.direction === "inbound" ? L("وارد", "Inbound") : L("صادر", "Outbound")}
-                  </span>
-                  <span className="text-[10px] text-[#A9BCDC]">{lg.time}</span>
-                </div>
-                <p className="text-xs font-bold text-white">{lg.title}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => navigate("/admin/mail")}
-              className="py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>{L("فتح في البريد", "Open Mail")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/admin/chat")}
-              className="py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-[#8FB4FF]" />
-              <span>{L("دردشة", "Chat")}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Clients Directory Table */}
-        <div className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
+        {/* Clients Directory Table (center/start in RTL matching PDF Page 14) */}
+        <div className="lg:col-span-8 min-w-0 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
           <div className="relative">
             <Search className="w-4 h-4 text-[#8FB4FF] absolute top-1/2 -translate-y-1/2 start-3.5" />
             <input
@@ -411,6 +370,47 @@ export function ClientDirectoryBroadcastPanel({
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Correspondence Sidebar (left/end in RTL matching PDF Page 14) */}
+        <div className="lg:col-span-4 min-w-0 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
+          <div>
+            <h3 className="text-sm font-extrabold text-white">{L("سجل المراسلات", "Correspondence Log")}</h3>
+            <p className="text-xs text-[#8FB4FF] mt-0.5">{selectedClient.name}</p>
+          </div>
+
+          <div className="space-y-2.5">
+            {selectedClient.logs.map((lg, idx) => (
+              <div key={idx} className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${lg.direction === "inbound" ? "bg-[#2F6BF0] text-white" : "bg-[#0C1F44] border border-[#1E3B75] text-[#8FB4FF]"}`}>
+                    {lg.direction === "inbound" ? L("وارد", "Inbound") : L("صادر", "Outbound")}
+                  </span>
+                  <span className="text-[10px] text-[#A9BCDC]">{lg.time}</span>
+                </div>
+                <p className="text-xs font-bold text-white">{lg.title}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate("/admin/mail")}
+              className="py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>{L("فتح في البريد", "Open Mail")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/chat")}
+              className="py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-[#8FB4FF]" />
+              <span>{L("دردشة", "Chat")}</span>
+            </button>
           </div>
         </div>
       </div>

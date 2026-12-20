@@ -105,6 +105,7 @@ import { AboutPage } from "./features/public/pages/AboutPage"
 import { ContactPage } from "./features/public/pages/ContactPage"
 import { CandidatePortfolioPage } from "./features/public/pages/CandidatePortfolioPage"
 import { PostsPage } from "./features/public/pages/PostsPage"
+import { PostCreatePage } from "./features/public/pages/PostCreatePage"
 import { PostDetailPage } from "./features/public/pages/PostDetailPage"
 import { UniversitiesPage } from "./features/public/pages/UniversitiesPage"
 import { UniversityDetailPage } from "./features/public/pages/UniversityDetailPage"
@@ -166,6 +167,7 @@ function App() {
           <Route path="universities" element={<UniversitiesPage />} />
           <Route path="universities/:id" element={<UniversityDetailPage />} />
           <Route path="posts" element={<PostsPage />} />
+          <Route path="posts/create" element={<PostCreatePage />} />
           <Route path="posts/:id" element={<PostDetailPage />} />
           <Route path="market-trends" element={<MarketTrendsPage />} />
           <Route path="card/:cardId" element={<CardRedirectPage />} />

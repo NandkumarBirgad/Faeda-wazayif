@@ -269,6 +269,7 @@ export function UniversityDashboardPage() {
   const { directVerifyStudent, isDirectVerifying } = useUniversityActions()
 
   const [verifyTarget, setVerifyTarget] = useState<UniversityStudentItem | null>(null)
+  const [showExtendedAnalytics, setShowExtendedAnalytics] = useState(false)
   const [kpis, setKpis] = useState<GraduateEmploymentKPIs | null>(null)
   const [opportunities, setOpportunities] = useState<UniversityOpportunityItem[]>([])
   const [campaigns, setCampaigns] = useState<UniversityThesisCampaign[]>([])
@@ -689,6 +690,20 @@ export function UniversityDashboardPage() {
       {/* Observatory Band matching PDF Page 42 */}
       <UniversityObservatoryBand language={language} />
 
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setShowExtendedAnalytics((v) => !v)}
+          className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] cursor-pointer transition-all"
+        >
+          {showExtendedAnalytics
+            ? tl(language, "إخفاء التحليلات التفصيلية الإضافية", "Hide Extended Analytics")
+            : tl(language, "عرض تحليلات السوق والوظائف والتفاصيل الموسعة", "Show Extended Market & Placement Details")}
+        </button>
+      </div>
+
+      {showExtendedAnalytics && (
+      <>
       {/* 3. Detailed Graduate Employment KPIs Card */}
       <EmploymentKPIsCard kpis={activeKpis} isRtl={isRTL} />
 
@@ -1658,6 +1673,8 @@ export function UniversityDashboardPage() {
       )}
 
       {/* 13. MODAL: Academic Update Announcement Modal */}
+      </>
+      )}
       {viewUpdateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div

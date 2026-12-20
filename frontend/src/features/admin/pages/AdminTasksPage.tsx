@@ -212,6 +212,25 @@ export function AdminTasksPage() {
     { id: "completed", title: L("مكتملة", "Completed", "पूर्ण"), color: "text-white", badgeBg: "bg-[#2F6BF0] border-[#2F6BF0] text-white" },
   ]
 
+  const localizeDeptOrTask = (raw?: string) => {
+    if (!raw || language !== "ar") return raw || ""
+    const map: Record<string, string> = {
+      "Accounting": "المحاسبة",
+      "Marketing": "التسويق",
+      "Human Resources": "الموارد البشرية",
+      "IT & Permissions": "تقنية المعلومات",
+      "Journal Entries": "القيود اليومية",
+      "Invoices & Reconciliation": "الفواتير والمطابقة",
+      "Content Writing": "كتابة المحتوى",
+      "Design": "التصميم الإبداعي",
+      "Marketing Plans": "خطط التسويق",
+      "Recruitment & Screening": "التوظيف والفرز",
+      "Attendance & Leaves": "الحضور والإجازات",
+      "Employee Onboarding": "تهيئة الموظفين",
+    }
+    return map[raw] || raw
+  }
+
   const getStatusBadge = (status: EmployeeTaskItem["status"]) => {
     switch (status) {
       case "completed":
@@ -665,7 +684,7 @@ export function AdminTasksPage() {
                           {group.employeeName}
                         </h3>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-[10px] font-bold mt-0.5">
-                          {group.department}
+                          {localizeDeptOrTask(group.department)}
                         </span>
                       </div>
                     </div>
@@ -708,7 +727,7 @@ export function AdminTasksPage() {
                                 <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${st.cls}`}>
                                   {st.label}
                                 </span>
-                                <h4 className="text-xs font-bold text-white">{task.title}</h4>
+                                <h4 className="text-xs font-bold text-white">{localizeDeptOrTask(task.title)}</h4>
                               </div>
                               {task.description && (
                                 <p className="text-[11px] text-slate-400 leading-relaxed">{task.description}</p>
