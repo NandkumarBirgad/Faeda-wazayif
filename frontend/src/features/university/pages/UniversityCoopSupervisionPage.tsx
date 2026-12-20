@@ -23,6 +23,7 @@ import type {
   CreateCoopSchedulePayload,
 } from "../types/university.types"
 import { CoopStudentDetailModal } from "../components/CoopStudentDetailModal"
+import { UniversityCoopGeoMapBand } from "../components/UniversityPdfBands"
 import {
   getLocalizedCoopStudents,
   getLocalizedSchedules,
@@ -1853,6 +1854,9 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <p className="text-[10px] text-muted-foreground">{tl(language, "ميدانية وعن بُعد", "On-site & virtual visits", "फील्ड और वर्चुअल विज़िट")}</p>
             </div>
           </div>
+
+          {/* Interactive Co-op Site Geo Map & Report Hub Link matching PDF Page 44 */}
+          <UniversityCoopGeoMapBand language={language} />
 
       {/* ── EXPANDABLE FIELD CLARIFICATION & GUIDANCE BAR ── */}
       <div className="rounded-3xl border border-border bg-card/70 backdrop-blur-md overflow-hidden shadow-lg">

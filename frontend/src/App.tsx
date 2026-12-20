@@ -57,6 +57,8 @@ import { UniversityOpportunitiesPage } from "./features/university/pages/Univers
 import { UniversityCampaignsPage } from "./features/university/pages/UniversityCampaignsPage"
 import { UniversityIncubatorPage } from "./features/university/pages/UniversityIncubatorPage"
 import { UniversityCoopSupervisionPage } from "./features/university/pages/UniversityCoopSupervisionPage"
+import { UniversityCoopReportsHubPage } from "./features/university/pages/UniversityCoopReportsHubPage"
+import { UniversityStudentReportReviewPage } from "./features/university/pages/UniversityStudentReportReviewPage"
 import { UniversityAcademicUpdatesPage } from "./features/university/pages/UniversityAcademicUpdatesPage"
 import { UniversitySettingsPage } from "./features/university/pages/UniversitySettingsPage"
 import { ChatPage } from "./features/chat/pages/ChatPage"
@@ -265,6 +267,8 @@ function App() {
               <Route path="incubator" element={<UniversityIncubatorPage />} />
               <Route path="coop-supervision" element={<UniversityCoopSupervisionPage />} />
               <Route path="coop" element={<UniversityCoopSupervisionPage />} />
+              <Route path="coop-reports" element={<UniversityCoopReportsHubPage />} />
+              <Route path="coop/report/:id" element={<UniversityStudentReportReviewPage />} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />
               <Route path="chat" element={<ChatPage />} />

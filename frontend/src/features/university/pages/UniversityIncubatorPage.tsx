@@ -15,6 +15,7 @@ import type {
   CreateIncubatorVenturePayload,
 } from "../types/university.types"
 import { getLocalizedVentures, tl } from "../utils/universityLocalization"
+import { UniversityInnovationsKanbanBand } from "../components/UniversityPdfBands"
 import {
   Lightbulb,
   Building2,
@@ -496,6 +497,9 @@ export function UniversityIncubatorPage() {
           </div>
         </div>
       </div>
+
+      {/* Interactive 4-Stage Innovation Kanban matching PDF Page 45 */}
+      <UniversityInnovationsKanbanBand language={language} />
 
       {/* KPI Performance Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

@@ -7,6 +7,7 @@ import { universityService } from "../services/university.service"
 import { StudentAcademicCard } from "../components/StudentAcademicCard"
 import { VerificationModal } from "../components/VerificationModal"
 import { EmploymentKPIsCard } from "../components/EmploymentKPIsCard"
+import { UniversityObservatoryBand } from "../components/UniversityPdfBands"
 import { GraduateEmploymentInsightsSection } from "../../market-insights/components/GraduateEmploymentInsightsSection"
 import { ROUTES } from "@/config/routes"
 import {
@@ -684,6 +685,9 @@ export function UniversityDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Observatory Band matching PDF Page 42 */}
+      <UniversityObservatoryBand language={language} />
 
       {/* 3. Detailed Graduate Employment KPIs Card */}
       <EmploymentKPIsCard kpis={activeKpis} isRtl={isRTL} />

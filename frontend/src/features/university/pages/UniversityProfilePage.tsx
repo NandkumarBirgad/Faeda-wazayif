@@ -5,6 +5,7 @@ import { useUniversityProfile } from "../hooks/useUniversityProfile"
 import { useUniversityActions } from "../hooks/useUniversityActions"
 import { UniversityProfileHealthCard } from "../components/UniversityProfileHealthCard"
 import { UserPublishedCampaignsSection } from "@/features/public/components/UserPublishedCampaignsSection"
+import { UniversityShowcaseTabsBand } from "../components/UniversityPdfBands"
 import {
   GraduationCap,
   Save,
@@ -265,6 +266,9 @@ export function UniversityProfilePage() {
             </div>
           </div>
 
+          {/* Public Profile Interactive Showcase Tabs matching PDF Page 46 */}
+          <UniversityShowcaseTabsBand language={language} />
+
           {/* Public Profile Section Cards */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {publicSections.map((section, idx) => {
@@ -288,6 +292,9 @@ export function UniversityProfilePage() {
         </div>
       ) : (
         <>
+          {/* Public Showcase Preview Tabs (also directly visible in edit mode) */}
+          <UniversityShowcaseTabsBand language={language} />
+
           {/* Logo & Identity Card */}
           <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-xl shadow-xl">
             <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4">

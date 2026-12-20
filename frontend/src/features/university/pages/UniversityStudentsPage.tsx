@@ -6,6 +6,7 @@ import { useUniversityActions } from "../hooks/useUniversityActions"
 import { StudentAcademicCard } from "../components/StudentAcademicCard"
 import { StandLeadsFeed } from "@/components/shared/StandLeadsFeed"
 import { VerificationModal } from "../components/VerificationModal"
+import { UniversityGraduatesTrackerBand } from "../components/UniversityPdfBands"
 import type { UniversityStudentItem } from "../types/university.types"
 import {
   Users,
@@ -301,6 +302,9 @@ export function UniversityStudentsPage() {
           )}
         </div>
       </div>
+
+      {/* Interactive Graduates Career Tracker & Timeline matching PDF Page 43 */}
+      <UniversityGraduatesTrackerBand language={language} />
 
       {/* Grid of Student Cards */}
       {isLoading ? (
