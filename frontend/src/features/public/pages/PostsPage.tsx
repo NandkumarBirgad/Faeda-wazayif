@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react"
-import { Link } from "react-router-dom"
+import { useState, useMemo, useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 import {
   Search,
   Sparkles,
@@ -10,7 +10,6 @@ import {
   LayoutGrid,
   Calendar,
   Rocket,
-  ShieldCheck,
   CheckCircle2,
   Plus,
   Hash,
@@ -28,6 +27,8 @@ import { PostFeedCard } from "../components/posts/PostFeedCard"
 import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "../components/posts/CrossRoleProfileModal"
 import { CampaignShareModal } from "../components/CampaignShareModal"
 import { CampaignCommentsModal } from "../components/CampaignCommentsModal"
+import { NetworkPostStudioModal } from "../components/posts/NetworkPostStudioModal"
+import { NetworkSidebarsShell } from "../components/posts/NetworkSidebarsShell"
 import toast from "react-hot-toast"
 
 const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
@@ -208,6 +209,9 @@ const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
 
 export function PostsPage() {
   const { tl } = useTrilingual()
+  const [searchParams] = useSearchParams()
+  const initialTeamId = searchParams.get("teamId") || undefined
+
   const {
     posts,
     followedAuthors,
@@ -216,6 +220,7 @@ export function PostsPage() {
     handleToggleLike,
     handleToggleFollow,
     handleAddComment,
+    handleCampaignCreated,
     updatePostShares,
     updatePostCommentsCount,
   } = usePostsFeed()
@@ -231,13 +236,20 @@ export function PostsPage() {
   const [filterType, setFilterType] = useState<string>("all")
 
   // Modals
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(Boolean(initialTeamId))
+
+  useEffect(() => {
+    if (initialTeamId) {
+      setIsCreateModalOpen(true)
+    }
+  }, [initialTeamId])
   const [selectedCVPost, setSelectedCVPost] = useState<any | null>(null)
   const [selectedProfileTarget, setSelectedProfileTarget] = useState<CrossRoleProfileTarget | null>(null)
   const [selectedSharePost, setSelectedSharePost] = useState<PostArticle | null>(null)
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const [selectedCommentsPost, setSelectedCommentsPost] = useState<PostArticle | null>(null)
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false)
+  const [isNetworkPostStudioOpen, setIsNetworkPostStudioOpen] = useState(false)
 
   // Network Feed Posts Filter (Account Type, Hashtags, Search)
   const networkFeedPosts = useMemo(() => {
@@ -336,155 +348,93 @@ export function PostsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#060d19] text-foreground pt-24 pb-20 relative selection:bg-emerald-500/30 font-cairo">
-      {/* Background Ambient Radial Glows */}
-      <div className="fixed top-0 left-0 w-[650px] h-[550px] bg-emerald-500/10 rounded-full blur-[150px] pointer-events-none" />
-      <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-secondary/15 rounded-full blur-[150px] pointer-events-none" />
-      <div className="fixed bottom-0 left-1/3 w-[650px] h-[450px] bg-amber-500/8 rounded-full blur-[170px] pointer-events-none" />
+    <div className="min-h-screen bg-[#061329] text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-cairo">
+      {/* Subtle Cobalt Ambient Glow */}
+      <div className="fixed top-0 left-0 w-[650px] h-[550px] bg-[#2F6BF0]/10 rounded-full blur-[150px] pointer-events-none" />
+      <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-[#1E3B75]/15 rounded-full blur-[150px] pointer-events-none" />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 space-y-6">
-        {/* ── BREADCRUMB & BRAND BAR ────────────────────── */}
-        <div className="flex flex-wrap items-center justify-between gap-4 py-2 border-b border-white/8 backdrop-blur-md">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Link to="/" className="hover:text-emerald-400 transition-colors">
-              {tl("الرئيسية", "Home", "होम")}
-            </Link>
-            <span>/</span>
-            <span className="text-emerald-400 font-bold font-mono">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 space-y-5">
+        {/* ── COMPACT NETWORK HEADER BAR matching Screenshot #22 ── */}
+        <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-b border-[#1E3B75]">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
+              {tl("الشبكة المهنية", "Professional Network", "व्यावसायिक नेटवर्क")}
+            </h1>
+            <p className="text-xs text-[#A9BCDC] mt-0.5">
               {tl(
-                "الحملات والمحتوى والشبكة المهنية",
-                "Campaigns, Content & Professional Network",
-                "अभियान और सामग्री"
+                "منشورات الفرق والأعضاء، فرص التعاون، وبناء العلاقات المهنية عبر فائدة",
+                "Team & member showcases, collaborative opportunities, and verified network connections"
               )}
-            </span>
-            <span className="text-slate-600">•</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{tl("منظومة سيرة فائدة المهنية المعتمدة", "Verified FAEDA Professional Ecosystem", "सत्यापित फायदा सिस्टम")}</span>
-            </span>
+            </p>
           </div>
 
-          {/* Persona Switches for Simulation */}
-          <div className="flex items-center gap-1.5 p-1 bg-black/50 rounded-2xl border border-white/10 text-xs font-bold shadow-inner">
-            <span className="text-[11px] text-muted-foreground px-2 hidden md:inline">
-              {tl("محاكاة الحساب:", "Switch Session:", "खाता बदलें:")}
-            </span>
-            <button
-              type="button"
-              onClick={() => handleSwitchPersona("university")}
-              className={`px-3 py-1 rounded-xl transition-all flex items-center gap-1.5 text-xs ${
-                activePersonaRole === "university"
-                  ? "bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 shadow-sm"
-                  : "text-muted-foreground hover:text-white"
-              }`}
-            >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>{tl("جامعة", "University", "विश्वविद्यालय")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchPersona("company")}
-              className={`px-3 py-1 rounded-xl transition-all flex items-center gap-1.5 text-xs ${
-                activePersonaRole === "company"
-                  ? "bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 shadow-sm"
-                  : "text-muted-foreground hover:text-white"
-              }`}
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>{tl("شركة", "Company", "कंपनी")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchPersona("candidate")}
-              className={`px-3 py-1 rounded-xl transition-all flex items-center gap-1.5 text-xs ${
-                activePersonaRole === "candidate"
-                  ? "bg-amber-500/25 text-amber-300 border border-amber-500/40 shadow-sm"
-                  : "text-muted-foreground hover:text-white"
-              }`}
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              <span>{tl("باحث عن عمل / طالب", "Job Seeker / Student", "नौकरी चाहने वाले")}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* ── HEADER BANNER ── */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#0c1a30]/95 via-[#0a1424]/90 to-[#070e1b]/95 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 via-secondary to-primary opacity-80" />
-
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl text-start">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{tl("الشبكة المهنية والحملات المؤسسية", "Professional Network & Campaigns", "व्यावसायिक नेटवर्क")}</span>
-                </span>
-                <span className="text-xs text-slate-400 font-mono hidden sm:inline">
-                  {tl("رؤية 2030 وسوق العمل السعودي", "Saudi Vision 2030 Aligned", "सऊदी विज़न 2030")}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-                {tl(
-                  "الحملات والمحتوى والشبكة التفاعلية",
-                  "Campaigns, Content & Interactive Network",
-                  "अभियान और सामग्री"
-                )}
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                {tl(
-                  "منظومة تفاعلية متكاملة تجمع بين الجامعات، الشركات، الباحثين عن عمل، والفرق المتخصصة في شبكة احترافية غير جافة لعرض الحملات، القصص اليومية، والمشاريع.",
-                  "Interactive network connecting universities, companies, job seekers, and specialized teams with multi-slide carousels, daily stories, and transparent attribution.",
-                  "विश्वविद्यालयों, कंपनियों और उम्मीदवारों को जोड़ने वाला इंटरैक्टिव नेटवर्क।"
-                )}
-              </p>
-            </div>
-
-            {/* Quick Action: Register new milestone or campaign */}
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Compact Persona Switcher */}
+            <div className="flex items-center gap-1 p-1 bg-[#091936] rounded-xl border border-[#1E3B75] text-[11px] font-bold">
               <button
                 type="button"
-                onClick={() => {
-                  if (activePersonaRole === "candidate") {
-                    toast.success(
-                      tl(
-                        "يرجى تحديث خبراتك أو مشاريعك في صفحة ملفك المهني لتوثيق إنجاز جديد تلقائياً.",
-                        "Update your experience or projects in your profile to post a verified milestone.",
-                        "नया मील का पत्थर पोस्ट करने के लिए अपनी प्रोफ़ाइल अपडेट करें।"
-                      )
-                    )
-                  } else {
-                    setIsCreateModalOpen(true)
-                  }
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-card/80 border border-white/10 hover:border-emerald-500/40 text-white text-xs font-bold transition-all shadow-md"
+                onClick={() => handleSwitchPersona("university")}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  activePersonaRole === "university" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+                }`}
               >
-                <Plus className="w-4 h-4 text-emerald-400" />
-                <span>
-                  {activePersonaRole === "candidate"
-                    ? tl("توثيق إنجاز مهني", "Add Milestone", "मील का पत्थर जोड़ें")
-                    : tl("إطلاق حملة / منشور جديد", "Create Post / Campaign", "नया अभियान")}
-                </span>
+                {tl("جامعة", "University")}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchPersona("company")}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  activePersonaRole === "company" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+                }`}
+              >
+                {tl("شركة", "Company")}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchPersona("candidate")}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  activePersonaRole === "candidate" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+                }`}
+              >
+                {tl("باحث", "Talent")}
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsNetworkPostStudioOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{tl("منشور جديد (5 عناصر)", "New Post")}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-xs font-bold transition-all cursor-pointer"
+            >
+              <Rocket className="w-3.5 h-3.5 text-[#8FB4FF]" />
+              <span>{tl("حملة", "Campaign")}</span>
+            </button>
           </div>
         </div>
 
         {/* ── TOP-LEVEL VIEW MODE TABS ── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-[#0a1424]/90 border border-white/10 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-[#0C1F44] border border-[#1E3B75]">
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={() => setViewMode("feed")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 viewMode === "feed"
-                  ? "bg-gradient-to-r from-emerald-500 to-secondary text-white shadow-lg shadow-emerald-500/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               }`}
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>{tl("شبكة المحتوى والحملات (Instagram-Style)", "Network Feed & Stories", "नेटवर्क फ़ीड")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/40 font-mono">
+              <Sparkles className="w-4 h-4" />
+              <span>{tl("الشبكة المهنية والمنشورات", "Professional Network Feed", "नेटवर्क फ़ीड")}</span>
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/30 font-mono">
                 {networkFeedPosts.length}
               </span>
             </button>
@@ -492,15 +442,15 @@ export function PostsPage() {
             <button
               type="button"
               onClick={() => setViewMode("activities")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 viewMode === "activities"
-                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               }`}
             >
               <LayoutGrid className="w-4 h-4" />
               <span>{tl("بطاقات الأنشطة المهنية", "Structured Activity Cards", "संरचित गतिविधि कार्ड")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/40 font-mono">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/30 font-mono">
                 {STRUCTURED_ACTIVITIES.length}
               </span>
             </button>
@@ -508,10 +458,10 @@ export function PostsPage() {
             <button
               type="button"
               onClick={() => setViewMode("timeline")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 viewMode === "timeline"
-                  ? "bg-secondary text-primary-foreground shadow-lg shadow-secondary/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               }`}
             >
               <Calendar className="w-4 h-4" />
@@ -521,15 +471,15 @@ export function PostsPage() {
             <button
               type="button"
               onClick={() => setViewMode("campaigns")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 viewMode === "campaigns"
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               }`}
             >
-              <Rocket className="w-4 h-4 text-amber-300" />
+              <Rocket className="w-4 h-4" />
               <span>{tl("حملات التسويق والفرص (وحدة مستقلة)", "Marketing Campaigns Module", "विपणन अभियान मॉड्यूल")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-300 font-mono">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#091936] text-[#8FB4FF] font-mono">
                 3
               </span>
             </button>
@@ -644,10 +594,36 @@ export function PostsPage() {
               )}
             </div>
 
-            {/* Posts Feed Cards List */}
-            {networkFeedPosts.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-card/40 border border-white/5 space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-muted-foreground mx-auto opacity-50" />
+            {/* Quick Multi-Item Composer Strip + Feed & Network Bento (Screenshot #22) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-8 space-y-6">
+                {/* Inline Quick Post Box */}
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-lg bg-[#2F6BF0] px-3 py-1 text-[11px] font-bold text-white">
+                      {tl("منشور جديد • حتى 5 منشورات وعناصر دفعة واحدة", "New Post • Up to 5 media elements", "नई पोस्ट")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsNetworkPostStudioOpen(true)}
+                      className="text-xs font-bold text-[#8FB4FF] hover:text-white cursor-pointer"
+                    >
+                      {tl("فتح الاستوديو الكامل", "Open Studio", "खोलें")}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsNetworkPostStudioOpen(true)}
+                    className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-3 text-start text-xs text-[#A9BCDC] hover:border-[#2F6BF0] transition-colors cursor-pointer"
+                  >
+                    {tl("شارك إنجاز الفريق، مشروعاً جديداً، أو فرصة تعاون مع الشركات...", "Share team achievement, new release, or employer update...")}
+                  </button>
+                </div>
+
+                {/* Posts Feed Cards List */}
+                {networkFeedPosts.length === 0 ? (
+              <div className="p-12 text-center rounded-3xl bg-[#0C1F44] border border-[#1E3B75] space-y-3">
+                <CheckCircle2 className="w-10 h-10 text-[#8FB4FF] mx-auto opacity-70" />
                 <h3 className="text-base font-bold text-white">
                   {tl("لا توجد منشورات مطابقة لمعايير البحث الحالية", "No posts match current filters", "कोई परिणाम नहीं")}
                 </h3>
@@ -658,7 +634,7 @@ export function PostsPage() {
                     setActiveHashtag(null)
                     setFeedSearchQuery("")
                   }}
-                  className="text-xs text-emerald-400 font-bold hover:underline"
+                  className="text-xs text-[#8FB4FF] font-bold hover:underline cursor-pointer"
                 >
                   {tl("إعادة ضبط الفلاتر وعرض الكل", "Reset Filters & Show All", "फ़िल्टर रीसेट करें")}
                 </button>
@@ -701,6 +677,13 @@ export function PostsPage() {
                 ))}
               </div>
             )}
+              </div>
+
+              {/* Network Sidebar (Jobs Accepting Teams, Invitations, People & Suggested Teams) */}
+              <div className="lg:col-span-4">
+                <NetworkSidebarsShell isRtl={tl("1", "0") === "1"} />
+              </div>
+            </div>
           </div>
         ) : viewMode === "campaigns" ? (
           /* ── 2. SEPARATE MARKETING & ADVERTISING CAMPAIGNS MODULE ── */
@@ -853,14 +836,19 @@ export function PostsPage() {
         )}
 
         {/* ── MODALS ── */}
+        <NetworkPostStudioModal
+          isOpen={isNetworkPostStudioOpen}
+          onClose={() => setIsNetworkPostStudioOpen(false)}
+          isRtl={tl("1", "0") === "1"}
+        />
+
         <CampaignCreateWizardModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          onSuccess={() => {
+          initialTeamId={initialTeamId}
+          onSuccess={(dto) => {
+            handleCampaignCreated(dto)
             setIsCreateModalOpen(false)
-            toast.success(
-              tl("تم إطلاق ونشر الحملة المؤسسية بنجاح!", "Campaign published!", "अभियाن प्रकाशित!")
-            )
           }}
         />
 

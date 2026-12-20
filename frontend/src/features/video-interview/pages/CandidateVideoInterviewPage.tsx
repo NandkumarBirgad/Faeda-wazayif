@@ -91,24 +91,18 @@ export function CandidateVideoInterviewPage() {
   const ArrowPrev = isRTL ? ArrowRight : ArrowLeft
 
   return (
-    <div className="min-h-screen bg-[#060d19] text-foreground pt-24 pb-20 relative selection:bg-emerald-500/30 font-cairo">
-      {/* Background Ambient Glows */}
-      <div className="fixed top-0 left-0 w-[600px] h-[550px] bg-emerald-500/10 rounded-full blur-[150px] pointer-events-none" />
-      <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-secondary/15 rounded-full blur-[150px] pointer-events-none" />
-
+    <div className="min-h-screen bg-[#061329] text-foreground pt-24 pb-20 relative font-cairo">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl relative z-10 space-y-8">
         {/* Header Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#0c1a30]/95 via-[#0a1424]/90 to-[#070e1b]/95 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl text-start">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 via-secondary to-purple-500 opacity-80" />
-
+        <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-xl text-start">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  <Video className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                  <Video className="w-3.5 h-3.5 text-[#2F6BF0]" />
                   <span>{tl("المقابلة الشخصية الاحترافية بالفيديو", "Professional Video Interview", "वीडियो साक्षात्कार")}</span>
                 </span>
-                <span className="text-xs text-slate-400 font-mono hidden sm:inline">
+                <span className="text-xs text-[#A9BCDC] font-mono hidden sm:inline">
                   {tl("معايير واجهات تفاعلية غير جافة", "High Engagement Standards", "उच्च मानक")}
                 </span>
               </div>
@@ -196,23 +190,23 @@ export function CandidateVideoInterviewPage() {
                     key={track.key}
                     type="button"
                     onClick={() => handleTrackSelect(track)}
-                    className={`p-6 rounded-3xl border transition-all text-start space-y-3 group ${
+                    className={`p-6 rounded-3xl border transition-all text-start space-y-3 group cursor-pointer ${
                       isSelected
-                        ? "bg-gradient-to-br from-emerald-500/20 via-[#0c1c28] to-[#0a1820] border-emerald-500/50 shadow-xl shadow-emerald-500/20"
-                        : "bg-[#0c1626]/80 border-white/10 hover:border-white/20 hover:bg-[#0c1626]"
+                        ? "bg-[#112754] border-[#2F6BF0]"
+                        : "bg-[#0C1F44] border-[#1E3B75] hover:border-[#2F6BF0]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="p-3 rounded-2xl bg-white/5 border border-white/10 group-hover:scale-105 transition-transform">
+                      <div className="p-3 rounded-2xl bg-[#091936] border border-[#1E3B75] group-hover:scale-105 transition-transform">
                         {track.key === "ui_ux_design" ? (
-                          <Palette className="w-6 h-6 text-emerald-400" />
+                          <Palette className="w-6 h-6 text-[#8FB4FF]" />
                         ) : (
-                          <Code2 className="w-6 h-6 text-secondary" />
+                          <Code2 className="w-6 h-6 text-[#2F6BF0]" />
                         )}
                       </div>
 
                       {isSelected && (
-                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#2F6BF0] text-white flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>{tl("محدد", "Selected", "चयनित")}</span>
                         </span>
@@ -286,7 +280,7 @@ export function CandidateVideoInterviewPage() {
             <button
               type="button"
               onClick={handleNextStep}
-              className="px-7 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition-all hover:scale-[1.02]"
+              className="px-7 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
             >
               <span>{tl("الانتقال للخطوة التالية", "Next Step", "अगला कदम")}</span>
               <ArrowNext className="w-4 h-4" />
@@ -296,7 +290,7 @@ export function CandidateVideoInterviewPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handleSubmitAssessment}
-              className="px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-secondary to-teal-500 hover:brightness-110 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-xl shadow-emerald-500/30 transition-all hover:scale-[1.02]"
+              className="px-8 py-3 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-black text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>

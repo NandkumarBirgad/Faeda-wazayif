@@ -92,10 +92,21 @@ export interface UnreadCountResponse {
 export interface CreateConversationPayload {
   type: ConversationType
   targetId: number
+  targetType?: ParticipantType
   subject?: string
   contextType?: string
   contextId?: string | number
   initialMessage?: string
+}
+
+export interface ChatContact {
+  id: number
+  type: ParticipantType
+  convType: ConversationType
+  name: string
+  subtitle: string
+  badge: string
+  avatar: string | null
 }
 
 export interface SendMessagePayload {

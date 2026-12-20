@@ -20,6 +20,7 @@ import {
   CornerDownLeft,
   CheckCheck,
   Sparkles,
+  Video,
 } from "lucide-react"
 import { postsService } from "@/features/public/services/posts.service"
 import type { NotificationItem } from "@/features/public/types/posts.types"
@@ -102,6 +103,15 @@ export function NotificationsPopover() {
       }
     }
     setIsOpen(false)
+    if (notif.actionType === "interview_scheduled") {
+      const roomMatch = (notif.message || "").match(/\/meeting\/[a-zA-Z0-9_-]+/)
+      if (roomMatch) {
+        navigate(roomMatch[0])
+      } else {
+        navigate("/candidate/interviews")
+      }
+      return
+    }
     if (notif.campaignId) {
       navigate(`/posts/${notif.campaignId}`)
     }
@@ -109,6 +119,8 @@ export function NotificationsPopover() {
 
   const getActionIcon = (actionType: string) => {
     switch (actionType) {
+      case "interview_scheduled":
+        return <Video className="w-3.5 h-3.5 text-emerald-400" />
       case "like":
         return <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
       case "comment":

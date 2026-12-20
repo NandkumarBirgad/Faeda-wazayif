@@ -15,8 +15,7 @@ export function EcosystemCtaSection() {
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
 
   return (
-    <section className="py-20 bg-background relative overflow-hidden border-t border-white/5">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-gradient-to-r from-primary/15 via-secondary/10 to-primary/15 rounded-full blur-[160px] pointer-events-none" />
+    <section className="py-20 bg-background relative overflow-hidden border-t border-[#1E3B75]/50">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-2xl mx-auto">

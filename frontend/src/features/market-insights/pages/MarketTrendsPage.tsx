@@ -154,9 +154,9 @@ export const MarketTrendsPage: React.FC = () => {
       </div>
 
       {/* ── Multi-Parameter Filter Bar ─────────────────────────────── */}
-      <GlassCard className="p-5 border border-white/10 bg-slate-900/70 backdrop-blur-xl">
-        <div className="flex items-center gap-2 mb-3 text-xs font-bold text-cyan-400 uppercase tracking-wider">
-          <Filter className="w-4 h-4" /> Filter Market Intelligence
+      <GlassCard className="p-5">
+        <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#8FB4FF] uppercase tracking-wider">
+          <Filter className="w-4 h-4 text-[#2F6BF0]" /> Filter Market Intelligence
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
@@ -272,33 +272,33 @@ export const MarketTrendsPage: React.FC = () => {
       {/* ── Section 1: Salary Growth by Role & Experience Curve ─────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Role Salary Growth */}
-        <GlassCard className="p-6 border border-white/10 bg-slate-900/60">
+        <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-cyan-400" />
+              <BarChart3 className="w-5 h-5 text-[#2F6BF0]" />
               Salary Benchmarks by Role (2024 → 2026)
             </h3>
-            <span className="text-xs text-emerald-400 font-semibold">Monthly SAR Avg</span>
+            <span className="text-xs text-[#8FB4FF] font-semibold">Monthly SAR Avg</span>
           </div>
 
           <div className="space-y-3.5">
             {trends?.salary_trends_by_role.map((r, idx) => (
-              <div key={idx} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+              <div key={idx} className="p-3.5 rounded-xl bg-[#091936] border border-[#1E3B75]">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-white/90">{r.role}</span>
-                  <span className="font-bold text-emerald-400">{r.growth_rate}</span>
+                  <span className="font-semibold text-white">{r.role}</span>
+                  <span className="font-bold text-[#8FB4FF]">{r.growth_rate}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 mt-2 text-center text-[11px]">
-                  <div className="p-1.5 rounded bg-white/[0.02]">
-                    <span className="text-white/40 block">2024</span>
-                    <span className="font-medium text-white/70">{(r.salary_2024 ?? (r as any).y2024 ?? 13500).toLocaleString()} SAR</span>
+                  <div className="p-1.5 rounded bg-[#0C1F44] border border-[#1E3B75]/60">
+                    <span className="text-[#A9BCDC] block">2024</span>
+                    <span className="font-medium text-[#D7E3F8]">{(r.salary_2024 ?? (r as any).y2024 ?? 13500).toLocaleString()} SAR</span>
                   </div>
-                  <div className="p-1.5 rounded bg-white/[0.02]">
-                    <span className="text-white/40 block">2025</span>
-                    <span className="font-medium text-white/80">{(r.salary_2025 ?? (r as any).y2025 ?? 14800).toLocaleString()} SAR</span>
+                  <div className="p-1.5 rounded bg-[#0C1F44] border border-[#1E3B75]/60">
+                    <span className="text-[#A9BCDC] block">2025</span>
+                    <span className="font-medium text-[#D7E3F8]">{(r.salary_2025 ?? (r as any).y2025 ?? 14800).toLocaleString()} SAR</span>
                   </div>
-                  <div className="p-1.5 rounded bg-cyan-500/10 border border-cyan-500/20">
-                    <span className="text-cyan-400 block font-semibold">2026</span>
+                  <div className="p-1.5 rounded bg-[#2F6BF0]/20 border border-[#2F6BF0]">
+                    <span className="text-[#8FB4FF] block font-semibold">2026</span>
                     <span className="font-bold text-white">{(r.salary_2026 ?? (r as any).y2026 ?? 16000).toLocaleString()} SAR</span>
                   </div>
                 </div>
@@ -308,30 +308,30 @@ export const MarketTrendsPage: React.FC = () => {
         </GlassCard>
 
         {/* Experience Curve */}
-        <GlassCard className="p-6 border border-white/10 bg-slate-900/60">
+        <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Layers className="w-5 h-5 text-indigo-400" />
+              <Layers className="w-5 h-5 text-[#2F6BF0]" />
               Salary Trends by Experience Tier
             </h3>
-            <span className="text-xs text-white/50">Experience Multipliers</span>
+            <span className="text-xs text-[#A9BCDC]">Experience Multipliers</span>
           </div>
 
           <div className="space-y-3">
             {trends?.salary_trends_by_experience.map((exp, idx) => (
-              <div key={idx} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+              <div key={idx} className="p-3.5 rounded-xl bg-[#091936] border border-[#1E3B75]">
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span className="font-semibold text-white/90">{exp.experience}</span>
+                  <span className="font-semibold text-white">{exp.experience}</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-cyan-400">{(exp.salary_sar ?? (exp as any).average_salary ?? 10000).toLocaleString()} SAR/mo</span>
-                    <span className="text-[10px] text-emerald-400 bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-800/30">
+                    <span className="font-bold text-[#8FB4FF]">{(exp.salary_sar ?? (exp as any).average_salary ?? 10000).toLocaleString()} SAR/mo</span>
+                    <span className="text-[10px] text-white bg-[#2F6BF0] px-2 py-0.5 rounded font-bold">
                       {exp.salary_lpa ?? (exp as any).range ?? "SAR"}
                     </span>
                   </div>
                 </div>
-                <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-[#061329] h-2 rounded-full overflow-hidden border border-[#1E3B75]">
                   <div
-                    className="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full"
+                    className="bg-[#2F6BF0] h-full rounded-full"
                     style={{ width: `${Math.min(100, (((exp.salary_sar ?? (exp as any).average_salary ?? 10000) / 40000) * 100))}%` }}
                   />
                 </div>
@@ -344,28 +344,28 @@ export const MarketTrendsPage: React.FC = () => {
       {/* ── Section 2: Skill Demand & Emerging Skills ───────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Skill Demand Trends */}
-        <GlassCard className="p-6 border border-white/10 bg-slate-900/60">
+        <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-emerald-400" />
+              <TrendingUp className="w-5 h-5 text-[#2F6BF0]" />
               High-Velocity Skill Demand
             </h3>
-            <span className="text-xs text-white/50">Demand Index</span>
+            <span className="text-xs text-[#A9BCDC]">Demand Index</span>
           </div>
 
           <div className="space-y-3">
             {trends?.skill_demand_trends.map((s, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between"
+                className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-between"
               >
                 <div>
-                  <span className="text-xs font-semibold text-white/90 block">{s.skill}</span>
-                  <span className="text-[11px] text-cyan-400 font-medium">{s.trend}</span>
+                  <span className="text-xs font-semibold text-white block">{s.skill}</span>
+                  <span className="text-[11px] text-[#8FB4FF] font-medium">{s.trend}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-emerald-400 block">{s.yoy_change} YoY</span>
-                  <span className="text-[10px] text-white/40">Score: {s.demand_index}/100</span>
+                  <span className="text-xs font-bold text-[#8FB4FF] block">{s.yoy_change} YoY</span>
+                  <span className="text-[10px] text-[#A9BCDC]">Score: {s.demand_index}/100</span>
                 </div>
               </div>
             ))}
@@ -373,13 +373,13 @@ export const MarketTrendsPage: React.FC = () => {
         </GlassCard>
 
         {/* Emerging Skills Surge */}
-        <GlassCard className="p-6 border border-white/10 bg-slate-900/60">
+        <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Flame className="w-5 h-5 text-rose-400" />
+              <Flame className="w-5 h-5 text-[#2F6BF0]" />
               Emerging Skills in Vision 2030 Sectors
             </h3>
-            <span className="text-xs text-rose-400 bg-rose-950/40 px-2 py-0.5 rounded border border-rose-500/20">
+            <span className="text-xs text-white bg-[#2F6BF0] px-2.5 py-0.5 rounded font-bold">
               High Multiplier
             </span>
           </div>
@@ -388,13 +388,13 @@ export const MarketTrendsPage: React.FC = () => {
             {trends?.emerging_skills.map((em, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-xl bg-rose-950/15 border border-rose-500/20 flex items-center justify-between"
+                className="p-3.5 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-between"
               >
                 <div>
                   <span className="text-xs font-bold text-white block">{em.skill}</span>
-                  <span className="text-[11px] text-white/50">{em.category}</span>
+                  <span className="text-[11px] text-[#A9BCDC]">{em.category}</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/30 text-xs font-bold text-rose-300">
+                <span className="px-2.5 py-1 rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0] text-xs font-bold text-white">
                   {em.surge_multiplier}
                 </span>
               </div>
@@ -406,20 +406,20 @@ export const MarketTrendsPage: React.FC = () => {
       {/* ── Section 3: Industry Demand & Location Index ─────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Industry Hiring Share */}
-        <GlassCard className="p-6 border border-white/10 bg-slate-900/60">
+        <GlassCard className="p-6">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-cyan-400" /> Industry Hiring Demand Share
+            <Briefcase className="w-4 h-4 text-[#2F6BF0]" /> Industry Hiring Demand Share
           </h3>
           <div className="space-y-3">
             {trends?.industry_demand.map((ind, idx) => (
-              <div key={idx} className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+              <div key={idx} className="p-3 rounded-lg bg-[#091936] border border-[#1E3B75]">
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-white/80">{ind.industry}</span>
-                  <span className="font-bold text-cyan-400">{ind.hiring_share ?? 25}% ({ind.growth ?? "+20%"})</span>
+                  <span className="text-white">{ind.industry}</span>
+                  <span className="font-bold text-[#8FB4FF]">{ind.hiring_share ?? 25}% ({ind.growth ?? "+20%"})</span>
                 </div>
-                <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-[#061329] h-1.5 rounded-full overflow-hidden border border-[#1E3B75]">
                   <div
-                    className="bg-cyan-500 h-full rounded-full"
+                    className="bg-[#2F6BF0] h-full rounded-full"
                     style={{ width: `${(ind.hiring_share ?? 25) * 2.5}%` }}
                   />
                 </div>
@@ -429,23 +429,23 @@ export const MarketTrendsPage: React.FC = () => {
         </GlassCard>
 
         {/* Location Salary Index */}
-        <GlassCard className="p-6 border border-white/10 bg-slate-900/60">
+        <GlassCard className="p-6">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-rose-400" /> Location Salary Benchmarks
+            <MapPin className="w-4 h-4 text-[#2F6BF0]" /> Location Salary Benchmarks
           </h3>
           <div className="space-y-3">
             {trends?.salary_trends_by_location.map((loc, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between"
+                className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-between"
               >
                 <div>
-                  <span className="text-xs font-semibold text-white/90 block">{loc.location ?? (loc as any).city ?? "Riyadh"}</span>
-                  <span className="text-[11px] text-white/50">Cost & Compensation Index: {loc.index ?? 100}</span>
+                  <span className="text-xs font-semibold text-white block">{loc.location ?? (loc as any).city ?? "Riyadh"}</span>
+                  <span className="text-[11px] text-[#A9BCDC]">Cost & Compensation Index: {loc.index ?? 100}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-emerald-400 block">{(loc.avg_salary_sar ?? (loc as any).average_salary ?? 18000).toLocaleString()} SAR</span>
-                  <span className="text-[10px] text-white/40">Regional Average</span>
+                  <span className="text-xs font-bold text-[#8FB4FF] block">{(loc.avg_salary_sar ?? (loc as any).average_salary ?? 18000).toLocaleString()} SAR</span>
+                  <span className="text-[10px] text-[#A9BCDC]">Regional Average</span>
                 </div>
               </div>
             ))}

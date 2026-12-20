@@ -55,15 +55,15 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
   return (
     <button
       onClick={onClick}
-      className={`w-full text-start p-3.5 sm:p-4 flex items-start gap-3 transition-all border-b border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/50 relative cursor-pointer ${
+      className={`w-full text-start px-3.5 py-3 flex items-center gap-3 transition-all hover:bg-[#091936] relative cursor-pointer ${
         isActive
-          ? "bg-emerald-50/80 dark:bg-emerald-950/30 border-l-4 rtl:border-l-0 rtl:border-r-4 border-emerald-500 shadow-xs"
+          ? "bg-[#112754] border-s-[3px] border-s-[#2F6BF0]"
           : ""
       }`}
     >
       {/* Avatar with live online dot */}
-      <div className="relative shrink-0 mt-0.5">
-        <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center overflow-hidden font-bold text-slate-600 dark:text-slate-300">
+      <div className="relative shrink-0">
+        <div className="w-10 h-10 rounded-full bg-[#2F6BF0]/90 border border-[#5B9BF8]/40 flex items-center justify-center overflow-hidden font-bold text-white text-sm shadow-sm">
           {counterpart.avatar ? (
             <img
               src={counterpart.avatar}
@@ -71,43 +71,40 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
               className="w-full h-full object-cover"
             />
           ) : counterpart.type === "company" ? (
-            <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <Building2 className="w-4 h-4 text-white" />
           ) : counterpart.type === "team" ? (
-            <Users className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+            <Users className="w-4 h-4 text-white" />
+          ) : counterpart.name ? (
+            <span>{counterpart.name.charAt(0)}</span>
           ) : (
-            <User className="w-5 h-5 text-slate-500" />
+            <User className="w-4 h-4 text-white" />
           )}
         </div>
         {counterpart.online !== false && (
-          <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+          <span className="absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full bg-[#2F6BF0] ring-2 ring-[#07152E]" />
         )}
       </div>
 
       {/* Main Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-1 mb-1">
+        <div className="flex items-center justify-between gap-2 mb-0.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <h4
               className={`text-sm font-bold truncate ${
-                conversation.unreadCount > 0
-                  ? "text-slate-900 dark:text-white font-extrabold"
-                  : "text-slate-800 dark:text-slate-200"
+                conversation.unreadCount > 0 || isActive
+                  ? "text-white font-extrabold"
+                  : "text-[#D7E3F8]"
               }`}
             >
               {counterpart.name}
             </h4>
             {counterpart.badge && (
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2F6BF0] shrink-0" />
             )}
           </div>
-          <span className="text-[11px] text-slate-400 shrink-0 font-mono">
+          <span className="text-[11px] text-[#7C95BC] shrink-0 font-mono">
             {formatTime(conversation.lastMessageAt)}
           </span>
-        </div>
-
-        {/* Subject or context tag */}
-        <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate mb-1">
-          {conversation.subject}
         </div>
 
         {/* Latest message snippet & Unread count badge */}
@@ -115,14 +112,14 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
           <p
             className={`text-xs truncate flex items-center gap-1 ${
               conversation.unreadCount > 0
-                ? "text-slate-900 dark:text-slate-100 font-semibold"
-                : "text-slate-500 dark:text-slate-400"
+                ? "text-white font-semibold"
+                : "text-[#A9BCDC]"
             }`}
           >
             {lastMsg?.isOwn && (
-              <span className="shrink-0 text-slate-400">
+              <span className="shrink-0 text-[#8FB4FF]">
                 {lastMsg.isRead ? (
-                  <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCheck className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 ) : (
                   <Check className="w-3.5 h-3.5" />
                 )}
@@ -131,7 +128,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
             <span className="truncate">
               {lastMsg?.isDeleted
                 ? t("chat.message.deleted")
-                : lastMsg?.body || "بدء محادثة جديدة..."}
+                : lastMsg?.body || conversation.subject || "بدء محادثة جديدة..."}
             </span>
           </p>
 

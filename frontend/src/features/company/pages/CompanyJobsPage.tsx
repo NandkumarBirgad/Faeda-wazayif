@@ -68,10 +68,10 @@ export function CompanyJobsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-black text-white sm:text-2xl flex items-center gap-2">
-            <Briefcase className="h-7 w-7 text-emerald-400" />
+            <Briefcase className="h-7 w-7 text-[#8FB4FF]" />
             <span>{isRTL ? "إدارة الوظائف والفرص المعلنة" : "Jobs & Opportunities"}</span>
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[#A9BCDC]">
             {isRTL
               ? "نشر الشواغر، متابعة الإعلانات الوظيفية، واستعراض المتقدمين لكل شاغر"
               : "Post openings, manage listings, and review candidate applicant pipelines"}
@@ -84,7 +84,7 @@ export function CompanyJobsPage() {
             setEditingJob(null)
             setIsModalOpen(true)
           }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/40 transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#4A82F5] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/30 transition-all"
         >
           <Plus className="h-4 w-4" />
           <span>{isRTL ? "نشر فرصة جديدة" : "Post Opportunity"}</span>
@@ -94,7 +94,7 @@ export function CompanyJobsPage() {
       {/* ── Filters & Search ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Status Tabs */}
-        <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-slate-900/80 border border-slate-800">
+        <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -102,8 +102,8 @@ export function CompanyJobsPage() {
               onClick={() => setStatusFilter(t.id)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 statusFilter === t.id
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-950/30"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                  ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/30"
+                  : "text-[#A9BCDC] hover:text-white hover:bg-[#0C1F44]"
               }`}
             >
               {isRTL ? t.label_ar : t.label_en}
@@ -119,7 +119,7 @@ export function CompanyJobsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={isRTL ? "بحث في المسمى أو التخصص..." : "Search jobs..."}
-            className="w-full pl-3 pr-9 rtl:pr-9 rtl:pl-3 py-2 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="w-full pl-3 pr-9 rtl:pr-9 rtl:pl-3 py-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs placeholder:text-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none"
           />
         </div>
       </div>
@@ -127,8 +127,8 @@ export function CompanyJobsPage() {
       {/* ── Jobs Grid ────────────────────────────────────────────────── */}
       {isLoading ? (
         <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-slate-400">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+          <div className="flex flex-col items-center gap-3 text-[#A9BCDC]">
+            <Loader2 className="h-8 w-8 animate-spin text-[#2F6BF0]" />
             <span className="text-xs font-semibold">
               {isRTL ? "جاري تحميل الوظائف..." : "Loading Opportunities..."}
             </span>
@@ -139,12 +139,12 @@ export function CompanyJobsPage() {
           {isRTL ? "تعذر تحميل قائمة الوظائف" : "Failed to load jobs"}
         </div>
       ) : data.jobs.length === 0 ? (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/40 p-12 text-center text-slate-500 space-y-3">
-          <Briefcase className="mx-auto h-12 w-12 text-slate-600" />
-          <h3 className="text-sm font-bold text-slate-300">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-12 text-center text-[#A9BCDC] space-y-3">
+          <Briefcase className="mx-auto h-12 w-12 text-[#8FB4FF]/50" />
+          <h3 className="text-sm font-bold text-white">
             {isRTL ? "لا توجد وظائف مطابقة للفلتر المحدد" : "No opportunities matching filters"}
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-[#A9BCDC] max-w-sm mx-auto">
             {isRTL
               ? "قم بنشر فرصة جديدة أو تغيير معايير البحث لاستعراض الوظائف السابقة."
               : "Post a new opportunity or adjust your search filters."}
@@ -155,7 +155,7 @@ export function CompanyJobsPage() {
               setEditingJob(null)
               setIsModalOpen(true)
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-md"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#4A82F5] text-white text-xs font-bold shadow-md"
           >
             <Plus className="h-4 w-4" />
             <span>{isRTL ? "نشر فرصة وظيفية" : "Post Opportunity"}</span>

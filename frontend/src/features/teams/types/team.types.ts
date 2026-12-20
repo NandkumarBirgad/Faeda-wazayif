@@ -5,6 +5,7 @@
  * Maps directly to backend API responses from /api/v1/teams.
  */
 import type { Job } from "@/features/jobs/types/job.types"
+import type { TeamOrgNode } from "@/features/candidate/types/candidate.types"
 
 export interface TeamMember {
   id: string
@@ -12,6 +13,8 @@ export interface TeamMember {
   role: string
   avatarUrl?: string | null
   skills: string[]
+  education?: string
+  experience?: string
 }
 
 export interface Team {
@@ -32,6 +35,8 @@ export interface Team {
 
 export interface TeamDetail extends Team {
   members: TeamMember[]
+  orgNodes?: TeamOrgNode[]
+  posts?: any[]
   jobs: Job[]
 }
 

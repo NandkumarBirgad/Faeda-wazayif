@@ -14,6 +14,7 @@ from services.job import * # noqa: F403
 from services.skills import * # noqa: F403
 import os
 import csv
+import json
 from werkzeug.utils import secure_filename
 import random
 import secrets
@@ -21,7 +22,7 @@ import re
 from email.message import EmailMessage
 import ssl
 import smtplib
-from services.teams import Teams , team_members_association
+from services.teams import Teams, team_members_association, TeamOrgNode, ensure_team_org_nodes, _extract_customer_credentials
 from ai_engine.ats_parser import parse_cv
 from sqlalchemy import and_
 from ai_engine.market_value_calculator import get_market_value_for_customer
@@ -3678,6 +3679,7 @@ def serialize_candidate_team_detail(team, current_cust):
             "isOwner": m_is_owner,
             "skills": m_skills,
             "experience": m.years_of_skills or "خبرة عملية",
+            "education": getattr(m, "academic_certificates", None) or m.preferred_field_of_work or "",
             "joinedAt": m_entry.date_of_addition.isoformat() if m_entry and getattr(m_entry, 'date_of_addition', None) else (team.creation_date.isoformat() if team.creation_date else None)
         })
         
@@ -3752,6 +3754,15 @@ def serialize_candidate_team_detail(team, current_cust):
                 
     logo_url = f"/download_image_team/{team.img}" if team.img else None
 
+    org_nodes = [n.to_dict() for n in ensure_team_org_nodes(team)]
+    team_posts = []
+    try:
+        from services.campaign import Campaign
+        recent_p = Campaign.query.filter_by(team_id=team.id).order_by(Campaign.created_at.desc()).limit(6).all()
+        team_posts = [p.to_dict() for p in recent_p]
+    except Exception:
+        team_posts = []
+
     return {
         "id": str(team.id),
         "name": team.team_name,
@@ -3766,6 +3777,8 @@ def serialize_candidate_team_detail(team, current_cust):
         "isOwner": is_owner,
         "currentMemberRole": "owner" if is_owner else "member",
         "members": serialized_members,
+        "orgNodes": org_nodes,
+        "posts": team_posts,
         "capabilities": combined_caps,
         "memberDerivedCapabilities": unique_member_skills,
         "potentialGaps": potential_gaps[:3],
@@ -3877,6 +3890,70 @@ def api_candidate_create_team():
         db.session.commit()
     except Exception as e:
         current_app.logger.warning(f"Error adding admin to team_members: {e}")
+
+    # Create hierarchical org tree nodes (Founder root + optional starter branches)
+    try:
+        f_edu_default, f_exp_default = _extract_customer_credentials(cust)
+        founder_title = (data.get('founderTitle') or '').strip() or "الرئيس / مؤسس وقائد الفريق (Founder & CEO)"
+        raw_tasks = data.get('founderTasks')
+        if isinstance(raw_tasks, list):
+            founder_tasks = [str(t).strip() for t in raw_tasks if str(t).strip()]
+        elif isinstance(raw_tasks, str) and raw_tasks.strip():
+            founder_tasks = [line.strip() for line in raw_tasks.splitlines() if line.strip()]
+        else:
+            founder_tasks = [
+                "التخطيط الاستراتيجي وإدارة رؤية الفريق",
+                "الإشراف على الأعضاء وتوزيع المهام",
+                "تمثيل الفريق والتواصل مع الشركات والمؤسسات",
+            ]
+        founder_edu = (data.get('founderEducation') or '').strip() or f_edu_default
+        founder_exp = (data.get('founderExperience') or '').strip() or f_exp_default
+
+        root_node = TeamOrgNode(
+            team_id=new_team.id,
+            parent_id=None,
+            member_user_id=str(cust.user_id),
+            member_name=cust.fullname or "قائد الفريق",
+            avatar_url=f"/download_image/{cust.img}" if cust.img else None,
+            position_title=founder_title,
+            department_branch=(data.get('founderBranch') or '').strip() or "القيادة العليا • Executive",
+            tasks_json=json.dumps(founder_tasks, ensure_ascii=False),
+            education=founder_edu,
+            experience=founder_exp,
+            sort_order=0,
+            is_root=True,
+        )
+        db.session.add(root_node)
+        db.session.commit()
+
+        # Optional initial tree roles passed from CreateTeamModal
+        initial_nodes = data.get('initialNodes')
+        if isinstance(initial_nodes, list):
+            for idx, nd in enumerate(initial_nodes, start=1):
+                if not isinstance(nd, dict):
+                    continue
+                pos = (nd.get('positionTitle') or '').strip()
+                if not pos:
+                    continue
+                n_tasks = nd.get('tasks') or []
+                if isinstance(n_tasks, str):
+                    n_tasks = [l.strip() for l in n_tasks.splitlines() if l.strip()]
+                db.session.add(TeamOrgNode(
+                    team_id=new_team.id,
+                    parent_id=root_node.id,
+                    member_user_id=None,
+                    member_name=(nd.get('memberName') or '').strip() or None,
+                    position_title=pos,
+                    department_branch=(nd.get('departmentBranch') or '').strip() or "",
+                    tasks_json=json.dumps([str(x).strip() for x in n_tasks if str(x).strip()], ensure_ascii=False),
+                    education=(nd.get('education') or '').strip(),
+                    experience=(nd.get('experience') or '').strip(),
+                    sort_order=idx,
+                    is_root=False,
+                ))
+            db.session.commit()
+    except Exception as e:
+        current_app.logger.warning(f"Error creating initial TeamOrgNode tree: {e}")
         
     # Log to history
     try:
@@ -4294,8 +4371,39 @@ def api_candidate_respond_invitation(invitation_id):
                 special_program=inv.role or "عضو متخصص",
                 date_of_addition=datetime.utcnow()
             ))
-            
+
         db.session.commit()
+
+        # Sync new member into the team's hierarchical Org Tree if not already placed
+        try:
+            existing_node = TeamOrgNode.query.filter_by(
+                team_id=inv.team_id, member_user_id=str(cust.user_id)
+            ).first()
+            if not existing_node:
+                root_n = TeamOrgNode.query.filter_by(team_id=inv.team_id, is_root=True).first()
+                c_edu, c_exp = _extract_customer_credentials(cust)
+                max_o = db.session.query(db.func.max(TeamOrgNode.sort_order)).filter_by(team_id=inv.team_id).scalar() or 0
+                db.session.add(TeamOrgNode(
+                    team_id=inv.team_id,
+                    parent_id=root_n.id if root_n else None,
+                    member_user_id=str(cust.user_id),
+                    member_name=cust.fullname or "عضو فريق",
+                    avatar_url=f"/download_image/{cust.img}" if cust.img else None,
+                    position_title=inv.role or cust.preferred_field_of_work or "عضو متخصص",
+                    department_branch=cust.preferred_field_of_work or "الفريق التنفيذي",
+                    tasks_json=json.dumps([
+                        f"تنفيذ مهام {inv.role or cust.preferred_field_of_work or 'التخصص'}",
+                        "المساهمة في مشاريع وإنجازات الفريق",
+                    ], ensure_ascii=False),
+                    education=c_edu,
+                    experience=c_exp,
+                    sort_order=int(max_o) + 1,
+                    is_root=False,
+                ))
+                db.session.commit()
+        except Exception:
+            db.session.rollback()
+
         return jsonify({
             "success": True,
             "action": "accepted",
@@ -4357,6 +4465,208 @@ def api_candidate_cancel_invitation(invitation_id):
         
     db.session.commit()
     return jsonify({"success": True, "message": "تم إلغاء الدعوة بنجاح"})
+
+
+@customer.route('/api/v1/candidate/teams/<int:team_id>/org-nodes', methods=['POST'])
+def api_candidate_add_team_org_node(team_id):
+    """Add a new role/member node to the Team's hierarchical org tree (Owner only)."""
+    if 'session_customer' not in session or 'user_id' not in session:
+        return jsonify({"message": "يجب تسجيل الدخول كمرشح"}), 401
+
+    cust = Customers.query.get(session['user_id'])
+    if not cust:
+        return jsonify({"message": "لم يتم العثور على المرشح"}), 404
+
+    team = Teams.query.get(team_id)
+    if not team:
+        return jsonify({"message": "الفريق غير موجود"}), 404
+
+    if str(team.admin_id) not in [str(cust.user_id), str(cust.id)]:
+        return jsonify({"message": "تعديل الهيكل التنظيمي متاح لقائد الفريق فقط"}), 403
+
+    ensure_team_org_nodes(team)
+    data = request.get_json() or {}
+    position_title = (data.get('positionTitle') or '').strip()
+    if not position_title:
+        return jsonify({"message": "يرجى إدخال المسمى الوظيفي / الدور"}), 400
+
+    parent_id = data.get('parentId')
+    if parent_id is not None and str(parent_id).isdigit():
+        parent_id = int(parent_id)
+        parent_obj = TeamOrgNode.query.filter_by(id=parent_id, team_id=team.id).first()
+        if not parent_obj:
+            parent_id = None
+    else:
+        root = TeamOrgNode.query.filter_by(team_id=team.id, is_root=True).first()
+        parent_id = root.id if root else None
+
+    raw_tasks = data.get('tasks') or []
+    if isinstance(raw_tasks, str):
+        tasks_list = [l.strip() for l in raw_tasks.splitlines() if l.strip()]
+    elif isinstance(raw_tasks, list):
+        tasks_list = [str(l).strip() for l in raw_tasks if str(l).strip()]
+    else:
+        tasks_list = []
+
+    member_user_id = (data.get('memberUserId') or '').strip() or None
+    member_name = (data.get('memberName') or '').strip() or None
+    avatar_url = None
+    education = (data.get('education') or '').strip()
+    experience = (data.get('experience') or '').strip()
+
+    if member_user_id:
+        m_cust = Customers.query.filter(
+            db.or_(
+                Customers.user_id == member_user_id,
+                Customers.id == (int(member_user_id) if member_user_id.isdigit() else -1)
+            )
+        ).first()
+        if m_cust:
+            member_name = member_name or m_cust.fullname
+            avatar_url = f"/download_image/{m_cust.img}" if m_cust.img else None
+            c_edu, c_exp = _extract_customer_credentials(m_cust)
+            education = education or c_edu
+            experience = experience or c_exp
+
+    max_order = db.session.query(db.func.max(TeamOrgNode.sort_order)).filter_by(team_id=team.id).scalar() or 0
+    node = TeamOrgNode(
+        team_id=team.id,
+        parent_id=parent_id,
+        member_user_id=member_user_id,
+        member_name=member_name,
+        avatar_url=avatar_url,
+        position_title=position_title,
+        department_branch=(data.get('departmentBranch') or '').strip(),
+        tasks_json=json.dumps(tasks_list, ensure_ascii=False),
+        education=education,
+        experience=experience,
+        sort_order=int(max_order) + 1,
+        is_root=False,
+    )
+    db.session.add(node)
+    db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "node": node.to_dict(),
+        "orgNodes": [n.to_dict() for n in ensure_team_org_nodes(team)],
+        "message": "تمت إضافة الدور إلى الهيكل التنظيمي للفريق"
+    }), 201
+
+
+@customer.route('/api/v1/candidate/teams/<int:team_id>/org-nodes/<int:node_id>', methods=['PUT'])
+def api_candidate_update_team_org_node(team_id, node_id):
+    """Update an existing TeamOrgNode (Title, parent, tasks, education, experience, assigned member)."""
+    if 'session_customer' not in session or 'user_id' not in session:
+        return jsonify({"message": "يجب تسجيل الدخول كمرشح"}), 401
+
+    cust = Customers.query.get(session['user_id'])
+    if not cust:
+        return jsonify({"message": "لم يتم العثور على المرشح"}), 404
+
+    team = Teams.query.get(team_id)
+    if not team:
+        return jsonify({"message": "الفريق غير موجود"}), 404
+
+    if str(team.admin_id) not in [str(cust.user_id), str(cust.id)]:
+        return jsonify({"message": "تعديل الهيكل التنظيمي متاح لقائد الفريق فقط"}), 403
+
+    node = TeamOrgNode.query.filter_by(id=node_id, team_id=team.id).first()
+    if not node:
+        return jsonify({"message": "العنصر غير موجود في الهيكل"}), 404
+
+    data = request.get_json() or {}
+    if 'positionTitle' in data and str(data['positionTitle']).strip():
+        node.position_title = str(data['positionTitle']).strip()
+    if 'departmentBranch' in data:
+        node.department_branch = (data['departmentBranch'] or '').strip()
+    if 'tasks' in data:
+        raw_tasks = data['tasks'] or []
+        if isinstance(raw_tasks, str):
+            tasks_list = [l.strip() for l in raw_tasks.splitlines() if l.strip()]
+        elif isinstance(raw_tasks, list):
+            tasks_list = [str(l).strip() for l in raw_tasks if str(l).strip()]
+        else:
+            tasks_list = []
+        node.tasks_json = json.dumps(tasks_list, ensure_ascii=False)
+    if 'education' in data:
+        node.education = (data['education'] or '').strip()
+    if 'experience' in data:
+        node.experience = (data['experience'] or '').strip()
+    if not node.is_root and 'parentId' in data:
+        pid = data['parentId']
+        if pid is not None and str(pid).isdigit() and int(pid) != node.id:
+            parent_obj = TeamOrgNode.query.filter_by(id=int(pid), team_id=team.id).first()
+            if parent_obj:
+                node.parent_id = parent_obj.id
+    if 'memberUserId' in data:
+        m_uid = (data['memberUserId'] or '').strip() or None
+        node.member_user_id = m_uid
+        if m_uid:
+            m_cust = Customers.query.filter(
+                db.or_(
+                    Customers.user_id == m_uid,
+                    Customers.id == (int(m_uid) if m_uid.isdigit() else -1)
+                )
+            ).first()
+            if m_cust:
+                node.member_name = (data.get('memberName') or '').strip() or m_cust.fullname
+                node.avatar_url = f"/download_image/{m_cust.img}" if m_cust.img else None
+                c_edu, c_exp = _extract_customer_credentials(m_cust)
+                if not node.education:
+                    node.education = c_edu
+                if not node.experience:
+                    node.experience = c_exp
+        else:
+            node.member_name = (data.get('memberName') or '').strip() or None
+            node.avatar_url = None
+    elif 'memberName' in data:
+        node.member_name = (data['memberName'] or '').strip() or None
+
+    db.session.commit()
+    return jsonify({
+        "success": True,
+        "node": node.to_dict(),
+        "orgNodes": [n.to_dict() for n in ensure_team_org_nodes(team)],
+        "message": "تم تحديث الدور في الهيكل التنظيمي بنجاح"
+    })
+
+
+@customer.route('/api/v1/candidate/teams/<int:team_id>/org-nodes/<int:node_id>', methods=['DELETE'])
+def api_candidate_delete_team_org_node(team_id, node_id):
+    """Delete a non-root TeamOrgNode, re-parenting any child nodes safely to its parent."""
+    if 'session_customer' not in session or 'user_id' not in session:
+        return jsonify({"message": "يجب تسجيل الدخول كمرشح"}), 401
+
+    cust = Customers.query.get(session['user_id'])
+    if not cust:
+        return jsonify({"message": "لم يتم العثور على المرشح"}), 404
+
+    team = Teams.query.get(team_id)
+    if not team:
+        return jsonify({"message": "الفريق غير موجود"}), 404
+
+    if str(team.admin_id) not in [str(cust.user_id), str(cust.id)]:
+        return jsonify({"message": "حذف الأدوار متاح لقائد الفريق فقط"}), 403
+
+    node = TeamOrgNode.query.filter_by(id=node_id, team_id=team.id).first()
+    if not node:
+        return jsonify({"message": "العنصر غير موجود"}), 404
+    if node.is_root:
+        return jsonify({"message": "لا يمكن حذف عقدة القيادة الرئيسية للفريق"}), 400
+
+    children = TeamOrgNode.query.filter_by(team_id=team.id, parent_id=node.id).all()
+    for ch in children:
+        ch.parent_id = node.parent_id
+    db.session.delete(node)
+    db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "orgNodes": [n.to_dict() for n in ensure_team_org_nodes(team)],
+        "message": "تمت إزالة الدور من الهيكل التنظيمي"
+    })
+
 
 
 @customer.route('/api/v1/portfolio/<username>', methods=['GET'])

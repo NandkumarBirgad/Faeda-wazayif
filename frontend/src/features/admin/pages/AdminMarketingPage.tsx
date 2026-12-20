@@ -9,6 +9,7 @@
  * Elevated with luxury dark-navy aesthetics, luminous telemetry, and rich creative previews.
  */
 import { useState, useEffect, useRef } from "react"
+import { useSearchParams } from "react-router-dom"
 import { apiClient } from "@/lib/api-client"
 import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
@@ -32,8 +33,33 @@ import {
   CheckCircle2,
   Trash2,
   Pencil,
+  LayoutTemplate,
+  EyeOff,
 } from "lucide-react"
+import { CMS_ICON_MAP } from "@/components/shared/CmsTargetHighlights"
+import { MarketingDesignStudioPanel } from "../components/MarketingDesignStudioPanel"
 import toast from "react-hot-toast"
+
+interface SitePageBlockItem {
+  id: number
+  page_key: string
+  section_key: string
+  target_group: string
+  icon_name: string
+  badge_ar: string
+  badge_en: string
+  title_ar: string
+  title_en: string
+  body_ar: string
+  body_en: string
+  cta_text_ar: string
+  cta_text_en: string
+  cta_link: string
+  display_order: number
+  is_active: boolean
+  updated_by?: string
+  updated_at?: string
+}
 
 interface ContentArticle {
   id: number
@@ -192,10 +218,43 @@ export function AdminMarketingPage() {
   const L = (ar: string, en: string, hi?: string) =>
     language === "ar" ? ar : language === "hi" ? (hi || en) : en
 
-  const [activeTab, setActiveTab] = useState<"content" | "design" | "ads">("content")
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState<"studio" | "content" | "design" | "ads" | "cms">(() =>
+    searchParams.get("tab") === "content" ? "content" : "studio"
+  )
+
+  useEffect(() => {
+    const t = searchParams.get("tab")
+    if (t === "content" || t === "design" || t === "ads" || t === "cms" || t === "studio") {
+      setActiveTab(t)
+    } else {
+      setActiveTab("studio")
+    }
+  }, [searchParams])
   const [articles, setArticles] = useState<ContentArticle[]>(DEFAULT_ARTICLES)
   const [designs, setDesigns] = useState<DesignAsset[]>(DEFAULT_DESIGNS)
   const [campaigns] = useState<AdCampaign[]>(DEFAULT_CAMPAIGNS)
+  const [cmsBlocks, setCmsBlocks] = useState<SitePageBlockItem[]>([])
+  const [cmsPageFilter, setCmsPageFilter] = useState<string>("all")
+  const [isCmsModalOpen, setIsCmsModalOpen] = useState(false)
+  const [editingCmsId, setEditingCmsId] = useState<number | null>(null)
+  const [isSavingCms, setIsSavingCms] = useState(false)
+  const [cmsForm, setCmsForm] = useState({
+    page_key: "universities",
+    target_group: "universities",
+    icon_name: "GraduationCap",
+    badge_ar: "",
+    badge_en: "",
+    title_ar: "",
+    title_en: "",
+    body_ar: "",
+    body_en: "",
+    cta_text_ar: "",
+    cta_text_en: "",
+    cta_link: "/universities",
+    display_order: 1,
+    is_active: true,
+  })
   const [isDesignModalOpen, setIsDesignModalOpen] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -214,15 +273,19 @@ export function AdminMarketingPage() {
   useEffect(() => {
     const fetchBackendData = async () => {
       try {
-        const [resArticles, resDesigns] = await Promise.all([
+        const [resArticles, resDesigns, resCms] = await Promise.all([
           apiClient.get<{ success: boolean; articles: ContentArticle[] }>("/api/v1/marketing/articles"),
           apiClient.get<{ success: boolean; designs: DesignAsset[] }>("/api/v1/marketing/designs"),
+          apiClient.get<{ success: boolean; blocks: SitePageBlockItem[] }>("/api/v1/cms/blocks?include_inactive=true"),
         ])
         if (resArticles.data?.success && resArticles.data.articles.length > 0) {
           setArticles(resArticles.data.articles)
         }
         if (resDesigns.data?.success && resDesigns.data.designs.length > 0) {
           setDesigns(resDesigns.data.designs)
+        }
+        if (resCms.data?.success && Array.isArray(resCms.data.blocks)) {
+          setCmsBlocks(resCms.data.blocks)
         }
       } catch {
         // Fallback to defaults
@@ -269,6 +332,112 @@ export function AdminMarketingPage() {
       target_site: "both",
     })
     setIsDesignModalOpen(true)
+  }
+
+  const openNewCmsModal = () => {
+    setEditingCmsId(null)
+    setCmsForm({
+      page_key: cmsPageFilter !== "all" ? cmsPageFilter : "universities",
+      target_group: cmsPageFilter === "companies" ? "companies" : cmsPageFilter === "jobs" ? "job_seekers" : "universities",
+      icon_name: cmsPageFilter === "companies" ? "Building2" : cmsPageFilter === "jobs" ? "Briefcase" : "GraduationCap",
+      badge_ar: "",
+      badge_en: "",
+      title_ar: "",
+      title_en: "",
+      body_ar: "",
+      body_en: "",
+      cta_text_ar: "",
+      cta_text_en: "",
+      cta_link: cmsPageFilter === "companies" ? "/companies" : cmsPageFilter === "jobs" ? "/jobs" : "/universities",
+      display_order: cmsBlocks.length + 1,
+      is_active: true,
+    })
+    setIsCmsModalOpen(true)
+  }
+
+  const openEditCmsBlock = (block: SitePageBlockItem) => {
+    setEditingCmsId(block.id)
+    setCmsForm({
+      page_key: block.page_key,
+      target_group: block.target_group,
+      icon_name: block.icon_name,
+      badge_ar: block.badge_ar,
+      badge_en: block.badge_en,
+      title_ar: block.title_ar,
+      title_en: block.title_en,
+      body_ar: block.body_ar,
+      body_en: block.body_en,
+      cta_text_ar: block.cta_text_ar,
+      cta_text_en: block.cta_text_en,
+      cta_link: block.cta_link,
+      display_order: block.display_order,
+      is_active: block.is_active,
+    })
+    setIsCmsModalOpen(true)
+  }
+
+  const handleSaveCmsBlock = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!cmsForm.title_ar.trim() && !cmsForm.title_en.trim()) {
+      toast.error(L("أدخل عنوان القسم أولاً", "Please enter a section title"))
+      return
+    }
+    setIsSavingCms(true)
+    try {
+      if (editingCmsId !== null) {
+        const res = await apiClient.put<{ success: boolean; block: SitePageBlockItem }>(
+          `/api/v1/cms/blocks/${editingCmsId}`,
+          cmsForm
+        )
+        if (res.data?.success && res.data.block) {
+          setCmsBlocks((prev) => prev.map((b) => (b.id === editingCmsId ? res.data.block : b)))
+          toast.success(L("تم تحديث قسم الموقع بنجاح!", "Site section updated cleanly!"))
+        }
+      } else {
+        const res = await apiClient.post<{ success: boolean; block: SitePageBlockItem }>(
+          "/api/v1/cms/blocks",
+          cmsForm
+        )
+        if (res.data?.success && res.data.block) {
+          setCmsBlocks((prev) => [...prev, res.data.block])
+          toast.success(L("تمت إضافة القسم الجديد للموقع بنجاح!", "New site section added live!"))
+        }
+      }
+      setIsCmsModalOpen(false)
+    } catch {
+      toast.error(L("تعذر حفظ التعديلات (تأكد من الصلاحيات)", "Could not save changes"))
+    } finally {
+      setIsSavingCms(false)
+    }
+  }
+
+  const handleToggleCmsActive = async (block: SitePageBlockItem) => {
+    try {
+      const res = await apiClient.put<{ success: boolean; block: SitePageBlockItem }>(
+        `/api/v1/cms/blocks/${block.id}`,
+        { is_active: !block.is_active }
+      )
+      if (res.data?.success && res.data.block) {
+        setCmsBlocks((prev) => prev.map((b) => (b.id === block.id ? res.data.block : b)))
+        toast.success(
+          res.data.block.is_active
+            ? L("تم إظهار القسم على الموقع", "Section published on site")
+            : L("تم إخفاء القسم مؤقتاً", "Section hidden from public site")
+        )
+      }
+    } catch {
+      toast.error(L("تعذر تغيير الحالة", "Could not toggle visibility"))
+    }
+  }
+
+  const handleDeleteCmsBlock = async (blockId: number) => {
+    try {
+      await apiClient.delete(`/api/v1/cms/blocks/${blockId}`)
+      setCmsBlocks((prev) => prev.filter((b) => b.id !== blockId))
+      toast.success(L("تم حذف القسم", "Section deleted"))
+    } catch {
+      toast.error(L("تعذر الحذف", "Delete failed"))
+    }
   }
 
   const handleCreateArticle = async (e: React.FormEvent) => {
@@ -480,34 +649,22 @@ export function AdminMarketingPage() {
 
   return (
     <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── LUXURY HERO HEADER WITH AMBIENT LIGHT MESH ── */}
-      <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-[#071326] via-[#0b1f3d] to-[#050c18] p-7 md:p-10 backdrop-blur-3xl shadow-2xl transition-all">
-        {/* Ambient Glowing Orbs */}
-        <div className="absolute -top-28 -right-28 w-96 h-96 bg-indigo-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-purple-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        {/* Accent Gradient Top Border */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-400 via-purple-400 via-sky-400 to-amber-400 shadow-md shadow-indigo-500/20" />
-
+      {/* ── EXECUTIVE MARKETING & PLANS HEADER ── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 backdrop-blur-md shadow-inner shadow-indigo-500/10">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-                </span>
-                <Megaphone className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                <Megaphone className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{L("مركز العمليات التسويقية والمحتوى البصري", "Marketing & Creative Operations Hub", "विपणन एवं रचनात्मक संचालन")}</span>
               </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-purple-300 border border-white/10 flex items-center gap-1.5 backdrop-blur-md">
-                <Sparkles className="w-3 h-3 text-purple-400" />
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-[#2F6BF0]" />
                 <span>{L("صناعة الهوية ونمو الاستقطاب", "Brand Identity & Talent Acquisition Growth", "ब्रांड पहचान और विकास")}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
               {L("إدارة كتابة المحتوى، التصاميم، والحملات الإعلانية", "Content Studio, Creative Assets & Ad Campaigns", "सामग्री, डिज़ाइन और विज्ञापन प्रबंधन")}
             </h1>
 
@@ -526,26 +683,26 @@ export function AdminMarketingPage() {
               href="https://faedadigitalincubator2.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-teal-500/25 to-sky-500/20 hover:from-emerald-500 hover:to-teal-500 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black transition-all shadow-xl shadow-emerald-500/10 transform hover:-translate-y-0.5 group"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all"
             >
-              <Rocket className="w-4 h-4 text-emerald-400 group-hover:text-white transition-colors" />
-              <span>{L("بوابة حاضنة فائدة الرقمية 🚀", "Faeda Digital Incubator 🚀", "डिजिटल इनक्यूबेटर 🚀")}</span>
+              <Rocket className="w-4 h-4 text-[#8FB4FF]" />
+              <span>{L("بوابة حاضنة فائدة الرقمية", "Faeda Digital Incubator", "डिजिटल इनक्यूबेटर")}</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-80" />
             </a>
 
             <button
               type="button"
               onClick={() => setIsDesignModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600/30 via-indigo-600/30 to-purple-700/30 hover:from-purple-600 hover:to-indigo-600 text-purple-100 hover:text-white border border-purple-500/40 text-xs font-black transition-all shadow-xl shadow-purple-500/10 transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-purple-300" />
-              <span>{L("رفع وتحديث تصميم جديد", "Upload Creative Design", "नया डिज़ाइन अपलोड करें")}</span>
+              <Upload className="w-4 h-4 text-[#8FB4FF]" />
+              <span>{L("رفع وتحديث تصميم", "Upload Design", "नया डिज़ाइन अपलोड करें")}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsArticleModalOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 hover:from-indigo-400 hover:to-purple-400 text-white text-xs font-black shadow-xl shadow-indigo-500/25 transition-all transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{L("إنشاء مسودة محتوى جديدة", "Draft New Content", "नया ड्राफ्ट बनाएं")}</span>
@@ -556,70 +713,66 @@ export function AdminMarketingPage() {
 
       {/* ── MARKETING TELEMETRY CARDS ── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-indigo-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-indigo-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-indigo-400">
-            <span className="font-heading">{L("المقالات المنشورة والمسودات", "Articles & Content Hub", "लेख और सामग्री")}</span>
-            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
-              <FileText className="w-4 h-4 text-indigo-400" />
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+            <span className="font-heading">{L("المقالات والخطط المنشورة", "Articles & Plans Hub", "लेख और सामग्री")}</span>
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <FileText className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {articles.length} <span className="text-xs text-slate-400 font-normal font-sans">{L("مقالات", "articles", "लेख")}</span>
+            {articles.length} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("مقالات", "articles", "लेख")}</span>
           </div>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-indigo-400" />
+          <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2F6BF0]" />
             <span>2,620 {L("مشاهدة تراكمية", "cumulative reads", "कुल पाठक")}</span>
           </p>
         </div>
 
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-purple-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-purple-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-purple-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("الأصول البصرية والتصاميم", "Design & Brand Assets", "डिज़ाइन फ़ाइलें")}</span>
-            <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30">
-              <Palette className="w-4 h-4 text-purple-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Palette className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {designs.length} <span className="text-xs text-slate-400 font-normal font-sans">{L("أصول معتمدة", "creative kits", "फ़ाइलें")}</span>
+            {designs.length} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("أصول معتمدة", "creative kits", "फ़ाइलें")}</span>
           </div>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5">
-            <Download className="w-3.5 h-3.5 text-purple-400" />
+          <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+            <Download className="w-3.5 h-3.5 text-[#2F6BF0]" />
             <span>{totalDownloads} {L("عملية تحميل واستخدام", "downloads", "डाउनलोड")}</span>
           </p>
         </div>
 
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-sky-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-sky-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-sky-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-sky-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("إجمالي وصول الحملات", "Total Ad Impressions", "कुल विज्ञापन पहुंच")}</span>
-            <div className="p-2 rounded-xl bg-sky-500/15 border border-sky-500/30">
-              <Users className="w-4 h-4 text-sky-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Users className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
             {totalImpressions.toLocaleString()}+
           </div>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-sky-400" />
+          <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5 text-[#2F6BF0]" />
             <span>13,460 {L("نقرة وتحويل تفاعلي", "engaged clicks", "क्लिक")}</span>
           </p>
         </div>
 
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-emerald-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-emerald-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("الميزانية ومتوسط العائد (ROI)", "Blended Budget & ROI", "विज्ञापन बजट एवं आरओआई")}</span>
-            <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <TrendingUp className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {totalBudget.toLocaleString()} <span className="text-xs text-slate-400 font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+            {totalBudget.toLocaleString()} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold">
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30">
+          <div className="flex items-center gap-1.5 text-xs text-white font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0] text-white">
               3.8x {L("عائد استثماري مدمج", "blended ROI", "आरओआई")}
             </span>
           </div>
@@ -627,55 +780,75 @@ export function AdminMarketingPage() {
       </div>
 
       {/* ── SEGMENTED NAVIGATION TABS ── */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
+      <div className="flex items-center justify-between border-b border-[#1E3B75] pb-4">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
+          <button
+            type="button"
+            onClick={() => setActiveTab("studio")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "studio" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            <Palette className="w-4 h-4" />
+            <span>{L("استوديو التسويق والتصميم", "Design Studio", "डिज़ाइन स्टूडियो")}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setActiveTab("content")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === "content"
-                ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25 font-black"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "content" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>{L("كتابة المحتوى والمدونات", "Content & Articles", "सामग्री लेखन")}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{articles.length}</span>
+            <span>{L("كتابة المحتوى", "Content & Articles", "सामग्री लेखन")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#0C1F44] border border-[#1E3B75] text-white font-mono">{articles.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("design")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === "design"
-                ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25 font-black"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "design" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Palette className="w-4 h-4" />
-            <span>{L("مكتبة التصاميم والهوية البصرية", "Design Assets Library", "डिज़ाइन हब")}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{designs.length}</span>
+            <span>{L("مكتبة التصاميم", "Design Assets", "डिज़ाइन हब")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#0C1F44] border border-[#1E3B75] text-white font-mono">{designs.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("ads")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === "ads"
-                ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25 font-black"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "ads" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Megaphone className="w-4 h-4" />
-            <span>{L("الحملات الإعلانية والميزانيات", "Paid Ad Campaigns", "विज्ञापन अभियान")}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{campaigns.length}</span>
+            <span>{L("الحملات الإعلانية", "Paid Ad Campaigns", "विज्ञापन अभियान")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#0C1F44] border border-[#1E3B75] text-white font-mono">{campaigns.length}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("cms")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "cms" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            <LayoutTemplate className="w-4 h-4" />
+            <span>{L("صفحات الموقع (CMS)", "Site Builder (CMS)", "साइट पेज बिल्डर")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#0C1F44] border border-[#1E3B75] text-white font-mono">{cmsBlocks.length}</span>
           </button>
         </div>
 
-        <span className="text-xs text-slate-400 hidden sm:inline">
+        <span className="text-xs text-[#A9BCDC] hidden sm:inline">
           {L("نظام إدارة التسويق الرقمي الموحد", "Unified Marketing Operations System", "एकीकृत विपणन प्रणाली")}
         </span>
       </div>
+
+      {/* ── DESIGN STUDIO TAB (Screenshot #10) ── */}
+      {activeTab === "studio" && <MarketingDesignStudioPanel />}
 
       {/* ── TAB 1: CONTENT & ARTICLES ── */}
       {activeTab === "content" && (
@@ -904,6 +1077,142 @@ export function AdminMarketingPage() {
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* ── TAB 4: SELF-SERVICE CLIENT PAGE & TARGET AUDIENCE CMS BUILDER ── */}
+      {activeTab === "cms" && (
+        <div className="space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl border border-[#22C7F2]/25 bg-gradient-to-r from-[#124BC9]/20 via-[#0F2247] to-[#081628]">
+            <div>
+              <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
+                <LayoutTemplate className="w-5 h-5 text-[#22C7F2]" />
+                <span>{L("صلاحية إدارة وتطوير صفحات الموقع للعميل", "Client Self-Service Site & Page Builder")}</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                {L(
+                  "يمكنك تعديل النصوص والأيقونات والروابط أو إضافة أقسام جديدة لصفحات الرئيسية والجامعات والشركات والوظائف مباشرة بدون مبرمج.",
+                  "Add, edit, toggle visibility, and customize target-group icons & copy across Home, Universities, Companies, and Jobs directly."
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openNewCmsModal}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#124BC9] to-cyan-600 hover:brightness-110 text-white text-xs font-extrabold shadow-lg shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{L("إضافة قسم / أيقونة جديدة", "Add New Page Block")}</span>
+            </button>
+          </div>
+
+          {/* Filter by Page */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { key: "all", label: L("كل الصفحات", "All Pages") },
+              { key: "home", label: L("الصفحة الرئيسية", "Home") },
+              { key: "universities", label: L("صفحة الجامعات والمؤسسات التعليمية", "Universities") },
+              { key: "companies", label: L("صفحة الشركات", "Companies") },
+              { key: "jobs", label: L("صفحة الوظائف والباحثين", "Jobs / Job Seekers") },
+              { key: "about", label: L("صفحة من نحن", "About") },
+            ].map((pg) => (
+              <button
+                key={pg.key}
+                type="button"
+                onClick={() => setCmsPageFilter(pg.key)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  cmsPageFilter === pg.key
+                    ? "bg-[#124BC9] text-white shadow-md"
+                    : "bg-[#0F2247] text-slate-300 border border-white/10 hover:text-white"
+                }`}
+              >
+                {pg.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Editable CMS Blocks Grid */}
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {cmsBlocks
+              .filter((b) => cmsPageFilter === "all" || b.page_key === cmsPageFilter)
+              .map((block) => {
+                const BlockIcon = CMS_ICON_MAP[block.icon_name] || Sparkles
+                return (
+                <div
+                  key={block.id}
+                  className={`rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all ${
+                    block.is_active
+                      ? "border-white/15 bg-[#0F2247]/80"
+                      : "border-white/5 bg-slate-900/40 opacity-60"
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-xl bg-[#124BC9]/25 border border-[#22C7F2]/30 flex items-center justify-center text-[#22C7F2]">
+                          <BlockIcon className="w-4 h-4" />
+                        </div>
+                        <span className="px-2.5 py-1 rounded-lg bg-[#124BC9]/25 border border-[#22C7F2]/30 text-[#22C7F2] text-[10px] font-extrabold uppercase">
+                          {block.page_key} • {block.target_group}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        #{block.display_order}
+                      </span>
+                    </div>
+
+                    <div>
+                      {(block.badge_ar || block.badge_en) && (
+                        <span className="text-[11px] font-bold text-sky-300 block mb-1">
+                          {language === "ar" ? block.badge_ar : block.badge_en || block.badge_ar}
+                        </span>
+                      )}
+                      <h3 className="text-base font-extrabold text-white leading-snug">
+                        {language === "ar" ? block.title_ar : block.title_en || block.title_ar}
+                      </h3>
+                      <p className="text-xs text-slate-300 leading-relaxed mt-1.5">
+                        {language === "ar" ? block.body_ar : block.body_en || block.body_ar}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCmsActive(block)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${
+                        block.is_active
+                          ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                          : "bg-slate-800 text-slate-300 border border-white/10"
+                      }`}
+                    >
+                      {block.is_active ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                      <span>{block.is_active ? L("منشور", "Visible") : L("مخفي", "Hidden")}</span>
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditCmsBlock(block)}
+                        className="p-2 rounded-xl bg-[#124BC9]/25 hover:bg-[#124BC9]/40 text-[#22C7F2] border border-[#22C7F2]/30 cursor-pointer"
+                        title={L("تعديل القسم", "Edit Block")}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCmsBlock(block.id)}
+                        className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 cursor-pointer"
+                        title={L("حذف", "Delete")}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                )
+              })}
           </div>
         </div>
       )}
@@ -1190,6 +1499,203 @@ export function AdminMarketingPage() {
                   className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition-colors"
                 >
                   {L("إلغاء", "Cancel")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── CMS PAGE BLOCK BUILDER MODAL ── */}
+      {isCmsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#22C7F2]/35 bg-[#081628] p-6 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-[#124BC9]/25 border border-[#22C7F2]/30 text-[#22C7F2]">
+                  <LayoutTemplate className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-white">
+                    {editingCmsId !== null
+                      ? L("تعديل قسم الصفحة", "Edit Site Page Block")
+                      : L("إضافة قسم / أيقونة جديدة للموقع", "Add New Site Page Block")}
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    {L("ينعكس التحديث مباشرة على الصفحة المحددة في الموقع العام", "Updates reflect immediately on the selected public page")}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCmsModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCmsBlock} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                    {L("الصفحة المستهدفة", "Target Page")}
+                  </label>
+                  <select
+                    value={cmsForm.page_key}
+                    onChange={(e) => setCmsForm({ ...cmsForm, page_key: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  >
+                    <option value="home">{L("الرئيسية", "Home")}</option>
+                    <option value="universities">{L("الجامعات", "Universities")}</option>
+                    <option value="companies">{L("الشركات", "Companies")}</option>
+                    <option value="jobs">{L("الوظائف", "Jobs")}</option>
+                    <option value="about">{L("من نحن", "About")}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                    {L("الفئة المستهدفة", "Target Audience")}
+                  </label>
+                  <select
+                    value={cmsForm.target_group}
+                    onChange={(e) => setCmsForm({ ...cmsForm, target_group: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  >
+                    <option value="universities">{L("المؤسسات التعليمية والجامعات", "Universities")}</option>
+                    <option value="job_seekers">{L("الباحثون عن عمل", "Job Seekers")}</option>
+                    <option value="companies">{L("الشركات وأصحاب العمل", "Companies")}</option>
+                    <option value="all">{L("الجميع", "All Groups")}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                    {L("الأيقونة المميزة", "Featured Icon")}
+                  </label>
+                  <select
+                    value={cmsForm.icon_name}
+                    onChange={(e) => setCmsForm({ ...cmsForm, icon_name: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  >
+                    {["GraduationCap", "Briefcase", "Building2", "Rocket", "Award", "Users", "ShieldCheck", "TrendingUp", "Sparkles", "Video", "Target", "BookOpen"].map((ic) => (
+                      <option key={ic} value={ic}>{ic}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("العنوان (عربي)", "Title (Arabic)")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.title_ar}
+                    onChange={(e) => setCmsForm({ ...cmsForm, title_ar: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("العنوان (إنجليزي)", "Title (English)")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.title_en}
+                    onChange={(e) => setCmsForm({ ...cmsForm, title_en: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("الشارة (عربي)", "Badge (Arabic)")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.badge_ar}
+                    onChange={(e) => setCmsForm({ ...cmsForm, badge_ar: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("الشارة (إنجليزي)", "Badge (English)")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.badge_en}
+                    onChange={(e) => setCmsForm({ ...cmsForm, badge_en: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("الوصف الكامل (عربي)", "Full Description (Arabic)")}</label>
+                  <textarea
+                    rows={3}
+                    value={cmsForm.body_ar}
+                    onChange={(e) => setCmsForm({ ...cmsForm, body_ar: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("الوصف الكامل (إنجليزي)", "Full Description (English)")}</label>
+                  <textarea
+                    rows={3}
+                    value={cmsForm.body_en}
+                    onChange={(e) => setCmsForm({ ...cmsForm, body_en: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("نص الزر (عربي)", "CTA Label (AR)")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.cta_text_ar}
+                    onChange={(e) => setCmsForm({ ...cmsForm, cta_text_ar: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("نص الزر (إنجليزي)", "CTA Label (EN)")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.cta_text_en}
+                    onChange={(e) => setCmsForm({ ...cmsForm, cta_text_en: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">{L("الرابط عند النقر", "Target URL")}</label>
+                  <input
+                    type="text"
+                    value={cmsForm.cta_link}
+                    onChange={(e) => setCmsForm({ ...cmsForm, cta_link: e.target.value })}
+                    placeholder="/jobs"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0F2247] border border-white/15 text-xs text-white font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setIsCmsModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer"
+                >
+                  {L("إلغاء", "Cancel")}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingCms}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#124BC9] to-cyan-600 text-white text-xs font-extrabold shadow-lg cursor-pointer disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{isSavingCms ? L("جاري الحفظ...", "Saving...") : L("حفظ ونشر على الموقع", "Save & Publish Live")}</span>
                 </button>
               </div>
             </form>

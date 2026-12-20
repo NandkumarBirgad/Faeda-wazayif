@@ -335,11 +335,34 @@ class AdminService {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // Step 1: Employee Task Sharing & Team Kanban
+  // Departments, Employees & Tasks Management (No Job Titles)
   // ─────────────────────────────────────────────────────────────
+  async getDepartments(): Promise<{
+    success: boolean
+    departments: import('../types/admin.types').DepartmentItem[]
+  }> {
+    const { data } = await apiClient.get('/api/v1/admin/departments')
+    return data
+  }
+
+  async createDepartment(payload: {
+    nameEn: string
+    nameAr?: string
+    presetTasks?: string[]
+  }): Promise<{ success: boolean; message: string; department: import('../types/admin.types').DepartmentItem }> {
+    const { data } = await apiClient.post('/api/v1/admin/departments', payload)
+    return data
+  }
+
+  async deleteDepartment(id: number | string): Promise<{ success: boolean; message: string }> {
+    const { data } = await apiClient.delete(`/api/v1/admin/departments/${id}`)
+    return data
+  }
+
   async getEmployeeTasks(params?: {
     q?: string
     department?: string
+    employee?: string
     status?: string
   }): Promise<{ success: boolean; total: number; tasks: import('../types/admin.types').EmployeeTaskItem[] }> {
     const { data } = await apiClient.get('/api/v1/admin/tasks', { params })

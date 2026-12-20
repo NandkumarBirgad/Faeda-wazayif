@@ -16,6 +16,7 @@ import { ErrorState } from "@/shared/components/states/ErrorState"
 import { useJobs } from "@/features/jobs/hooks/useJobs"
 import { useAuthStore } from "@/store/auth.store"
 import { ROUTES } from "@/config/routes"
+import { CmsTargetHighlights } from "@/components/shared/CmsTargetHighlights"
 import { SearchAutocompleteInput } from "../components/SearchAutocompleteInput"
 import { JobCard } from "../components/JobCard"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -272,6 +273,15 @@ export function JobsPage() {
   const activeWorkTypes = (searchParams.get("work_type")?.split(",") ?? []) as WorkType[]
   const activeExperience = (searchParams.get("experience")?.split(",") ?? []) as ExperienceLevel[]
   const hasSalary = searchParams.get("salary_disclosed") === "true"
+  const isTeamFriendly = searchParams.get("team_friendly") === "true"
+
+  const toggleTeamFriendly = () => {
+    const next = new URLSearchParams(searchParams)
+    if (isTeamFriendly) next.delete("team_friendly")
+    else next.set("team_friendly", "true")
+    next.delete("page")
+    setSearchParams(next)
+  }
 
   const toggleMultiFilter = <T extends string>(key: string, val: T, activeList: T[]) => {
     const next = new URLSearchParams(searchParams)
@@ -305,9 +315,7 @@ export function JobsPage() {
     <div className="min-h-screen bg-background text-start">
       
       {/* Search Header Bar */}
-      <div className="relative border-b border-white/5 bg-gradient-to-b from-card/40 to-transparent py-8 sm:py-10">
-        <div className="absolute top-0 end-0 w-[500px] h-[250px] bg-primary/10 rounded-full blur-[120px] pointer-events-none -z-0 translate-x-1/3 -translate-y-1/2" />
-
+      <div className="relative border-b border-[#1E3B75] bg-[#07152D] py-8 sm:py-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
@@ -397,6 +405,18 @@ export function JobsPage() {
 
         {/* Quick Filter Pills */}
         <div className="flex flex-wrap items-center gap-2 mb-8">
+          <button
+            type="button"
+            onClick={toggleTeamFriendly}
+            className={cn(
+              "px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border cursor-pointer",
+              isTeamFriendly
+                ? "bg-[#2F6BF0] text-white border-[#2F6BF0] font-bold"
+                : "bg-[#0C1F44] border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
+            )}
+          >
+            {t("jobs.filters.teamFriendly")}
+          </button>
           {WORK_TYPES.map((wt) => {
             const active = activeWorkTypes.includes(wt)
             return (
@@ -511,6 +531,12 @@ export function JobsPage() {
 
         </div>
 
+        {/* Dedicated Target-Group Strategic Icons for Job Seekers */}
+        <CmsTargetHighlights
+          pageKey="jobs"
+          titleAr="أيقونات ومسارات النجاح للباحثين عن عمل"
+          titleEn="Strategic Advantages for Job Seekers"
+        />
       </div>
     </div>
   )

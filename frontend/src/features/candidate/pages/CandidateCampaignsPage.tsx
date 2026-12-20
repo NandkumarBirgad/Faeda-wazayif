@@ -39,6 +39,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "@/i18n"
 import { postsService } from "@/features/public/services/posts.service"
 import { CampaignCreateWizardModal } from "@/features/public/components/CampaignCreateWizardModal"
+import { CandidateCampaignStudio } from "../components/CandidateCampaignStudio"
 import { ACCOUNT_POST_TYPES } from "@/features/public/types/posts.types"
 import type { PostArticle } from "@/features/public/types/posts.types"
 import { ROUTES } from "@/config/routes"
@@ -248,6 +249,7 @@ export function CandidateCampaignsPage() {
   const [filterType, setFilterType] = useState("all")
   const [, setDeletingId] = useState<number | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [candCampView, setCandCampView] = useState<"studio" | "advanced">("studio")
 
   const L = (ar: string, en: string, hi?: string) => {
     if (language === "ar") return ar
@@ -352,15 +354,15 @@ export function CandidateCampaignsPage() {
         <div className="flex items-center gap-2">
           <Link
             to="/candidate/coop-training"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#8FB4FF] text-xs font-bold transition-all"
           >
-            <GraduationCap className="w-4 h-4 text-emerald-400" />
+            <GraduationCap className="w-4 h-4 text-[#8FB4FF]" />
             <span>{L("بوابة التدريب التعاوني", "Co-op Portal", "सहकारी प्रशिक्षण पोर्टल")}</span>
           </Link>
           <button
             type="button"
             onClick={() => setWizardOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold shadow-lg shadow-primary/25 transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/25 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {L("إنشاء حملة جديدة", "New Campaign", "नया अभियान")}
@@ -368,20 +370,50 @@ export function CandidateCampaignsPage() {
         </div>
       </div>
 
+      {/* Top Mode Switch matching Screenshot #17 */}
+      <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75] w-fit">
+        <button
+          type="button"
+          onClick={() => setCandCampView("studio")}
+          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+            candCampView === "studio" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+          }`}
+        >
+          {L("حملات الباحث عن عمل", "Candidate Ad Studio")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setCandCampView("advanced")}
+          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+            candCampView === "advanced" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+          }`}
+        >
+          {L("حملاتي والتدريب التعاوني", "My Campaigns & Co-op")}
+        </button>
+      </div>
+
+      {candCampView === "studio" ? (
+        <CandidateCampaignStudio
+          language={language}
+          onOpenFullWizard={() => setWizardOpen(true)}
+        />
+      ) : (
+        <>
+
       {/* ── Educational Co-op vs Graduate Track Notice ── */}
-      <div className="p-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-emerald-950/40 via-card/50 to-primary/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0 mt-0.5">
+          <div className="p-2.5 rounded-xl bg-[#091936] text-[#8FB4FF] border border-[#1E3B75] shrink-0 mt-0.5">
             <Info className="w-5 h-5" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
               <span>{L("التفريق الذكي: طالب متدرب تعاوني مقابل خريج باحث عن عمل", "Smart Distinction: Co-op Trainee vs Graduate Job Seeker", "स्मार्ट भेद: सहकारी प्रशिक्षु बनाम स्नातक")}</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30">
                 {L("معتمد أكاديمياً", "Accredited", "मान्यता प्राप्त")}
               </span>
             </h4>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+            <p className="text-xs text-[#A9BCDC] mt-1 leading-relaxed">
               {L(
                 "طالب التدريب التعاوني (لم يتخرج بعد) يحتاج إتمام 400 ساعة ميدانية معتمدة لإيفاء متطلبات التخرج بالجامعة وربطها بالمشرف الأكاديمي، بينما الخريج الباحث عن عمل حاصل على المؤهل ومستعد للتوظيف المباشر وتقييم القيمة السوقية.",
                 "Co-op trainees (undergraduates) require 400 accredited field hours to fulfill university graduation requirements linked to faculty supervisors, while graduate job seekers hold completed degrees ready for full-time contracts.",
@@ -393,7 +425,7 @@ export function CandidateCampaignsPage() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/candidate/coop-training"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#091936] hover:bg-[#102652] text-[#8FB4FF] border border-[#1E3B75] inline-flex items-center gap-1.5 transition-all"
           >
             <GraduationCap className="w-3.5 h-3.5" />
             <span>{L("ساعات التدريب والإشراف", "Supervision & Hours", "पर्यवेक्षण और घंटे")}</span>
@@ -423,6 +455,8 @@ export function CandidateCampaignsPage() {
         <StatCard icon={Heart} value={totalLikes.toLocaleString()} label={L("التفاعلات", "Interactions", "प्रतिक्रियाएं")} color="text-rose-400 bg-rose-500/10 border-rose-500/20" />
         <StatCard icon={TrendingUp} value={`${myCampaigns.filter((p) => (p as any).status !== "paused").length}`} label={L("حملات نشطة", "Active", "सक्रिय अभियान")} color="text-emerald-400 bg-emerald-500/10 border-emerald-500/20" />
       </div>
+
+      {/* Duplicate Studio removed from advanced tab */}
 
       {/* ── Track Segmented Switcher (Co-op Trainee vs Graduate Seeker) ── */}
       <div className="p-1.5 rounded-2xl bg-black/40 border border-white/10 flex flex-wrap gap-1.5 w-fit">
@@ -617,6 +651,8 @@ export function CandidateCampaignsPage() {
           })}
         </div>
       </div>
+        </>
+      )}
 
       {/* ── Campaign Create Wizard Modal ── */}
       <CampaignCreateWizardModal

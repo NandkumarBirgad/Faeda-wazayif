@@ -1,34 +1,32 @@
 /**
  * features/company/layouts/CompanyLayout.tsx
  *
- * Authenticated Employer / Company Command Center Layout Shell.
- * Matches the University layout design — dark navy, grouped sidebar, sign-out in footer.
+ * Employer / Company Command Horizontal Topbar Shell matching the 27 Reference Screenshots.
  */
 import { useState } from "react"
-import { Outlet, NavLink, Link, useNavigate } from "react-router-dom"
+import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
 import {
   LayoutDashboard,
-  Building2,
-  Briefcase,
+  Newspaper,
   Users,
-  Search,
-  Layers,
+  Briefcase,
+  Megaphone,
+  Video,
+  Mail,
   MessageSquare,
-  Settings,
-  LogOut,
+  Building2,
+  CreditCard,
   Menu,
   X,
-  ChevronRight,
-  ChevronLeft,
-  Plus,
-  Target,
-  CreditCard,
+  LogOut,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
-import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
+import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
+import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
+import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { useUnreadCount } from "@/features/chat/hooks/useChat"
 import { UnreadBadge } from "@/features/chat/components/UnreadBadge"
 
@@ -38,6 +36,7 @@ export function CompanyLayout() {
   const { isRTL, language } = useTranslation()
   const { data: unreadCount = 0 } = useUnreadCount()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleLogout = async () => {
     await logout()
@@ -45,100 +44,100 @@ export function CompanyLayout() {
   }
 
   const L = (ar: string, en: string, hi?: string) =>
-    language === "ar" ? ar : language === "hi" ? (hi || en) : en
+    language === "ar" ? ar : language === "hi" ? hi || en : en
 
-  const navSections = [
-    {
-      title: L("الرئيسية", "OVERVIEW", "मुख्य"),
-      items: [
-        { to: ROUTES.COMPANY.DASHBOARD, icon: LayoutDashboard, label: L("لوحة التحكم والأداء", "Performance Dashboard", "प्रदर्शन डैशबोर्ड"), end: true },
-      ],
-    },
-    {
-      title: L("المنشأة", "EMPLOYER", "नियोक्ता"),
-      items: [
-        { to: ROUTES.COMPANY.PROFILE, icon: Building2, label: L("ملف المنشأة", "Company Profile", "कंपनी प्रोफ़ाइल"), end: false },
-        { to: ROUTES.COMPANY.JOBS, icon: Briefcase, label: L("إدارة الوظائف", "Jobs & Opportunities", "नौकरियां"), end: false },
-        { to: ROUTES.COMPANY.APPLICATIONS, icon: Users, label: L("المتقدمون والفرز", "Applications Pipeline", "आवेदन"), end: false },
-      ],
-    },
-    {
-      title: L("التوظيف والاستقطاب", "TALENT", "प्रतिभा"),
-      items: [
-        { to: ROUTES.COMPANY.CAMPAIGNS, icon: Target, label: L("الحملات الوظيفية", "Talent Campaigns", "भर्ती अभियान"), end: false },
-        { to: ROUTES.COMPANY.TALENT, icon: Search, label: L("استكشاف الكفاءات", "Talent Discovery", "प्रतिभा खोज"), end: false },
-        { to: ROUTES.COMPANY.TEAMS, icon: Layers, label: L("الفرق المهنية", "Professional Teams", "टीमें"), end: false },
-      ],
-    },
-    {
-      title: L("التواصل", "COMMUNICATION", "संवाद"),
-      items: [
-        { to: ROUTES.COMPANY.CHAT, icon: MessageSquare, label: L("الرسائل والمحادثات", "Messages & Chat", "संदेश"), end: false, badgeCount: unreadCount },
-      ],
-    },
-    {
-      title: L("الإدارة", "MANAGEMENT", "प्रबंधन"),
-      items: [
-        { to: ROUTES.COMPANY.SETTINGS, icon: Settings, label: L("الإعدادات", "Settings", "सेटिंग"), end: false },
-        { to: ROUTES.COMPANY.BILLING, icon: CreditCard, label: L("الاشتراك والفوترة", "Billing & Plans", "बिलिंग"), end: false },
-      ],
-    },
+  const navItems = [
+    { to: ROUTES.COMPANY.DASHBOARD, icon: LayoutDashboard, label: L("لوحتي", "Dashboard", "डैशबोर्ड"), match: "/company/dashboard" },
+    { to: ROUTES.POSTS.LIST, icon: Newspaper, label: L("الشبكة المهنية", "Network", "नेटवर्क"), match: "/posts" },
+    { to: ROUTES.COMPANY.TEAMS, icon: Users, label: L("الفرق", "Teams", "टीमें"), match: "/company/teams" },
+    { to: ROUTES.COMPANY.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), match: "/company/jobs" },
+    { to: ROUTES.COMPANY.CAMPAIGNS, icon: Megaphone, label: L("الحملات", "Campaigns", "अभियान"), match: "/company/campaigns" },
+    { to: "/company/interviews", icon: Video, label: L("المقابلات", "Interviews", "साक्षात्कार"), match: "/company/interviews" },
+    { to: `${ROUTES.COMPANY.CHAT}?mode=mail`, icon: Mail, label: L("البريد", "Mail", "मेल"), match: "mail" },
+    { to: ROUTES.COMPANY.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/company/chat" },
+    { to: ROUTES.COMPANY.PROFILE, icon: Building2, label: L("المنشأة", "Company", "कंपनी"), match: "/company/profile" },
+    { to: ROUTES.COMPANY.BILLING, icon: CreditCard, label: L("الاشتراك", "Billing", "बिलिंग"), match: "/company/billing" },
   ]
 
-  const ChevronIcon = isRTL ? ChevronLeft : ChevronRight
+  const isNavItemActive = (to: string, match: string) => {
+    const isMailUrl = location.search.includes("mode=mail")
+    if (match === "mail") return location.pathname.includes("/chat") && isMailUrl
+    if (match === "/company/chat") return location.pathname.includes("/chat") && !isMailUrl
+    if (match === "/company/dashboard") {
+      return location.pathname === "/company" || location.pathname === "/company/dashboard"
+    }
+    return location.pathname.startsWith(to.split("?")[0])
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── Top Bar ────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-border bg-[#081628]/95 px-4 md:px-8 backdrop-blur-xl">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80 md:hidden"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+    <div
+      className="min-h-screen bg-[#061329] text-white flex flex-col font-sans relative selection:bg-[#2F6BF0]/30"
+      dir={isRTL ? "rtl" : "ltr"}
+    >
+      <BackPageWatermark />
 
-          <Link to={ROUTES.PUBLIC.HOME} className="flex items-center gap-3 group">
-            <img
-              src={faedaWhiteLogo}
-              alt="Faeda Jobs Logo"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-            />
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-secondary">
-              {L("منشأة", "Employer", "नियोक्ता")}
-            </span>
-          </Link>
-        </div>
+      {/* ── Single-Row Horizontal Topbar ── */}
+      <header className="sticky top-0 z-40 border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-[68px] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="lg:hidden p-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#A9BCDC] hover:text-white cursor-pointer"
+              aria-label="Toggle navigation"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
 
-        {/* Right Topbar Controls */}
-        <div className="flex items-center gap-3">
-          <LanguageSelector variant="compact" dropdownAlign="end" />
+            <Link to={ROUTES.PUBLIC.HOME} className="focus:outline-none">
+              <FaedaBrandMark compact />
+            </Link>
+          </div>
 
-          <div className="hidden sm:flex items-center gap-2.5 pl-2 rtl:pl-0 rtl:pr-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/20 border border-primary/30 text-secondary font-bold text-xs overflow-hidden">
-              {(user as any)?.logo ? (
-                <img src={(user as any).logo} alt={user?.name} className="w-full h-full object-cover" />
-              ) : (
-                <Building2 className="w-4 h-4" />
-              )}
-            </div>
-            <div className="text-start">
-              <div className="text-xs font-bold text-white max-w-[140px] truncate">
-                {user?.name || L("منشأة معتمدة", "Verified Employer", "सत्यापित नियोक्ता")}
-              </div>
-              <div className="text-[10px] text-muted-foreground">
-                {L("شريك توظيف موثق", "Verified Hiring Partner", "सत्यापित भर्ती भागीदार")}
-              </div>
-            </div>
+          <nav className="hidden lg:flex items-center justify-center gap-0.5 overflow-x-auto scrollbar-none">
+            {navItems.map((item) => {
+              const Icon = item.icon
+              const active = isNavItemActive(item.to, item.match)
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`relative flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[64px] transition-all border-b-2 ${
+                    active
+                      ? "border-[#2F6BF0] text-white font-bold"
+                      : "border-transparent text-[#A9BCDC] hover:text-white font-medium"
+                  }`}
+                >
+                  <div className="relative">
+                    <Icon className={`w-4 h-4 ${active ? "text-[#8FB4FF]" : ""}`} />
+                    {Boolean(item.badgeCount && item.badgeCount > 0) && (
+                      <span className="absolute -top-1.5 -end-2.5">
+                        <UnreadBadge count={item.badgeCount!} size="sm" />
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] whitespace-nowrap mt-1">{item.label}</span>
+                </Link>
+              )
+            })}
+          </nav>
 
-            {/* Sign Out button — same as Candidate */}
+          <div className="flex items-center gap-2 shrink-0">
+            <NotificationsPopover />
+            <LanguageSelector variant="compact" dropdownAlign="end" />
+
+            <Link
+              to={ROUTES.COMPANY.PROFILE}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors overflow-hidden"
+              title={user?.name || L("حساب الشركة", "Company Profile")}
+            >
+              {user?.name ? user.name.slice(0, 1).toUpperCase() : <Building2 className="w-4 h-4 text-[#8FB4FF]" />}
+            </Link>
+
             <button
               type="button"
               onClick={handleLogout}
-              className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+              className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#A9BCDC] hover:text-rose-400 hover:border-rose-500/40 transition-colors cursor-pointer"
               title={L("تسجيل الخروج", "Sign Out", "साइन आउट")}
             >
               <LogOut className="w-4 h-4" />
@@ -147,178 +146,67 @@ export function CompanyLayout() {
         </div>
       </header>
 
-      {/* ── Workspace Body ─────────────────────────────────────────────── */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Desktop Sidebar */}
-        <aside className="hidden md:flex w-64 flex-col justify-between border-e border-border bg-[#081628]/90 p-4 shrink-0">
-          <div className="space-y-6">
-            {/* Company Brand Badge */}
-            <div className="p-3.5 rounded-2xl border border-border bg-card/60 backdrop-blur-md">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/25 font-bold overflow-hidden">
-                  {(user as any)?.logo ? (
-                    <img src={(user as any).logo} alt={user?.name} className="w-full h-full object-cover rounded-xl" />
-                  ) : (
-                    <Building2 className="w-5 h-5" />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
-                    {user?.name || L("شركة فائدة للتوظيف", "Faeda Employer", "फाएदा नियोक्ता")}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground truncate">
-                    {user?.email || "employer@faeda.jobs"}
-                  </div>
-                </div>
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm lg:hidden flex"
+          onClick={() => setMobileOpen(false)}
+        >
+          <div
+            className="w-72 max-w-[85%] bg-[#07152E] border-e border-[#1E3B75] h-full p-5 flex flex-col justify-between overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
+                <FaedaBrandMark compact />
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
+              <nav className="space-y-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon
+                  const active = isNavItemActive(item.to, item.match)
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold ${
+                        active ? "bg-[#2F6BF0] text-white" : "text-[#D7E3F8] hover:bg-[#091936]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="w-4 h-4" />
+                        <span>{item.label}</span>
+                      </span>
+                      {Boolean(item.badgeCount && item.badgeCount > 0) && (
+                        <UnreadBadge count={item.badgeCount!} size="sm" />
+                      )}
+                    </NavLink>
+                  )
+                })}
+              </nav>
             </div>
-
-            {/* Quick Post Job Action */}
-            <Link
-              to={ROUTES.COMPANY.JOBS}
-              className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-secondary font-bold text-xs transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{L("نشر فرصة جديدة", "Post Opportunity", "अवसर पोस्ट करें")}</span>
-            </Link>
-
-            {/* Navigation Menu — grouped sections */}
-            <nav className="space-y-4">
-              {navSections.map((section) => (
-                <div key={section.title} className="space-y-1">
-                  <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-                    {section.title}
-                  </div>
-                  {section.items.map((item) => {
-                    const Icon = item.icon
-                    return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        className={({ isActive }) =>
-                          `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${
-                            isActive
-                              ? "bg-primary/20 text-secondary border border-primary/30 shadow-sm"
-                              : "text-muted-foreground hover:text-white hover:bg-card/50"
-                          }`
-                        }
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4 shrink-0" />
-                          <span>{item.label}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          {Boolean((item as any).badgeCount && (item as any).badgeCount > 0) && (
-                            <UnreadBadge count={(item as any).badgeCount} size="sm" />
-                          )}
-                          <ChevronIcon className="w-3 h-3 opacity-40" />
-                        </div>
-                      </NavLink>
-                    )
-                  })}
-                </div>
-              ))}
-            </nav>
-          </div>
-
-          {/* Sidebar Footer — Sign Out */}
-          <div className="pt-4 border-t border-border space-y-2">
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10"
             >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
+              <LogOut className="w-4 h-4" />
+              <span>{L("تسجيل الخروج", "Sign Out")}</span>
             </button>
           </div>
-        </aside>
+        </div>
+      )}
 
-        {/* Mobile Navigation Drawer */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden">
-            <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm"
-              onClick={() => setMobileOpen(false)}
-            />
-            <div
-              className={`fixed top-0 bottom-0 ${
-                isRTL ? "right-0" : "left-0"
-              } w-72 bg-[#081628] border-border p-5 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto`}
-            >
-              <div className="space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-border">
-                  <span className="font-heading font-black text-white">
-                    FAEDA <span className="text-secondary">EMPLOYER</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMobileOpen(false)}
-                    className="p-1 rounded-lg text-muted-foreground hover:text-white hover:bg-card"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <nav className="space-y-4">
-                  {navSections.map((section) => (
-                    <div key={section.title} className="space-y-1">
-                      <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-                        {section.title}
-                      </div>
-                      {section.items.map((item) => {
-                        const Icon = item.icon
-                        return (
-                          <NavLink
-                            key={item.to}
-                            to={item.to}
-                            end={item.end}
-                            onClick={() => setMobileOpen(false)}
-                            className={({ isActive }) =>
-                              `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${
-                                isActive
-                                  ? "bg-primary/20 text-secondary border border-primary/30"
-                                  : "text-muted-foreground hover:text-white hover:bg-card/50"
-                              }`
-                            }
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <Icon className="w-4 h-4 shrink-0" />
-                              <span>{item.label}</span>
-                            </div>
-                            {Boolean((item as any).badgeCount && (item as any).badgeCount > 0) && (
-                              <UnreadBadge count={(item as any).badgeCount} size="sm" />
-                            )}
-                          </NavLink>
-                        )
-                      })}
-                    </div>
-                  ))}
-                </nav>
-              </div>
-
-              <div className="pt-4 border-t border-border">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto bg-background p-4 md:p-8">
-          <div className="mx-auto max-w-7xl">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+      <main className="relative z-10 flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
+        <Outlet />
+      </main>
     </div>
   )
 }

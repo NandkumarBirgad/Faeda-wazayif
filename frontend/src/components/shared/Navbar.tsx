@@ -23,6 +23,12 @@ import {
   Download,
   LogOut,
   Rocket,
+  Home,
+  Users,
+  Briefcase,
+  Video,
+  Building2,
+  GraduationCap,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
@@ -33,7 +39,7 @@ import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
 import { FancyFontSwitcherModal } from "@/shared/components/FancyFontSwitcherModal"
 import { usePwaInstall } from "@/shared/hooks/usePwaInstall"
-import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
+import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -72,17 +78,24 @@ export function Navbar() {
   }, [location.pathname])
 
   const primaryLinks = [
-    { label: t("common.nav.home"), href: "/" },
-    { label: t("common.nav.jobs"), href: "/jobs" },
-    { label: t("common.nav.companies"), href: "/companies" },
-    { label: t("common.nav.teams"), href: "/teams" },
+    { label: t("common.nav.home"), href: "/", icon: Home },
+    { label: t("common.nav.jobs"), href: "/jobs", icon: Briefcase },
+    { label: t("common.nav.companies"), href: "/companies", icon: Building2 },
+    { label: t("common.nav.teams"), href: "/teams", icon: Users },
     {
       label: L("المقابلات", "Interviews", "इंटरव्यू"),
       href: "/candidate/video-interview",
+      icon: Video,
     },
   ]
 
   const exploreLinks = [
+    {
+      label: L("الجامعات والمؤسسات", "Universities", "विश्वविद्यालय"),
+      desc: L("شراكات الجامعات والتدريب التعاوني", "Academic hubs & co-op programs", "शैक्षणिक केंद्र और को-ऑप"),
+      href: "/universities",
+      icon: GraduationCap,
+    },
     {
       label: L("الحملات والمحتوى", "Campaigns & Posts", "अभियान और पोस्ट"),
       desc: L("آخر الحملات والمقالات المهنية", "Social feed & career articles", "करियर लेख और पोस्ट"),
@@ -132,26 +145,20 @@ export function Navbar() {
   )
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#060f20]/85 backdrop-blur-2xl shadow-[0_4px_30px_rgba(0,0,0,0.35)]">
-      {/* Subtle top glow accent */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent" />
-
+    <header className="sticky top-0 z-50 w-full border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-2xl shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
+        {/* Official White Card Brand Logo */}
         <Link to="/" className="flex items-center shrink-0 group py-1">
-          <img
-            src={faedaWhiteLogo}
-            alt="Faeda Jobs Logo"
-            className="h-10 sm:h-11 lg:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_2px_10px_rgba(255,255,255,0.12)]"
-          />
+          <FaedaBrandMark compact className="transition-transform duration-300 group-hover:scale-105" />
         </Link>
 
-        {/* Center Glass-Pill Navigation (Single line, zero wrapping) */}
+        {/* Center Executive Navigation Pill (NO overflow-x-auto so dropdowns never clip!) */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-1.5 py-1 shadow-inner"
+          className="hidden lg:flex items-center gap-1 rounded-2xl bg-[#091936] border border-[#1E3B75] p-1"
         >
           {primaryLinks.map((link) => {
+            const Icon = link.icon
             const isActive =
               link.href === "/"
                 ? location.pathname === "/"
@@ -162,28 +169,29 @@ export function Navbar() {
                 key={link.href}
                 to={link.href}
                 className={cn(
-                  "whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all duration-200",
+                  "whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150",
                   isActive
-                    ? "bg-primary/20 text-white border border-primary/40 shadow-[0_0_16px_rgba(59,130,246,0.22)]"
-                    : "text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                    ? "bg-[#2F6BF0] text-white shadow-sm"
+                    : "text-[#D7E3F8] hover:text-white hover:bg-[#0C1F44]"
                 )}
               >
-                {link.label}
+                <Icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-white" : "text-[#8FB4FF]")} />
+                <span>{link.label}</span>
               </Link>
             )
           })}
 
-          {/* Grouped Explore Dropdown (keeps Navbar sleek & uncluttered) */}
+          {/* Grouped Explore Dropdown ("المزيد") */}
           <div className="relative" ref={moreRef}>
             <button
               type="button"
               onClick={() => setIsMoreOpen((prev) => !prev)}
               aria-expanded={isMoreOpen}
               className={cn(
-                "whitespace-nowrap shrink-0 inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all duration-200 cursor-pointer",
+                "whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer",
                 isMoreOpen || isExploreActive
-                  ? "bg-primary/20 text-white border border-primary/40"
-                  : "text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                  ? "bg-[#2F6BF0] text-white shadow-sm"
+                  : "text-[#D7E3F8] hover:text-white hover:bg-[#0C1F44]"
               )}
             >
               <span>{L("المزيد", "More", "अधिक")}</span>
@@ -199,7 +207,7 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full end-0 mt-2.5 w-72 rounded-2xl border border-white/10 bg-[#0a162b]/95 backdrop-blur-2xl p-2 shadow-2xl z-50"
+                  className="absolute top-full end-0 mt-3 w-80 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] z-50"
                 >
                   <div className="space-y-1">
                     {exploreLinks.map((item) => {
@@ -211,24 +219,38 @@ export function Navbar() {
                           to={item.href}
                           onClick={() => setIsMoreOpen(false)}
                           className={cn(
-                            "flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors",
+                            "flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors border",
                             active
-                              ? "bg-primary/15 text-white border border-primary/30"
-                              : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                              ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+                              : "border-transparent text-[#D7E3F8] hover:bg-[#091936] hover:border-[#1E3B75] hover:text-white"
                           )}
                         >
-                          <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                          <div
+                            className={cn(
+                              "w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5",
+                              active
+                                ? "bg-white/15 border-white/25 text-white"
+                                : "bg-[#091936] border-[#1E3B75] text-[#8FB4FF]"
+                            )}
+                          >
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold leading-tight">{item.label}</p>
-                            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{item.desc}</p>
+                            <p className="text-xs font-extrabold leading-tight text-white">{item.label}</p>
+                            <p
+                              className={cn(
+                                "text-[11px] mt-0.5 truncate",
+                                active ? "text-white/85" : "text-[#A9BCDC]"
+                              )}
+                            >
+                              {item.desc}
+                            </p>
                           </div>
                         </Link>
                       )
                     })}
 
-                    <div className="my-1.5 border-t border-white/10" />
+                    <div className="my-1.5 border-t border-[#1E3B75]" />
 
                     {/* Digital Incubator Bridge inside Explore */}
                     <a
@@ -236,23 +258,23 @@ export function Navbar() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setIsMoreOpen(false)}
-                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 bg-gradient-to-r from-emerald-500/10 to-sky-500/10 hover:from-emerald-500/20 hover:to-sky-500/20 border border-emerald-500/25 text-emerald-300 hover:text-white transition-all"
+                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-white transition-all"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
-                          <Rocket className="w-4 h-4 text-emerald-400" />
+                        <div className="w-8 h-8 rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 flex items-center justify-center shrink-0">
+                          <Rocket className="w-4 h-4 text-[#8FB4FF]" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <p className="text-xs font-extrabold flex items-center gap-1.5 text-white">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#2F6BF0]" />
                             <span>{L("حاضنة فائدة الرقمية", "Digital Incubator", "डिजिटल इनक्यूबेटर")}</span>
                           </p>
-                          <p className="text-[10px] text-emerald-200/70">
+                          <p className="text-[10px] text-[#A9BCDC]">
                             {L("بوابة الابتكار والمشاريع", "Startup & innovation portal", "स्टार्टअप पोर्टल")}
                           </p>
                         </div>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#8FB4FF]" />
                     </a>
 
                     {!isInstalled && (
@@ -262,14 +284,14 @@ export function Navbar() {
                           setIsMoreOpen(false)
                           promptInstall(language)
                         }}
-                        className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-start text-slate-300 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-start text-[#D7E3F8] hover:bg-[#091936] border border-transparent hover:border-[#1E3B75] hover:text-white transition-colors cursor-pointer"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF] shrink-0">
                           <Download className="w-4 h-4" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold">{L("تثبيت التطبيق", "Install App (PWA)", "ऐप इंस्टॉल करें")}</p>
-                          <p className="text-[10px] text-muted-foreground">{L("أضف فائدة إلى جهازك", "Quick desktop & mobile access", "त्वरित एक्सेस")}</p>
+                          <p className="text-xs font-extrabold text-white">{L("تثبيت التطبيق", "Install App (PWA)", "ऐप इंस्टॉल करें")}</p>
+                          <p className="text-[10px] text-[#A9BCDC]">{L("أضف فائدة إلى جهازك", "Quick desktop & mobile access", "त्वरित एक्सेस")}</p>
                         </div>
                       </button>
                     )}
@@ -288,9 +310,9 @@ export function Navbar() {
             onClick={() => setIsFontModalOpen(true)}
             title={L("تغيير الخط العربي الفاخر", "Customize Fonts", "फ़ॉन्ट बदलें")}
             aria-label={L("تغيير الخط العربي الفاخر", "Customize Fonts", "फ़ॉन्ट बदलें")}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/10 text-slate-200 hover:text-white transition-all cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
           >
-            <Palette className="w-4 h-4 text-primary" />
+            <Palette className="w-4 h-4" />
           </button>
 
           {/* Compact Language Selector */}
@@ -305,7 +327,7 @@ export function Navbar() {
               <Button
                 asChild
                 size="sm"
-                className="h-9 rounded-xl bg-gradient-to-r from-primary to-blue-600 hover:opacity-95 px-3.5 text-xs font-bold text-white shadow-md shadow-primary/25 whitespace-nowrap"
+                className="h-9 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-3.5 text-xs font-extrabold text-white whitespace-nowrap"
               >
                 <Link to={dashboardHref}>
                   <User className="h-3.5 w-3.5 me-1.5 shrink-0" />
@@ -318,7 +340,7 @@ export function Navbar() {
                 size="sm"
                 onClick={() => logout()}
                 title={t("common.nav.logout")}
-                className="h-9 rounded-xl border-white/10 bg-white/[0.04] px-2.5 text-xs text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 whitespace-nowrap"
+                className="h-9 rounded-xl border-[#1E3B75] bg-[#091936] hover:bg-[#0C1F44] px-2.5 text-xs text-rose-300 hover:text-rose-200 whitespace-nowrap"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="sr-only xl:not-sr-only xl:ms-1.5">{t("common.nav.logout")}</span>
@@ -330,7 +352,7 @@ export function Navbar() {
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-9 rounded-xl border-white/15 bg-white/[0.04] px-3.5 text-xs font-semibold text-white hover:bg-white/10 whitespace-nowrap"
+                className="h-9 rounded-xl border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] hover:bg-[#0C1F44] px-3.5 text-xs font-bold text-[#D7E3F8] hover:text-white whitespace-nowrap"
               >
                 <Link to={ROUTES.AUTH.LOGIN}>{t("common.nav.login")}</Link>
               </Button>
@@ -338,7 +360,7 @@ export function Navbar() {
               <Button
                 asChild
                 size="sm"
-                className="h-9 rounded-xl bg-gradient-to-r from-primary to-blue-600 hover:opacity-95 px-4 text-xs font-bold text-white shadow-md shadow-primary/25 whitespace-nowrap"
+                className="h-9 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 text-xs font-extrabold text-white whitespace-nowrap"
               >
                 <Link to={ROUTES.AUTH.REGISTER}>{t("common.nav.register")}</Link>
               </Button>
@@ -346,21 +368,21 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Button & Compact Language Selector */}
+        {/* Mobile Menu Button & Font Selector */}
         <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={() => setIsFontModalOpen(true)}
             aria-label="Fonts"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1E3B75] bg-[#091936] text-[#8FB4FF]"
           >
-            <Palette className="w-4 h-4 text-primary" />
+            <Palette className="w-4 h-4" />
           </button>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsOpen(!isOpen)}
-            className="text-white"
+            className="text-white hover:bg-[#091936]"
             aria-label="Toggle Menu"
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -375,7 +397,7 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="border-b border-white/10 bg-[#060f20]/95 backdrop-blur-2xl lg:hidden overflow-hidden"
+            className="border-b border-[#1E3B75] bg-[#07152E] lg:hidden overflow-hidden"
           >
             <div className="container mx-auto px-4 py-5 space-y-4">
               <div className="flex flex-col space-y-1.5">
@@ -385,10 +407,10 @@ export function Navbar() {
                     to={link.href}
                     onClick={() => setIsOpen(false)}
                     className={cn(
-                      "px-4 py-2.5 text-sm font-medium rounded-xl transition-colors",
+                      "px-4 py-2.5 text-sm font-bold rounded-xl transition-colors",
                       location.pathname === link.href
-                        ? "bg-primary/20 text-white font-bold"
-                        : "text-muted-foreground hover:text-white hover:bg-white/5"
+                        ? "bg-[#2F6BF0] text-white"
+                        : "text-[#D7E3F8] hover:text-white hover:bg-[#091936]"
                     )}
                   >
                     {link.label}
@@ -400,13 +422,13 @@ export function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/15 to-sky-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-sm"
+                  className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-white font-bold text-sm"
                 >
                   <span className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="h-2 w-2 rounded-full bg-[#2F6BF0]" />
                     <span>{L("حاضنة فائدة الرقمية", "Digital Incubator", "डिजिटल इनक्यूबेटर")}</span>
                   </span>
-                  <ExternalLink className="w-4 h-4 text-emerald-400" />
+                  <ExternalLink className="w-4 h-4 text-[#8FB4FF]" />
                 </a>
 
                 {!isInstalled && (
@@ -416,17 +438,17 @@ export function Navbar() {
                       setIsOpen(false)
                       promptInstall(language)
                     }}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/15 border border-primary/30 text-white font-bold text-sm text-start"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-white font-bold text-sm text-start cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-primary" />
+                    <Download className="w-4 h-4 text-[#8FB4FF]" />
                     <span>{L("تثبيت التطبيق", "Install App (PWA)", "ऐप इंस्टॉल करें")}</span>
                   </button>
                 )}
               </div>
 
               {/* Mobile Language Switcher */}
-              <div className="pt-3 border-t border-white/10 space-y-2.5">
-                <span className="text-xs text-muted-foreground px-1 font-semibold">{t("common.nav.language")}:</span>
+              <div className="pt-3 border-t border-[#1E3B75] space-y-2.5">
+                <span className="text-xs text-[#A9BCDC] px-1 font-semibold">{t("common.nav.language")}:</span>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { code: "ar" as const, label: "🇸🇦 العربية" },
@@ -440,8 +462,8 @@ export function Navbar() {
                       className={cn(
                         "py-2 rounded-xl text-xs font-bold transition-all border text-center",
                         language === opt.code
-                          ? "bg-primary text-white border-primary shadow-sm"
-                          : "bg-white/5 border-white/10 text-muted-foreground"
+                          ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+                          : "bg-[#091936] border-[#1E3B75] text-[#D7E3F8]"
                       )}
                     >
                       {opt.label}
@@ -453,7 +475,7 @@ export function Navbar() {
               <div className="pt-2 flex flex-col gap-2">
                 {isAuthenticated && user ? (
                   <>
-                    <Button asChild className="w-full justify-center rounded-xl bg-primary text-white font-semibold">
+                    <Button asChild className="w-full justify-center rounded-xl bg-[#2F6BF0] text-white font-bold">
                       <Link to={dashboardHref} onClick={() => setIsOpen(false)}>
                         <User className="h-4 w-4 me-2" />
                         {dashboardLabel}
@@ -465,20 +487,20 @@ export function Navbar() {
                         logout()
                         setIsOpen(false)
                       }}
-                      className="w-full justify-center rounded-xl border-white/10 bg-white/5 text-rose-300"
+                      className="w-full justify-center rounded-xl border-[#1E3B75] bg-[#091936] text-rose-300"
                     >
                       {t("common.nav.logout")}
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button asChild variant="outline" className="w-full justify-center rounded-xl border-white/10 bg-white/5 text-white">
+                    <Button asChild variant="outline" className="w-full justify-center rounded-xl border-[#1E3B75] bg-[#091936] text-white">
                       <Link to={ROUTES.AUTH.LOGIN} onClick={() => setIsOpen(false)}>
                         <User className="h-4 w-4 me-2" />
                         {t("common.nav.login")}
                       </Link>
                     </Button>
-                    <Button asChild className="w-full justify-center rounded-xl bg-primary text-white font-semibold">
+                    <Button asChild className="w-full justify-center rounded-xl bg-[#2F6BF0] text-white font-bold">
                       <Link to={ROUTES.AUTH.REGISTER} onClick={() => setIsOpen(false)}>
                         {t("common.nav.register")}
                       </Link>

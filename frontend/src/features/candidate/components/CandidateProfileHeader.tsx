@@ -112,17 +112,13 @@ export function CandidateProfileHeader({
   const VisIcon = visibilityInfo.icon
 
   return (
-    <div className="relative rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0c1424] to-[#090e1a] p-6 sm:p-8 shadow-2xl overflow-hidden backdrop-blur-md">
-      {/* Subtle background glow */}
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-sky-600/10 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="relative rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-xl overflow-hidden">
       <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         {/* Left identity block */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 w-full md:w-auto">
           {/* Avatar Container */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-primary/30 via-slate-800 to-sky-400/20 border-2 border-primary/40 flex items-center justify-center text-white font-extrabold text-3xl shadow-xl overflow-hidden">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#091936] border-2 border-[#2F6BF0]/50 flex items-center justify-center text-white font-extrabold text-3xl shadow-lg overflow-hidden">
               {avatarSrc ? (
                 <img
                   src={avatarSrc}

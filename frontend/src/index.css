@@ -3,8 +3,8 @@
 @plugin "tailwindcss-animate";
 
 @theme {
-  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", "Cairo", sans-serif;
-  --font-heading: "Cairo", "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
+  --font-sans: "Cairo", "Plus Jakarta Sans", "Alexandria", sans-serif;
+  --font-heading: "Alexandria", "Cairo", "Plus Jakarta Sans", sans-serif;
   --font-alexandria: "Alexandria", "Plus Jakarta Sans", sans-serif;
   --font-cairo: "Cairo", "Plus Jakarta Sans", sans-serif;
   --font-readex: "Readex Pro", "Plus Jakarta Sans", sans-serif;
@@ -23,52 +23,52 @@
   
   --card-radius: 1.5rem;
 
-  /* Blue Brand Theme - Faeda Jobs */
+  /* Unified Executive Dark Navy & Cobalt System - Wazif Faeda */
   
-  /* Background: Background Blue #081628 */
-  --background: 214 67% 9%;
-  --foreground: 0 0% 100%;
+  /* Background: Deep Midnight Navy #061329 */
+  --background: 218 74% 9%;
+  --foreground: 210 40% 98%;
   
-  /* Surface Colors: Secondary Surface #0F2247 */
-  --card: 220 65% 17%;
-  --card-foreground: 0 0% 100%;
-  --popover: 220 65% 17%;
-  --popover-foreground: 0 0% 100%;
-  --surface-hover: 222 65% 20%;
+  /* Surface Colors: Executive Cobalt Navy #0C1F44 */
+  --card: 220 70% 16%;
+  --card-foreground: 210 40% 98%;
+  --popover: 220 70% 15%;
+  --popover-foreground: 210 40% 98%;
+  --surface-hover: 220 66% 20%;
   
-  /* Primary Accent: Primary Blue #124BC9 */
-  --primary: 221 83% 43%;
+  /* Primary Action: Electric Cobalt #2F6BF0 */
+  --primary: 221 86% 56%;
   --primary-foreground: 0 0% 100%;
   
-  /* Secondary Accent: Accent Cyan #22C7F2 */
-  --secondary: 192 90% 54%;
-  --secondary-foreground: 214 67% 9%;
+  /* Secondary Accent: Soft Cobalt Sky #5B9BF8 */
+  --secondary: 217 91% 65%;
+  --secondary-foreground: 218 74% 9%;
   
-  /* Accent: Hover Blue #2D6BFF */
-  --accent: 222 100% 59%;
+  /* Accent: Hover Cobalt #4A82F5 */
+  --accent: 221 89% 63%;
   --accent-foreground: 0 0% 100%;
 
   /* Muted */
-  --muted: 220 65% 17%;
-  /* Secondary Text: Soft gray #C8D2E4 */
-  --muted-foreground: 219 31% 84%;
+  --muted: 220 62% 18%;
+  /* Secondary Text: Soft Slate Blue #A9BCDC */
+  --muted-foreground: 218 38% 76%;
   
-  /* Feedback Colors */
-  --success: 161 96% 40%;
+  /* Feedback Colors (Harmonized with Dark Cobalt UI) */
+  --success: 158 64% 48%;
   --success-foreground: 157 33% 5%;
-  --warning: 48 96% 89%;
+  --warning: 42 92% 58%;
   --warning-foreground: 38 92% 50%;
-  --danger: 0 84.2% 60.2%;
+  --danger: 0 74% 58%;
   --danger-foreground: 210 40% 98%;
-  --destructive: 0 84.2% 60.2%;
+  --destructive: 0 74% 58%;
   --destructive-foreground: 210 40% 98%;
-  --info: 221 83% 43%;
+  --info: 221 86% 56%;
   --info-foreground: 0 0% 100%;
 
-  /* Borders & Inputs */
-  --border: 220 65% 25%;
-  --input: 220 65% 25%;
-  --ring: 221 83% 43%;
+  /* Borders & Inputs (#1E3B75) */
+  --border: 220 59% 28%;
+  --input: 220 55% 24%;
+  --ring: 221 86% 56%;
 }
 
 @theme {
@@ -110,13 +110,23 @@
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-primary;
     overflow-x: hidden;
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.7;
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight font-extrabold;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  button, [role="button"], label, th, nav a {
+    font-weight: 600;
   }
 
   /* Dynamic Typography Theming (Preserving monospace for numbers/metrics) */
@@ -137,5 +147,31 @@
   }
   body[data-font="tajawal"], body[data-font="tajawal"] *:not(.font-mono):not(code) {
     font-family: "Tajawal", "Plus Jakarta Sans", sans-serif !important;
+  }
+
+  /* Crisp Executive Scrollbars & Clean Overflow Utilities */
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar,
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(8, 22, 40, 0.7);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(34, 199, 242, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 199, 242, 0.45);
   }
 }

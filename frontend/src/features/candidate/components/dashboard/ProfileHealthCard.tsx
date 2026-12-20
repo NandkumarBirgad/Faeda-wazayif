@@ -57,7 +57,7 @@ export function ProfileHealthCard({ health }: ProfileHealthCardProps) {
         {/* Card Header with Circular Strength Gauge */}
         <div className="flex items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#124BC9]/20 border border-[#22C7F2]/30 flex items-center justify-center text-[#22C7F2] shadow-md">
               <Activity className="w-5 h-5" />
             </div>
             <div>

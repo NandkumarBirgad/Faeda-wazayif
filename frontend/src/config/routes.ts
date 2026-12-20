@@ -66,6 +66,7 @@ export const ROUTES = {
     JOB_DETAIL: (id: string | number) => `/candidate/jobs/${id}`,
     APPLICATIONS: "/candidate/applications",
     APPLICATION_DETAIL: (id: string | number) => `/candidate/applications/${id}`,
+    INTERVIEWS: "/candidate/interviews",
     SAVED_JOBS: "/candidate/saved-jobs",
     TEAMS: "/candidate/teams",
     TEAM_DETAIL: (id: string | number) => `/candidate/teams/${id}`,
@@ -131,5 +132,6 @@ export const ROUTES = {
     TASKS: "/admin/tasks",
     EMPLOYEES: "/admin/employees",
     INTERVIEWS: "/admin/interviews",
+    CHAT: "/admin/chat",
   },
 } as const

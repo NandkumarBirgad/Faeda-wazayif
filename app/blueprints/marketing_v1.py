@@ -8,7 +8,7 @@ from datetime import datetime
 from flask import Blueprint, request, jsonify, current_app, url_for
 from werkzeug.utils import secure_filename
 from app import db
-from services.marketing_asset import MarketingContent, MarketingDesign
+from services.marketing_asset import MarketingContent, MarketingDesign, SitePageBlock, seed_default_site_blocks
 from app.blueprints.admin_v1 import admin_api_required
 
 marketing_v1_bp = Blueprint('marketing_v1_bp', __name__)
@@ -274,3 +274,105 @@ def api_get_public_showcase():
         'featured_articles': [a.to_dict() for a in articles],
         'featured_designs': [d.to_dict() for d in designs]
     }), 200
+
+
+# ==============================================================================
+# SELF-SERVICE SITE PAGE & TARGET AUDIENCE CMS BUILDER
+# ==============================================================================
+
+@marketing_v1_bp.route('/api/v1/cms/blocks', methods=['GET'])
+def api_get_cms_blocks():
+    """
+    Public & Admin endpoint to list customizable site blocks and target-group icons.
+    Query params: page_key, target_group, include_inactive ('true')
+    """
+    seed_default_site_blocks()
+    page_key = (request.args.get('page_key') or '').strip()
+    target_group = (request.args.get('target_group') or '').strip()
+    include_inactive = request.args.get('include_inactive', 'false').lower() == 'true'
+
+    query = SitePageBlock.query
+    if page_key and page_key != 'all':
+        query = query.filter_by(page_key=page_key)
+    if target_group and target_group != 'all':
+        query = query.filter_by(target_group=target_group)
+    if not include_inactive:
+        query = query.filter_by(is_active=True)
+
+    blocks = query.order_by(SitePageBlock.page_key.asc(), SitePageBlock.display_order.asc(), SitePageBlock.id.asc()).all()
+    return jsonify({
+        'success': True,
+        'count': len(blocks),
+        'blocks': [b.to_dict() for b in blocks],
+    }), 200
+
+
+@marketing_v1_bp.route('/api/v1/cms/blocks', methods=['POST'])
+@admin_api_required('marketing.crud')
+def api_create_cms_block(admin):
+    """Allow Admin/Client owners to add a new customizable page section or audience icon block."""
+    data = request.get_json() or {}
+    title_ar = (data.get('title_ar') or '').strip()
+    title_en = (data.get('title_en') or '').strip()
+    if not title_ar and not title_en:
+        return jsonify({'success': False, 'message': 'Title (Arabic or English) is required'}), 400
+
+    block = SitePageBlock(
+        page_key=(data.get('page_key') or 'home').strip(),
+        section_key=(data.get('section_key') or f"custom_{int(datetime.utcnow().timestamp())}").strip(),
+        target_group=(data.get('target_group') or 'all').strip(),
+        icon_name=(data.get('icon_name') or 'Sparkles').strip(),
+        badge_ar=(data.get('badge_ar') or '').strip(),
+        badge_en=(data.get('badge_en') or '').strip(),
+        title_ar=title_ar or title_en,
+        title_en=title_en or title_ar,
+        body_ar=(data.get('body_ar') or '').strip(),
+        body_en=(data.get('body_en') or '').strip(),
+        cta_text_ar=(data.get('cta_text_ar') or '').strip(),
+        cta_text_en=(data.get('cta_text_en') or '').strip(),
+        cta_link=(data.get('cta_link') or '').strip(),
+        display_order=int(data.get('display_order') or 1),
+        is_active=bool(data.get('is_active', True)),
+        updated_by=getattr(admin, 'username', None) or 'Admin',
+    )
+    db.session.add(block)
+    db.session.commit()
+    return jsonify({'success': True, 'block': block.to_dict()}), 201
+
+
+@marketing_v1_bp.route('/api/v1/cms/blocks/<int:block_id>', methods=['PUT'])
+@admin_api_required('marketing.crud')
+def api_update_cms_block(admin, block_id):
+    """Allow Admin/Client owners to edit any page section, copy, icon, or visibility."""
+    block = SitePageBlock.query.get_or_404(block_id)
+    data = request.get_json() or {}
+
+    for field in [
+        'page_key', 'section_key', 'target_group', 'icon_name',
+        'badge_ar', 'badge_en', 'title_ar', 'title_en',
+        'body_ar', 'body_en', 'cta_text_ar', 'cta_text_en', 'cta_link'
+    ]:
+        if field in data and data[field] is not None:
+            setattr(block, field, str(data[field]).strip())
+
+    if 'display_order' in data:
+        try:
+            block.display_order = int(data['display_order'])
+        except (TypeError, ValueError):
+            pass
+    if 'is_active' in data:
+        block.is_active = bool(data['is_active'])
+
+    block.updated_by = getattr(admin, 'username', None) or 'Admin'
+    db.session.commit()
+    return jsonify({'success': True, 'block': block.to_dict()}), 200
+
+
+@marketing_v1_bp.route('/api/v1/cms/blocks/<int:block_id>', methods=['DELETE'])
+@admin_api_required('marketing.crud')
+def api_delete_cms_block(admin, block_id):
+    """Delete a custom CMS page block."""
+    block = SitePageBlock.query.get_or_404(block_id)
+    db.session.delete(block)
+    db.session.commit()
+    return jsonify({'success': True, 'message': 'Site block deleted successfully'}), 200

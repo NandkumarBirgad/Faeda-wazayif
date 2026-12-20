@@ -4,11 +4,13 @@
  * User & Content Abuse Moderation & Support Tickets Console.
  * Matches original reports and tickets.html functionality.
  */
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
 import type { AdminReport, AdminTicket } from "../types/admin.types"
+import { PlansTimelinePanel } from "../components/PlansTimelinePanel"
 import {
   ShieldAlert,
   Headphones,
@@ -21,15 +23,25 @@ import {
   MessageSquare,
   Clock,
   Mail,
+  CalendarRange,
 } from "lucide-react"
 
-type ViewSection = "reports" | "tickets"
+type ViewSection = "plans" | "reports" | "tickets"
 
 export function AdminReportsPage() {
   const { language } = useTranslation()
   const queryClient = useQueryClient()
 
-  const [activeSection, setActiveSection] = useState<ViewSection>("reports")
+  const [searchParams] = useSearchParams()
+  const [activeSection, setActiveSection] = useState<ViewSection>(() =>
+    searchParams.get("tab") === "reports" ? "reports" : searchParams.get("tab") === "tickets" ? "tickets" : "plans"
+  )
+
+  useEffect(() => {
+    const t = searchParams.get("tab")
+    if (t === "reports" || t === "tickets" || t === "plans") setActiveSection(t)
+    else setActiveSection("plans")
+  }, [searchParams])
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [ticketStatusFilter, setTicketStatusFilter] = useState<string>("all")
   const [page, setPage] = useState<number>(1)
@@ -152,56 +164,72 @@ export function AdminReportsPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* ── Page Header ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E3B75] pb-5">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white flex items-center gap-3">
-            {activeSection === "reports" ? (
-              <ShieldAlert className="w-7 h-7 text-destructive" />
+            {activeSection === "plans" ? (
+              <CalendarRange className="w-7 h-7 text-[#2F6BF0]" />
+            ) : activeSection === "reports" ? (
+              <ShieldAlert className="w-7 h-7 text-[#2F6BF0]" />
             ) : (
-              <Headphones className="w-7 h-7 text-primary" />
+              <Headphones className="w-7 h-7 text-[#2F6BF0]" />
             )}
             <span>
-              {activeSection === "reports"
-                ? language === "ar" ? "البلاغات وإدارة المخالفات" : "Abuse Reports & Moderation"
-                : language === "ar" ? "تذاكر الدعم الفني" : "Support Tickets"}
+              {activeSection === "plans"
+                ? language === "ar" ? "الخطط والتقارير" : "Plans & Reports"
+                : activeSection === "reports"
+                  ? language === "ar" ? "البلاغات وإدارة المخالفات" : "Abuse Reports & Moderation"
+                  : language === "ar" ? "تذاكر الدعم الفني" : "Support Tickets"}
             </span>
           </h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            {activeSection === "reports"
+          <p className="text-[#A9BCDC] text-xs sm:text-sm mt-1">
+            {activeSection === "plans"
               ? language === "ar"
-                ? "معالجة بلاغات المستخدمين والشركات، التحقق من الانتهاكات واتخاذ الإجراءات التأديبية."
-                : "Review reports submitted by users and employers, investigate violations, and enforce policies."
-              : language === "ar"
-                ? "متابعة استفسارات ومشاكل المستخدمين والرد عليها مباشرة عبر المنصة."
-                : "Handle technical support inquiries and respond directly to users."}
+                ? "خطط الأقسام ومراحلها وأهدافها ومخاطرها ومتابعة البلاغات في مكان واحد."
+                : "Department plans, timelines, risks, and moderation reports."
+              : activeSection === "reports"
+                ? language === "ar"
+                  ? "معالجة بلاغات المستخدمين والشركات، التحقق من الانتهاكات واتخاذ الإجراءات التأديبية."
+                  : "Review reports submitted by users and employers, investigate violations, and enforce policies."
+                : language === "ar"
+                  ? "متابعة استفسارات ومشاكل المستخدمين والرد عليها مباشرة عبر المنصة."
+                  : "Handle technical support inquiries and respond directly to users."}
           </p>
         </div>
 
-        {/* Section Switcher (Reports vs Support Tickets) */}
-        <div className="flex items-center bg-card/70 p-1.5 rounded-2xl border border-white/10 backdrop-blur-xl shadow-lg self-start sm:self-auto">
+        {/* Section Switcher (Plans vs Reports vs Support Tickets) */}
+        <div className="flex flex-wrap items-center bg-[#091936] p-1 rounded-2xl border border-[#1E3B75] self-start sm:self-auto gap-1">
           <button
+            type="button"
+            onClick={() => setActiveSection("plans")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeSection === "plans" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            <CalendarRange className="w-4 h-4" />
+            <span>{language === "ar" ? "الخطط والجدول الزمني" : "Plans & Timeline"}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setActiveSection("reports")
               setPage(1)
             }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeSection === "reports"
-                ? "bg-gradient-to-r from-primary to-accent text-white shadow-md shadow-primary/30"
-                : "text-muted-foreground hover:text-white"
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeSection === "reports" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <ShieldAlert className="w-4 h-4" />
             <span>{language === "ar" ? "بلاغات المخالفات" : "Abuse Reports"}</span>
           </button>
           <button
+            type="button"
             onClick={() => {
               setActiveSection("tickets")
               setPage(1)
             }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeSection === "tickets"
-                ? "bg-gradient-to-r from-primary to-accent text-white shadow-md shadow-primary/30"
-                : "text-muted-foreground hover:text-white"
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeSection === "tickets" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Headphones className="w-4 h-4" />
@@ -210,45 +238,49 @@ export function AdminReportsPage() {
         </div>
       </div>
 
-      {/* ── Sub Tabs ───────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2">
-        {activeSection === "reports"
-          ? statusTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setStatusFilter(tab.id)
-                  setPage(1)
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 border ${
-                  statusFilter === tab.id
-                    ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                    : "bg-card/40 text-muted-foreground border-white/5 hover:bg-card hover:text-white"
-                }`}
-              >
-                {language === "ar" ? tab.label_ar : tab.label_en}
-              </button>
-            ))
-          : ticketTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setTicketStatusFilter(tab.id)
-                  setPage(1)
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 border ${
-                  ticketStatusFilter === tab.id
-                    ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                    : "bg-card/40 text-muted-foreground border-white/5 hover:bg-card hover:text-white"
-                }`}
-              >
-                {language === "ar" ? tab.label_ar : tab.label_en}
-              </button>
-            ))}
-      </div>
+      {/* ── Sub Tabs (Reports/Tickets only) ────────────────────── */}
+      {activeSection !== "plans" && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-2">
+          {activeSection === "reports"
+            ? statusTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setStatusFilter(tab.id)
+                    setPage(1)
+                  }}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 border cursor-pointer ${
+                    statusFilter === tab.id
+                      ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+                      : "bg-[#0C1F44] text-[#D7E3F8] border-[#1E3B75] hover:border-[#2F6BF0] hover:text-white"
+                  }`}
+                >
+                  {language === "ar" ? tab.label_ar : tab.label_en}
+                </button>
+              ))
+            : ticketTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setTicketStatusFilter(tab.id)
+                    setPage(1)
+                  }}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 border cursor-pointer ${
+                    ticketStatusFilter === tab.id
+                      ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+                      : "bg-[#0C1F44] text-[#D7E3F8] border-[#1E3B75] hover:border-[#2F6BF0] hover:text-white"
+                  }`}
+                >
+                  {language === "ar" ? tab.label_ar : tab.label_en}
+                </button>
+              ))}
+        </div>
+      )}
 
       {/* ── Main Content ───────────────────────────────────────── */}
-      {activeSection === "reports" ? (
+      {activeSection === "plans" ? (
+        <PlansTimelinePanel />
+      ) : activeSection === "reports" ? (
         /* REPORTS SECTION */
         reportsLoading ? (
           <div className="p-16 text-center">

@@ -15,6 +15,8 @@ import {
   Repeat2,
   Share2,
   Bookmark,
+  Users,
+  Award,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
@@ -82,6 +84,59 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
       transition={{ duration: 0.28 }}
       className="p-6 sm:p-7 rounded-[28px] bg-gradient-to-br from-[#0c1626]/95 via-[#0b1424]/90 to-[#09121f]/95 border border-white/10 shadow-2xl backdrop-blur-2xl hover:border-emerald-500/35 transition-all space-y-4 group text-start"
     >
+      {/* Team Achievement Header (Team Logo & Underlined Team Name on top, Member Name + Title below) */}
+      {post.teamAttribution && (
+        <div className="rounded-2xl border border-[#22C7F2]/25 bg-[#081326]/90 p-3.5 space-y-2.5">
+          {/* Top Line: Team Logo + Team Name with Underline */}
+          <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/15">
+            <Link
+              to={post.teamAttribution.teamId ? `/teams/${post.teamAttribution.teamId}` : "/teams"}
+              className="inline-flex items-center gap-2.5 group/team min-w-0"
+            >
+              {post.teamAttribution.teamLogo ? (
+                <img
+                  src={post.teamAttribution.teamLogo}
+                  alt={post.teamAttribution.teamName}
+                  className="w-8 h-8 rounded-lg object-cover border border-[#22C7F2]/35 shrink-0"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-[#124BC9]/30 border border-[#22C7F2]/40 flex items-center justify-center text-[#22C7F2] shrink-0">
+                  <Users className="w-4 h-4" />
+                </div>
+              )}
+              <span className="text-sm font-extrabold text-white underline underline-offset-4 decoration-[#22C7F2]/80 group-hover/team:text-[#22C7F2] transition-colors truncate">
+                {post.teamAttribution.teamName}
+              </span>
+            </Link>
+
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0">
+              <Award className="w-3 h-3" />
+              <span>{tl("إنجاز فريق", "Team Achievement", "टीम उपलब्धि")}</span>
+            </span>
+          </div>
+
+          {/* Below: Member Name, Role, Published Post & Achievement */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-1.5 flex-wrap text-slate-200">
+              <span className="font-extrabold text-white">
+                {post.teamAttribution.memberName || post.author.name}
+              </span>
+              <span className="text-slate-400">•</span>
+              <span className="font-bold text-[#22C7F2]">
+                {post.teamAttribution.memberRole || post.author.title}
+              </span>
+              <span className="text-slate-300">
+                {tl("نشر منشوراً وإنجازاً", "published a post and an achievement", "ने एक पोस्ट और उपलब्धि प्रकाशित की")}
+              </span>
+            </div>
+
+            <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[10px] font-mono font-bold whitespace-nowrap">
+              {post.teamAttribution.memberRole || post.author.title}
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Post Header: Avatar, Name, Verified, Role, Time, Follow Button */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5 min-w-0">

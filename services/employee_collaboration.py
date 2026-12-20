@@ -4,7 +4,44 @@
 # ==============================================================================
 
 from datetime import datetime
+import json
 from app import db
+
+
+class Department(db.Model):
+    """
+    Company/Admin departments (e.g., Accounting, Marketing, Human Resources)
+    with task-focused presets and zero job title clutter.
+    """
+    __tablename__ = 'departments'
+
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(80), unique=True, nullable=False)
+    name_en = db.Column(db.String(120), nullable=False)
+    name_ar = db.Column(db.String(120), nullable=False)
+    preset_tasks = db.Column(db.Text, nullable=True)  # JSON list of task labels
+    sort_order = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def get_presets(self):
+        if not self.preset_tasks:
+            return []
+        try:
+            data = json.loads(self.preset_tasks)
+            return data if isinstance(data, list) else []
+        except Exception:
+            return [t.strip() for t in self.preset_tasks.split(',') if t.strip()]
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "slug": self.slug,
+            "nameEn": self.name_en,
+            "nameAr": self.name_ar,
+            "presetTasks": self.get_presets(),
+            "sortOrder": self.sort_order or 0,
+            "createdAt": self.created_at.isoformat() if self.created_at else None,
+        }
 
 
 class ScientificResearch(db.Model):
@@ -84,7 +121,7 @@ class EmployeeTask(db.Model):
             "status": self.status,
             "priority": self.priority,
             "assignedToName": self.assigned_to_name,
-            "assignedToRole": self.assigned_to_role or "",
+            "assignedToRole": "",  # Job titles intentionally omitted; task-focused view only
             "assignedToAvatar": self.assigned_to_avatar or "",
             "department": self.department,
             "dueDate": self.due_date.isoformat() if self.due_date else None,

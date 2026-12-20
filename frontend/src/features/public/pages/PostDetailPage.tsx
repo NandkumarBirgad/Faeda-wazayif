@@ -31,6 +31,8 @@ import {
   Trash2,
   FileText,
   Download,
+  Award,
+  Users as UsersIcon,
 } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
@@ -357,6 +359,54 @@ export function PostDetailPage() {
           <p className="text-base sm:text-lg text-slate-300 font-medium leading-relaxed">
             {localizedPost.summary}
           </p>
+
+          {/* Team Achievement Attribution Header (Team Logo + Underlined Name above Member Title) */}
+          {localizedPost.teamAttribution && (
+            <div className="rounded-2xl border border-[#22C7F2]/30 bg-[#081326]/90 p-4 space-y-2.5 text-start">
+              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/15">
+                <Link
+                  to={localizedPost.teamAttribution.teamId ? `/teams/${localizedPost.teamAttribution.teamId}` : "/teams"}
+                  className="inline-flex items-center gap-2.5 group/team min-w-0"
+                >
+                  {localizedPost.teamAttribution.teamLogo ? (
+                    <img
+                      src={localizedPost.teamAttribution.teamLogo}
+                      alt={localizedPost.teamAttribution.teamName}
+                      className="w-9 h-9 rounded-lg object-cover border border-[#22C7F2]/35 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-lg bg-[#124BC9]/30 border border-[#22C7F2]/40 flex items-center justify-center text-[#22C7F2] shrink-0">
+                      <UsersIcon className="w-4 h-4" />
+                    </div>
+                  )}
+                  <span className="text-base font-extrabold text-white underline underline-offset-4 decoration-[#22C7F2]/80 group-hover/team:text-[#22C7F2] transition-colors truncate">
+                    {localizedPost.teamAttribution.teamName}
+                  </span>
+                </Link>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold whitespace-nowrap shrink-0">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>{language === "ar" ? "إنجاز فريق" : "Team Achievement"}</span>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-1.5 flex-wrap text-slate-200">
+                  <span className="font-extrabold text-white">
+                    {localizedPost.teamAttribution.memberName || localizedPost.author.name}
+                  </span>
+                  <span className="text-slate-400">•</span>
+                  <span className="font-bold text-[#22C7F2]">
+                    {localizedPost.teamAttribution.memberRole || localizedPost.author.title}
+                  </span>
+                  <span className="text-slate-300">
+                    {language === "ar" ? "نشر منشوراً وإنجازاً" : "published a post and an achievement"}
+                  </span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[11px] font-mono font-bold whitespace-nowrap">
+                  {localizedPost.teamAttribution.memberRole || localizedPost.author.title}
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* Meta Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-white/10">

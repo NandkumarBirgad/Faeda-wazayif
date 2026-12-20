@@ -217,11 +217,10 @@ export function ProfessionalJourneySection() {
 
   return (
     <section
-      className="py-20 bg-background border-t border-white/5 relative overflow-hidden text-start"
+      className="py-20 bg-background border-t border-[#1E3B75]/50 relative overflow-hidden text-start"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="absolute top-1/2 end-0 -translate-y-1/2 translate-x-1/4 w-[700px] h-[500px] bg-primary/10 rounded-full blur-[170px] pointer-events-none" />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 

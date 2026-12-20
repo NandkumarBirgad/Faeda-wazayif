@@ -20,20 +20,8 @@ interface TeamRowProps {
   onSelect?: () => void
 }
 
-function getAvatarGradient(idStr: string): string {
-  const gradients = [
-    "from-primary/30 to-blue-600/20 border-primary/40 text-primary",
-    "from-emerald-500/30 to-teal-700/20 border-emerald-500/40 text-emerald-400",
-    "from-indigo-500/30 to-purple-700/20 border-indigo-500/40 text-indigo-400",
-    "from-cyan-500/30 to-blue-700/20 border-cyan-500/40 text-cyan-400",
-    "from-amber-500/30 to-orange-700/20 border-amber-500/40 text-amber-400",
-  ]
-  let hash = 0
-  for (let i = 0; i < idStr.length; i++) {
-    hash = idStr.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  const idx = Math.abs(hash) % gradients.length
-  return gradients[idx]
+function getAvatarGradient(_idStr: string): string {
+  return "from-[#2F6BF0]/25 to-[#091936] border-[#2F6BF0]/45 text-white"
 }
 
 function getTeamInitials(name: string): string {
@@ -58,10 +46,10 @@ export function TeamRow({ team, isSelected = false, onSelect }: TeamRowProps) {
     <GlassCard
       onClick={onSelect}
       className={cn(
-        "p-5 sm:p-6 bg-card/60 backdrop-blur-md border-white/10 transition-all text-start cursor-pointer shadow-xl relative overflow-hidden group",
+        "p-5 sm:p-6 transition-all text-start cursor-pointer shadow-lg relative overflow-hidden group",
         isSelected
-          ? "border-primary/60 bg-primary/10 shadow-primary/10"
-          : "hover:border-primary/40 hover:bg-card/75"
+          ? "border-[#2F6BF0] bg-[#112754] shadow-[#2F6BF0]/15"
+          : "hover:border-[#2F6BF0]/70"
       )}
     >
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
@@ -115,7 +103,7 @@ export function TeamRow({ team, isSelected = false, onSelect }: TeamRowProps) {
                 <span>{localizedTeam.location}</span>
               </span>
               {localizedTeam.isRemote && (
-                <span className="before:content-['•'] before:me-2 before:text-white/20 text-cyan-400 font-semibold">
+                <span className="before:content-['•'] before:me-2 before:text-[#1E3B75] text-[#8FB4FF] font-semibold">
                   {language === "en" ? "Remote Available" : language === "hi" ? "रिमोट उपलब्ध" : "متاح للعمل عن بعد"}
                 </span>
               )}

@@ -6,8 +6,10 @@
  * - Scheduling a new personal interview
  * - Submitting evaluation feedback & scoring
  */
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { Link } from "react-router-dom"
 import { useTranslation } from "@/i18n"
+import { apiClient } from "@/lib/api-client"
 import type {
   InterviewItem,
   InterviewType,
@@ -19,7 +21,6 @@ import {
   Calendar,
   Clock,
   Video,
-  ExternalLink,
   Star,
   CheckCircle2,
   Building2,
@@ -69,16 +70,24 @@ export function StandardizedInterviewModal({
   const [interviewType, setInterviewType] = useState<InterviewType>(
     interview?.interview_type || "job_technical"
   )
-  const [scheduledDate, setScheduledDate] = useState("2026-11-20")
+  const [scheduledDate, setScheduledDate] = useState(
+    new Date().toISOString().slice(0, 10)
+  )
   const [scheduledTime, setScheduledTime] = useState("11:00")
   const [durationMinutes, setDurationMinutes] = useState(45)
   const [meetingType, setMeetingType] = useState<"in_person" | "virtual">(
-    interview?.meeting_type || "in_person"
+    interview?.meeting_type || "virtual"
   )
+  const [selectedCandidateId, setSelectedCandidateId] = useState<number | undefined>(
+    candidateId || interview?.candidate_id || undefined
+  )
+  const [candidateSearch, setCandidateSearch] = useState("")
+  const [candidateOptions, setCandidateOptions] = useState<
+    Array<{ id: number; name: string; email: string; specialty: string }>
+  >([])
   const [locationAddress, setLocationAddress] = useState(
     interview?.location || "الرياض - طريق الملك فهد، مقر الشركة، قاعة المقابلات (A)"
   )
-  const [meetingLink, setMeetingLink] = useState("")
   const [interviewerName, setInterviewerName] = useState("")
   const [interviewerTitle, setInterviewerTitle] = useState("")
   const [notes, setNotes] = useState("")
@@ -88,6 +97,30 @@ export function StandardizedInterviewModal({
   const [feedbackNotes, setFeedbackNotes] = useState(interview?.feedback_notes || "")
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen || mode !== "schedule" || candidateId) return
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await apiClient.get("/api/v1/interviews/candidates-lookup", {
+          params: candidateSearch.trim() ? { q: candidateSearch.trim() } : {},
+        })
+        if (active && data?.candidates) {
+          setCandidateOptions(data.candidates)
+          if (!selectedCandidateId && data.candidates.length > 0) {
+            setSelectedCandidateId(data.candidates[0].id)
+          }
+        }
+      } catch {
+        // Ignore lookup failures
+      }
+    }, 150)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [isOpen, mode, candidateId, candidateSearch, selectedCandidateId])
 
   if (!isOpen) return null
 
@@ -104,14 +137,13 @@ export function StandardizedInterviewModal({
       const payload: ScheduleInterviewPayload = {
         title,
         interview_type: interviewType,
-        candidate_id: candidateId || interview?.candidate_id || undefined,
+        candidate_id: candidateId || selectedCandidateId || interview?.candidate_id || undefined,
         company_id: companyId || interview?.company_id || undefined,
         job_id: jobId || interview?.job_id || undefined,
         scheduled_at: scheduledAt,
         duration_minutes: durationMinutes,
         meeting_type: meetingType,
-        location: meetingType === "in_person" ? locationAddress : "منصة فائدة - غرفة الفيديو المباشرة",
-        meeting_link: meetingType === "virtual" ? (meetingLink || undefined) : undefined,
+        location: meetingType === "in_person" ? locationAddress : "منصة فائدة - غرفة الاجتماعات المباشرة بالموقع",
         interviewer_name: interviewerName || undefined,
         interviewer_title: interviewerTitle || undefined,
         candidate_notes: notes || undefined,
@@ -256,17 +288,19 @@ export function StandardizedInterviewModal({
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/10">
-              {interview.meeting_link && (
-                <a
-                  href={interview.meeting_link}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {interview.meeting_type !== "in_person" && (
+                <Link
+                  to={
+                    interview.meeting_link && interview.meeting_link.startsWith("/meeting/")
+                      ? interview.meeting_link
+                      : `/meeting/fae-${interview.id}`
+                  }
+                  onClick={onClose}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-xl shadow-sky-500/25 transition-all"
                 >
                   <Video className="w-4 h-4" />
-                  <span>{L("دخول غرفة المقابلة الافتراضية الآن", "Join Virtual Meeting Room Now")}</span>
-                  <ExternalLink className="w-4 h-4 opacity-80" />
-                </a>
+                  <span>{L("دخول غرفة الاجتماع بالموقع الآن", "Join On-Site Meeting Room")}</span>
+                </Link>
               )}
               <button
                 onClick={onClose}
@@ -298,6 +332,38 @@ export function StandardizedInterviewModal({
             </div>
 
             <div className="space-y-4">
+              {!candidateId && (
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-bold text-white">
+                      {L("اختيار الطالب / المرشح للمقابلة *", "Select Student / Candidate *")}
+                    </label>
+                    <span className="text-[10px] text-emerald-300 font-semibold">
+                      {L("يصل إشعار ورسالة للطالب تلقائياً", "Auto-notifies Student 🔔")}
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    value={candidateSearch}
+                    onChange={(e) => setCandidateSearch(e.target.value)}
+                    placeholder={L("ابحث بالاسم أو البريد الإلكتروني...", "Search student by name or email...")}
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+                  />
+                  <select
+                    value={selectedCandidateId ?? ""}
+                    onChange={(e) => setSelectedCandidateId(e.target.value ? Number(e.target.value) : undefined)}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-sky-500"
+                  >
+                    <option value="">{L("-- اختر الطالب --", "-- Select Candidate --")}</option>
+                    {candidateOptions.map((cand) => (
+                      <option key={cand.id} value={cand.id}>
+                        {cand.name} ({cand.email}){cand.specialty ? ` — ${cand.specialty}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">
                   {L("عنوان المقابلة", "Interview Title")}
@@ -448,17 +514,19 @@ export function StandardizedInterviewModal({
                   />
                 </div>
               ) : (
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                    {L("رابط غرفة الفيديو (اختياري - يستخدم استوديو الموقع تلقائياً)", "Virtual Video Link (Optional — defaults to Site Studio)")}
-                  </label>
-                  <input
-                    type="text"
-                    value={meetingLink}
-                    onChange={(e) => setMeetingLink(e.target.value)}
-                    placeholder="/video-interview"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-sky-500 text-white text-sm font-mono"
-                  />
+                <div className="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-start gap-3">
+                  <Video className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                  <div className="text-xs">
+                    <p className="font-bold text-white">
+                      {L("غرفة اجتماع مستقلة داخل الموقع تلقائياً", "Auto-Generated On-Site Meeting Room")}
+                    </p>
+                    <p className="text-slate-300 mt-0.5 leading-relaxed">
+                      {L(
+                        "يتم إنشاء غرفة فيديو ومحادثة مباشرة داخل المنصة (/meeting/...) بدون الحاجة إلى Google Meet أو أي رابط خارجي.",
+                        "An independent live video & chat room (/meeting/...) is created directly on our website — no Google Meet or external links required."
+                      )}
+                    </p>
+                  </div>
                 </div>
               )}
 

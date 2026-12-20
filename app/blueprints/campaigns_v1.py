@@ -64,7 +64,8 @@ def get_current_user_identity():
                 "is_admin": False
             }
         elif persona == 'candidate':
-            cand = Customers.query.first()
+            cand_id = session.get('user_id') if (session.get('session_customer') or session.get('user_id')) else None
+            cand = Customers.query.get(cand_id) if cand_id else Customers.query.first()
             return {
                 "user_type": "candidate",
                 "user_id": cand.id if cand else 1,
@@ -477,6 +478,23 @@ def create_campaign_post():
         else:
             customer_id = 1
 
+    # Optional Team Attribution (Team Logo + Name underlined above Member Title)
+    raw_team_id = data.get('teamId') or data.get('team_id')
+    team_id_val = int(raw_team_id) if raw_team_id is not None and str(raw_team_id).isdigit() else None
+    team_name_val = (data.get('teamName') or data.get('team_name') or '').strip() or None
+    team_logo_val = (data.get('teamLogo') or data.get('team_logo') or '').strip() or None
+    team_member_role_val = (data.get('teamMemberRole') or data.get('team_member_role') or '').strip() or None
+    if team_id_val:
+        try:
+            from services.teams import Teams
+            team_obj = Teams.query.get(team_id_val)
+            if team_obj:
+                team_name_val = team_obj.team_name
+                if not team_logo_val and team_obj.img:
+                    team_logo_val = f"/download_image_team/{team_obj.img}"
+        except Exception:
+            pass
+
     c = Campaign(
         company_id=company_id,
         university_id=university_id,
@@ -509,6 +527,10 @@ def create_campaign_post():
         author_avatar=user_ctx['avatar'],
         author_username=user_ctx['username'],
         is_verified=True,
+        team_id=team_id_val,
+        team_name=team_name_val,
+        team_logo=team_logo_val,
+        team_member_role=team_member_role_val or data.get('authorTitle') or user_ctx['title'],
         # ── Budget & Estimated Reach ──
         budget_type=budget_type,
         total_budget=total_budget,

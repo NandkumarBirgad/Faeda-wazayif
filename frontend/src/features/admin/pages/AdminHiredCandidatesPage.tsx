@@ -466,16 +466,12 @@ export function AdminHiredCandidatesPage() {
       )}
 
       {/* ── Top Header & Hero ────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/80 via-[#0a1a2e]/90 to-primary/20 border border-emerald-500/20 p-6 md:p-8 backdrop-blur-xl shadow-2xl">
-        <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-
+      <div className="relative overflow-hidden rounded-3xl bg-[#0C1F44] border border-[#1E3B75] p-6 md:p-8 shadow-xl">
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-[#2F6BF0]" />
               <span>{L("الرقابة الشاملة ومؤشرات التوظيف", "Platform Employment & Placement Analytics", "प्लेसमेंट विश्लेषण")}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
               {L("تحليلات الكفاءات المتوظفة بالمنصة", "Hired Candidates Command Center", "चयनित उम्मीदवारों का विश्लेषण")}

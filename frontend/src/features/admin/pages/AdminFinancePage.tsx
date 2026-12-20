@@ -13,6 +13,7 @@ import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
 import type { DetailedPaymentRecord } from "../types/admin.types"
 import { SUPPORTED_CURRENCIES } from "@/lib/currency"
+import { AccountingJournalPanel } from "../components/AccountingJournalPanel"
 import {
   DollarSign,
   TrendingUp,
@@ -120,7 +121,7 @@ export function AdminFinancePage() {
     language === "ar" ? ar : language === "hi" ? (hi || en) : en
   const queryClient = useQueryClient()
 
-  const [activeTab, setActiveTab] = useState<"invoices" | "catalog">("invoices")
+  const [activeTab, setActiveTab] = useState<"journal" | "ledger" | "trial" | "invoices" | "catalog">("journal")
   const [searchPayer, setSearchPayer] = useState("")
   const [currencyFilter, setCurrencyFilter] = useState("ALL")
   const [localPlans, setLocalPlans] = useState<PricingPlan[]>(DEFAULT_PLANS)
@@ -209,38 +210,26 @@ export function AdminFinancePage() {
 
   return (
     <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── LUXURY HERO HEADER WITH AMBIENT LIGHT MESH ── */}
-      <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-[#071326] via-[#0b1f3d] to-[#050c18] p-7 md:p-10 backdrop-blur-3xl shadow-2xl transition-all">
-        {/* Ambient Glowing Orbs */}
-        <div className="absolute -top-28 -right-28 w-96 h-96 bg-emerald-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        {/* Accent Gradient Top Border */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 via-sky-400 to-amber-400 shadow-md shadow-emerald-500/20" />
-
+      {/* ── EXECUTIVE ACCOUNTING & FINANCE HEADER ── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 backdrop-blur-md shadow-inner shadow-emerald-500/10">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{L("المالية والمحاسبة والامتثال الضريبي (ZATCA)", "Finance, Invoicing & ZATCA Tax Compliance", "वित्त एवं कर अनुपालन")}</span>
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                <DollarSign className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                <span>{L("المحاسبة والقيود والفوترة (ZATCA)", "Accounting, Ledger & ZATCA Compliance", "वित्त एवं कर अनुपालन")}</span>
               </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-emerald-300 border border-white/10 flex items-center gap-1.5 backdrop-blur-md">
-                <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                <span>{L("الفوترة الإلكترونية المرحلة 2 المعتمدة", "ZATCA Phase 2 E-Invoicing Ready", "इलेक्ट्रॉनिक इनवॉइसिंग फेज 2")}</span>
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
+                <ShieldCheck className="w-3 h-3 text-[#2F6BF0]" />
+                <span>{L("الفوترة الإلكترونية المرحلة 2 المعتمدة", "ZATCA Phase 2 Ready", "इलेक्ट्रॉनिक इनवॉइसिंग फेज 2")}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
               {L("لوحة التحكم المالي وإدارة أسعار المنتجات والخدمات", "Financial Governance & Pricing Catalog", "वित्तीय नियंत्रण एवं सेवा मूल्य निर्धारण")}
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-300/90 leading-relaxed font-normal">
+            <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
               {L(
                 "متابعة إيرادات الاشتراكات، فواتير ضريبة القيمة المضافة (15%) المتوافقة مع هيئة الزكاة والضريبة والجمارك، وحوكمة تعديل باقات الخدمات وفق مبدأ صانع القرار والمدقق.",
                 "Real-time subscription ARR/MRR metrics, ZATCA Phase 2 compliant tax invoicing, and Maker-Checker governed pricing catalog operations.",
@@ -257,7 +246,7 @@ export function AdminFinancePage() {
                 setProposedPrice(plans[0].price_sar)
                 setIsProposalModalOpen(true)
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black shadow-xl shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{L("طلب تعديل تسعير / خدمة", "Propose Pricing Change", "मूल्य संशोधन का प्रस्ताव दें")}</span>
@@ -268,12 +257,11 @@ export function AdminFinancePage() {
 
       {/* ── FINANCIAL TELEMETRY CARDS ── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-emerald-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-emerald-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("إجمالي الإيرادات المحققة", "Total Revenue", "कुल राजस्व")}</span>
-            <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
-              <DollarSign className="w-4 h-4 text-emerald-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <DollarSign className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-xl font-black text-white font-mono tracking-tight space-y-1">
@@ -282,103 +270,135 @@ export function AdminFinancePage() {
             ) : (
               Object.entries(totalsByCurrency).map(([curr, amt]) => (
                 <div key={curr} className="text-lg">
-                  {amt.toLocaleString()} <span className="text-xs text-emerald-400">{curr}</span>
+                  {amt.toLocaleString()} <span className="text-xs text-[#8FB4FF]">{curr}</span>
                 </div>
               ))
             )}
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold">
-            <TrendingUp className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1.5 text-xs text-[#A9BCDC] font-bold">
+            <TrendingUp className="w-3.5 h-3.5 text-[#2F6BF0]" />
             <span>{livePayments.length} {L("عملية دفع مسجلة بالأسماء", "detailed payer records")}</span>
           </div>
         </div>
 
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-sky-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-sky-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-sky-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-sky-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("الإيرادات الشهرية المتكررة (MRR)", "Monthly Recurring (MRR)", "मासिक आवर्ती राजस्व")}</span>
-            <div className="p-2 rounded-xl bg-sky-500/15 border border-sky-500/30">
-              <Receipt className="w-4 h-4 text-sky-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Receipt className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
-            42,850 <span className="text-xs text-slate-400 font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+            42,850 <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A9BCDC]">
             {L("عبر 38 اشتراكاً مؤسسياً نشطاً", "Across 38 active corporate clients", "38 सक्रिय कंपनियों के माध्यम से")}
           </p>
         </div>
 
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-purple-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-purple-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-purple-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("ضريبة القيمة المضافة (15%)", "ZATCA VAT Collected (15%)", "एकत्रित वैट (15%)")}</span>
-            <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30">
-              <ShieldCheck className="w-4 h-4 text-purple-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <ShieldCheck className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
-            27,678 <span className="text-xs text-slate-400 font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+            27,678 <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
           </div>
-          <p className="text-xs text-purple-300 font-medium flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+          <p className="text-xs text-[#D7E3F8] font-medium flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#2F6BF0]" />
             <span>{L("إقرار ضريبي جاهز ومطابق", "Ready for quarterly filing", "तिमाही फाइलिंग हेतु तैयार")}</span>
           </p>
         </div>
 
-        <div className="relative overflow-hidden p-6 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border border-amber-500/30 backdrop-blur-xl shadow-xl space-y-3 group hover:border-amber-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-[40px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-amber-400">
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{L("حوكمة الأسعار (4-Eyes)", "Dual-Control Status", "मूल्य नियंत्रण")}</span>
-            <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30">
-              <Lock className="w-4 h-4 text-amber-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Lock className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-xl font-black text-white">
             {L("نظام الرقابة مشدّد ونشط", "Enforced Dual-Control", "4-आँखों का सिद्धांत सक्रिय")}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A9BCDC]">
             {L("لا تعديل إلا بمصادقة الإدارة والمدير", "Zero unilateral pricing changes allowed", "परिवर्तन के लिए अनुमोदन अनिवार्य")}
           </p>
         </div>
       </div>
 
       {/* ── SEGMENTED NAVIGATION TABS ── */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3B75] pb-4">
+        <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
+          <button
+            type="button"
+            onClick={() => setActiveTab("journal")}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === "journal" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            {L("القيود اليومية", "Journal Entries", "दैनिक प्रविष्टियाँ")}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("ledger")}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === "ledger" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            {L("دفتر الأستاذ", "General Ledger", "खाता बही")}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("trial")}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === "trial" ? "bg-[#2F6BF0] text-white font-black" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            {L("ميزان المراجعة", "Trial Balance", "तलपट")}
+          </button>
+
           <button
             type="button"
             onClick={() => setActiveTab("invoices")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "invoices"
-                ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 font-black"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
+                ? "bg-[#2F6BF0] text-white font-black"
+                : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Receipt className="w-4 h-4" />
-            <span>{L("سجل العملاء الدافعين والفواتير التفصيلية", "Detailed Payers & Invoices", "चालान और खाता")}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{livePayments.length}</span>
+            <span>{L("الفواتير والمدفوعات", "Invoices & Payers", "चालान")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#0C1F44] border border-[#1E3B75] text-white font-mono">{livePayments.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("catalog")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "catalog"
-                ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 font-black"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
+                ? "bg-[#2F6BF0] text-white font-black"
+                : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Layers className="w-4 h-4" />
-            <span>{L("كتالوج باقات المنتجات والأسعار", "Pricing Plans & Catalog", "उत्पाद एवं मूल्य निर्धारण")}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white font-mono">{plans.length}</span>
+            <span>{L("باقات الأسعار", "Pricing Catalog", "मूल्य सूची")}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#0C1F44] border border-[#1E3B75] text-white font-mono">{plans.length}</span>
           </button>
         </div>
 
-        <span className="text-xs text-slate-400 hidden sm:inline">
+        <span className="text-xs text-[#A9BCDC] hidden sm:inline">
           {L("متعدد العملات (USD / EUR / AED / GBP / SAR)", "Multi-Currency Enabled (USD / EUR / AED / GBP / SAR)", "बहु-मुद्रा")}
         </span>
       </div>
+
+      {/* ── JOURNAL, LEDGER & TRIAL BALANCE TABS (Screenshot #25) ── */}
+      {(activeTab === "journal" || activeTab === "ledger" || activeTab === "trial") && (
+        <AccountingJournalPanel mode={activeTab} />
+      )}
 
       {/* ── TAB 1: PRICING CATALOG ── */}
       {activeTab === "catalog" && (
@@ -391,16 +411,12 @@ export function AdminFinancePage() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.08 }}
-                className={`relative overflow-hidden p-7 rounded-[2.5rem] bg-gradient-to-b from-slate-900/90 to-slate-950/95 border transition-all duration-300 shadow-xl backdrop-blur-2xl flex flex-col justify-between group hover:shadow-2xl ${
+                className={`relative overflow-hidden p-7 rounded-3xl bg-[#0C1F44] border transition-all duration-300 shadow-xl flex flex-col justify-between group ${
                   isFeatured
-                    ? "border-emerald-500/50 hover:border-emerald-400 shadow-emerald-500/10 ring-1 ring-emerald-500/30"
-                    : "border-white/10 hover:border-white/20"
+                    ? "border-[#2F6BF0] ring-1 ring-[#2F6BF0]/40"
+                    : "border-[#1E3B75] hover:border-[#2F6BF0]"
                 }`}
               >
-                {/* Background glow on featured */}
-                {isFeatured && (
-                  <div className="absolute top-0 right-0 w-52 h-52 bg-emerald-500/10 rounded-full blur-[80px] pointer-events-none" />
-                )}
 
                 <div className="space-y-5">
                   <div className="flex items-start justify-between gap-2">
@@ -501,22 +517,22 @@ export function AdminFinancePage() {
       {activeTab === "invoices" && (
         <div className="space-y-4">
           {/* Search & Currency Filters */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-white/10 bg-slate-900/70">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44]">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+              <Search className="w-4 h-4 text-[#A9BCDC] absolute top-3 start-3.5" />
               <input
                 type="text"
                 value={searchPayer}
                 onChange={(e) => setSearchPayer(e.target.value)}
                 placeholder={L("ابحث باسم العميل، البريد الإلكتروني، السجل التجاري أو رقم الفاتورة...", "Search by payer name, email, CR, or invoice #...")}
-                className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
               />
             </div>
             <div className="flex items-center gap-2">
               <select
                 value={currencyFilter}
                 onChange={(e) => setCurrencyFilter(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none cursor-pointer"
+                className="px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs font-mono font-bold text-[#8FB4FF] focus:border-[#2F6BF0] focus:outline-none cursor-pointer"
               >
                 <option value="ALL">{L("جميع العملات", "ALL CURRENCIES")}</option>
                 {SUPPORTED_CURRENCIES.map((c) => (
@@ -528,10 +544,10 @@ export function AdminFinancePage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-[2rem] border border-white/10 bg-slate-900/80 shadow-2xl backdrop-blur-2xl">
+          <div className="overflow-x-auto rounded-3xl border border-[#1E3B75] bg-[#0C1F44] shadow-xl">
             <table className="w-full text-start text-xs border-collapse">
               <thead>
-                <tr className="border-b border-white/10 bg-black/40 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                <tr className="border-b border-[#1E3B75] bg-[#091936] text-[#A9BCDC] text-[11px] font-bold uppercase tracking-wider">
                   <th className="px-5 py-4 text-start">{L("رقم الفاتورة والتاريخ", "Invoice # & Date", "चालान संख्या")}</th>
                   <th className="px-5 py-4 text-start">{L("اسم العميل الدافع وبياناته", "Payer Name, Email & CR", "भुगतानकर्ता")}</th>
                   <th className="px-5 py-4 text-start">{L("الباقة / المنتج", "Plan / Item", "प्लान")}</th>

@@ -73,24 +73,51 @@ def spa_not_found_fallback(error):
 @core_bp.route('/api/v1/card/<card_id>', methods=['GET'])
 def api_resolve_seerat_faeda_card(card_id):
     """
-    Lightweight resolver for Seerat Faeda NFC Cards.
-    Resolves card UID to candidate identity and verified credentials.
+    Live database resolver for Seerat Faeda NFC Cards.
+    Resolves card UID to actual SeeratCard & Customers record and increments scan telemetry.
     """
+    from datetime import datetime
+    from services.smart_hardware import SeeratCard, seed_default_smart_hardware
+    from services.customer import Customers
+
+    seed_default_smart_hardware()
     clean_id = str(card_id).strip()
+    card = SeeratCard.query.filter(SeeratCard.card_uid.ilike(clean_id)).first()
+    cand = Customers.query.get(card.candidate_id) if (card and card.candidate_id) else Customers.query.order_by(Customers.id.asc()).first()
+
+    if card:
+        card.total_taps = (card.total_taps or 0) + 1
+        card.last_tapped_at = datetime.utcnow()
+        db.session.commit()
+
+    skills_raw = (getattr(cand, 'skills', '') or '') if cand else ''
+    skills = [s.strip() for s in skills_raw.split(',') if s.strip()][:8] or ["ATS Verified", "Cloud & Software", "Problem Solving"]
+    fullname = (cand.fullname if cand else None) or (card.candidate_name if card else "مرشح سيرة فائدة")
+    headline = (getattr(cand, 'preferred_field_of_work', None) or getattr(cand, 'educational_qualification', None)) if cand else None
+    headline = headline or (card.candidate_headline if card else "كفاءة مهنية معتمدة عبر بطاقة سيرة فائدة")
+    username = (getattr(cand, 'user_id', None) or (f"candidate-{cand.id}" if cand else "ahmed-alghamdi"))
+
     return jsonify({
         "success": True,
-        "card_uid": clean_id,
+        "card_uid": card.card_uid if card else clean_id,
+        "card_type": card.card_type if card else "candidate_standard",
+        "total_taps": card.total_taps if card else 1,
         "status": "verified",
         "candidate": {
-            "id": 101,
-            "username": "ahmed-alghamdi",
-            "name_ar": "م. أحمد بن محمد الغامدي",
-            "name_en": "Eng. Ahmed Al-Ghamdi",
-            "headline": "مهندس نظم سحابية وحلول أمنية معتمدة | خريج جامعة الملك فيصل",
-            "market_value": "18,500 - 22,000 SAR",
+            "id": cand.id if cand else 1,
+            "username": username,
+            "name_ar": fullname,
+            "name_en": fullname,
+            "email": cand.email if cand else "",
+            "headline": headline,
+            "location": f"{cand.government or 'الرياض'}، {cand.country or 'المملكة العربية السعودية'}" if cand else "المملكة العربية السعودية",
+            "education": getattr(cand, 'educational_qualification', None) or "بكالوريوس معتمد",
+            "avatar_url": f"/download_image/{cand.img}" if (cand and cand.img) else None,
+            "market_value": "16,500 - 22,000 SAR",
+            "skills": skills,
             "verified_ncaaa": True,
-            "card_url": f"https://faeda.sa/card/{clean_id}",
-            "portfolio_url": "/portfolio/ahmed-alghamdi"
+            "card_url": f"/card/{card.card_uid if card else clean_id}",
+            "portfolio_url": f"/portfolio/{username}",
         }
     }), 200
 
@@ -98,22 +125,206 @@ def api_resolve_seerat_faeda_card(card_id):
 @core_bp.route('/api/v1/stand/<stand_id>', methods=['GET'])
 def api_resolve_smart_stand(stand_id):
     """
-    Resolver for Faeda Desktop Smart Stands.
-    Returns host company details and vacancies accepting walk-in applications.
+    Live resolver for Faeda Desktop Smart Stands (Company booths or University career stands).
+    Returns host Company/University details, real open Jobs, and recent StandTapEvent count.
     """
+    from services.smart_hardware import SmartStand, StandTapEvent, seed_default_smart_hardware
+    from services.company import Company
+    from services.university import University
+    from services.job import Jobs
+
+    seed_default_smart_hardware()
     clean_id = str(stand_id).strip()
+    stand = SmartStand.query.filter(SmartStand.stand_id.ilike(clean_id)).first() or SmartStand.query.first()
+
+    comp = Company.query.get(stand.company_id) if (stand and stand.company_id) else Company.query.first()
+    univ = University.query.get(stand.university_id) if (stand and stand.university_id) else None
+
+    jobs_q = Jobs.query
+    if comp and stand and stand.stand_type != 'university':
+        comp_jobs = jobs_q.filter_by(company_id=comp.id).order_by(Jobs.id.desc()).limit(6).all()
+        if not comp_jobs:
+            comp_jobs = jobs_q.order_by(Jobs.id.desc()).limit(6).all()
+    else:
+        comp_jobs = jobs_q.order_by(Jobs.id.desc()).limit(6).all()
+
+    vacancies = []
+    for j in comp_jobs:
+        vacancies.append({
+            "id": j.id,
+            "title": getattr(j, 'job_title', None) or getattr(j, 'title', 'فرصة وظيفية'),
+            "title_en": getattr(j, 'job_title_en', None) or getattr(j, 'job_title', 'Open Role'),
+            "department": getattr(j, 'job_field', None) or "تقنية وتطوير",
+            "job_type": getattr(j, 'job_type', None) or "دوام كامل",
+            "location": getattr(j, 'city', None) or getattr(j, 'country', None) or "المملكة العربية السعودية",
+            "experience": getattr(j, 'experience_years', None) or "1-4 سنوات",
+            "salary": getattr(j, 'salary', None) or "تنافسي",
+        })
+
+    recent_taps = StandTapEvent.query.filter_by(stand_id=stand.stand_id).count() if stand else 0
+
     return jsonify({
         "success": True,
-        "stand_id": clean_id,
-        "status": "online",
+        "stand_id": stand.stand_id if stand else clean_id,
+        "stand_type": stand.stand_type if stand else "company",
+        "status": stand.status if stand else "online",
+        "total_walkin_cvs": (stand.total_walkin_cvs if stand else 0) + recent_taps,
         "company": {
-            "id": 1,
-            "name_ar": "شركة أرامكو الرقمية والابتكار التقني (Aramco Digital)",
-            "name_en": "Aramco Digital Innovation Hub",
-            "location": "الأحساء - واحة الابتكار التقني / الجناح الرئيسي",
-            "stand_url": f"https://faeda.sa/stand/{clean_id}",
-            "vacancies_count": 3
-        }
+            "id": comp.id if comp else 1,
+            "name_ar": (stand.university_name if (stand and stand.stand_type == 'university' and stand.university_name) else (stand.company_name if stand else None)) or (comp.company_arabic_name if comp else "أرامكو الرقمية"),
+            "name_en": (univ.name_en if (univ and stand and stand.stand_type == 'university') else (comp.company_english_name if comp else "Faeda Partner Hub")),
+            "location": (stand.location if stand else None) or "المملكة العربية السعودية",
+            "stand_url": f"/stand/{stand.stand_id if stand else clean_id}",
+            "vacancies_count": len(vacancies),
+        },
+        "university": {
+            "id": univ.id if univ else (stand.university_id if stand else None),
+            "name_ar": univ.name_ar if univ else (stand.university_name if stand else ""),
+            "name_en": univ.name_en if univ else "",
+        } if (univ or (stand and stand.university_id)) else None,
+        "vacancies": vacancies,
+    }), 200
+
+
+@core_bp.route('/api/v1/stand/<stand_id>/tap', methods=['POST'])
+def api_submit_stand_tap(stand_id):
+    """
+    Records a real Card-to-Stand NFC tap or quick walk-in submission.
+    Automatically feeds the candidate profile into Company Stand Pipeline & University Stand Tracker.
+    """
+    from datetime import datetime
+    from services.smart_hardware import SeeratCard, SmartStand, StandTapEvent, seed_default_smart_hardware
+    from services.customer import Customers, customer_jobs
+    from services.job import Jobs
+    from services.campaign import Notification
+
+    seed_default_smart_hardware()
+    clean_id = str(stand_id).strip()
+    stand = SmartStand.query.filter(SmartStand.stand_id.ilike(clean_id)).first() or SmartStand.query.first()
+    data = request.get_json() or {}
+
+    card_uid = (data.get('card_uid') or '').strip()
+    full_name = (data.get('full_name') or '').strip()
+    email = (data.get('email') or '').strip()
+    mobile = (data.get('mobile') or '').strip()
+    job_id = data.get('job_id')
+    notes = (data.get('notes') or '').strip()
+
+    card = SeeratCard.query.filter(SeeratCard.card_uid.ilike(card_uid)).first() if card_uid else None
+    cand = Customers.query.get(card.candidate_id) if (card and card.candidate_id) else None
+    if not cand and email:
+        cand = Customers.query.filter_by(email=email).first()
+    if not cand and card_uid:
+        cand = Customers.query.order_by(Customers.id.asc()).first()
+
+    if not cand and not full_name:
+        return jsonify({"success": False, "message": "Card UID or full name is required"}), 400
+
+    job_obj = Jobs.query.get(int(job_id)) if (job_id and str(job_id).isdigit()) else None
+    job_title = (getattr(job_obj, 'job_title', None) or data.get('job_title') or (stand.active_job_title if stand else "تقديم مباشر عبر الستاند"))
+
+    event = StandTapEvent(
+        stand_id=stand.stand_id if stand else clean_id,
+        card_uid=card.card_uid if card else (card_uid or None),
+        candidate_id=cand.id if cand else None,
+        candidate_name=(cand.fullname if cand else full_name) or "مرشح فائدة",
+        candidate_email=(cand.email if cand else email) or "",
+        candidate_mobile=(cand.mobile if cand else mobile) or "",
+        candidate_headline=(getattr(cand, 'preferred_field_of_work', None) or getattr(cand, 'educational_qualification', None) or "تقديم عبر ستاند فائدة") if cand else "تقديم سريع عبر الستاند الذكي",
+        company_id=stand.company_id if stand else 1,
+        university_id=stand.university_id if stand else None,
+        job_id=job_obj.id if job_obj else None,
+        job_title=job_title,
+        source="nfc_card" if card_uid else "walkin_form",
+        status="new",
+        notes=notes,
+    )
+    db.session.add(event)
+
+    if stand:
+        stand.total_walkin_cvs = (stand.total_walkin_cvs or 0) + 1
+        stand.last_sync = datetime.utcnow()
+    if card:
+        card.total_taps = (card.total_taps or 0) + 1
+        card.last_tapped_at = datetime.utcnow()
+
+    # Record into customer_jobs application pipeline if candidate + job exist
+    if cand and job_obj and cand.user_id:
+        existing_app = db.session.query(customer_jobs).filter_by(
+            customer_id=cand.user_id, job_id=job_obj.id
+        ).first()
+        if not existing_app:
+            db.session.execute(customer_jobs.insert().values(
+                customer_id=cand.user_id,
+                job_id=job_obj.id,
+                status='مقدم عبر ستاند فائدة',
+                date_applied=datetime.utcnow(),
+            ))
+
+    if cand:
+        db.session.add(Notification(
+            recipient_type='candidate',
+            recipient_id=cand.id,
+            actor_type='company',
+            actor_id=stand.company_id if (stand and stand.company_id) else 1,
+            action_type='stand_tap',
+            title=f"تم إرسال سيرتك عبر ستاند فائدة: {job_title}",
+            message=f"تم تسجيل تقديمك بنجاح في {stand.company_name if stand else 'ستاند فائدة'} عبر {card_uid or 'الستاند الذكي'}.",
+            is_read=False,
+        ))
+
+    db.session.commit()
+    return jsonify({"success": True, "event": event.to_dict()}), 201
+
+
+@core_bp.route('/api/v1/hardware/stand-leads', methods=['GET'])
+def api_list_stand_leads():
+    """Returns live StandTapEvent records for Company, University, and Admin dashboards."""
+    from services.smart_hardware import StandTapEvent, seed_default_smart_hardware
+    seed_default_smart_hardware()
+
+    q = StandTapEvent.query
+    company_id = request.args.get('company_id')
+    university_id = request.args.get('university_id')
+    stand_id = request.args.get('stand_id')
+    if company_id and str(company_id).isdigit():
+        q = q.filter_by(company_id=int(company_id))
+    if university_id and str(university_id).isdigit():
+        q = q.filter_by(university_id=int(university_id))
+    if stand_id:
+        q = q.filter(StandTapEvent.stand_id.ilike(stand_id.strip()))
+
+    events = q.order_by(StandTapEvent.id.desc()).limit(100).all()
+    return jsonify({"success": True, "count": len(events), "leads": [e.to_dict() for e in events]}), 200
+
+
+@core_bp.route('/api/v1/hardware/stand-leads/<int:lead_id>', methods=['PUT'])
+def api_update_stand_lead_status(lead_id):
+    """Update status/notes on a StandTapEvent (new, reviewed, shortlisted, interview_invited)."""
+    from services.smart_hardware import StandTapEvent
+    ev = StandTapEvent.query.get_or_404(lead_id)
+    data = request.get_json() or {}
+    if 'status' in data:
+        ev.status = str(data['status']).strip()
+    if 'notes' in data:
+        ev.notes = str(data['notes']).strip()
+    db.session.commit()
+    return jsonify({"success": True, "lead": ev.to_dict()}), 200
+
+
+@core_bp.route('/api/v1/hardware/overview', methods=['GET'])
+def api_hardware_overview():
+    """Returns live SeeratCard, SmartStand, and StandTapEvent summary for Admin Hardware Console."""
+    from services.smart_hardware import SeeratCard, SmartStand, StandTapEvent, seed_default_smart_hardware
+    seed_default_smart_hardware()
+    cards = SeeratCard.query.order_by(SeeratCard.id.desc()).all()
+    stands = SmartStand.query.order_by(SmartStand.id.desc()).all()
+    leads = StandTapEvent.query.order_by(StandTapEvent.id.desc()).limit(30).all()
+    return jsonify({
+        "success": True,
+        "cards": [c.to_dict() for c in cards],
+        "stands": [s.to_dict() for s in stands],
+        "recent_taps": [l.to_dict() for l in leads],
     }), 200
 
 
@@ -328,6 +539,7 @@ def serialize_team_summary(t):
 
 def serialize_team_detail(t):
     from app.blueprints.jobs import serialize_job_summary
+    from services.teams import ensure_team_org_nodes
     base = serialize_team_summary(t)
 
     public_members = []
@@ -337,17 +549,35 @@ def serialize_team_detail(t):
                 "id": str(m.id),
                 "name": m.fullname,
                 "role": m.preferred_field_of_work or m.about or "عضو فريق",
-                "avatarUrl": m.img if m.img else None,
+                "avatarUrl": f"/download_image/{m.img}" if m.img else None,
                 "skills": [m.preferred_field_of_work] if m.preferred_field_of_work else [],
+                "education": getattr(m, "academic_certificates", None) or m.preferred_field_of_work or "",
+                "experience": getattr(m, "years_of_skills", None) or "",
             })
 
     associated_jobs = []
     if t.jobs:
         associated_jobs = [serialize_job_summary(j) for j in t.jobs if j.status == 'approved']
 
+    org_nodes = []
+    try:
+        org_nodes = [n.to_dict() for n in ensure_team_org_nodes(t)]
+    except Exception:
+        org_nodes = []
+
+    team_posts = []
+    try:
+        from services.campaign import Campaign
+        recent_p = Campaign.query.filter_by(team_id=t.id).order_by(Campaign.created_at.desc()).limit(6).all()
+        team_posts = [p.to_dict() for p in recent_p]
+    except Exception:
+        team_posts = []
+
     return {
         **base,
         "members": public_members,
+        "orgNodes": org_nodes,
+        "posts": team_posts,
         "jobs": associated_jobs,
     }
 

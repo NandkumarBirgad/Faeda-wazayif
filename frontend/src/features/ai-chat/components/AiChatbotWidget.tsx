@@ -25,16 +25,27 @@ import {
   Copy,
   ThumbsUp,
   ThumbsDown,
+  MessageSquare,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/i18n"
+import { useAuthStore } from "@/store/auth.store"
 import { aiChatService, DEFAULT_QUICK_PROMPTS } from "../services/ai-chat.service"
 import type { AiChatMessage } from "../types/ai-chat.types"
 
 export function AiChatbotWidget() {
   const { language, isRTL } = useTranslation()
+  const { user, isAuthenticated } = useAuthStore()
+  const directChatPath =
+    !isAuthenticated
+      ? "/auth/login"
+      : user?.role === "admin"
+        ? "/admin/chat"
+        : user?.role === "company"
+          ? "/company/chat"
+          : "/candidate/chat"
 
   const [isOpen, setIsOpen] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
@@ -180,6 +191,15 @@ export function AiChatbotWidget() {
 
               {/* Window Controls */}
               <div className="flex items-center gap-1">
+                <Link
+                  to={directChatPath}
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#124BC9]/25 hover:bg-[#124BC9]/45 border border-[#22C7F2]/30 text-[10px] font-extrabold text-[#22C7F2] hover:text-white transition-all"
+                  title={language === "ar" ? "المحادثة المباشرة مع الإدارة أو الشركات" : "Open Live Human & Support Chat"}
+                >
+                  <MessageSquare className="w-3 h-3" />
+                  <span>{language === "ar" ? "دردشة حية" : "Live Chat"}</span>
+                </Link>
                 <button
                   type="button"
                   onClick={handleClearHistory}

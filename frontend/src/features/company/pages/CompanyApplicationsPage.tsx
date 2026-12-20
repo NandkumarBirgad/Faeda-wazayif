@@ -21,6 +21,7 @@ import {
   Video,
 } from "lucide-react"
 import { StandardizedInterviewHub } from "@/features/interviews/components/StandardizedInterviewHub"
+import { StandLeadsFeed } from "@/components/shared/StandLeadsFeed"
 
 export function CompanyApplicationsPage() {
   const { isRTL } = useTranslation()
@@ -102,10 +103,10 @@ export function CompanyApplicationsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-black text-white sm:text-2xl flex items-center gap-2">
-            <Users className="h-7 w-7 text-emerald-400" />
+            <Users className="h-7 w-7 text-[#8FB4FF]" />
             <span>{isRTL ? "إدارة المتقدمين ومسار الفرز" : "Recruitment Pipeline"}</span>
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[#A9BCDC]">
             {isRTL
               ? "مراجعة الكفاءات المتقدمة، تحديث مراحل التوظيف، وفحص السير الذاتية والمشاريع"
               : "Review applicants, evaluate credentials, manage hiring stages, and inspect profiles"}
@@ -113,14 +114,14 @@ export function CompanyApplicationsPage() {
         </div>
 
         {/* View Switcher: Pipeline vs Standardized Personal Interviews */}
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+        <div className="flex items-center gap-2 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
           <button
             type="button"
             onClick={() => setActiveTabSection("pipeline")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTabSection === "pipeline"
-                ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/25"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#2F6BF0] text-white shadow-lg shadow-[#2F6BF0]/30"
+                : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -151,18 +152,18 @@ export function CompanyApplicationsPage() {
         <>
 
       {/* ── Filters: Job Selector, Pipeline Stages, Search ──────────── */}
-      <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-5 shadow-xl space-y-4">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-5 shadow-xl space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Job Dropdown */}
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-              <Briefcase className="h-3.5 w-3.5 text-emerald-400" />
+            <label className="block text-xs font-semibold text-[#A9BCDC] mb-1.5 flex items-center gap-1.5">
+              <Briefcase className="h-3.5 w-3.5 text-[#8FB4FF]" />
               <span>{isRTL ? "تصفية حسب الوظيفة المعنية:" : "Filter by Job:"}</span>
             </label>
             <select
               value={selectedJobId}
               onChange={(e) => handleJobChange(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-white text-xs focus:border-emerald-500 focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-[#2F6BF0] focus:outline-none"
             >
               <option value="all">{isRTL ? "جميع الوظائف والفرص" : "All Opportunities"}</option>
               {jobsData?.jobs.map((j) => (
@@ -175,8 +176,8 @@ export function CompanyApplicationsPage() {
 
           {/* Search by Candidate Name / Headline */}
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-              <Search className="h-3.5 w-3.5 text-emerald-400" />
+            <label className="block text-xs font-semibold text-[#A9BCDC] mb-1.5 flex items-center gap-1.5">
+              <Search className="h-3.5 w-3.5 text-[#8FB4FF]" />
               <span>{isRTL ? "بحث في المتقدمين:" : "Search Candidate:"}</span>
             </label>
             <input
@@ -184,20 +185,20 @@ export function CompanyApplicationsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isRTL ? "اسم المرشح، المسمى، أو المهارة..." : "Name, role, or skill..."}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-white text-xs placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs placeholder:text-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Source Filter: All vs In-Person Stand vs Web */}
-        <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80 flex-wrap">
-          <span className="text-xs text-slate-400 font-semibold">{isRTL ? "مصدر التقديم:" : "Source:"}</span>
-          <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800">
+        <div className="flex items-center gap-2 pt-2 border-t border-[#1E3B75] flex-wrap">
+          <span className="text-xs text-[#A9BCDC] font-semibold">{isRTL ? "مصدر التقديم:" : "Source:"}</span>
+          <div className="inline-flex p-1 rounded-xl bg-[#091936] border border-[#1E3B75]">
             <button
               type="button"
               onClick={() => setSourceFilter("all")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                sourceFilter === "all" ? "bg-slate-700 text-white shadow-sm" : "text-slate-400 hover:text-white"
+                sourceFilter === "all" ? "bg-[#143066] text-white shadow-sm" : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               {isRTL ? "جميع المصادر" : "All Sources"}
@@ -206,7 +207,7 @@ export function CompanyApplicationsPage() {
               type="button"
               onClick={() => setSourceFilter("stand")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                sourceFilter === "stand" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
+                sourceFilter === "stand" ? "bg-[#2F6BF0] text-white shadow-sm" : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <Wifi className="h-3 w-3 rotate-90" />
@@ -244,6 +245,10 @@ export function CompanyApplicationsPage() {
       </div>
 
       {/* ── Applications Stream ───────────────────────────────────────── */}
+      {sourceFilter === "stand" && (
+        <StandLeadsFeed mode="company" />
+      )}
+
       {isLoading ? (
         <div className="flex min-h-[40vh] items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-slate-400">

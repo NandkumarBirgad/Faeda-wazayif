@@ -455,6 +455,19 @@ export interface ScientificResearchItem {
   createdAt?: string | null
 }
 
+export interface DepartmentItem {
+  id: number
+  slug: string
+  nameEn: string
+  nameAr: string
+  presetTasks: string[]
+  employeeCount?: number
+  employees?: string[]
+  taskCount?: number
+  completedCount?: number
+  sortOrder?: number
+}
+
 export interface EmployeeTaskItem {
   id: number
   title: string
@@ -462,7 +475,7 @@ export interface EmployeeTaskItem {
   status: 'todo' | 'in_progress' | 'review' | 'completed'
   priority: 'urgent' | 'high' | 'normal' | 'low'
   assignedToName: string
-  assignedToRole: string
+  assignedToRole?: string
   assignedToAvatar?: string
   department: string
   dueDate: string | null

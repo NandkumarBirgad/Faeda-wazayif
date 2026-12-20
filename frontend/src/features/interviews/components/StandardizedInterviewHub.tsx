@@ -6,7 +6,9 @@
  * and Incubator Workspaces.
  */
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { useTranslation } from "@/i18n"
+import { apiClient } from "@/lib/api-client"
 import { interviewService } from "../services/interview.service"
 import type {
   InterviewItem,
@@ -16,15 +18,14 @@ import type {
 } from "../types/interview.types"
 import { StandardizedInterviewCard } from "./StandardizedInterviewCard"
 import { StandardizedInterviewModal } from "./StandardizedInterviewModal"
+import { InterviewThreeStageStudio } from "./InterviewThreeStageStudio"
 import {
   Calendar,
   Search,
   Plus,
   RefreshCw,
-  Clock,
-  CheckCircle2,
   Loader2,
-  TrendingUp,
+  Video,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -44,8 +45,22 @@ export function StandardizedInterviewHub({
   allowScheduling = true,
 }: StandardizedInterviewHubProps) {
   const { language } = useTranslation()
+  const navigate = useNavigate()
   const isAr = language === "ar"
   const L = (ar: string, en: string) => (isAr ? ar : en)
+
+  const handleStartInstantMeeting = async () => {
+    try {
+      const { data } = await apiClient.post("/api/v1/meetings/instant", {
+        title: L("اجتماع مباشر عبر المنصة", "Instant On-Site Meeting"),
+      })
+      if (data?.meeting_link) {
+        navigate(data.meeting_link)
+      }
+    } catch {
+      navigate(`/meeting/meet-${Date.now().toString(36)}`)
+    }
+  }
 
   const [interviews, setInterviews] = useState<InterviewItem[]>([])
   const [stats, setStats] = useState<InterviewStats | null>(null)
@@ -126,51 +141,18 @@ export function StandardizedInterviewHub({
 
   return (
     <div className="space-y-6">
-      {/* ── TOP TELEMETRY STRIP ── */}
-      {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-sky-500/20 backdrop-blur-xl">
-            <span className="text-xs text-slate-400 block mb-1 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-sky-400" />
-              {L("إجمالي المقابلات", "Total Interviews")}
-            </span>
-            <div className="text-2xl font-black text-white font-mono">{stats.total}</div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/20 backdrop-blur-xl">
-            <span className="text-xs text-slate-400 block mb-1 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-emerald-400" />
-              {L("جلسات قادمة مجدولة", "Scheduled Upcoming")}
-            </span>
-            <div className="text-2xl font-black text-emerald-400 font-mono">
-              {stats.scheduled}
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-purple-500/20 backdrop-blur-xl">
-            <span className="text-xs text-slate-400 block mb-1 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
-              {L("جلسات منجزة ومقيمة", "Completed Sessions")}
-            </span>
-            <div className="text-2xl font-black text-purple-400 font-mono">
-              {stats.completed}
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/20 backdrop-blur-xl">
-            <span className="text-xs text-slate-400 block mb-1 flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
-              {L("نسبة الإنجاز المعتمدة", "Completion Rate")}
-            </span>
-            <div className="text-2xl font-black text-amber-400 font-mono">
-              {stats.completion_rate_percentage}%
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── 3-STAGE INTEGRATED INTERVIEW WORKFLOW wired to live interviews & WebRTC ── */}
+      <InterviewThreeStageStudio
+        onStartLiveMeeting={handleStartInstantMeeting}
+        onEnterRoom={(roomSlug) => navigate(`/meeting/${roomSlug}`)}
+        onFilterStatus={(st) => setStatusFilter(st)}
+        stats={stats}
+        featuredInterview={interviews[0] || null}
+        isAr={isAr}
+      />
 
       {/* ── TOOLBAR: FILTERS, SEARCH, & SCHEDULE BUTTON ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#091322]/90 border border-white/10 backdrop-blur-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75]">
         {/* Status Filters */}
         <div className="flex flex-wrap items-center gap-1.5">
           {[
@@ -181,10 +163,10 @@ export function StandardizedInterviewHub({
             <button
               key={tab.id}
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 statusFilter === tab.id
-                  ? "bg-sky-500 text-white shadow-md shadow-sky-500/20"
-                  : "bg-white/5 text-slate-300 hover:bg-white/10"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
               }`}
             >
               {tab.label}
@@ -193,11 +175,11 @@ export function StandardizedInterviewHub({
         </div>
 
         {/* Type Filter Select */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-sky-500"
+            className="px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-[#2F6BF0]"
           >
             <option value="all">{L("كافة أنواع المقابلات", "All Interview Types")}</option>
             <option value="job_technical">{L("مقابلات تقنية تخصصية", "Technical Interviews")}</option>
@@ -213,27 +195,37 @@ export function StandardizedInterviewHub({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={L("بحث في المقابلات...", "Search interviews...")}
-              className="ps-8 pe-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-36 sm:w-48"
+              className="ps-8 pe-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white placeholder-[#A9BCDC] focus:outline-none focus:border-[#2F6BF0] w-36 sm:w-48"
             />
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute start-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#A9BCDC] absolute start-2.5 top-1/2 -translate-y-1/2" />
           </form>
 
           {/* Refresh Button */}
           <button
             onClick={loadData}
             title={L("تحديث البيانات", "Refresh Data")}
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0] transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
+
+          {/* Instant On-Site Meeting Button */}
+          <button
+            type="button"
+            onClick={handleStartInstantMeeting}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs transition-all cursor-pointer"
+          >
+            <Video className="w-3.5 h-3.5" />
+            <span>{L("بدء اجتماع مباشر بالموقع", "Start On-Site Meeting")}</span>
           </button>
 
           {/* Schedule Interview Button */}
           {allowScheduling && (
             <button
               onClick={handleOpenSchedule}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-sky-500/20 transition-all hover:scale-[1.02] active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#091936] hover:bg-[#112A5A] border border-[#2F6BF0] text-white font-bold text-xs transition-all cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 text-[#8FB4FF]" />
               <span>{L("جدولة مقابلة جديدة", "Schedule Interview")}</span>
             </button>
           )}

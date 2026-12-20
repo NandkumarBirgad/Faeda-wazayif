@@ -4,6 +4,7 @@ import { tl, getLocalizedStudents } from "../utils/universityLocalization"
 import { useUniversityStudents } from "../hooks/useUniversityStudents"
 import { useUniversityActions } from "../hooks/useUniversityActions"
 import { StudentAcademicCard } from "../components/StudentAcademicCard"
+import { StandLeadsFeed } from "@/components/shared/StandLeadsFeed"
 import { VerificationModal } from "../components/VerificationModal"
 import type { UniversityStudentItem } from "../types/university.types"
 import {
@@ -153,6 +154,9 @@ export function UniversityStudentsPage() {
           )
         })}
       </div>
+
+      {/* Live University Stand Scanned Students Feed */}
+      <StandLeadsFeed mode="university" />
 
       {/* Filter and Search Bar */}
       <div className="rounded-3xl border border-border bg-card/85 p-4 md:p-6 backdrop-blur-xl shadow-xl space-y-4">

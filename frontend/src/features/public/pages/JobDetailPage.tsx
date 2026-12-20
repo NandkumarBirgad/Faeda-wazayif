@@ -8,7 +8,7 @@ import { useParams, Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
   MapPin, Clock, Calendar, Users, ChevronRight, ChevronLeft,
-  Building2, Briefcase, CheckCircle2, ArrowLeft, ArrowRight, Share2
+  Building2, Briefcase, CheckCircle2, ArrowLeft, ArrowRight, Share2, MessageSquare
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LoadingState } from "@/shared/components/states/LoadingState"
@@ -88,6 +88,7 @@ function ApplyGate({ jobId }: { jobId: string }) {
 /* ─── Detail Content ────────────────────────────────────── */
 
 function JobDetailContent({ job }: { job: JobDetail }) {
+  const { isAuthenticated, user } = useAuthStore()
   const { t, language, isRTL } = useTranslation()
   const currentJob = getLocalizedJob(job, language)
 
@@ -270,6 +271,28 @@ function JobDetailContent({ job }: { job: JobDetail }) {
           className={cn("w-full lg:w-80 shrink-0 lg:sticky lg:top-24 space-y-4")}
         >
           <ApplyGate jobId={job.id} />
+
+          {/* Direct Message Recruiter CTA (Wellfound / LinkedIn logic) */}
+          <Link
+            to={
+              isAuthenticated
+                ? user?.role === "company"
+                  ? ROUTES.COMPANY.CHAT
+                  : `${ROUTES.CANDIDATE.CHAT}?new=true&type=CANDIDATE_COMPANY&targetId=${job.company.id}&contextType=job&contextId=${job.id}&subject=${encodeURIComponent(job.title)}`
+                : ROUTES.AUTH.LOGIN
+            }
+            state={isAuthenticated ? undefined : { from: `/jobs/${job.id}` }}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[#22C7F2]/35 bg-[#124BC9]/20 hover:bg-[#124BC9]/35 text-[#22C7F2] hover:text-white transition-all text-sm font-extrabold shadow-md shadow-[#124BC9]/15"
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>
+              {language === "en"
+                ? "Message Hiring Team"
+                : language === "hi"
+                  ? "भर्ती टीम से चैट करें"
+                  : "تواصل مع جهة التوظيف"}
+            </span>
+          </Link>
 
           <button
             onClick={() => navigator.share?.({ title: job.title, url: window.location.href })}

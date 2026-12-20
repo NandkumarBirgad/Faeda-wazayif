@@ -416,6 +416,34 @@ export interface CandidateApplicationsResponse {
 
 // ── Section 4: Candidate Teams Types ────────────────────────────────────────
 
+export interface TeamOrgNode {
+  id: number
+  teamId: number
+  parentId: number | null
+  memberUserId: string | null
+  memberName: string | null
+  avatarUrl: string | null
+  positionTitle: string
+  departmentBranch: string
+  tasks: string[]
+  education: string
+  experience: string
+  sortOrder: number
+  isRoot: boolean
+  isOpenSeat: boolean
+}
+
+export interface TeamOrgNodePayload {
+  parentId?: number | null
+  memberUserId?: string | null
+  memberName?: string | null
+  positionTitle: string
+  departmentBranch?: string
+  tasks?: string[] | string
+  education?: string
+  experience?: string
+}
+
 export interface TeamMember {
   id: string
   userId: string
@@ -426,6 +454,7 @@ export interface TeamMember {
   isOwner: boolean
   skills: string[]
   experience: string
+  education?: string
   joinedAt: string | null
 }
 
@@ -458,6 +487,8 @@ export interface CandidateTeamSummary {
 export interface CandidateTeamDetail extends CandidateTeamSummary {
   currentMemberRole: "owner" | "member" | "invited" | "viewer"
   members: TeamMember[]
+  orgNodes?: TeamOrgNode[]
+  posts?: any[]
   potentialGaps: TeamCapabilityGap[]
   opportunities: any[]
   pendingInvitations: PendingInvitationItem[]
@@ -522,6 +553,12 @@ export interface CreateTeamPayload {
   generalProgram?: string
   semiSpecialProgram?: string
   achievements?: string
+  founderTitle?: string
+  founderBranch?: string
+  founderTasks?: string[] | string
+  founderEducation?: string
+  founderExperience?: string
+  initialNodes?: TeamOrgNodePayload[]
 }
 
 export interface UpdateTeamPayload {

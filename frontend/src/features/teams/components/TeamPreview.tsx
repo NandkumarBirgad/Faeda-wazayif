@@ -4,33 +4,24 @@
  * Sticky Desktop Preview panel for the selected team in the two-pane layout.
  * Fully localized for Arabic (RTL), English (LTR), and Hindi (LTR).
  */
-import { Link } from "react-router-dom"
-import { Users, Layers, MapPin, Sparkles, CheckCircle2, ArrowLeft, ArrowRight } from "lucide-react"
+import { useState, useEffect } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { Users, Layers, MapPin, Sparkles, CheckCircle2, ArrowLeft, ArrowRight, UserPlus } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { formatLocalizedNumber } from "@/lib/localization.utils"
+import { useTeamDetail } from "../hooks/useTeams"
+import toast from "react-hot-toast"
 import type { Team } from "../types/team.types"
 
 interface TeamPreviewProps {
   team: Team | null
 }
 
-function getAvatarGradient(idStr: string): string {
-  const gradients = [
-    "from-primary/30 to-blue-600/20 border-primary/40 text-primary",
-    "from-emerald-500/30 to-teal-700/20 border-emerald-500/40 text-emerald-400",
-    "from-indigo-500/30 to-purple-700/20 border-indigo-500/40 text-indigo-400",
-    "from-cyan-500/30 to-blue-700/20 border-cyan-500/40 text-cyan-400",
-    "from-amber-500/30 to-orange-700/20 border-amber-500/40 text-amber-400",
-  ]
-  let hash = 0
-  for (let i = 0; i < idStr.length; i++) {
-    hash = idStr.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  const idx = Math.abs(hash) % gradients.length
-  return gradients[idx]
+function getAvatarGradient(_idStr: string): string {
+  return "from-[#2F6BF0]/25 to-[#091936] border-[#2F6BF0]/45 text-white"
 }
 
 function getTeamInitials(name: string): string {
@@ -44,7 +35,32 @@ function getTeamInitials(name: string): string {
 
 export function TeamPreview({ team }: TeamPreviewProps) {
   const { t, language, isRTL } = useTranslation()
+  const navigate = useNavigate()
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+  const { team: teamDetail } = useTeamDetail(team?.id)
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([])
+
+  useEffect(() => {
+    setSelectedMemberIds([])
+  }, [team?.id])
+
+  const members = teamDetail?.members || []
+  const toggleMember = (memberId: string) => {
+    setSelectedMemberIds((prev) =>
+      prev.includes(memberId) ? prev.filter((id) => id !== memberId) : [...prev, memberId]
+    )
+  }
+
+  const handleRecruitSelected = () => {
+    if (!team) return
+    const targetCount = selectedMemberIds.length > 0 ? selectedMemberIds.length : team.memberCount
+    toast.success(
+      language === "en"
+        ? `Opening recruitment outreach for ${targetCount} selected member(s) from ${team.name}`
+        : `تم تجهيز طلب استقطاب ${targetCount} عضو/أعضاء من فريق ${team.name}`
+    )
+    navigate(ROUTES.TEAMS.DETAIL(team.id))
+  }
 
   if (!team) {
     return (
@@ -161,19 +177,79 @@ export function TeamPreview({ team }: TeamPreviewProps) {
         </div>
       )}
 
-      {/* Achievements */}
-      {team.achievements && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold">
-          ✨ {team.achievements}
+      {/* Selectable Team Members (Image 10 Recruitment Interaction) */}
+      {members.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-white flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-[#2F6BF0]" />
+              <span>{language === "en" ? "Select Members to Recruit" : "اختر الأعضاء للاستقطاب"}</span>
+            </span>
+            {selectedMemberIds.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-[#2F6BF0] text-white text-[10px] font-bold">
+                {selectedMemberIds.length} {language === "en" ? "selected" : "محدّد"}
+              </span>
+            )}
+          </div>
+          <div className="space-y-2 max-h-44 overflow-y-auto pe-1">
+            {members.map((member) => {
+              const checked = selectedMemberIds.includes(member.id)
+              return (
+                <label
+                  key={member.id}
+                  className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                    checked
+                      ? "bg-[#2F6BF0]/15 border-[#2F6BF0]"
+                      : "bg-[#091936] border-[#1E3B75] hover:border-[#2F6BF0]/60"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleMember(member.id)}
+                      className="rounded border-[#1E3B75] accent-[#2F6BF0] cursor-pointer"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{member.name}</p>
+                      <p className="text-[10px] text-[#A9BCDC] truncate">{member.role}</p>
+                    </div>
+                  </div>
+                </label>
+              )
+            })}
+          </div>
         </div>
       )}
 
-      {/* Primary Action Button */}
-      <div className="pt-2">
+      {/* Achievements */}
+      {team.achievements && (
+        <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] text-xs font-semibold">
+          {team.achievements}
+        </div>
+      )}
+
+      {/* Primary Action Buttons */}
+      <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <Button
+          type="button"
+          onClick={handleRecruitSelected}
+          size="lg"
+          className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs gap-2"
+        >
+          <UserPlus className="w-4 h-4" />
+          <span>
+            {selectedMemberIds.length > 0
+              ? (language === "en" ? `Recruit (${selectedMemberIds.length})` : `استقطاب المحدّدين (${selectedMemberIds.length})`)
+              : (language === "en" ? "Recruit Team" : "استقطاب الفريق")}
+          </span>
+        </Button>
+
         <Link to={ROUTES.TEAMS.DETAIL(team.id)} className="block w-full">
           <Button
             size="lg"
-            className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs sm:text-sm gap-2 shadow-lg shadow-primary/20"
+            variant="outline"
+            className="w-full rounded-xl border-[#1E3B75] bg-[#091936] hover:bg-[#112A5A] text-white font-bold text-xs gap-2"
           >
             <span>{t("teams.preview.viewFullProfile")}</span>
             <ArrowIcon className="w-4 h-4" />

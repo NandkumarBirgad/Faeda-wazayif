@@ -18,15 +18,19 @@ import {
   Mail,
   MessageSquare,
   X,
+  GitBranch,
+  Award,
 } from "lucide-react"
 import { useCandidateTeamDetail } from "../hooks/useCandidateTeamDetail"
 import { useCandidateTeamActions } from "../hooks/useCandidateTeamActions"
 import { TeamMemberCard } from "../components/teams/TeamMemberCard"
 import { TeamCapabilityMatrix } from "../components/teams/TeamCapabilityMatrix"
+import { TeamOrgTree } from "../components/teams/TeamOrgTree"
 import { ModalPortal } from "@/shared/components/ui/ModalPortal"
 import { TeamOpportunitiesList } from "../components/teams/TeamOpportunitiesList"
 import { EditTeamModal } from "../components/teams/EditTeamModal"
 import { TeamMemberSearchModal } from "../components/teams/TeamMemberSearchModal"
+import { TeamWeeklyWorkspacePanel } from "../components/teams/TeamWeeklyWorkspacePanel"
 import type { TeamCapabilityGap, TeamMember, PendingInvitationItem } from "../types/candidate.types"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
@@ -40,7 +44,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
   const { deleteTeamMutation, leaveTeamMutation, cancelInvitationMutation } =
     useCandidateTeamActions(id)
 
-  const [activeTab, setActiveTab] = useState<"members" | "capabilities" | "opportunities" | "about">("members")
+  const [activeTab, setActiveTab] = useState<"org_tree" | "members" | "capabilities" | "opportunities" | "about">("org_tree")
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isInviteOpen, setIsInviteOpen] = useState(false)
   const [showDisbandConfirm, setShowDisbandConfirm] = useState(false)
@@ -113,13 +117,10 @@ export const CandidateTeamDetailPage: React.FC = () => {
       </div>
 
       {/* 2. Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-700/60 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 p-8 shadow-2xl backdrop-blur-md">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl" />
-
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-8 shadow-xl">
         <div className="relative z-10 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
           <div className="flex items-start gap-5">
-            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-700 bg-slate-800 text-2xl font-bold text-white shadow-xl">
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#1E3B75] bg-[#091936] text-2xl font-bold text-white shadow-lg">
               {team.logoUrl ? (
                 <img
                   src={team.logoUrl}
@@ -127,7 +128,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-600 to-teal-800 text-2xl font-bold text-white">
+                <div className="flex h-full w-full items-center justify-center bg-[#2F6BF0] text-2xl font-bold text-white">
                   {team.name.charAt(0)}
                 </div>
               )}
@@ -137,19 +138,19 @@ export const CandidateTeamDetailPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-black text-white md:text-3xl">{team.name}</h1>
                 {team.isOwner ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-400">
-                    <Crown className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#2F6BF0] bg-[#2F6BF0]/20 px-3 py-1 text-xs font-bold text-white">
+                    <Crown className="h-3.5 w-3.5 text-[#8FB4FF]" />
                     {isRtl ? "أنت قائد ومؤسس الفريق" : "Team Founder"}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-bold text-teal-400">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#1E3B75] bg-[#091936] px-3 py-1 text-xs font-bold text-[#8FB4FF]">
                     <Shield className="h-3.5 w-3.5" />
                     {isRtl ? "أنت عضو في هذا الفريق" : "Team Member"}
                   </span>
                 )}
               </div>
 
-              <p className="mt-2 text-sm font-medium text-emerald-400">
+              <p className="mt-2 text-sm font-medium text-[#8FB4FF]">
                 {team.specialization}
               </p>
 
@@ -177,7 +178,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to={`${ROUTES.CANDIDATE.CHAT}?new=true&type=TEAM_INTERNAL&targetId=${team.id}&contextType=team&contextId=${team.id}&subject=${encodeURIComponent('فريق ' + team.name)}`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-teal-900/30 transition-all hover:from-teal-500 hover:to-emerald-500 hover:scale-105"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#2F6BF0]/25 transition-all"
             >
               <MessageSquare className="h-4 w-4" />
               <span>{isRtl ? "محادثة الفريق" : "Team Chat"}</span>
@@ -187,7 +188,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsInviteOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-900/30 transition-all hover:from-emerald-500 hover:to-teal-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#2F6BF0]/50 bg-[#091936] hover:bg-[#102652] px-4 py-2 text-xs font-bold text-[#8FB4FF] transition-all cursor-pointer"
                 >
                   <UserPlus className="h-4 w-4" />
                   <span>{isRtl ? "دعوة عضو جديد" : "Invite Member"}</span>
@@ -196,7 +197,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2 text-xs font-semibold text-[#D7E3F8] transition-colors hover:border-[#2F6BF0] hover:text-white cursor-pointer"
                 >
                   <Settings className="h-3.5 w-3.5" />
                   <span>{isRtl ? "تعديل البيانات" : "Edit"}</span>
@@ -205,7 +206,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowDisbandConfirm(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>{isRtl ? "حل الفريق" : "Disband"}</span>
@@ -215,7 +216,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowLeaveConfirm(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/20 cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
                 <span>{isRtl ? "مغادرة الفريق" : "Leave Team"}</span>
@@ -223,10 +224,18 @@ export const CandidateTeamDetailPage: React.FC = () => {
             )}
 
             <Link
+              to={`/posts?teamId=${team.id}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2 text-xs font-bold text-[#8FB4FF] transition-colors hover:border-[#2F6BF0] hover:text-white"
+            >
+              <Award className="h-3.5 w-3.5" />
+              <span>{isRtl ? "نشر إنجاز للفريق" : "Share Achievement"}</span>
+            </Link>
+
+            <Link
               to={ROUTES.TEAMS.DETAIL(team.id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-semibold text-slate-400 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2 text-xs font-semibold text-[#A9BCDC] transition-colors hover:border-[#2F6BF0] hover:text-white"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>{isRtl ? "الملف العام" : "Public Profile"}</span>
@@ -236,20 +245,36 @@ export const CandidateTeamDetailPage: React.FC = () => {
       </div>
 
       {/* 3. Navigation Tabs */}
-      <div className="flex border-b border-slate-700/60">
+      <div className="flex border-b border-[#1E3B75] overflow-x-auto">
         <div className="flex gap-2">
           <button
             type="button"
+            onClick={() => setActiveTab("org_tree")}
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === "org_tree"
+                ? "border-[#2F6BF0] text-white"
+                : "border-transparent text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            <GitBranch className="h-4 w-4" />
+            <span>{isRtl ? "الهيكل الشجري للفريق" : "Org Tree Structure"}</span>
+            <span className="rounded-full bg-[#091936] border border-[#1E3B75] px-2 py-0.5 text-[10px]">
+              {team.orgNodes?.length || 0}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("members")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "members"
-                ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-slate-400 hover:text-white"
+                ? "border-[#2F6BF0] text-white"
+                : "border-transparent text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Users className="h-4 w-4" />
             <span>{isRtl ? "أعضاء الفريق والأدوار" : "Members & Roles"}</span>
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px]">
+            <span className="rounded-full bg-[#091936] border border-[#1E3B75] px-2 py-0.5 text-[10px]">
               {team.members?.length || 0}
             </span>
           </button>
@@ -257,15 +282,15 @@ export const CandidateTeamDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab("capabilities")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all cursor-pointer ${
               activeTab === "capabilities"
-                ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-slate-400 hover:text-white"
+                ? "border-[#2F6BF0] text-white"
+                : "border-transparent text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Sparkles className="h-4 w-4" />
             <span>{isRtl ? "مصفوفة القدرات المجمعة" : "Capability Matrix"}</span>
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px]">
+            <span className="rounded-full bg-[#091936] border border-[#1E3B75] px-2 py-0.5 text-[10px]">
               {team.capabilities?.length || 0}
             </span>
           </button>
@@ -273,16 +298,16 @@ export const CandidateTeamDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab("opportunities")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all cursor-pointer ${
               activeTab === "opportunities"
-                ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-slate-400 hover:text-white"
+                ? "border-[#2F6BF0] text-white"
+                : "border-transparent text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Briefcase className="h-4 w-4" />
             <span>{isRtl ? "الفرص المتطابقة" : "Opportunities"}</span>
             {team.opportunities && team.opportunities.length > 0 && (
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+              <span className="rounded-full bg-[#2F6BF0]/20 px-2 py-0.5 text-[10px] font-bold text-[#8FB4FF]">
                 {team.opportunities.length}
               </span>
             )}
@@ -291,10 +316,10 @@ export const CandidateTeamDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab("about")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all cursor-pointer ${
               activeTab === "about"
-                ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-slate-400 hover:text-white"
+                ? "border-[#2F6BF0] text-white"
+                : "border-transparent text-[#A9BCDC] hover:text-white"
             }`}
           >
             <Layers className="h-4 w-4" />
@@ -305,9 +330,27 @@ export const CandidateTeamDetailPage: React.FC = () => {
 
       {/* 4. Tab Contents */}
 
-      {/* Tab 1: Members */}
+      {/* Tab 0: Hierarchical Org Tree */}
+      {activeTab === "org_tree" && (
+        <TeamOrgTree
+          teamId={team.id}
+          teamName={team.name}
+          orgNodes={team.orgNodes || []}
+          members={team.members || []}
+          editable={team.isOwner}
+          isRtl={isRtl}
+        />
+      )}
+
+      {/* Tab 1: Members + Weekly Team Workspace */}
       {activeTab === "members" && (
         <div className="space-y-6">
+          <TeamWeeklyWorkspacePanel
+            teamName={team.name}
+            members={team.members || []}
+            isOwner={team.isOwner}
+            isRtl={isRtl}
+          />
           <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {team.members &&
               team.members.map((member: TeamMember) => (
@@ -323,16 +366,16 @@ export const CandidateTeamDetailPage: React.FC = () => {
 
           {/* Pending Sent Invitations (Owner View) */}
           {team.isOwner && team.pendingInvitations && team.pendingInvitations.length > 0 && (
-            <div className="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-5 backdrop-blur-md">
-              <div className="mb-3 flex items-center gap-2 text-xs font-bold text-slate-300">
-                <Mail className="h-4 w-4 text-amber-400" />
+            <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold text-[#D7E3F8]">
+                <Mail className="h-4 w-4 text-[#2F6BF0]" />
                 <span>{isRtl ? "الدعوات المرسلة بانتظار موافقة المرشحين:" : "Pending Invitations Sent:"}</span>
               </div>
               <div className="space-y-2">
                 {team.pendingInvitations.map((inv: PendingInvitationItem) => (
                   <div
                     key={inv.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-800/50 p-3"
+                    className="flex items-center justify-between rounded-xl border border-[#1E3B75] bg-[#091936] p-3"
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-700 text-xs font-bold text-white">
@@ -383,7 +426,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
 
       {/* Tab 4: About & Vision */}
       {activeTab === "about" && (
-        <div className="rounded-2xl border border-slate-700/60 bg-gradient-to-b from-slate-800/80 to-slate-900/90 p-6 shadow-xl backdrop-blur-md">
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 shadow-xl">
           <h3 className="text-base font-bold text-white">
             {isRtl ? "رؤية الفريق وأهدافه" : "Team Vision & Goals"}
           </h3>

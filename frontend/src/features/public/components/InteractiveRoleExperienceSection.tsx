@@ -269,8 +269,7 @@ export function InteractiveRoleExperienceSection() {
   const current = perspectives[activeRole]
 
   return (
-    <section className="py-20 bg-background border-t border-white/5 relative overflow-hidden text-start">
-      <div className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] bg-primary/10 rounded-full blur-[170px] pointer-events-none" />
+    <section className="py-20 bg-background border-t border-[#1E3B75]/50 relative overflow-hidden text-start">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 

@@ -107,7 +107,7 @@ export function SeeratFaedaShowcaseSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="mt-4 text-base sm:text-lg text-slate-300 font-normal leading-relaxed"
+            className="mt-4 text-base sm:text-lg text-slate-300 font-medium leading-relaxed"
           >
             {L(
               "حوّل تفاعلاتك في المعارض المهنية، ومقرات الشركات، وحاضنات الجامعات إلى فرص حقيقية ومباشرة. بطاقة ذكية برمز NFC وستاند مكتبي يربط المرشح بنظام التوظيف بثانية واحدة.",
@@ -115,6 +115,16 @@ export function SeeratFaedaShowcaseSection() {
               "जॉब फेयर, कंपनी मुख्यालय और इनक्यूबेटर्स में व्यक्तिगत मुलाकातों को सीधे वास्तविक अवसरों में बदलें। मात्र एक टैप में बायोडाटा कंपनी के एटीएस में जमा होता है।"
             )}
           </motion.p>
+
+          <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>
+              {L(
+                "مكانك ليس هنا فقط، مكانك حيث ينمو طموحك",
+                "Your place isn't just here — your place is where your ambition grows"
+              )}
+            </span>
+          </div>
 
           {/* Persona Switcher Tabs */}
           <div className="mt-8 inline-flex p-1.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-xl backdrop-blur-xl">
@@ -438,32 +448,32 @@ export function SeeratFaedaShowcaseSection() {
                   </div>
 
                   {/* Standard Pricing Card */}
-                  <div className="p-4 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-slate-900/80 to-teal-950/40 shadow-lg">
+                  <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] shadow-lg">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] text-slate-400 uppercase font-mono">
+                        <span className="text-[10px] text-[#A9BCDC] uppercase font-mono">
                           {L("التسعير القياسي المعتمد", "Standard Pricing Model")}
                         </span>
                         <div className="flex items-baseline gap-2 mt-0.5">
                           <span className="text-2xl font-black text-white">129</span>
-                          <span className="text-xs font-bold text-emerald-400 font-mono">SAR</span>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-xs font-bold text-[#8FB4FF] font-mono">SAR</span>
+                          <span className="text-[11px] text-[#A9BCDC]">
                             {L("رسوم لمرة واحدة (One-time)", "One-time Fee")}
                           </span>
                         </div>
                       </div>
 
                       <div className="text-end">
-                        <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/30">
+                        <span className="inline-block px-2.5 py-1 rounded-full bg-[#091936] text-[#8FB4FF] font-bold text-[10px] border border-[#1E3B75]">
                           {L("مجانية مع الباقة السنوية", "Free with Annual Tier")}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-800 flex items-center gap-3">
+                    <div className="mt-4 pt-3 border-t border-[#1E3B75] flex items-center gap-3">
                       <Link
                         to="/card/demo-candidate"
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs text-center shadow-lg transition-all flex items-center justify-center gap-2"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-2"
                       >
                         <UserCheck className="h-3.5 w-3.5" />
                         <span>{L("تجربة رابط البطاقة (/card)", "Preview Card URL Route")}</span>
@@ -527,32 +537,32 @@ export function SeeratFaedaShowcaseSection() {
                   </div>
 
                   {/* Standard Pricing Card */}
-                  <div className="p-4 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-slate-900/80 to-blue-950/40 shadow-lg">
+                  <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] shadow-lg">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] text-slate-400 uppercase font-mono">
+                        <span className="text-[10px] text-[#A9BCDC] uppercase font-mono">
                           {L("سعر الستاند المكتبي المنفرد", "Hardware Purchase Price")}
                         </span>
                         <div className="flex items-baseline gap-2 mt-0.5">
                           <span className="text-2xl font-black text-white">299</span>
-                          <span className="text-xs font-bold text-cyan-400 font-mono">SAR</span>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-xs font-bold text-[#8FB4FF] font-mono">SAR</span>
+                          <span className="text-[11px] text-[#A9BCDC]">
                             {L("شراء لمرة واحدة (Hardware Unit)", "One-time Hardware Purchase")}
                           </span>
                         </div>
                       </div>
 
                       <div className="text-end">
-                        <span className="inline-block px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-[10px] border border-cyan-500/30">
+                        <span className="inline-block px-2.5 py-1 rounded-full bg-[#091936] text-[#8FB4FF] font-bold text-[10px] border border-[#1E3B75]">
                           {L("مجاني مع باقة المؤسسات", "Free with Enterprise Tier")}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-800 flex items-center gap-3">
+                    <div className="mt-4 pt-3 border-t border-[#1E3B75] flex items-center gap-3">
                       <Link
                         to="/stand/demo-stand"
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-bold text-xs text-center shadow-lg transition-all flex items-center justify-center gap-2"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-2"
                       >
                         <Building2 className="h-3.5 w-3.5" />
                         <span>{L("تجربة رابط الستاند (/stand)", "Preview Stand Walk-in Route")}</span>
@@ -561,9 +571,9 @@ export function SeeratFaedaShowcaseSection() {
 
                       <Link
                         to={ROUTES.COMPANY.BILLING}
-                        className="py-2.5 px-4 rounded-xl border border-slate-700 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all"
+                        className="py-2.5 px-4 rounded-xl border border-[#1E3B75] bg-[#091936] hover:bg-[#112A5A] text-white font-bold text-xs flex items-center gap-1.5 transition-all"
                       >
-                        <ShoppingBag className="h-3.5 w-3.5 text-cyan-400" />
+                        <ShoppingBag className="h-3.5 w-3.5 text-[#8FB4FF]" />
                         <span>{L("طلب باقة الشركات", "Order Bundle")}</span>
                       </Link>
                     </div>
@@ -640,6 +650,72 @@ export function SeeratFaedaShowcaseSection() {
                 <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
               </div>
             ))}
+          </div>
+
+          {/* Unified Complementary Identity: We are Faeda (Neither WhatsApp nor LinkedIn) */}
+          <div className="mt-10 rounded-3xl border border-[#22C7F2]/25 bg-gradient-to-br from-[#0F2247]/90 via-[#081628] to-[#050D1A] p-6 sm:p-8 shadow-2xl space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="space-y-1.5 max-w-3xl">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#124BC9]/25 border border-[#22C7F2]/30 text-[#22C7F2] text-[11px] font-extrabold">
+                  {L("هويتنا المستقلة والمكمّلة", "Our Distinct & Complementary Career Identity")}
+                </span>
+                <h4 className="text-lg sm:text-2xl font-extrabold text-white font-heading">
+                  {L(
+                    "نحن لسنا واتساب ولسنا لينكدإن — نحن منظومة فائدة التكميلية",
+                    "We Are Neither WhatsApp Nor LinkedIn — We Are the Complementary Faeda Ecosystem"
+                  )}
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">
+                  {L(
+                    "لا ورق، لا فوضى، لا وقت ضائع: نجمع الشبكة المهنية والجامعات وبيانات السوق مع البطاقة الذكية وستاند فائدة في بوابة واحدة مخصصة للباحثين عن عمل والشركات والمؤسسات التعليمية.",
+                    "No paper, no chaos, no wasted time: Faeda bridges physical NFC hardware (Card + Stand), universities, ATS screening, and direct on-site interviews into a unified ecosystem built for the Saudi labor market."
+                  )}
+                </p>
+              </div>
+              <Link
+                to="/card/SF-NFC-9821"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#124BC9] to-cyan-600 hover:brightness-110 text-white text-xs font-extrabold shadow-lg shrink-0"
+              >
+                <Zap className="w-4 h-4" />
+                <span>{L("اختبر بطاقة سيرة فائدة الآن", "Try Live Seerat Card")}</span>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div className="p-4 rounded-2xl bg-[#081628]/85 border border-white/10 space-y-1.5">
+                <div className="font-extrabold text-[#22C7F2] text-sm">
+                  {L("١. الجامعات والمؤسسات التعليمية", "1. Universities & Graduates")}
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  {L(
+                    "صفحة مخصصة للجامعة لعرض الطلاب والخريجين عبر ستاند المعارض ومتابعة جاهزيتهم وتدريبهم التعاوني بيسر.",
+                    "Dedicated university showcase tracking students tapping at career fairs and streamlining co-op readiness."
+                  )}
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#081628]/85 border border-white/10 space-y-1.5">
+                <div className="font-extrabold text-emerald-400 text-sm">
+                  {L("٢. الشركات وجهات التوظيف", "2. Companies & Hiring Hubs")}
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  {L(
+                    "قاعدة مرشحين رقمية منظمة مباشرة على صفحة الشركة بدلاً من تكدس السير الورقية، مع تقييم ومقابلات داخلية.",
+                    "Organized digital candidate pipeline replacing paper CV stacks, with built-in evaluation, chat, and video rooms."
+                  )}
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#081628]/85 border border-white/10 space-y-1.5">
+                <div className="font-extrabold text-sky-300 text-sm">
+                  {L("٣. الباحثون عن عمل", "3. Job Seekers")}
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  {L(
+                    "حضور احترافي بلمسة واحدة يعرض سيرتك الكاملة وقيمتك السوقية بدلاً من المنافسة الصعبة في الأوراق التقليدية.",
+                    "Instant paperless presentation displaying your full verified profile and market value with one card tap."
+                  )}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

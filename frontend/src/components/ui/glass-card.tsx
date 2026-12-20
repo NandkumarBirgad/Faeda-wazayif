@@ -15,16 +15,15 @@ export function GlassCard({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[1.5rem] border border-white/[0.04] bg-card",
-        "shadow-lg shadow-black/20",
+        "relative overflow-hidden rounded-2xl border border-[#1E3B75] bg-[#0C1F44]/95",
+        "shadow-lg shadow-black/25",
         interactive &&
-          "transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40 hover:border-white/[0.08]",
+          "transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2F6BF0]/60 hover:shadow-xl hover:shadow-black/35",
         className
       )}
       {...props}
     >
-      {/* Ultra subtle top inner highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
       {children}
     </div>
   )

@@ -20,6 +20,7 @@ import { JobCard } from "@/features/public/components/JobCard"
 import { postsService } from "@/features/public/services/posts.service"
 import type { PostArticle } from "@/features/public/types/posts.types"
 import { ROUTES } from "@/config/routes"
+import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
 import { getLocalizedCompanyName, formatLocalizedNumber } from "@/lib/localization.utils"
 import toast from "react-hot-toast"
@@ -53,6 +54,7 @@ export function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { company, isLoading, error } = useCompanyDetail(id)
   const { t, language, isRTL } = useTranslation()
+  const { isAuthenticated } = useAuthStore()
   const jobsSectionRef = useRef<HTMLDivElement>(null)
 
   const [activeTab, setActiveTab] = useState<"jobs" | "posts" | "team" | "about">("jobs")
@@ -381,6 +383,24 @@ export function CompanyDetailPage() {
                   </>
                 )}
               </Button>
+
+              {/* Direct Message Company CTA */}
+              <Link
+                to={
+                  isAuthenticated
+                    ? `${ROUTES.CANDIDATE.CHAT}?new=true&type=CANDIDATE_COMPANY&targetId=${company.id}&contextType=direct&subject=${encodeURIComponent(companyName)}`
+                    : ROUTES.AUTH.LOGIN
+                }
+                state={isAuthenticated ? undefined : { from: `/companies/${company.id}` }}
+              >
+                <Button
+                  size="lg"
+                  className="rounded-xl px-5 bg-[#124BC9]/25 hover:bg-[#124BC9]/45 border border-[#22C7F2]/35 text-[#22C7F2] hover:text-white font-extrabold text-xs sm:text-sm gap-2 transition-all"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>{language === "ar" ? "مراسلة الشركة" : language === "hi" ? "कंपनी से चैट करें" : "Message"}</span>
+                </Button>
+              </Link>
 
               {company.website && (
                 <a

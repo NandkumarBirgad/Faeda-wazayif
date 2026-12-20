@@ -31,11 +31,13 @@ import { useTranslation } from "@/i18n"
 import { campaignsService } from "@/features/campaigns/services/campaigns.service"
 import type { CreateCampaignPayload } from "@/features/campaigns/types/campaign.types"
 import { ROUTES } from "@/config/routes"
+import { CompanyCampaignStudio } from "../components/CompanyCampaignStudio"
 
 export function CompanyCampaignsPage() {
   const { language, isRTL } = useTranslation()
   const queryClient = useQueryClient()
   const [createModalOpen, setCreateModalOpen] = useState(false)
+  const [campView, setCampView] = useState<"studio" | "pipeline">("studio")
 
   // Form State
   const [formData, setFormData] = useState({
@@ -120,6 +122,38 @@ export function CompanyCampaignsPage() {
       </div>
 
       {/* Metric Cards */}
+      {/* Top Mode Pills: Clean Screenshot Studio vs Advanced Pipeline */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75] w-fit">
+          <button
+            type="button"
+            onClick={() => setCampView("studio")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+              campView === "studio" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            {language === "ar" ? "الحملات الإعلانية للشركات" : "Company Ad Studio"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCampView("pipeline")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+              campView === "pipeline" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            {language === "ar" ? "إدارة الحملات وخطوط الفرز" : "Sourcing Pipelines"}
+          </button>
+        </div>
+      </div>
+
+      {campView === "studio" ? (
+        <CompanyCampaignStudio
+          language={language}
+          isSubmitting={createMutation.isPending}
+          onLaunchCampaign={(payload) => createMutation.mutate(payload)}
+        />
+      ) : (
+        <>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <GlassCard className="p-4 sm:p-5 bg-card/60 border-white/10 rounded-2xl relative overflow-hidden">
           <div className="flex items-center justify-between text-muted-foreground mb-2">
@@ -177,36 +211,38 @@ export function CompanyCampaignsPage() {
         </GlassCard>
       </div>
 
+      {/* Duplicate Studio removed from pipeline branch cleanly */}
+
       {/* Campaigns List */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-lg font-bold text-white flex items-center gap-2 font-heading">
+            <Layers className="w-5 h-5 text-[#8FB4FF]" />
             <span>{language === "ar" ? "الحملات الجارية وخطوط الفرز" : "Active Campaigns & Sourcing Pipelines"}</span>
           </h2>
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-12 gap-3 text-muted-foreground">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+          <div className="flex flex-col items-center justify-center p-12 gap-3 text-[#A9BCDC]">
+            <Loader2 className="w-8 h-8 animate-spin text-[#2F6BF0]" />
             <p className="text-sm font-mono">{language === "ar" ? "جاري تحميل الحملات..." : "Loading campaigns..."}</p>
           </div>
         ) : campaigns.length === 0 ? (
-          <GlassCard className="p-12 text-center bg-card/40 border-white/10 rounded-2xl space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-muted-foreground">
-              <Target className="w-8 h-8 opacity-60" />
+          <GlassCard className="p-12 text-center bg-[#0C1F44] border-[#1E3B75] rounded-2xl space-y-4">
+            <div className="w-16 h-16 rounded-2xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center mx-auto text-[#8FB4FF]">
+              <Target className="w-8 h-8 opacity-80" />
             </div>
             <h3 className="text-xl font-bold text-white">
               {language === "ar" ? "لا توجد حملات توظيف حتى الآن" : "No active hiring campaigns yet"}
             </h3>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+            <p className="text-sm text-[#A9BCDC] max-w-md mx-auto">
               {language === "ar"
                 ? "ابدأ حملتك الأولى لاكتشاف أفضل الكفاءات المطابقة لاحتياجات فريقك تلقائياً والتواصل معهم بدعوة مخصصة."
                 : "Launch your first campaign to automatically discover top-tier talent matching your tech stack."}
             </p>
             <Button
               onClick={() => setCreateModalOpen(true)}
-              className="rounded-xl px-6 bg-emerald-500 hover:bg-emerald-600 text-white font-bold"
+              className="rounded-xl px-6 bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold"
             >
               <Plus className="w-4 h-4 mr-2" />
               <span>{language === "ar" ? "إطلاق حملة الآن" : "Create First Campaign"}</span>
@@ -217,19 +253,19 @@ export function CompanyCampaignsPage() {
             {campaigns.map((camp) => (
               <GlassCard
                 key={camp.id}
-                className="p-6 bg-card/60 hover:bg-card/80 border-white/10 hover:border-emerald-500/30 transition-all rounded-2xl shadow-xl relative overflow-hidden group"
+                className="p-6 bg-[#0C1F44] border-[#1E3B75] hover:border-[#2F6BF0] transition-all rounded-2xl shadow-xl relative overflow-hidden group"
               >
                 <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                   
                   {/* Left Info */}
                   <div className="flex items-start gap-4 min-w-0 flex-1">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-700/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 font-extrabold text-xl shadow-inner">
+                    <div className="w-14 h-14 rounded-2xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF] shrink-0 font-extrabold text-xl shadow-inner">
                       <Target className="w-7 h-7" />
                     </div>
 
                     <div className="min-w-0 space-y-1.5 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 text-[#8FB4FF] text-xs font-bold">
                           {camp.status.toUpperCase()}
                         </span>
                         {camp.experience_level && (
@@ -312,7 +348,7 @@ export function CompanyCampaignsPage() {
                     </div>
 
                     <Link to={ROUTES.COMPANY.CAMPAIGN_DETAIL(camp.id)}>
-                      <Button className="rounded-xl px-5 bg-white/5 hover:bg-emerald-500 text-white font-bold border border-white/10 hover:border-emerald-500 transition-all gap-1.5 group/btn">
+                      <Button className="rounded-xl px-5 bg-[#091936] hover:bg-[#2F6BF0] text-white font-bold border border-[#1E3B75] hover:border-[#2F6BF0] transition-all gap-1.5 group/btn">
                         <span>{language === "ar" ? "فتح خط الفرز والكفاءات" : "Open Talent Pipeline"}</span>
                         <Chevron className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
                       </Button>
@@ -325,6 +361,8 @@ export function CompanyCampaignsPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* ── CREATE CAMPAIGN MODAL ────────────────────────────── */}
       {createModalOpen && (

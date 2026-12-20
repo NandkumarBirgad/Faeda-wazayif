@@ -7,7 +7,7 @@
 import { useRef, useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Search, Sparkles, Play, Pause, Volume2, VolumeX, ArrowLeft, ArrowRight } from "lucide-react"
+import { Search, Play, Pause, Volume2, VolumeX, ArrowLeft, ArrowRight, Sparkles } from "lucide-react"
 import { Link } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
@@ -80,15 +80,7 @@ export function HeroSection() {
     : ["القيمة السوقية", "تحليل ATS", "توظيف فرق", "مهندس برمجيات", "عن بعد", "الرياض"]
 
   return (
-    <section ref={sectionRef} className="relative overflow-hidden bg-background">
-      {/* Background Radial Washes */}
-      <div className="absolute top-0 end-0 -translate-y-1/4 translate-x-1/4">
-        <div className="h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
-      </div>
-      <div className="absolute bottom-0 start-0 -translate-y-1/4 -translate-x-1/4">
-        <div className="h-[500px] w-[500px] rounded-full bg-[#124BC9]/10 blur-[100px] pointer-events-none" />
-      </div>
-
+    <section ref={sectionRef} className="relative overflow-hidden bg-[#061329]">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full h-full pb-0 lg:pb-0">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-end h-full">
 
@@ -98,9 +90,8 @@ export function HeroSection() {
               initial={{ opacity: 0, x: isRTL ? 40 : -40, scale: 0.95 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary shadow-sm w-fit mt-4 lg:mt-12"
+              className="mb-4 inline-flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-4 py-1.5 text-xs font-bold text-slate-200 shadow-sm w-fit mt-4 lg:mt-12"
             >
-              <Sparkles className="h-4 w-4 animate-pulse" />
               <span>{t("public.hero.badge")}</span>
             </motion.div>
 
@@ -111,7 +102,7 @@ export function HeroSection() {
               className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading tracking-tight mb-4 text-white leading-tight"
             >
               {t("public.hero.heading")} <br />
-              <span className="text-primary bg-clip-text text-transparent bg-gradient-to-l from-primary to-accent">
+              <span className="text-[#5B9BF8]">
                 {t("public.hero.subheading")}
               </span>
             </motion.h1>
@@ -120,7 +111,7 @@ export function HeroSection() {
               initial={{ opacity: 0, x: isRTL ? 40 : -40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
-              className="text-sm sm:text-base text-muted-foreground mb-6 max-w-xl leading-relaxed"
+              className="text-sm sm:text-base text-slate-300 mb-6 max-w-xl leading-relaxed"
             >
               {t("public.hero.desc")}
             </motion.p>
@@ -135,7 +126,7 @@ export function HeroSection() {
               <Button
                 asChild
                 size="lg"
-                className="h-11 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 shadow-lg shadow-primary/25 group/btn"
+                className="h-11 rounded-xl bg-[#2F6BF0] hover:bg-[#3A75F5] text-white font-bold px-6 shadow-lg shadow-[#2F6BF0]/25 group/btn"
               >
                 <Link to={ROUTES.JOBS.LIST} className="flex items-center gap-2">
                   <Search className="h-4 w-4" />
@@ -148,10 +139,10 @@ export function HeroSection() {
                 asChild
                 variant="outline"
                 size="lg"
-                className="h-11 rounded-full border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 text-white font-medium px-6"
+                className="h-11 rounded-xl border-[#1E3B75] bg-[#0C1F44] hover:bg-[#132B59] text-white font-bold px-6"
               >
                 <Link to={ROUTES.TEAMS.LIST} className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-accent" />
+                  <Sparkles className="h-4 w-4 text-[#5B9BF8]" />
                   <span>{t("public.hero.exploreTeamsCta")}</span>
                 </Link>
               </Button>

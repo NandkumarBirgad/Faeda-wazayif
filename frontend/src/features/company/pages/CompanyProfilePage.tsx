@@ -509,7 +509,7 @@ export function CompanyProfilePage() {
           <button
             type="submit"
             disabled={updateProfileMutation.isPending}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/40 transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
           >
             {updateProfileMutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

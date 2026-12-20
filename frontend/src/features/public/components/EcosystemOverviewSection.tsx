@@ -30,9 +30,7 @@ export function EcosystemOverviewSection() {
   ]
 
   return (
-    <section className="py-16 bg-background border-t border-white/5 relative overflow-hidden text-start">
-      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.02] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/10 rounded-full blur-[160px] pointer-events-none" />
+    <section className="py-16 bg-background border-t border-[#1E3B75]/50 relative overflow-hidden text-start">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         

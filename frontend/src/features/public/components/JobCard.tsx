@@ -71,8 +71,8 @@ export function JobCard({ job, index = 0, className }: JobCardProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.07, ease: "easeOut" }}
       className={cn(
-        "group relative bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl text-start",
-        "hover:border-white/10 hover:bg-card/60 hover:shadow-xl hover:shadow-primary/10",
+        "group relative bg-[#0F2247]/65 backdrop-blur-md border border-white/10 rounded-2xl text-start",
+        "hover:border-[#22C7F2]/35 hover:bg-[#0F2247]/90 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#124BC9]/15",
         "transition-all duration-300 ease-out",
         className
       )}
@@ -83,10 +83,10 @@ export function JobCard({ job, index = 0, className }: JobCardProps) {
           <div className="flex items-center gap-3 min-w-0">
             <CompanyAvatar name={companyName} logoUrl={currentJob.company.logoUrl} />
             <div className="min-w-0">
-              <h3 className="font-bold font-heading text-white text-base leading-tight mb-1 group-hover:text-primary transition-colors truncate">
+              <h3 className="font-extrabold font-heading text-white text-base leading-snug mb-1 group-hover:text-[#22C7F2] transition-colors truncate">
                 {currentJob.title}
               </h3>
-              <p className="text-sm text-muted-foreground truncate">{companyName}</p>
+              <p className="text-sm font-semibold text-slate-300 truncate">{companyName}</p>
             </div>
           </div>
 
@@ -128,7 +128,7 @@ export function JobCard({ job, index = 0, className }: JobCardProps) {
             {visibleSkills.map((skill) => (
               <span
                 key={skill}
-                className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium"
+                className="px-2.5 py-0.5 rounded-full bg-[#124BC9]/20 border border-[#22C7F2]/25 text-sky-300 text-xs font-bold"
               >
                 {skill}
               </span>

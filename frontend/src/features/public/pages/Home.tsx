@@ -13,15 +13,12 @@ import { CommunitySection } from "../components/CommunitySection"
 import { DynamicShowcaseSection } from "../components/DynamicShowcaseSection"
 import { EcosystemCtaSection } from "../components/EcosystemCtaSection"
 
+import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
+
 export function Home() {
   return (
-    <div className="flex flex-col w-full bg-background min-h-screen relative overflow-x-hidden">
-      
-      {/* Global Ambient Radial Washes */}
-      <div className="absolute top-[8%] right-[-10%] w-[700px] h-[700px] bg-primary/10 rounded-full blur-[180px] pointer-events-none -z-10" />
-      <div className="absolute top-[28%] left-[-10%] w-[600px] h-[600px] bg-accent/5 rounded-full blur-[160px] pointer-events-none -z-10" />
-      <div className="absolute top-[55%] right-[-5%] w-[600px] h-[600px] bg-[#0A2D8F]/20 rounded-full blur-[160px] pointer-events-none -z-10" />
-      <div className="absolute top-[80%] left-[-10%] w-[700px] h-[700px] bg-cyan-600/5 rounded-full blur-[180px] pointer-events-none -z-10" />
+    <div className="flex flex-col w-full bg-[#061329] min-h-screen relative overflow-x-hidden">
+      <BackPageWatermark />
 
       {/* 01. Hero Section (Presenter WebM video preserved) */}
       <HeroSection />

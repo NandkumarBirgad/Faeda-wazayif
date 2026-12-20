@@ -41,24 +41,24 @@ export function CandidateJobsPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Top Banner Header */}
-      <div className="rounded-3xl border border-slate-800/80 bg-gradient-to-br from-[#0c1322]/90 via-[#0a101d]/90 to-[#070b14]/90 p-6 sm:p-8 shadow-xl backdrop-blur-md">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-6 sm:p-8 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30 mb-1">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{isRTL ? "الفرص الوظيفية النشطة" : "Active Career Opportunities"}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
               {isRTL ? "استكشاف الوظائف المتاحة" : "Explore Opportunities"}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-[#A9BCDC]">
               {isRTL
                 ? "تصفح أحدث الوظائف المعتمدة في السوق السعودي وقدّم مباشرة باستخدام ملفك المهني."
                 : "Browse verified opportunities in Saudi Arabia and apply seamlessly using your profile."}
             </p>
           </div>
 
-          <div className="text-xs font-semibold text-slate-300 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/50 self-start sm:self-auto">
+          <div className="text-xs font-semibold text-[#D7E3F8] px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] self-start sm:self-auto">
             {total} {isRTL ? "وظيفة متاحة" : "opportunities available"}
           </div>
         </div>

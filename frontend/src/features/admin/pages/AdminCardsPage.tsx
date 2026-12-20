@@ -272,7 +272,7 @@ export function AdminCardsPage() {
         <button
           type="button"
           onClick={() => setIsBindModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/40 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{L("ربط بطاقة فيزيائية جديدة (Bind Card)", "Bind New Physical Card")}</span>
@@ -281,55 +281,55 @@ export function AdminCardsPage() {
 
       {/* ── Metric Telemetry Cards ──────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+        <div className="p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-sm">
+          <div className="flex items-center justify-between text-xs text-[#A9BCDC] mb-1">
             <span>{L("إجمالي البطاقات المصدرة", "Total Cards Issued")}</span>
-            <CreditCard className="w-4 h-4 text-emerald-400" />
+            <CreditCard className="w-4 h-4 text-[#2F6BF0]" />
           </div>
           <div className="text-2xl font-black text-white font-mono">{cards.length + 1420}</div>
-          <span className="text-[10px] text-emerald-400 mt-0.5 block">+18 هذا الأسبوع</span>
+          <span className="text-[10px] text-[#8FB4FF] mt-0.5 block">+18 هذا الأسبوع</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+        <div className="p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-sm">
+          <div className="flex items-center justify-between text-xs text-[#A9BCDC] mb-1">
             <span>{L("البطاقات النشطة والمفعلة", "Active Bound Cards")}</span>
-            <CheckCircle2 className="w-4 h-4 text-cyan-400" />
+            <CheckCircle2 className="w-4 h-4 text-[#2F6BF0]" />
           </div>
-          <div className="text-2xl font-black text-cyan-300 font-mono">
+          <div className="text-2xl font-black text-white font-mono">
             {cards.filter((c) => c.status === "active").length + 1380}
           </div>
-          <span className="text-[10px] text-slate-400 mt-0.5 block">مربوطة بملفات ATS معتمدة</span>
+          <span className="text-[10px] text-[#A9BCDC] mt-0.5 block">مربوطة بملفات ATS معتمدة</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+        <div className="p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-sm">
+          <div className="flex items-center justify-between text-xs text-[#A9BCDC] mb-1">
             <span>{L("الستاندات المكتبية المنتشرة", "Active Smart Stands")}</span>
-            <Laptop className="w-4 h-4 text-amber-400" />
+            <Laptop className="w-4 h-4 text-[#2F6BF0]" />
           </div>
-          <div className="text-2xl font-black text-amber-300 font-mono">{stands.length + 21}</div>
-          <span className="text-[10px] text-emerald-400 mt-0.5 block">في حاضنات وشركات المملكة</span>
+          <div className="text-2xl font-black text-white font-mono">{stands.length + 21}</div>
+          <span className="text-[10px] text-[#8FB4FF] mt-0.5 block">في حاضنات وشركات المملكة</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+        <div className="p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-sm">
+          <div className="flex items-center justify-between text-xs text-[#A9BCDC] mb-1">
             <span>{L("الشحنات اللوجستية للعتاد", "Hardware Shipments")}</span>
-            <Truck className="w-4 h-4 text-purple-400" />
+            <Truck className="w-4 h-4 text-[#2F6BF0]" />
           </div>
-          <div className="text-2xl font-black text-purple-300 font-mono">{shipments.length + 84}</div>
-          <span className="text-[10px] text-purple-400 mt-0.5 block">عبر سمسا، أرامكس وسبل</span>
+          <div className="text-2xl font-black text-white font-mono">{shipments.length + 84}</div>
+          <span className="text-[10px] text-[#8FB4FF] mt-0.5 block">عبر سمسا، أرامكس وسبل</span>
         </div>
       </div>
 
       {/* ── Sub Navigation Tabs ─────────────────────────────────────── */}
-      <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-800 pb-3">
-        <div className="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+      <div className="flex items-center justify-between flex-wrap gap-4 border-b border-[#1E3B75] pb-3">
+        <div className="inline-flex p-1 rounded-xl bg-[#091936] border border-[#1E3B75]">
           <button
             type="button"
             onClick={() => setActiveTab("cards")}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "cards"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#2F6BF0] text-white"
+                : "text-[#A9BCDC] hover:text-white"
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />

@@ -108,6 +108,8 @@ export const API_CONFIG = {
       TEAM_INVITATIONS: "/api/v1/candidate/teams/invitations",
       TEAM_INVITATION_RESPOND: (invId: string | number) => `/api/v1/candidate/teams/invitations/${invId}/respond`,
       TEAM_INVITATION_CANCEL: (invId: string | number) => `/api/v1/candidate/teams/invitations/${invId}`,
+      TEAM_ORG_NODES: (teamId: string | number) => `/api/v1/candidate/teams/${teamId}/org-nodes`,
+      TEAM_ORG_NODE: (teamId: string | number, nodeId: string | number) => `/api/v1/candidate/teams/${teamId}/org-nodes/${nodeId}`,
       LEGACY_PROFILE: "/my_profile",
       EDIT_PERSONAL: "/edit-profile/personal_data",
       EDIT_JOB: "/edit-profile/job_data",
@@ -163,6 +165,7 @@ export const API_CONFIG = {
     },
     CHAT: {
       CONVERSATIONS: "/api/v1/chat/conversations",
+      CONTACTS: "/api/v1/chat/contacts",
       CONVERSATION_DETAIL: (id: string | number) => `/api/v1/chat/conversations/${id}`,
       CREATE_CONVERSATION: "/api/v1/chat/conversations",
       SEND_MESSAGE: (id: string | number) => `/api/v1/chat/conversations/${id}/messages`,

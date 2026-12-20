@@ -165,38 +165,26 @@ export function AdminApprovalsPage() {
 
   return (
     <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── LUXURY HERO HEADER WITH AMBIENT LIGHT MESH ── */}
-      <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-[#071326] via-[#0b1f3d] to-[#050c18] p-7 md:p-10 backdrop-blur-3xl shadow-2xl transition-all">
-        {/* Ambient Glowing Orbs */}
-        <div className="absolute -top-28 -right-28 w-96 h-96 bg-amber-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-emerald-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-sky-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        {/* Accent Gradient Top Border */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-sky-400 via-emerald-400 to-teal-400 shadow-md shadow-amber-500/20" />
-
+      {/* ── EXECUTIVE APPROVALS HEADER ── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 backdrop-blur-md shadow-inner shadow-amber-500/10">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                </span>
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{L("نظام الرقابة والحوكمة وتعدد الموافقات (Maker-Checker)", "Dual-Control Governance (Maker-Checker)", "अनुमोदन नियंत्रण प्रणाली")}</span>
               </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-slate-300 border border-white/10 flex items-center gap-1.5 backdrop-blur-md">
-                <Activity className="w-3 h-3 text-emerald-400" />
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
+                <Activity className="w-3 h-3 text-[#2F6BF0]" />
                 <span>{L("مبدأ الأعين الأربعة (4-Eyes Principle)", "4-Eyes Principle Verification", "चार-नेत्र सुरक्षा सिद्धांत")}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
               {L("طابور اعتمادات الأسعار، المنتجات، والخدمات", "Pricing, Product & Service Approvals Queue", "मूल्य निर्धारण एवं सेवा अनुमोदन कतार")}
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-300/90 leading-relaxed font-normal">
+            <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
               {L(
                 "حوكمة مشددة تمنع تغيير أي سعر اشتراك أو إضافة أو إيقاف خدمة دون موافقة رئيس القسم المعني ثم المصادقة النهائية للمدير العام.",
                 "Strict dual-control change governance: no pricing modifications, service launches, or catalog deletions can take effect without department head review followed by Super Admin sign-off.",
@@ -207,21 +195,21 @@ export function AdminApprovalsPage() {
 
           {/* Quick Telemetry KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="px-4 py-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-center space-y-0.5">
-              <span className="text-[10px] text-slate-400 uppercase font-mono">{L("الكل", "Total", "कुल")}</span>
+            <div className="px-4 py-3 rounded-2xl bg-[#091936] border border-[#1E3B75] text-center space-y-0.5">
+              <span className="text-[10px] text-[#A9BCDC] uppercase font-mono">{L("الكل", "Total", "कुल")}</span>
               <div className="text-xl font-black text-white">{totalCount}</div>
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 backdrop-blur-xl text-center space-y-0.5">
-              <span className="text-[10px] text-amber-300 uppercase font-mono">{L("فحص القسم", "Dept Review", "विभागीय")}</span>
-              <div className="text-xl font-black text-amber-300">{pendingDeptCount}</div>
+            <div className="px-4 py-3 rounded-2xl bg-[#091936] border border-[#1E3B75] text-center space-y-0.5">
+              <span className="text-[10px] text-[#8FB4FF] uppercase font-mono">{L("فحص القسم", "Dept Review", "विभागीय")}</span>
+              <div className="text-xl font-black text-white">{pendingDeptCount}</div>
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 backdrop-blur-xl text-center space-y-0.5">
-              <span className="text-[10px] text-sky-300 uppercase font-mono">{L("اعتماد المدير", "Super Admin", "व्यवस्थापक")}</span>
-              <div className="text-xl font-black text-sky-300">{pendingSuperCount}</div>
+            <div className="px-4 py-3 rounded-2xl bg-[#091936] border border-[#1E3B75] text-center space-y-0.5">
+              <span className="text-[10px] text-[#8FB4FF] uppercase font-mono">{L("اعتماد المدير", "Super Admin", "व्यवस्थापक")}</span>
+              <div className="text-xl font-black text-white">{pendingSuperCount}</div>
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-xl text-center space-y-0.5">
-              <span className="text-[10px] text-emerald-300 uppercase font-mono">{L("مكتمل ومطبق", "Deployed", "लागू")}</span>
-              <div className="text-xl font-black text-emerald-300">{approvedCount}</div>
+            <div className="px-4 py-3 rounded-2xl bg-[#2F6BF0] border border-[#2F6BF0] text-center space-y-0.5">
+              <span className="text-[10px] text-white/90 uppercase font-mono">{L("مكتمل ومطبق", "Deployed", "लागू")}</span>
+              <div className="text-xl font-black text-white">{approvedCount}</div>
             </div>
           </div>
         </div>
@@ -299,8 +287,8 @@ export function AdminApprovalsPage() {
               onClick={() => setFilter(tab.id)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 filter === tab.id
-                  ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/25 font-black"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white font-black"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               {tab.label}
@@ -322,19 +310,8 @@ export function AdminApprovalsPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              className={`group relative overflow-hidden p-6 sm:p-7 rounded-[2rem] bg-gradient-to-b from-slate-900/80 to-slate-950/90 border transition-all duration-300 shadow-xl backdrop-blur-2xl hover:shadow-2xl ${
-                req.status === "approved"
-                  ? "border-emerald-500/30 hover:border-emerald-500/50 hover:shadow-emerald-500/10"
-                  : req.status === "dept_approved"
-                  ? "border-sky-500/30 hover:border-sky-500/50 hover:shadow-sky-500/10"
-                  : req.status === "rejected"
-                  ? "border-rose-500/30 hover:border-rose-500/50"
-                  : "border-amber-500/30 hover:border-amber-500/50 hover:shadow-amber-500/10"
-              }`}
+              className="group relative overflow-hidden p-6 sm:p-7 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all duration-300 shadow-xl"
             >
-              {/* Subtle Ambient Card Glow */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-amber-500/10 transition-all" />
-
               <div className="relative z-10 space-y-5">
                 {/* Card Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/5 pb-5">

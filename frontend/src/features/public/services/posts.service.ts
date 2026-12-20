@@ -42,6 +42,13 @@ const FALLBACK_ARTICLES: PostArticle[] = [
     postType: "team_spotlight",
     tags: ["الفريق_الإبداعي", "زيد_التميمي", "UIUX_Design", "نظام_التصميم", "رؤية_2030"],
     hashtags: ["#الفريق_الإبداعي", "#زيد_التميمي", "#UIUX_Design", "#نظام_التصميم", "#رؤية_2030"],
+    teamAttribution: {
+      teamId: 1,
+      teamName: "فريق الحلول الرقمية المتكاملة (Creative & Engineering Squad)",
+      teamLogo: null,
+      memberName: "علي (Ali)",
+      memberRole: "Software Developer",
+    },
     coverImage:
       "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=1200&h=600&fit=crop",
     mediaSlides: [
@@ -1268,6 +1275,13 @@ class PostsService {
           username: dto.authorUsername || `user-${accountType}`,
           accountType,
         },
+        teamAttribution: dto.teamName || dto.teamId ? {
+          teamId: dto.teamId,
+          teamName: dto.teamName || "فريق فائدة المهني",
+          teamLogo: dto.teamLogo || null,
+          memberName: dto.authorName || "عضو الفريق",
+          memberRole: dto.teamMemberRole || dto.authorTitle || "Software Developer",
+        } : null,
         comments: [],
         // budget fallback for offline
         budget: dto.budgetType ? {

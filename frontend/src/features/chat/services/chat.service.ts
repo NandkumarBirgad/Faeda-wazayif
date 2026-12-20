@@ -15,6 +15,7 @@ import type {
   SendMessagePayload,
   ChatMessage,
   ConversationSummary,
+  ChatContact,
 } from "../types/chat.types"
 
 const STORAGE_THREADS_KEY = "faeda_chat_threads_v2"
@@ -121,7 +122,7 @@ const INITIAL_DEMO_CONVERSATIONS: ConversationSummary[] = [
       id: 301,
       name: "سرب الابتكار المالي (Fintech Squad)",
       avatar: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=150&h=150&fit=crop",
-      badge: "🚀 فريق نخبة معتمد",
+      badge: "فريق نخبة معتمد",
       badgeEn: "Top Squad",
       online: true,
       roleTitle: "Internal Team Communication",
@@ -136,12 +137,12 @@ const INITIAL_DEMO_CONVERSATIONS: ConversationSummary[] = [
       senderName: "سارة العتيبي (قائدة الفريق)",
       senderAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
       isOwn: false,
-      body: "تم اعتماد ربط الفوترة الإلكترونية مع معايير ZATCA والستاند الذكي بنجاح 💯",
+      body: "تم اعتماد ربط الفوترة الإلكترونية مع معايير ZATCA والستاند الذكي بنجاح [تم الاعتماد]",
       messageType: "text",
       createdAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
       isDeleted: false,
       isRead: true,
-      reactions: { "🔥": 4, "🤝": 2 },
+      reactions: { "✅": 4, "🤝": 2 },
     },
     lastMessageAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
     unreadCount: 0,
@@ -381,12 +382,12 @@ const INITIAL_DEMO_MESSAGES: Record<number, ChatMessage[]> = {
       senderName: "سارة العتيبي (قائدة الفريق)",
       senderAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
       isOwn: false,
-      body: "تم اعتماد ربط الفوترة الإلكترونية مع معايير ZATCA والستاند الذكي بنجاح 💯",
+      body: "تم اعتماد ربط الفوترة الإلكترونية مع معايير ZATCA والستاند الذكي بنجاح [تم الاعتماد]",
       messageType: "text",
       createdAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
       isDeleted: false,
       isRead: true,
-      reactions: { "🔥": 4, "🤝": 2 },
+      reactions: { "✅": 4, "🤝": 2 },
     },
   ],
   4: [
@@ -512,13 +513,34 @@ export const chatService = {
       const res = await apiClient.get<ConversationListResponse>(
         API_CONFIG.ENDPOINTS.CHAT.CONVERSATIONS
       )
-      if (res.data?.conversations && res.data.conversations.length > 0) {
+      if (res.data?.success && Array.isArray(res.data.conversations)) {
         return res.data.conversations
       }
     } catch {
       // Non-blocking fallback
     }
     return getLocalThreads()
+  },
+
+  /**
+   * Fetch searchable contacts directory (Candidates, Companies, Admin Support)
+   * for initiating structured career/support conversations.
+   */
+  async getContacts(q = "", role = "all"): Promise<ChatContact[]> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean
+        contacts: ChatContact[]
+      }>((API_CONFIG.ENDPOINTS.CHAT as any).CONTACTS || "/api/v1/chat/contacts", {
+        params: { q, role },
+      })
+      if (res.data?.success && Array.isArray(res.data.contacts)) {
+        return res.data.contacts
+      }
+    } catch {
+      // Non-blocking fallback
+    }
+    return []
   },
 
   /**

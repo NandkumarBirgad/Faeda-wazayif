@@ -26,7 +26,7 @@ export const UnreadBadge: React.FC<UnreadBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center justify-center font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-full shadow-sm ring-2 ring-white/20 animate-pulse ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center font-bold text-white bg-[#2F6BF0] rounded-full ${sizeClasses} ${className}`}
       dir="ltr"
     >
       {displayCount}

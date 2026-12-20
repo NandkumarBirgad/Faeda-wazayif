@@ -539,6 +539,8 @@ export interface PostArticle {
   comments?: PostComment[]
   // Instagram-Style Multi-Media Carousel (2-5 slides)
   mediaSlides?: PostMediaSlide[]
+  // Team Attribution Header (Team Logo + Underlined Name above Member Name & Role)
+  teamAttribution?: PostTeamAttribution | null
   // Team Member Contributor Attribution (e.g. Zaid - UI Designer from Creative Squad)
   contributor?: PostContributor
   // Clickable Hashtags
@@ -574,6 +576,14 @@ export interface PostArticle {
   contents?: CampaignContent[]
 }
 
+export interface PostTeamAttribution {
+  teamId?: number | string | null
+  teamName: string
+  teamLogo?: string | null
+  memberName?: string
+  memberRole?: string
+}
+
 export interface CampaignContent {
   id: number
   campaign_id: number
@@ -604,7 +614,7 @@ export interface NotificationItem {
     name: string
     avatar: string
   }
-  actionType: "like" | "comment" | "share" | "reply"
+  actionType: "like" | "comment" | "share" | "reply" | "interview_scheduled" | (string & {})
   campaignId?: number
   commentId?: number
   title: string
@@ -711,6 +721,10 @@ export interface CreatePostDTO {
   authorName?: string
   authorTitle?: string
   authorUsername?: string
+  teamId?: number | string | null
+  teamName?: string
+  teamLogo?: string | null
+  teamMemberRole?: string
   // ── Budget (optional, flows to backend) ──
   budgetType?: BudgetType
   totalBudget?: number | null

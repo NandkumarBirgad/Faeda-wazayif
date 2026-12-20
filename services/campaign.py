@@ -60,6 +60,12 @@ class Campaign(db.Model):
     author_username = db.Column(db.String(100), nullable=True)
     is_verified = db.Column(db.Boolean, default=True)
 
+    # ── Team Achievement / Post Attribution (Team Header underlined above Member Title) ──
+    team_id = db.Column(db.Integer, nullable=True, index=True)
+    team_name = db.Column(db.String(255), nullable=True)
+    team_logo = db.Column(db.String(500), nullable=True)
+    team_member_role = db.Column(db.String(180), nullable=True)
+
     start_date = db.Column(db.DateTime, default=datetime.utcnow)
     end_date = db.Column(db.DateTime, nullable=True)
     
@@ -195,6 +201,17 @@ class Campaign(db.Model):
             "isLiked": is_liked,
             "isSaved": is_saved,
             "author": author_info,
+            "teamAttribution": (
+                {
+                    "teamId": self.team_id,
+                    "teamName": self.team_name,
+                    "teamLogo": self.team_logo,
+                    "memberName": author_info.get("name"),
+                    "memberRole": self.team_member_role or author_info.get("title"),
+                }
+                if (self.team_id or self.team_name)
+                else None
+            ),
             "status": self.status or 'active',
             # Backwards compatibility fields for recruitment board
             "company_id": self.company_id,

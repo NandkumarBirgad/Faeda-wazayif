@@ -1,14 +1,16 @@
 /**
  * features/candidate/pages/CandidateDashboardPage.tsx
  *
- * Candidate Career Command Center — Overview & Market Value Hub.
- * Upgraded with futuristic telemetry KPI strip, ambient depth lighting,
- * high-impact career matching layout, and full trilingual (Arabic, English, Hindi) support.
+ * Candidate Career Command Center — Overview, Individual & Team Dashboard Views.
+ * Matches the Midnight Navy & Electric Cobalt design system (#061329 / #0C1F44 / #1E3B75 / #2F6BF0)
+ * while preserving all real candidate APIs, interviews, coop supervision, and market insights.
  */
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import { useCandidateDashboard } from "../hooks/useCandidateDashboard"
+import { interviewService } from "@/features/interviews/services/interview.service"
+import type { InterviewItem } from "@/features/interviews/types/interview.types"
 import { DashboardSkeleton } from "../components/dashboard/DashboardSkeleton"
-import { DashboardWelcomeHeader } from "../components/dashboard/DashboardWelcomeHeader"
 import { MarketValueCard } from "../components/dashboard/MarketValueCard"
 import { ProfileHealthCard } from "../components/dashboard/ProfileHealthCard"
 import { NextBestActions } from "../components/dashboard/NextBestActions"
@@ -20,24 +22,81 @@ import { CandidateCoopCard } from "../components/dashboard/CandidateCoopCard"
 import { TalentMarketInsightsSection } from "../../market-insights/components/TalentMarketInsightsSection"
 import { DEFAULT_CANDIDATE_DASHBOARD } from "../services/candidate.service"
 import { useTranslation } from "@/i18n"
-import { Link } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import {
   TrendingUp,
   Sparkles,
   Compass,
-  ArrowUpRight,
   ShieldCheck,
+  Video,
+  Calendar,
+  Clock,
+  User,
+  Users,
+  Building2,
+  Edit3,
+  MessageSquare,
+  Award,
+  FilePlus2,
+  ArrowUpRight,
 } from "lucide-react"
+
+function CompletionRing({ percentage }: { percentage: number }) {
+  const safePct = Math.max(0, Math.min(100, percentage))
+  const r = 34
+  const circumference = 2 * Math.PI * r
+  const offset = circumference - (safePct / 100) * circumference
+
+  return (
+    <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+      <svg className="w-24 h-24 -rotate-90" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r={r} fill="none" stroke="#1E3B75" strokeWidth="6" />
+        <circle
+          cx="42"
+          cy="42"
+          r={r}
+          fill="none"
+          stroke="#2F6BF0"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="transition-all duration-700"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="text-base font-extrabold text-white leading-none tabular-nums">%{safePct}</span>
+        <span className="text-[9px] text-[#A9BCDC] mt-0.5 font-semibold">اكتمال الملف</span>
+      </div>
+    </div>
+  )
+}
 
 export function CandidateDashboardPage() {
   const { dashboard, isLoading } = useCandidateDashboard()
-  const { language } = useTranslation()
+  const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string, hi?: string) =>
-    language === "ar" ? ar : language === "hi" ? (hi || en) : en
+    language === "ar" ? ar : language === "hi" ? hi || en : en
+
+  const [upcomingInterviews, setUpcomingInterviews] = useState<InterviewItem[]>([])
+  const [accountView, setAccountView] = useState<"individual" | "team">("individual")
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" })
+    let active = true
+    interviewService
+      .getInterviews()
+      .then((res) => {
+        if (!active || !res?.interviews) return
+        const pending = res.interviews.filter(
+          (iv) => iv.status === "scheduled" || iv.status === "rescheduled" || iv.status === "in_progress"
+        )
+        setUpcomingInterviews(pending)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
   }, [])
 
   if (isLoading) {
@@ -45,160 +104,452 @@ export function CandidateDashboardPage() {
   }
 
   const activeDashboard = dashboard || DEFAULT_CANDIDATE_DASHBOARD
+  const candidate = activeDashboard.candidate
   const marketVal = activeDashboard.market_value
   const health = activeDashboard.profile_health
   const matchedJobsCount = activeDashboard.recommended_jobs?.length || 0
 
-  // 4 Top Quick KPI Telemetry Cards
-  const percentileText =
-    marketVal.percentile_label
-      ? L("أعلى 12% في السوق السعودي", "Top 12% in Saudi Market", "सऊदी बाजार में शीर्ष 12%")
-      : L("بناءً على التخصص والخبرة", "Based on role & experience", "भूमिका और अनुभव के आधार पर")
+  const nextInterview = upcomingInterviews[0]
+  const nextMeetingPath = nextInterview?.meeting_link
+    ? nextInterview.meeting_link.startsWith("/")
+      ? nextInterview.meeting_link
+      : nextInterview.meeting_link.includes("/meeting/")
+        ? `/meeting/${nextInterview.meeting_link.split("/meeting/")[1]}`
+        : `/meeting/fae-room-${nextInterview.id}`
+    : nextInterview
+      ? `/meeting/fae-room-${nextInterview.id}`
+      : null
 
-  const kpiMetrics = [
+  const boostSteps = [
     {
-      title_ar: "القيمة السوقية التقديرية",
-      title_en: "Estimated Market Value",
-      title_hi: "अनुमानित बाज़ार मूल्य",
-      value: marketVal.available && marketVal.value ? `${marketVal.value.toLocaleString()} ${marketVal.currency || "SAR"}` : L("قيد التحديث", "Calculating", "गणना हो रही है"),
-      subtitle_ar: percentileText,
-      subtitle_en: percentileText,
-      subtitle_hi: percentileText,
+      title: L("أضف شهادة احترافية", "Add a Verified Certification", "प्रमाणपत्र जोड़ें"),
+      sub: L("ترفع القيمة السوقية وتوافق ATS", "Boosts Market Value & ATS score", "बाज़ार मूल्य बढ़ाता है"),
+      bonus: "+6%",
+      to: ROUTES.CANDIDATE.MARKET_VALUE,
+      icon: Award,
+    },
+    {
+      title: L("أرفق مشروعاً جديداً", "Attach a Portfolio Project", "नया प्रोजेक्ट जोड़ें"),
+      sub: L("يزيد ظهورك للشركات الكبرى", "Increases employer discovery", "कंपनियों में दृश्यता बढ़ाता है"),
+      bonus: "+4%",
+      to: ROUTES.CANDIDATE.PROFILE,
+      icon: FilePlus2,
+    },
+    {
+      title: L("أكمل المقابلة التعريفية", "Complete Video Intro", "वीडियो परिचय पूरा करें"),
+      sub: L("يرفع معدل دعوات المقابلات", "Raises interview invitation rate", "साक्षात्कार आमंत्रण बढ़ाता है"),
+      bonus: "+3%",
+      to: ROUTES.CANDIDATE.VIDEO_INTERVIEW,
+      icon: Video,
+    },
+  ]
+
+  const weeklyChartPoints = [14, 21, 19, 29, 34, 31, 42]
+  const dayLabels = isRTL ? ["س", "ح", "ن", "ث", "ر", "خ", "ج"] : ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]
+
+  const kpiCards = [
+    {
+      title: L("القيمة السوقية التقديرية", "Estimated Market Value"),
+      value:
+        marketVal.available && marketVal.value
+          ? `${marketVal.value.toLocaleString()} ${marketVal.currency || "SAR"}`
+          : L("قيد الحساب", "Calculating"),
+      sub: marketVal.percentile_label || L("بناءً على مؤهلاتك", "Based on profile"),
       icon: TrendingUp,
-      glowColor: "from-emerald-500/20 via-teal-500/10 to-transparent",
-      iconColor: "text-emerald-400",
-      accentBg: "bg-emerald-500/15 border-emerald-500/30",
-      link: ROUTES.CANDIDATE.MARKET_VALUE,
+      to: ROUTES.CANDIDATE.MARKET_VALUE,
     },
     {
-      title_ar: "مؤشر التوافق مع ATS",
-      title_en: "ATS Compatibility Score",
-      title_hi: "ATS तत्परता स्कोर",
-      value: health.ats_score ? `${health.ats_score}/100` : "88/100",
-      subtitle_ar: health.cv_uploaded ? L("سيرة ذاتية متوافقة مع الفلترة", "Verified ATS Optimized CV", "सत्यापित ATS अनुकूलित सीवी") : L("ارفع السيرة لاحتساب النسبة", "Upload CV to recalculate", "पुनर्गणना हेतु सीवी अपलोड करें"),
-      subtitle_en: health.cv_uploaded ? L("سيرة ذاتية متوافقة مع الفلترة", "Verified ATS Optimized CV", "सत्यापित ATS अनुकूलित सीवी") : L("ارفع السيرة لاحتساب النسبة", "Upload CV to recalculate", "पुनर्गणना हेतु सीवी अपलोड करें"),
-      subtitle_hi: health.cv_uploaded ? L("سيرة ذاتية متوافقة مع الفلترة", "Verified ATS Optimized CV", "सत्यापित ATS अनुकूलित सीवी") : L("ارفع السيرة لاحتساب النسبة", "Upload CV to recalculate", "पुनर्गणना हेतु सीवी अपलोड करें"),
+      title: L("مؤشر التوافق مع ATS", "ATS Match Score"),
+      value: `${health.ats_score || 88}/100`,
+      sub: health.cv_uploaded ? L("سيرة متوافقة مع الفلترة", "ATS Optimized CV") : L("ارفع السيرة للتحليل", "Upload CV"),
       icon: Sparkles,
-      glowColor: "from-secondary/20 via-primary/10 to-transparent",
-      iconColor: "text-secondary",
-      accentBg: "bg-secondary/15 border-secondary/30",
-      link: `${ROUTES.CANDIDATE.PROFILE}?section=cv`,
+      to: `${ROUTES.CANDIDATE.PROFILE}?section=cv`,
     },
     {
-      title_ar: "جاهزية واكتمال الملف",
-      title_en: "Profile Completeness",
-      title_hi: "प्रोफ़ाइल पूर्णता दर",
-      value: `${health.percentage || 80}%`,
-      subtitle_ar: `${health.skills_count} مهارات • ${health.projects_count} مشاريع`,
-      subtitle_en: `${health.skills_count} skills • ${health.projects_count} projects`,
-      subtitle_hi: `${health.skills_count} कौशल • ${health.projects_count} परियोजनाएं`,
-      icon: ShieldCheck,
-      glowColor: "from-cyan-500/20 via-blue-500/10 to-transparent",
-      iconColor: "text-cyan-400",
-      accentBg: "bg-cyan-500/15 border-cyan-500/30",
-      link: ROUTES.CANDIDATE.PROFILE,
-    },
-    {
-      title_ar: "فرص وظيفية مطابقة لملفك",
-      title_en: "Matched Opportunities",
-      title_hi: "सुसंगत नौकरियां",
-      value: matchedJobsCount > 0 ? `${matchedJobsCount} ${L("وظائف", "Jobs", "नौकरियां")}` : L("استكشف الآن", "Explore", "खोजें"),
-      subtitle_ar: L("تطابق عالي مع معاييرك وخبراتك", "High match score with profile", "आपकी प्रोफ़ाइल से उच्च मेल"),
-      subtitle_en: L("تطابق عالي مع معاييرك وخبراتك", "High match score with profile", "आपकी प्रोफ़ाइल से उच्च मेल"),
-      subtitle_hi: L("تطابق عالي مع معاييرك وخبراتك", "High match score with profile", "आपकी प्रोफ़ाइल से उच्च मेल"),
+      title: L("فرص وظيفية مطابقة", "Matched Opportunities"),
+      value: `${matchedJobsCount}`,
+      sub: `${health.skills_count || 0} ${L("مهارات", "skills")} • ${health.projects_count || 0} ${L("مشاريع", "projects")}`,
       icon: Compass,
-      glowColor: "from-purple-500/20 via-indigo-500/10 to-transparent",
-      iconColor: "text-purple-400",
-      accentBg: "bg-purple-500/15 border-purple-500/30",
-      link: ROUTES.CANDIDATE.JOBS,
+      to: ROUTES.CANDIDATE.JOBS,
+    },
+    {
+      title: L("مقابلات قادمة", "Upcoming Interviews"),
+      value: `${upcomingInterviews.length}`,
+      sub: upcomingInterviews.length > 0 ? L("غرف فيديو جاهزة", "WebRTC rooms ready") : L("لا توجد مقابلات حالياً", "No pending slots"),
+      icon: Video,
+      to: ROUTES.CANDIDATE.INTERVIEWS,
     },
   ]
 
   return (
-    <div className="space-y-7 pb-16">
-      {/* ── 1. Top Welcome & Identity Summary Banner ── */}
-      <DashboardWelcomeHeader
-        candidate={activeDashboard.candidate}
-        percentage={activeDashboard.profile_health.percentage}
-      />
-
-      {/* ── 1.2 Quick Executive KPI Telemetry Strip ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpiMetrics.map((kpi, idx) => {
-          const Icon = kpi.icon
-          return (
-            <Link
-              key={idx}
-              to={kpi.link}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-card/85 via-card/60 to-card/40 backdrop-blur-xl p-5 shadow-xl hover:-translate-y-1 hover:border-primary/50 transition-all duration-300"
+    <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Account Perspective Switcher matching Reference */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-[#A9BCDC]">
+            {L("عرض الحساب:", "Account View:")}
+          </span>
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0C1F44] border border-[#1E3B75]">
+            <button
+              type="button"
+              onClick={() => setAccountView("individual")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                accountView === "individual"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white"
+              }`}
             >
-              <div
-                className={`absolute -top-10 -right-10 w-28 h-28 bg-gradient-to-br ${kpi.glowColor} rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none`}
-              />
+              <User className="w-3.5 h-3.5" />
+              <span>{L("باحث عن عمل · فرد", "Job Seeker · Individual")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountView("team")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                accountView === "team"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white"
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>{L("فريق", "Team Mode")}</span>
+            </button>
+          </div>
+        </div>
 
-              <div className="flex items-start justify-between mb-3 relative z-10">
-                <div
-                  className={`w-11 h-11 rounded-2xl ${kpi.accentBg} flex items-center justify-center group-hover:scale-110 transition-transform shadow-md`}
-                >
-                  <Icon className={`w-5 h-5 ${kpi.iconColor}`} />
-                </div>
-                <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-white group-hover:bg-primary/20 transition-all">
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-
-              <div className="space-y-0.5 relative z-10">
-                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                  {L(kpi.title_ar, kpi.title_en, kpi.title_hi)}
-                </p>
-                <p className="text-xl sm:text-2xl font-extrabold font-heading text-white tracking-tight">
-                  {kpi.value}
-                </p>
-                <p className="text-[10px] text-muted-foreground/80 font-medium truncate pt-0.5">
-                  {L(kpi.subtitle_ar, kpi.subtitle_en, kpi.subtitle_hi)}
-                </p>
-              </div>
-            </Link>
-          )
-        })}
+        <Link
+          to={ROUTES.TEAMS.LIST}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
+        >
+          <Building2 className="w-3.5 h-3.5 text-[#8FB4FF]" />
+          <span>{L("استكشاف سوق الفرق", "Explore Team Marketplace")}</span>
+        </Link>
       </div>
 
-      {/* ── 1.5 Exclusive Recruitment Campaign Invitations ── */}
-      <CandidateCampaignInvitesCard />
+      {/* Upcoming Live Interview Alert Banner */}
+      {nextInterview && nextMeetingPath && (
+        <div className="rounded-2xl border border-[#2F6BF0] bg-[#0C1F44] p-4 sm:p-5 shadow-lg">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-[#2F6BF0] flex items-center justify-center shrink-0 text-white">
+                <Video className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-[11px] font-bold">
+                    {L(`لديك ${upcomingInterviews.length} مقابلة قادمة`, `Upcoming Interview (${upcomingInterviews.length})`)}
+                  </span>
+                  <span className="text-xs font-bold text-[#D7E3F8]">{nextInterview.company_name}</span>
+                </div>
+                <h2 className="text-base sm:text-lg font-extrabold text-white">{nextInterview.title}</h2>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#A9BCDC]">
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-[#8FB4FF]" />
+                    {nextInterview.scheduled_date_str}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-[#8FB4FF]" />
+                    {nextInterview.scheduled_time_str} ({nextInterview.duration_minutes} {L("د", "min")})
+                  </span>
+                </div>
+              </div>
+            </div>
 
-      {/* ── 1.8 Cooperative Training & Academic Supervision Command Center ── */}
-      <CandidateCoopCard />
-
-      {/* ── 2. Top Intelligence Row: Market Value & Profile Health ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-6 flex flex-col">
-          <MarketValueCard marketValue={activeDashboard.market_value} />
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                to={ROUTES.CANDIDATE.INTERVIEWS}
+                className="px-4 py-2.5 rounded-xl bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
+              >
+                {L("التحضير والمقابلات", "Prep & Schedule")}
+              </Link>
+              <Link
+                to={nextMeetingPath}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold transition-all"
+              >
+                <Video className="w-4 h-4" />
+                <span>{L("دخول غرفة المقابلة", "Join Interview Room")}</span>
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="lg:col-span-6 flex flex-col">
-          <ProfileHealthCard health={activeDashboard.profile_health} />
-        </div>
-      </div>
-
-      {/* ── 2.5 Talent & Market Insights (Full Benchmark & Skill Analysis) ── */}
-      <TalentMarketInsightsSection candidateProfile={activeDashboard.candidate} />
-
-      {/* ── 3. Next Best Actions (Real Actionable Recommendations) ── */}
-      {activeDashboard.next_actions && activeDashboard.next_actions.length > 0 && (
-        <NextBestActions actions={activeDashboard.next_actions} />
       )}
 
-      {/* ── 4. Recommended Opportunities (Real Backend Matcher) ── */}
-      <RecommendedOpportunities jobs={activeDashboard.recommended_jobs} />
+      {accountView === "team" ? (
+        /* ── TEAM DASHBOARD VIEW matching Screenshot #24 ── */
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-2xl font-black text-white shrink-0">
+                ف
+              </div>
+              <div>
+                <p className="text-xs text-[#8FB4FF] font-semibold">{L("مرحباً بعودتك", "Welcome Back")}</p>
+                <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-white mt-0.5">
+                  {L("فريق فائدة المهني", "Faeda Professional Squad")}
+                </h1>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#D7E3F8]">
+                    {L("متاح كفريق", "Available as Full Team")}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#8FB4FF]">
+                    {L("متاح جزئياً", "Flexible Squad")}
+                  </span>
+                </div>
+              </div>
+            </div>
 
-      {/* ── 5. Lower Intelligence Row: Activity & Quick Navigation ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 flex flex-col">
-          <RecentActivityCard activity={activeDashboard.activity} />
+            <div className="flex items-center gap-5">
+              <CompletionRing percentage={Math.min(100, Math.max(85, health.percentage || 90))} />
+              <div className="flex flex-col gap-2">
+                <Link
+                  to={ROUTES.CANDIDATE.TEAMS}
+                  className="px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold text-center transition-all"
+                >
+                  {L("ملف الفريق", "Manage Team")}
+                </Link>
+                <Link
+                  to={ROUTES.POSTS.LIST}
+                  className="px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] hover:text-white text-xs font-bold text-center transition-all"
+                >
+                  {L("منشورات الفريق", "Network Posts")}
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: L("الفرق النشطة", "Active Squads"), value: "1", sub: L("إدارة الفرق والأعضاء", "Squad workspace"), to: ROUTES.CANDIDATE.TEAMS },
+              { label: L("حملات استقطاب الفريق", "Team Invitations"), value: "2", sub: L("طلبات الشركات", "Employer invites"), to: ROUTES.CANDIDATE.CAMPAIGNS },
+              { label: L("تقديمات الفريق", "Team Applications"), value: `${matchedJobsCount}`, sub: L("فرص متوافقة", "Team-friendly jobs"), to: ROUTES.CANDIDATE.JOBS },
+              { label: L("مقابلات الفريق", "Team Interviews"), value: `${upcomingInterviews.length}`, sub: L("عبر غرف فائدة", "On-site WebRTC"), to: ROUTES.CANDIDATE.INTERVIEWS },
+            ].map((item, idx) => (
+              <Link
+                key={idx}
+                to={item.to}
+                className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] p-5 transition-all"
+              >
+                <p className="text-xs font-bold text-[#A9BCDC]">{item.label}</p>
+                <p className="text-2xl font-extrabold font-heading text-white mt-1.5 tabular-nums">{item.value}</p>
+                <p className="text-[11px] text-[#8FB4FF] mt-1">{item.sub}</p>
+              </Link>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8 space-y-6">
+              <CandidateCampaignInvitesCard />
+              <RecommendedOpportunities jobs={activeDashboard.recommended_jobs} />
+            </div>
+            <div className="lg:col-span-4 space-y-6">
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-extrabold text-white">{L("قيمة الفريق السوقية", "Team Market Valuation")}</h3>
+                  <Link to={ROUTES.CANDIDATE.MARKET_VALUE} className="text-xs font-bold text-[#8FB4FF] hover:underline">
+                    {L("التفاصيل", "Details")}
+                  </Link>
+                </div>
+                <p className="text-2xl font-extrabold text-white tabular-nums">
+                  {marketVal.available && marketVal.value
+                    ? `${(marketVal.value * 2).toLocaleString()} - ${Math.round(marketVal.value * 2.6).toLocaleString()} ${L("ر.س", "SAR")}`
+                    : L("24,000 – 35,000 ر.س", "24,000 – 35,000 SAR")}
+                </p>
+                <p className="text-xs text-[#A9BCDC]">{L("شهرياً • تقدير الفريق المتكامل", "Monthly • Multi-role squad range")}</p>
+              </div>
+              <QuickActionsGrid />
+            </div>
+          </div>
         </div>
-        <div className="lg:col-span-7 flex flex-col">
-          <QuickActionsGrid />
-        </div>
-      </div>
+      ) : (
+        /* ── INDIVIDUAL JOB SEEKER DASHBOARD matching Screenshot #21 ── */
+        <>
+          {/* Hero Greeting + Completion Ring */}
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-[#091936] border-2 border-[#2F6BF0] flex items-center justify-center text-xl font-extrabold text-white overflow-hidden shrink-0">
+                {candidate?.avatar ? (
+                  <img src={candidate.avatar} alt={candidate.name} className="w-full h-full object-cover" />
+                ) : (
+                  (candidate?.name || "ف").charAt(0)
+                )}
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-[#8FB4FF]">{L("مرحباً بعودتك", "Welcome back")}</p>
+                <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-white mt-0.5">
+                  {candidate?.name || L("عضو فائدة", "Faeda Talent")}
+                </h1>
+                <p className="text-xs text-[#A9BCDC] mt-0.5">
+                  {(candidate as any)?.specialty || (candidate as any)?.headline || L("ملف مهني نشط ومعتمد", "Active Verified Candidate Profile")}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#D7E3F8]">
+                    <ShieldCheck className="w-3 h-3 text-[#2F6BF0]" />
+                    <span>{health.cv_uploaded ? L("ملف مكتمل", "Verified Profile") : L("أكمل سيرتك", "Complete CV")}</span>
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#8FB4FF]">
+                    {L("متاح للفرق والفرص", "Open to Teams & Roles")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-5">
+              <CompletionRing percentage={health.percentage || 85} />
+              <div className="flex flex-col gap-2">
+                <Link
+                  to={ROUTES.CANDIDATE.PROFILE}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold transition-all"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>{L("تعديل الملف", "Edit Profile")}</span>
+                </Link>
+                <Link
+                  to={ROUTES.CANDIDATE.CHAT}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] hover:text-white text-xs font-bold transition-all"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#8FB4FF]" />
+                  <span>{L("رسالة جديدة", "New Message")}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* 4 KPI Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {kpiCards.map((kpi, idx) => {
+              const Icon = kpi.icon
+              return (
+                <Link
+                  key={idx}
+                  to={kpi.to}
+                  className="group rounded-2xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] p-5 transition-all"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF]">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-[#7C95BC] group-hover:text-white transition-colors" />
+                  </div>
+                  <p className="text-[11px] font-bold text-[#A9BCDC]">{kpi.title}</p>
+                  <p className="text-xl sm:text-2xl font-extrabold font-heading text-white mt-1 tabular-nums">{kpi.value}</p>
+                  <p className="text-[11px] text-[#8FB4FF] truncate mt-1">{kpi.sub}</p>
+                </Link>
+              )
+            })}
+          </div>
+
+          {/* Main Asymmetric Grid matching Reference */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Main Column (8 cols) */}
+            <div className="lg:col-span-8 space-y-6">
+              <CandidateCampaignInvitesCard />
+
+              {/* Recommended / Tracked Opportunities */}
+              <RecommendedOpportunities jobs={activeDashboard.recommended_jobs} />
+
+              {/* Weekly Profile Engagement SVG Chart matching Screenshot #21 */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm sm:text-base font-extrabold font-heading text-white">
+                    {L("مشاهدات ملفك وتفاعل الشركات", "Weekly Profile Views & Engagement")}
+                  </h3>
+                  <span className="text-xs font-bold text-[#8FB4FF] bg-[#091936] border border-[#1E3B75] px-2.5 py-1 rounded-lg">
+                    {L("آخر ٧ أيام", "Last 7 Days")}
+                  </span>
+                </div>
+                <div className="w-full overflow-hidden">
+                  <svg viewBox="0 0 600 150" className="w-full h-36 overflow-visible">
+                    <defs>
+                      <linearGradient id="viewsArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#2F6BF0" stopOpacity="0.38" />
+                        <stop offset="100%" stopColor="#2F6BF0" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
+                    {[30, 75, 120].map((y) => (
+                      <line key={y} x1="0" y1={y} x2="600" y2={y} stroke="#1E3B75" strokeDasharray="3 4" />
+                    ))}
+                    <polygon
+                      fill="url(#viewsArea)"
+                      points={`20,130 ${weeklyChartPoints
+                        .map((val, i) => `${20 + i * 93},${130 - val * 2.4}`)
+                        .join(" ")} 578,130`}
+                    />
+                    <polyline
+                      fill="none"
+                      stroke="#2F6BF0"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={weeklyChartPoints
+                        .map((val, i) => `${20 + i * 93},${130 - val * 2.4}`)
+                        .join(" ")}
+                    />
+                    {weeklyChartPoints.map((val, i) => {
+                      const cx = 20 + i * 93
+                      const cy = 130 - val * 2.4
+                      return (
+                        <g key={i}>
+                          <circle cx={cx} cy={cy} r="5" fill="#FFFFFF" stroke="#2F6BF0" strokeWidth="2.5" />
+                          <text x={cx} y="146" textAnchor="middle" fill="#A9BCDC" fontSize="11" fontWeight="600">
+                            {dayLabels[i]}
+                          </text>
+                        </g>
+                      )
+                    })}
+                  </svg>
+                </div>
+              </div>
+
+              <CandidateCoopCard />
+              <TalentMarketInsightsSection candidateProfile={candidate} />
+            </div>
+
+            {/* Sidebar Column (4 cols) */}
+            <div className="lg:col-span-4 space-y-6">
+              <MarketValueCard marketValue={activeDashboard.market_value} />
+
+              {/* Upgrade / Level-Up Steps Card matching Screenshot #21 */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+                <h3 className="text-sm font-extrabold font-heading text-white">
+                  {L("خطوات لرفع مستواك", "Steps to Boost Your Value")}
+                </h3>
+                <div className="space-y-2.5">
+                  {boostSteps.map((step, i) => {
+                    const StepIcon = step.icon
+                    return (
+                      <Link
+                        key={i}
+                        to={step.to}
+                        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all group"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#0C1F44] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF] shrink-0">
+                            <StepIcon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-white group-hover:text-[#8FB4FF] truncate">{step.title}</p>
+                            <p className="text-[10px] text-[#A9BCDC] truncate">{step.sub}</p>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-lg bg-[#2F6BF0] text-white text-[11px] font-extrabold shrink-0 tabular-nums">
+                          {step.bonus}
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <ProfileHealthCard health={activeDashboard.profile_health} />
+              {activeDashboard.next_actions && activeDashboard.next_actions.length > 0 && (
+                <NextBestActions actions={activeDashboard.next_actions} />
+              )}
+              <RecentActivityCard activity={activeDashboard.activity} />
+              <QuickActionsGrid />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

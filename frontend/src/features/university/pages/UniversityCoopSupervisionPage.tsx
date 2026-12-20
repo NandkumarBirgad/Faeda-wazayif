@@ -1292,21 +1292,21 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       )}
 
       {/* ── PERSPECTIVE & PERSONA SWITCHER (الدكتور المشرف الأكاديمي vs الطالب المتدرب) ── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-3xl bg-gradient-to-r from-[#0b162c] via-card to-[#09152b] border border-border shadow-xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-xl">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-300">
-            <Sparkles className="w-4 h-4 text-secondary" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[#D7E3F8]">
+            <Sparkles className="w-4 h-4 text-[#2F6BF0]" />
             <span>{tl(language, "وضع العرض والمعاينة التفاعلي:", "View Mode / Active Persona:", "सक्रिय दृश्य मोड:")}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-background/80 border border-border">
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
             <button
               type="button"
               onClick={() => setPersona("doctor")}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 persona === "doctor"
-                  ? "bg-primary text-white shadow-md shadow-primary/25"
-                  : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -1316,10 +1316,10 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             <button
               type="button"
               onClick={() => setPersona("student")}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 persona === "student"
-                  ? "bg-gradient-to-r from-secondary to-accent text-slate-950 font-black shadow-md shadow-secondary/25"
-                  : "text-muted-foreground hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white font-black"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
@@ -1358,8 +1358,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {persona === "student" && activeStudent && (
         <div className="space-y-6">
           {/* Trainee Student Identity Card */}
-          <div className="relative overflow-hidden rounded-3xl border border-secondary/40 bg-gradient-to-r from-secondary/15 via-[#0c1f3b] to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-secondary via-emerald-400 to-primary opacity-90" />
+          <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 md:p-8 shadow-xl">
 
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">

@@ -4,6 +4,7 @@ import type {
   CreateTeamPayload,
   UpdateTeamPayload,
   InviteMemberPayload,
+  TeamOrgNodePayload,
 } from "../types/candidate.types"
 import { CANDIDATE_TEAMS_QUERY_KEY } from "./useCandidateTeams"
 import { CANDIDATE_TEAM_INVITATIONS_QUERY_KEY } from "./useCandidateTeamInvitations"
@@ -82,6 +83,37 @@ export function useCandidateTeamActions(teamId?: string | number) {
     },
   })
 
+  const addOrgNodeMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string | number; payload: TeamOrgNodePayload }) =>
+      candidateService.addTeamOrgNode(id, payload),
+    onSuccess: (_, variables) => {
+      invalidateTeamQueries(variables.id)
+    },
+  })
+
+  const updateOrgNodeMutation = useMutation({
+    mutationFn: ({
+      id,
+      nodeId,
+      payload,
+    }: {
+      id: string | number
+      nodeId: string | number
+      payload: Partial<TeamOrgNodePayload>
+    }) => candidateService.updateTeamOrgNode(id, nodeId, payload),
+    onSuccess: (_, variables) => {
+      invalidateTeamQueries(variables.id)
+    },
+  })
+
+  const deleteOrgNodeMutation = useMutation({
+    mutationFn: ({ id, nodeId }: { id: string | number; nodeId: string | number }) =>
+      candidateService.deleteTeamOrgNode(id, nodeId),
+    onSuccess: (_, variables) => {
+      invalidateTeamQueries(variables.id)
+    },
+  })
+
   return {
     createTeamMutation,
     updateTeamMutation,
@@ -91,5 +123,8 @@ export function useCandidateTeamActions(teamId?: string | number) {
     inviteMemberMutation,
     respondInvitationMutation,
     cancelInvitationMutation,
+    addOrgNodeMutation,
+    updateOrgNodeMutation,
+    deleteOrgNodeMutation,
   }
 }

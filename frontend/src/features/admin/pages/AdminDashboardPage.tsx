@@ -246,9 +246,9 @@ export function AdminDashboardPage() {
       subtitle_en: `${stats.total_candidates} candidates • ${stats.total_companies} employers • ${stats.total_universities} colleges`,
       subtitle_hi: `${stats.total_candidates} उम्मीदवार • ${stats.total_companies} नियोक्ता • ${stats.total_universities} संस्थान`,
       icon: Users,
-      glowColor: "from-cyan-500/20 via-blue-500/10 to-transparent",
-      iconColor: "text-cyan-400",
-      accentBg: "bg-cyan-500/10 border-cyan-500/25",
+      glowColor: "from-[#2F6BF0]/12 via-[#2F6BF0]/5 to-transparent",
+      iconColor: "text-[#8FB4FF]",
+      accentBg: "bg-[#2F6BF0]/15 border-[#2F6BF0]/30",
       link: ROUTES.ADMIN.USERS,
     },
     {
@@ -264,9 +264,9 @@ export function AdminDashboardPage() {
       subtitle_en: `Out of ${stats.total_jobs} total posted listings`,
       subtitle_hi: `कुल ${stats.total_jobs} विज्ञापनों में से`,
       icon: Briefcase,
-      glowColor: "from-emerald-500/20 via-teal-500/10 to-transparent",
-      iconColor: "text-emerald-400",
-      accentBg: "bg-emerald-500/10 border-emerald-500/25",
+      glowColor: "from-[#2F6BF0]/12 via-[#2F6BF0]/5 to-transparent",
+      iconColor: "text-[#8FB4FF]",
+      accentBg: "bg-[#2F6BF0]/15 border-[#2F6BF0]/30",
       link: ROUTES.ADMIN.JOBS,
     },
     {
@@ -282,9 +282,9 @@ export function AdminDashboardPage() {
       subtitle_en: `${stats.pending_companies} awaiting KYC validation`,
       subtitle_hi: `${stats.pending_companies} संस्थान सत्यापन प्रतीक्षारत`,
       icon: Building2,
-      glowColor: "from-sky-500/20 via-primary/10 to-transparent",
-      iconColor: "text-sky-400",
-      accentBg: "bg-sky-500/10 border-sky-500/25",
+      glowColor: "from-[#2F6BF0]/12 via-[#2F6BF0]/5 to-transparent",
+      iconColor: "text-[#8FB4FF]",
+      accentBg: "bg-[#2F6BF0]/15 border-[#2F6BF0]/30",
       link: ROUTES.ADMIN.COMPANIES,
     },
     {
@@ -300,9 +300,9 @@ export function AdminDashboardPage() {
       subtitle_en: `Co-op, thesis campaigns & direct hiring`,
       subtitle_hi: `सहकारी प्रशिक्षण एवं सीधी भर्ती कार्यक्रम`,
       icon: GraduationCap,
-      glowColor: "from-purple-500/20 via-indigo-500/10 to-transparent",
-      iconColor: "text-purple-400",
-      accentBg: "bg-purple-500/10 border-purple-500/25",
+      glowColor: "from-[#2F6BF0]/12 via-[#2F6BF0]/5 to-transparent",
+      iconColor: "text-[#8FB4FF]",
+      accentBg: "bg-[#2F6BF0]/15 border-[#2F6BF0]/30",
       link: ROUTES.ADMIN.USERS,
     },
     {
@@ -318,9 +318,9 @@ export function AdminDashboardPage() {
       subtitle_en: stats.pending_jobs > 0 ? "Requires compliance review" : "Zero queue backlog",
       subtitle_hi: stats.pending_jobs > 0 ? "समीक्षा हेतु लंबित नौकरियां" : "कोई लंबित कतार नहीं",
       icon: Clock,
-      glowColor: stats.pending_jobs > 0 ? "from-amber-500/25 via-orange-500/15 to-transparent" : "from-emerald-500/20 via-teal-500/10 to-transparent",
-      iconColor: stats.pending_jobs > 0 ? "text-amber-400" : "text-emerald-400",
-      accentBg: stats.pending_jobs > 0 ? "bg-amber-500/10 border-amber-500/30" : "bg-emerald-500/10 border-emerald-500/25",
+      glowColor: "from-[#2F6BF0]/12 via-[#2F6BF0]/5 to-transparent",
+      iconColor: stats.pending_jobs > 0 ? "text-white" : "text-[#8FB4FF]",
+      accentBg: stats.pending_jobs > 0 ? "bg-[#2F6BF0] border-[#2F6BF0]" : "bg-[#2F6BF0]/15 border-[#2F6BF0]/30",
       link: ROUTES.ADMIN.JOBS,
     },
     {
@@ -336,9 +336,9 @@ export function AdminDashboardPage() {
       subtitle_en: `Platform fraud protection & trust`,
       subtitle_hi: `धोखाधड़ी से सुरक्षा एवं विश्वास`,
       icon: ShieldAlert,
-      glowColor: "from-rose-500/25 via-red-500/10 to-transparent",
-      iconColor: "text-rose-400",
-      accentBg: "bg-rose-500/10 border-rose-500/30",
+      glowColor: "from-[#2F6BF0]/12 via-[#2F6BF0]/5 to-transparent",
+      iconColor: stats.pending_reports > 0 ? "text-white" : "text-[#8FB4FF]",
+      accentBg: stats.pending_reports > 0 ? "bg-[#2F6BF0] border-[#2F6BF0]" : "bg-[#2F6BF0]/15 border-[#2F6BF0]/30",
       link: ROUTES.ADMIN.REPORTS,
     },
   ]
@@ -422,31 +422,26 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-8 pb-16">
       {/* ── Top Executive Hero Banner ─────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0c1f3d] via-[#09182d] to-[#06101e] p-6 sm:p-8 backdrop-blur-2xl shadow-2xl shadow-black/40">
-        {/* Ambient Top Glow Orbs */}
-        <div className="absolute -top-24 -left-20 w-80 h-80 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -right-24 w-72 h-72 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-secondary/30 to-transparent pointer-events-none" />
-
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-xl shadow-black/30">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Left Greeting & Context */}
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary/15 border border-primary/30 text-secondary shadow-inner">
-              <Sparkles className="w-3.5 h-3.5 text-secondary animate-pulse" />
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] border border-[#1E3B75] text-[#8FB4FF]">
+              <Sparkles className="w-3.5 h-3.5 text-[#2F6BF0]" />
               <span>{L("نظام الإشراف والحوكمة المركزي • فائدة وظائف", "Faeda Unified Governance & Command Center")}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2F6BF0] inline-block" />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-white tracking-tight">
                 {L(`مرحباً، ${admin?.username || "مدير النظام"}`, `Welcome, ${admin?.username || "Administrator"}`)}
               </h1>
-              <span className="px-3 py-1 rounded-xl bg-secondary/15 border border-secondary/30 text-secondary text-xs font-bold font-mono tracking-wide">
+              <span className="px-3 py-1 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 text-[#8FB4FF] text-xs font-bold font-mono tracking-wide">
                 {admin?.role_label || admin?.role || "SUPER ADMIN"}
               </span>
             </div>
 
-            <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+            <p className="text-[#A9BCDC] text-sm max-w-2xl leading-relaxed">
               {L(
                 "لوحة المراقبة التنفيذية المباشرة لرصد مؤشرات السوق، اعتماد إعلانات الوظائف، متابعة النزاهة والامتثال وسجل التدقيق الأمني على مدار الساعة.",
                 "Real-time governance console for monitoring marketplace dynamics, approving company job campaigns, ensuring safety compliance, and audit supervision."
@@ -455,22 +450,22 @@ export function AdminDashboardPage() {
 
             {/* Live Telemetry Chips */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs">
-              <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-white/[0.04] border border-white/10 text-slate-300">
-                <Server className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8]">
+                <Server className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{L("الخادم: نشط وطبيعي", "Engine: Operational")}</span>
-                <span className="text-[10px] text-emerald-400 font-mono">99.98%</span>
+                <span className="text-[10px] text-[#8FB4FF] font-mono">99.98%</span>
               </div>
 
-              <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-white/[0.04] border border-white/10 text-slate-300">
-                <Activity className="w-3.5 h-3.5 text-secondary" />
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8]">
+                <Activity className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{L("زمن الاستجابة", "Latency")}</span>
-                <span className="text-[10px] text-secondary font-mono">~32ms</span>
+                <span className="text-[10px] text-[#8FB4FF] font-mono">~32ms</span>
               </div>
 
-              <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-white/[0.04] border border-white/10 text-slate-300">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{L("أمان المنصة", "Security Grid")}</span>
-                <span className="text-[10px] text-purple-300 font-mono">ENFORCED</span>
+                <span className="text-[10px] text-[#8FB4FF] font-mono">ENFORCED</span>
               </div>
             </div>
           </div>
@@ -478,15 +473,15 @@ export function AdminDashboardPage() {
           {/* Right Action Bar */}
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             {/* Timeframe Selector */}
-            <div className="flex items-center p-1 rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-md">
+            <div className="flex items-center p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
               {(["24h", "7d", "30d", "all"] as const).map((tf) => (
                 <button
                   key={tf}
                   onClick={() => setTimeframe(tf)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     timeframe === tf
-                      ? "bg-primary text-white shadow-md shadow-primary/30"
-                      : "text-muted-foreground hover:text-white"
+                      ? "bg-[#2F6BF0] text-white"
+                      : "text-[#A9BCDC] hover:text-white"
                   }`}
                 >
                   {tf.toUpperCase()}
@@ -501,10 +496,10 @@ export function AdminDashboardPage() {
                 toast.success(L("تم تحديث المؤشرات المباشرة", "Live telemetry refreshed"))
               }}
               disabled={isFetching}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 text-xs font-semibold transition-all hover:scale-[1.02] cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] border border-[#1E3B75] text-white text-xs font-semibold transition-all cursor-pointer"
               title={L("تحديث المؤشرات", "Refresh Telemetry")}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-secondary" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-[#8FB4FF]" : ""}`} />
               <span>{L("تحديث", "Refresh")}</span>
             </button>
 
@@ -512,7 +507,7 @@ export function AdminDashboardPage() {
             <button
               onClick={handleExportSnapshot}
               disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 text-white text-xs font-bold shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all cursor-pointer"
             >
               {isExporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
               <span>{L("تصدير تقرير", "Export Snapshot")}</span>
@@ -522,53 +517,53 @@ export function AdminDashboardPage() {
       </div>
 
       {/* ── Platform Ecosystem Distribution Matrix ──────────────── */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-card/60 backdrop-blur-xl p-5 shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-5 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary">
+            <div className="w-8 h-8 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center text-[#8FB4FF]">
               <PieChart className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold font-heading text-white">
                 {L("توزيع منظومة المنصة (مجتمع فائدة الموحد)", "Faeda Unified Ecosystem Composition")}
               </h3>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[11px] text-[#A9BCDC]">
                 {L("نسب تواجد الكفاءات والمنشآت والمؤسسات التعليمية", "Ratio of Candidates, Employers & Partner Universities")}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-medium">
-            <span className="flex items-center gap-1.5 text-cyan-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,199,242,0.8)]" />
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
+            <span className="flex items-center gap-1.5 text-[#D7E3F8]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2F6BF0]" />
               <span>{L("كفاءات", "Candidates")}: {candidatePct}% ({stats.total_candidates})</span>
             </span>
-            <span className="flex items-center gap-1.5 text-emerald-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+            <span className="flex items-center gap-1.5 text-[#D7E3F8]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#6899FF]" />
               <span>{L("شركات", "Companies")}: {companyPct}% ({stats.total_companies})</span>
             </span>
-            <span className="flex items-center gap-1.5 text-purple-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.8)]" />
+            <span className="flex items-center gap-1.5 text-[#D7E3F8]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#A9BCDC]" />
               <span>{L("جامعات", "Colleges")}: {universityPct}% ({stats.total_universities})</span>
             </span>
           </div>
         </div>
 
         {/* Multi-Segment Distribution Bar */}
-        <div className="h-3 w-full rounded-full bg-white/5 overflow-hidden flex p-0.5 border border-white/10 shadow-inner">
+        <div className="h-3 w-full rounded-full bg-[#091936] overflow-hidden flex p-0.5 border border-[#1E3B75]">
           <div
             style={{ width: `${candidatePct}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-700"
+            className="h-full rounded-full bg-[#2F6BF0] transition-all duration-700"
             title={`Candidates: ${candidatePct}%`}
           />
           <div
             style={{ width: `${companyPct}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700 mx-0.5"
+            className="h-full rounded-full bg-[#6899FF] transition-all duration-700 mx-0.5"
             title={`Companies: ${companyPct}%`}
           />
           <div
             style={{ width: `${universityPct}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-700"
+            className="h-full rounded-full bg-[#A9BCDC] transition-all duration-700"
             title={`Universities: ${universityPct}%`}
           />
         </div>
@@ -582,35 +577,27 @@ export function AdminDashboardPage() {
             <Link
               key={card.id}
               to={card.link}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-card/90 via-card/65 to-card/45 backdrop-blur-xl p-6 shadow-xl shadow-black/25 hover:-translate-y-1.5 hover:border-primary/50 transition-all duration-300"
+              className="group relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 shadow-lg hover:-translate-y-1 hover:border-[#2F6BF0] transition-all duration-300"
             >
-              {/* Subtle top inner border highlight */}
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
-
-              {/* Dynamic ambient hover glow orb */}
-              <div
-                className={`absolute -top-12 -right-12 w-36 h-36 bg-gradient-to-br ${card.glowColor} rounded-full blur-3xl group-hover:scale-150 transition-transform duration-500 pointer-events-none`}
-              />
-
               <div className="flex items-start justify-between mb-4 relative z-10">
                 <div
-                  className={`w-13 h-13 rounded-2xl ${card.accentBg} flex items-center justify-center group-hover:scale-110 transition-transform shadow-md`}
+                  className={`w-12 h-12 rounded-2xl border ${card.accentBg} flex items-center justify-center transition-transform`}
                 >
-                  <Icon className={`w-6 h-6 ${card.iconColor}`} />
+                  <Icon className={`w-5 h-5 ${card.iconColor}`} />
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300">
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8]">
                     {L(card.badge_ar, card.badge_en, card.badge_hi)}
                   </span>
-                  <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground group-hover:text-white group-hover:bg-primary/20 transition-all">
+                  <div className="w-8 h-8 rounded-full bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#A9BCDC] group-hover:text-white group-hover:bg-[#2F6BF0] group-hover:border-[#2F6BF0] transition-all">
                     <ArrowUpRight className="w-4 h-4" />
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1 relative z-10">
-                <p className="text-xs font-bold text-muted-foreground tracking-wide">
+                <p className="text-xs font-bold text-[#A9BCDC] tracking-wide">
                   {L(card.title_ar, card.title_en, card.title_hi)}
                 </p>
                 <div className="flex items-baseline gap-2">
@@ -618,7 +605,7 @@ export function AdminDashboardPage() {
                     {card.value.toLocaleString()}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground/90 font-medium pt-1 truncate">
+                <p className="text-[11px] text-[#A9BCDC]/90 font-medium pt-1 truncate">
                   {L(card.subtitle_ar, card.subtitle_en, card.subtitle_hi)}
                 </p>
               </div>
@@ -627,31 +614,103 @@ export function AdminDashboardPage() {
         })}
       </div>
 
-      {/* ── Governance & Moderation Command Center ─────────────────── */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-card/70 backdrop-blur-xl shadow-2xl p-6 space-y-6">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none" />
+        {/* ── Department Progress & Pending Actions Row (Screenshot #7) ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Department Progress Panel */}
+          <div className="lg:col-span-5 rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-white font-heading">
+                {L("تقدم الأقسام", "Department Progress")}
+              </h3>
+              <Link to={ROUTES.ADMIN.TASKS || "/admin/tasks"} className="text-xs font-bold text-[#8FB4FF] hover:text-white">
+                {L("فتح الأقسام", "Open Depts")}
+              </Link>
+            </div>
+            <div className="space-y-3.5">
+              {[
+                { name: L("التسويق والمحتوى", "Marketing & Content"), done: 9, total: 13, pct: 68 },
+                { name: L("تقنية المعلومات", "IT & Security"), done: 6, total: 11, pct: 52 },
+                { name: L("الموارد البشرية", "Human Resources"), done: 4, total: 10, pct: 40 },
+                { name: L("المالية والمحاسبة", "Finance & Accounting"), done: 14, total: 19, pct: 74 },
+              ].map((dep) => (
+                <div key={dep.name} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-white">{dep.name}</span>
+                    <span className="text-[#A9BCDC] font-mono">
+                      {dep.done}/{dep.total} • %{dep.pct}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#091936] border border-[#1E3B75] overflow-hidden">
+                    <div style={{ width: `${dep.pct}%` }} className="h-full bg-[#2F6BF0] rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
+          {/* Clients by Category 3-Card Summary */}
+          <div className="lg:col-span-7 rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold text-white font-heading">
+                  {L("العملاء حسب الفئة", "Clients by Category")}
+                </h3>
+                <p className="text-xs text-[#A9BCDC]">
+                  {L("توزيع الجهات المسجلة على المنصة", "Registered platform entities")}
+                </p>
+              </div>
+              <Link to="/admin/client-hall" className="text-xs font-bold text-[#8FB4FF] hover:text-white">
+                {L("دليل العملاء", "Client Directory")}
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Link to="/admin/users" className="p-4 rounded-2xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all">
+                <span className="text-xs font-bold text-[#A9BCDC] block">{L("الجهات التعليمية", "Universities")}</span>
+                <span className="text-2xl font-extrabold text-white mt-1.5 block tabular-nums">{stats.total_universities}</span>
+              </Link>
+              <Link to="/admin/companies" className="p-4 rounded-2xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all">
+                <span className="text-xs font-bold text-[#A9BCDC] block">{L("الشركات", "Companies")}</span>
+                <span className="text-2xl font-extrabold text-white mt-1.5 block tabular-nums">{stats.total_companies}</span>
+              </Link>
+              <Link to="/admin/users" className="p-4 rounded-2xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all">
+                <span className="text-xs font-bold text-[#A9BCDC] block">{L("الباحثون عن عمل", "Job Seekers")}</span>
+                <span className="text-2xl font-extrabold text-white mt-1.5 block tabular-nums">{stats.total_candidates}</span>
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E3B75] text-xs">
+              <span className="text-[#A9BCDC]">{L("وصول سريع للعمليات اليومية:", "Daily shortcuts:")}</span>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/admin/tasks" className="px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-white font-bold">
+                  {L("الأقسام والمهام", "Departments")}
+                </Link>
+                <Link to="/admin/finance" className="px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-white font-bold">
+                  {L("المحاسبة والقيود", "Accounting")}
+                </Link>
+                <Link to="/admin/chat" className="px-3 py-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold">
+                  {L("رسالة جديدة", "New Message")}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      {/* ── Governance & Moderation Command Center ─────────────────── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] shadow-xl p-6 space-y-6">
         {/* Section Header with Segmented Tabs & Instant Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1E3B75] pb-5">
           {/* Tab Selector Buttons */}
-          <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
             <button
               onClick={() => setActiveTab("pending_jobs")}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "pending_jobs"
-                  ? "bg-primary text-white shadow-lg shadow-primary/30"
-                  : "text-muted-foreground hover:text-white"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>{L("إعلانات بانتظار الاعتماد", "Pending Job Approvals")}</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  stats.pending_jobs > 0
-                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                    : "bg-white/10 text-white"
-                }`}
-              >
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0C1F44] border border-[#1E3B75] text-white">
                 {stats.pending_jobs}
               </span>
             </button>
@@ -660,13 +719,13 @@ export function AdminDashboardPage() {
               onClick={() => setActiveTab("audit_logs")}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "audit_logs"
-                  ? "bg-primary text-white shadow-lg shadow-primary/30"
-                  : "text-muted-foreground hover:text-white"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <ScrollText className="w-3.5 h-3.5" />
               <span>{L("سجل التدقيق الأمني المباشر", "Live Audit Trail")}</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-white">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0C1F44] border border-[#1E3B75] text-white">
                 {recent_logs?.length || 0}
               </span>
             </button>
@@ -675,19 +734,13 @@ export function AdminDashboardPage() {
               onClick={() => setActiveTab("reports")}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "reports"
-                  ? "bg-primary text-white shadow-lg shadow-primary/30"
-                  : "text-muted-foreground hover:text-white"
+                  ? "bg-[#2F6BF0] text-white"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>{L("البلاغات وتذاكر النزاهة", "Safety & Reports")}</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  stats.pending_reports > 0
-                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                    : "bg-white/10 text-white"
-                }`}
-              >
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0C1F44] border border-[#1E3B75] text-white">
                 {stats.pending_reports}
               </span>
             </button>

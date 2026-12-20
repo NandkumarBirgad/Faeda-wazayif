@@ -366,18 +366,17 @@ export function UniversityDashboardPage() {
 
   return (
     <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
-      {/* 1. Top Header Banner: Logo, Name, Location, Accreditation, Profile Completion */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/20 via-[#0F2247]/95 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-90" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      {/* 1. Executive Header Card matching the 27 Reference Screenshots */}
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 md:p-7 shadow-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-card border-2 border-primary/40 p-2 flex items-center justify-center shrink-0 shadow-lg shadow-black/30">
-              <GraduationCap className="w-10 h-10 text-secondary" />
+            <div className="w-16 h-16 md:w-18 md:h-18 rounded-2xl bg-[#2F6BF0] p-2 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-9 h-9 text-white" />
             </div>
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-primary/15 text-primary border border-primary/30">
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-lg text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
                   <span>
                     {institution.institution_type ||
                       tl(
@@ -389,7 +388,7 @@ export function UniversityDashboardPage() {
                   </span>
                 </span>
 
-                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-lg text-xs font-bold bg-[#2F6BF0] text-white">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>
                     {tl(
@@ -402,7 +401,7 @@ export function UniversityDashboardPage() {
                 </span>
 
                 {institution.qs_rank && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary/15 text-secondary border border-secondary/30">
+                  <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75]">
                     {institution.qs_rank}
                   </span>
                 )}
@@ -414,10 +413,10 @@ export function UniversityDashboardPage() {
                   : institution.name || institution.name_ar}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#A9BCDC]">
                 <span className="flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#8FB4FF]" />
                   <span>
-                    📍{" "}
                     {institution.location ||
                       tl(
                         language,
@@ -441,26 +440,26 @@ export function UniversityDashboardPage() {
           </div>
 
           {/* Profile Completion Meter */}
-          <div className="p-4 rounded-2xl bg-card/70 border border-border min-w-[240px] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#091936] border border-[#1E3B75] min-w-[240px] space-y-2">
             <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-slate-300">
+              <span className="text-[#D7E3F8]">
                 {tl(language, "اكتمال الملف المؤسسي", "Profile Completion", "प्रोफ़ाइल पूर्णता")}
               </span>
-              <span className="text-secondary font-black">
+              <span className="text-[#8FB4FF] font-black">
                 {institution.completeness?.percentage || 87}%
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-background overflow-hidden border border-border/50">
+            <div className="h-2 w-full rounded-full bg-[#061329] overflow-hidden border border-[#1E3B75]">
               <div
-                className="h-full bg-gradient-to-r from-primary to-secondary rounded-full"
+                className="h-full bg-[#2F6BF0] rounded-full"
                 style={{ width: `${institution.completeness?.percentage || 87}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+            <div className="flex items-center justify-between text-[10px] text-[#A9BCDC]">
               <span>
                 {tl(language, "7 من 8 معايير مكتملة", "7 of 8 factors complete", "8 में से 7 कारक पूर्ण")}
               </span>
-              <Link to={ROUTES.UNIVERSITY.PROFILE} className="text-secondary hover:underline font-semibold">
+              <Link to={ROUTES.UNIVERSITY.PROFILE} className="text-[#8FB4FF] hover:text-white font-semibold">
                 {tl(language, "إدارة الملف", "Manage", "प्रबंधित करें")}
               </Link>
             </div>
@@ -468,11 +467,11 @@ export function UniversityDashboardPage() {
         </div>
       </div>
 
-      {/* 2. Main Executive Performance Indicators (KPIs) Top Cards */}
+      {/* 2. Unified Executive KPIs Cards */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Rocket className="w-4 h-4 text-primary" />
+            <Rocket className="w-4 h-4 text-[#8FB4FF]" />
             <h2 className="text-sm font-bold text-white uppercase tracking-wider">
               {tl(
                 language,
@@ -483,7 +482,7 @@ export function UniversityDashboardPage() {
             </h2>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+            <span className="text-xs text-[#8FB4FF] font-bold bg-[#091936] px-3 py-1 rounded-full border border-[#1E3B75]">
               {localizedKpis.overall_metrics.performance_status ||
                 tl(language, "محققة لمستهدفات رؤية 2030", "Vision 2030 Benchmark Met", "विज़न 2030 बेंचमार्क पूर्ण")}
             </span>
@@ -492,129 +491,129 @@ export function UniversityDashboardPage() {
 
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {/* 1. In-Field Employment Rate */}
-          <div className="p-4 rounded-2xl border border-emerald-500/20 bg-emerald-950/20 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "التوظيف بنفس التخصص", "In-Field Employment Rate", "संबंधित क्षेत्र में रोजगार")}
               </span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 text-[#8FB4FF]" />
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {activeKpis.overall_metrics.in_field_employment_rate}%
             </div>
-            <div className="text-[11px] text-emerald-400 font-semibold">
+            <div className="text-[11px] text-[#8FB4FF] font-semibold">
               {activeKpis.overall_metrics.gap_to_target}{" "}
               {tl(language, "أعلى من مستهدف رؤية 2030 (75%)", "vs 75% Vision 2030 target", "लक्ष्य से अधिक")}
             </div>
           </div>
 
           {/* 2. Average Starting Salary */}
-          <div className="p-4 rounded-2xl border border-sky-500/20 bg-sky-950/20 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-sky-300">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "متوسط الراتب عند البداية", "Avg Starting Salary", "औसत प्रारंभिक वेतन")}
               </span>
-              <span className="text-[11px] font-bold text-sky-400">SAR</span>
+              <span className="text-[11px] font-bold text-[#8FB4FF]">SAR</span>
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {activeKpis.salary_metrics.overall_average_starting_sar.toLocaleString()}{" "}
-              <span className="text-xs font-normal text-slate-300">SAR/mo</span>
+              <span className="text-xs font-normal text-[#A9BCDC]">SAR/mo</span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-[11px] text-[#A9BCDC]">
               {tl(language, "عقود موثقة من التأمينات الاجتماعية", "Verified GOSI labor contracts", "सत्यापित रोजगार अनुबंध")}
             </div>
           </div>
 
           {/* 3. Median Expected Salary */}
-          <div className="p-4 rounded-2xl border border-secondary/20 bg-secondary/10 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-secondary">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "الوسيط التقديري للرواتب", "Median Expected Salary", "मध्यिका अपेक्षित वेतन")}
               </span>
-              <span className="text-[11px] font-bold text-secondary">SAR</span>
+              <span className="text-[11px] font-bold text-[#8FB4FF]">SAR</span>
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {activeKpis.salary_metrics.median_starting_sar.toLocaleString()}{" "}
-              <span className="text-xs font-normal text-slate-300">SAR/mo</span>
+              <span className="text-xs font-normal text-[#A9BCDC]">SAR/mo</span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-[11px] text-[#A9BCDC]">
               {tl(language, "الرواتب لقطاع التقنية والهندسة", "Tech & engineering premium", "तकनीकी और इंजीनियरिंग")}
             </div>
           </div>
 
           {/* 4. Average Time-to-Hire */}
-          <div className="p-4 rounded-2xl border border-primary/20 bg-primary/10 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-primary">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "متوسط مدة البحث والتوظيف", "Avg Time-to-Hire", "औसत नौकरी खोज अवधि")}
               </span>
-              <Clock className="w-4 h-4 text-primary" />
+              <Clock className="w-4 h-4 text-[#8FB4FF]" />
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {activeKpis.unemployment_duration.average_months_to_employment}{" "}
-              <span className="text-xs font-normal text-slate-300">
+              <span className="text-xs font-normal text-[#A9BCDC]">
                 {tl(language, "أشهر", "months", "महीने")}
               </span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-[11px] text-[#A9BCDC]">
               {tl(language, "58% توظفوا في أقل من 3 أشهر", "58% placed in < 3 months", "58% 3 महीने से कम में")}
             </div>
           </div>
 
           {/* 5. Active Job Seekers */}
-          <div className="p-4 rounded-2xl border border-amber-500/20 bg-amber-950/20 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-amber-300">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "الخريجون الباحثون عن عمل", "Active Job Seekers", "सक्रिय नौकरी चाहने वाले")}
               </span>
-              <Users className="w-4 h-4 text-amber-400" />
+              <Users className="w-4 h-4 text-[#8FB4FF]" />
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {activeKpis.labor_market_status.actively_seeking_count}{" "}
-              <span className="text-xs font-normal text-amber-400">
+              <span className="text-xs font-normal text-[#8FB4FF]">
                 ({activeKpis.labor_market_status.actively_seeking_work_pct}%)
               </span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-[11px] text-[#A9BCDC]">
               {tl(language, "مدرجون في برامج التأهيل والمقابلات", "In career placement pipeline", "प्लेसमेंट पाइपलाइन में")}
             </div>
           </div>
 
           {/* 6. Total Surveyed Graduates */}
-          <div className="p-4 rounded-2xl border border-border bg-card/70 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "إجمالي خريجي الدفعة", "Total Cohort Graduates", "कुल स्नातक")}
               </span>
-              <GraduationCap className="w-4 h-4 text-slate-400" />
+              <GraduationCap className="w-4 h-4 text-[#8FB4FF]" />
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {activeKpis.overall_metrics.total_graduates_surveyed || stats.graduates_count || 595}{" "}
-              <span className="text-xs font-normal text-slate-300">
+              <span className="text-xs font-normal text-[#A9BCDC]">
                 {tl(language, "خريج", "grads", "स्नातक")}
               </span>
             </div>
-            <div className="text-[11px] text-emerald-400 font-semibold">
+            <div className="text-[11px] text-[#8FB4FF] font-semibold">
               {activeKpis.overall_metrics.total_employed}{" "}
               {tl(language, "موظف مسجل حالياً", "registered employed", "पंजीकृत नियोजित")}
             </div>
           </div>
 
           {/* 7. Active Research & Marketing Campaigns */}
-          <div className="p-4 rounded-2xl border border-primary/20 bg-card/70 space-y-1 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-primary">
+          <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#A9BCDC]">
               <span>
                 {tl(language, "إعلانات وحملات الأطروحات", "Thesis Campaigns & Ads", "थीसिस और नवाचार अभियान")}
               </span>
-              <Rocket className="w-4 h-4 text-primary" />
+              <Rocket className="w-4 h-4 text-[#8FB4FF]" />
             </div>
             <div className="text-2xl md:text-3xl font-black text-white">
               {campaigns.length || stats.thesis_campaigns_count || 4}{" "}
-              <span className="text-xs font-normal text-slate-300">
+              <span className="text-xs font-normal text-[#A9BCDC]">
                 {tl(language, "حملات", "campaigns", "अभियान")}
               </span>
             </div>
-            <div className="text-[11px] text-secondary font-semibold">
+            <div className="text-[11px] text-[#8FB4FF] font-semibold">
               {tl(language, "5,600+ مشاهدة • 27 فرصة شراكة", "5,600+ views • 27 leads", "5,600+ विचार • 27 लीड")}
             </div>
           </div>

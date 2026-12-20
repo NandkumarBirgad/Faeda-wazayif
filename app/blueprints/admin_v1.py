@@ -1970,22 +1970,161 @@ def delete_scientific_research(admin, paper_id):
 
 
 # ─────────────────────────────────────────────────────────────
-# Step 1: Employee Task Sharing & Team Kanban (مشاركة المهام)
+# Departments, Employees & Tasks Management (الأقسام والموظفون والمهام — بدون مسميات وظيفية)
 # ─────────────────────────────────────────────────────────────
+DEFAULT_DEPARTMENTS_SEED = [
+    {
+        "slug": "accounting",
+        "name_en": "Accounting",
+        "name_ar": "المحاسبة",
+        "preset_tasks": ["Accounting", "Journal Entries", "Invoices & Reconciliation"],
+        "sort_order": 1,
+    },
+    {
+        "slug": "marketing",
+        "name_en": "Marketing",
+        "name_ar": "التسويق",
+        "preset_tasks": ["Content Writing", "Design", "Marketing Plans"],
+        "sort_order": 2,
+    },
+    {
+        "slug": "human-resources",
+        "name_en": "Human Resources",
+        "name_ar": "الموارد البشرية",
+        "preset_tasks": ["Recruitment & Screening", "Attendance & Leaves", "Employee Onboarding"],
+        "sort_order": 3,
+    },
+]
+
+
+def _ensure_default_departments():
+    import json
+    from services.employee_collaboration import Department
+    if Department.query.count() == 0:
+        for item in DEFAULT_DEPARTMENTS_SEED:
+            dept = Department(
+                slug=item["slug"],
+                name_en=item["name_en"],
+                name_ar=item["name_ar"],
+                preset_tasks=json.dumps(item["preset_tasks"], ensure_ascii=False),
+                sort_order=item["sort_order"],
+            )
+            db.session.add(dept)
+        db.session.commit()
+
+
+@admin_v1_bp.route('/departments', methods=['GET'])
+@admin_api_required('dashboard')
+def get_departments(admin):
+    """List departments along with employee names, task counts, and preset tasks (no job titles)."""
+    from services.employee_collaboration import Department, EmployeeTask
+    _ensure_default_departments()
+
+    depts = Department.query.order_by(Department.sort_order.asc(), Department.id.asc()).all()
+    all_tasks = EmployeeTask.query.all()
+
+    dept_list = []
+    for d in depts:
+        matched_tasks = [
+            t for t in all_tasks
+            if (t.department or "").strip().lower() in (d.name_en.lower(), d.name_ar.lower(), d.slug.lower())
+        ]
+        employees = sorted({t.assigned_to_name for t in matched_tasks if t.assigned_to_name})
+        completed = sum(1 for t in matched_tasks if t.status == 'completed')
+        item = d.to_dict()
+        item.update({
+            "employeeCount": len(employees),
+            "employees": employees,
+            "taskCount": len(matched_tasks),
+            "completedCount": completed,
+        })
+        dept_list.append(item)
+
+    return jsonify({
+        "success": True,
+        "departments": dept_list,
+    }), 200
+
+
+@admin_v1_bp.route('/departments', methods=['POST'])
+@admin_api_required('dashboard')
+def create_department(admin):
+    """Create a new organizational department with preset tasks."""
+    import json
+    import re
+    from services.employee_collaboration import Department
+    _ensure_default_departments()
+
+    payload = request.get_json() or {}
+    name_en = (payload.get('nameEn') or payload.get('name_en') or '').strip()
+    name_ar = (payload.get('nameAr') or payload.get('name_ar') or name_en).strip()
+    if not name_en and not name_ar:
+        return jsonify({"success": False, "message": "اسم القسم مطلوب"}), 400
+    if not name_en:
+        name_en = name_ar
+
+    slug = re.sub(r'[^a-z0-9]+', '-', name_en.lower()).strip('-') or f"dept-{int(datetime.utcnow().timestamp())}"
+    if Department.query.filter_by(slug=slug).first():
+        slug = f"{slug}-{int(datetime.utcnow().timestamp()) % 10000}"
+
+    presets_raw = payload.get('presetTasks') or []
+    if isinstance(presets_raw, str):
+        presets = [p.strip() for p in presets_raw.split(',') if p.strip()]
+    else:
+        presets = [str(p).strip() for p in presets_raw if str(p).strip()]
+
+    dept = Department(
+        slug=slug,
+        name_en=name_en,
+        name_ar=name_ar,
+        preset_tasks=json.dumps(presets, ensure_ascii=False),
+        sort_order=Department.query.count() + 1,
+    )
+    db.session.add(dept)
+    db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "message": "تم إضافة القسم بنجاح",
+        "department": dept.to_dict(),
+    }), 201
+
+
+@admin_v1_bp.route('/departments/<int:dept_id>', methods=['DELETE'])
+@admin_api_required('dashboard')
+def delete_department(admin, dept_id):
+    """Delete a department."""
+    from services.employee_collaboration import Department
+    dept = Department.query.get(dept_id)
+    if not dept:
+        return jsonify({"success": False, "message": "القسم غير موجود"}), 404
+    db.session.delete(dept)
+    db.session.commit()
+    return jsonify({"success": True, "message": "تم حذف القسم بنجاح"}), 200
+
+
 @admin_v1_bp.route('/tasks', methods=['GET'])
 @admin_api_required('dashboard')
 def get_employee_tasks(admin):
-    """List team tasks with department, status, and assignee filters."""
+    """List department tasks with department, status, employee, and search filters."""
     from services.employee_collaboration import EmployeeTask
     status = request.args.get('status', '').strip()
     department = request.args.get('department', '').strip()
+    employee = request.args.get('employee', '').strip()
     q = request.args.get('q', '').strip()
 
     query = EmployeeTask.query
     if status:
         query = query.filter(EmployeeTask.status == status)
     if department:
-        query = query.filter(EmployeeTask.department == department)
+        query = query.filter(
+            or_(
+                EmployeeTask.department.ilike(department),
+                EmployeeTask.department.ilike(f"%{department}%"),
+            )
+        )
+    if employee:
+        query = query.filter(EmployeeTask.assigned_to_name.ilike(f"%{employee}%"))
     if q:
         query = query.filter(
             or_(
@@ -2007,7 +2146,7 @@ def get_employee_tasks(admin):
 @admin_v1_bp.route('/tasks', methods=['POST'])
 @admin_api_required('dashboard')
 def create_employee_task(admin):
-    """Create and assign a new internal task."""
+    """Create and assign a new task to an employee inside a department (no job titles)."""
     from services.employee_collaboration import EmployeeTask
     from datetime import timedelta
     payload = request.get_json() or {}
@@ -2016,7 +2155,7 @@ def create_employee_task(admin):
     department = payload.get('department', '').strip()
 
     if not title or not assigned_to_name or not department:
-        return jsonify({"success": False, "message": "عنوان المهمة والشخص المسند إليه والقسم حقول مطلوبة"}), 400
+        return jsonify({"success": False, "message": "اسم المهمة واسم الموظف والقسم حقول مطلوبة"}), 400
 
     task = EmployeeTask(
         title=title,
@@ -2024,10 +2163,10 @@ def create_employee_task(admin):
         status=payload.get('status', 'todo'),
         priority=payload.get('priority', 'normal'),
         assigned_to_name=assigned_to_name,
-        assigned_to_role=payload.get('assignedToRole', ''),
+        assigned_to_role="",
         assigned_to_avatar=payload.get('assignedToAvatar', ''),
         department=department,
-        due_date=datetime.utcnow() + timedelta(days=payload.get('dueDays', 3)),
+        due_date=datetime.utcnow() + timedelta(days=int(payload.get('dueDays', 3) or 3)),
         created_by_name=admin.username,
         tags=payload.get('tags', ''),
         completion_percentage=int(payload.get('completionPercentage', 0))
@@ -2037,7 +2176,7 @@ def create_employee_task(admin):
 
     return jsonify({
         "success": True,
-        "message": "تم إنشاء المهمة وتعيينها بنجاح",
+        "message": "تم إنشاء المهمة وتعيينها للموظف بنجاح",
         "task": task.to_dict()
     }), 201
 
@@ -2045,7 +2184,7 @@ def create_employee_task(admin):
 @admin_v1_bp.route('/tasks/<int:task_id>/status', methods=['PATCH'])
 @admin_api_required('dashboard')
 def update_task_status(admin, task_id):
-    """Update task Kanban status (todo, in_progress, review, completed)."""
+    """Update task status (todo, in_progress, review, completed)."""
     from services.employee_collaboration import EmployeeTask
     task = EmployeeTask.query.get(task_id)
     if not task:
@@ -2074,7 +2213,7 @@ def update_task_status(admin, task_id):
 @admin_v1_bp.route('/tasks/<int:task_id>', methods=['PUT'])
 @admin_api_required('dashboard')
 def update_task_details(admin, task_id):
-    """Update full task details."""
+    """Update task details (job titles omitted)."""
     from services.employee_collaboration import EmployeeTask
     task = EmployeeTask.query.get(task_id)
     if not task:
@@ -2091,8 +2230,7 @@ def update_task_details(admin, task_id):
         task.priority = payload['priority']
     if 'assignedToName' in payload:
         task.assigned_to_name = payload['assignedToName'].strip()
-    if 'assignedToRole' in payload:
-        task.assigned_to_role = payload['assignedToRole'].strip()
+    task.assigned_to_role = ""
     if 'department' in payload:
         task.department = payload['department'].strip()
     if 'completionPercentage' in payload:

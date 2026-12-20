@@ -43,6 +43,7 @@ import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { useCandidateDashboard } from "../hooks/useCandidateDashboard"
 import { FaedaProfileOptimizerModal } from "../components/FaedaProfileOptimizerModal"
+import { MarketValueInsightsBand } from "../components/MarketValueInsightsBand"
 import toast from "react-hot-toast"
 
 // Certifications available in the Simulator
@@ -111,6 +112,7 @@ export function CandidateMarketValuePage() {
 
   const { dashboard, isLoading, refetch } = useCandidateDashboard()
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [mvTab, setMvTab] = useState<"executive" | "simulator">("executive")
   const [isOptimizerModalOpen, setIsOptimizerModalOpen] = useState(false)
 
   // Interactive Simulator State
@@ -395,9 +397,9 @@ export function CandidateMarketValuePage() {
             variant="outline"
             size="sm"
             onClick={() => setIsOptimizerModalOpen(true)}
-            className="rounded-xl border-cyan-500/30 bg-cyan-950/20 hover:bg-cyan-950/40 text-cyan-300 hover:text-white gap-2 font-bold text-xs shadow-md shadow-cyan-950/40"
+            className="rounded-xl border-[#1E3B75] bg-[#091936] hover:bg-[#102652] text-[#8FB4FF] hover:text-white gap-2 font-bold text-xs"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#8FB4FF]" />
             <span>{language === "ar" ? "تحسين ملف فائدة" : language === "hi" ? "फायदा प्रोफाइल ऑप्टिमाइज़र" : "Faeda Profile Optimizer"}</span>
           </Button>
 
@@ -423,7 +425,7 @@ export function CandidateMarketValuePage() {
           </Button>
 
           <Link to={ROUTES.CANDIDATE.PROFILE}>
-            <Button size="sm" className="rounded-xl bg-primary hover:bg-primary/90 text-white gap-1.5 font-bold text-xs shadow-lg shadow-primary/20">
+            <Button size="sm" className="rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white gap-1.5 font-bold text-xs">
               <span>{language === "ar" ? "تحديث ملفي" : language === "hi" ? "प्रोफ़ाइल सुधारें" : "Update Profile Factors"}</span>
               <ArrowIcon className="w-3.5 h-3.5" />
             </Button>
@@ -431,23 +433,52 @@ export function CandidateMarketValuePage() {
         </div>
       </div>
 
+      {/* Mode Switcher: Executive Clean UI (Screenshot #1) vs Full Simulator */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#091936] border border-[#1E3B75] w-fit">
+        <button
+          type="button"
+          onClick={() => setMvTab("executive")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            mvTab === "executive" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+          }`}
+        >
+          {language === "ar" ? "القيمة السوقية (الواجهة الرئيسية)" : "Market Value Overview"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMvTab("simulator")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            mvTab === "simulator" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+          }`}
+        >
+          {language === "ar" ? "المحاكي المتقدم والتفاصيل" : "Deep Simulator & Benchmarks"}
+        </button>
+      </div>
+
+      {mvTab === "executive" ? (
+        <MarketValueInsightsBand
+          baseAvgSalary={baseAvgSalary}
+          baseScore={baseScore}
+          language={language}
+          onOpenOptimizer={() => setIsOptimizerModalOpen(true)}
+        />
+      ) : (
+        <>
+
       {/* ── 2. Hero Intelligence Row: Big Value Display + Circular Gauge + Market Tier ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
         {/* Left Card: Estimated Monthly & Annual Salary (7 cols) */}
         <div className="lg:col-span-7 flex flex-col">
-          <GlassCard className="p-6 sm:p-8 bg-gradient-to-br from-card/80 via-card/50 to-primary/10 border-white/10 shadow-2xl rounded-3xl relative overflow-hidden flex flex-col justify-between h-full">
-            {/* Ambient Background Glow */}
-            <div className="absolute top-0 end-0 -translate-y-12 translate-x-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
+          <GlassCard className="p-6 sm:p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between h-full">
             <div>
               <div className="flex items-center justify-between gap-3 mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-md">
+                  <div className="w-12 h-12 rounded-2xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 flex items-center justify-center text-[#8FB4FF]">
                     <TrendingUp className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-[#8FB4FF] uppercase tracking-wider block">
                       {language === "ar" ? "القيمة السوقية التقديرية الحالية" : language === "hi" ? "वर्तमान अनुमानित बाजार मूल्य" : "Estimated Current Market Value"}
                     </span>
                     <h2 className="text-lg font-bold text-white font-heading">
@@ -456,48 +487,48 @@ export function CandidateMarketValuePage() {
                   </div>
                 </div>
 
-                <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm">
+                <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#2F6BF0] text-white">
                   {percentileLabel}
                 </span>
               </div>
 
               {/* Big Monthly Salary Metric */}
-              <div className="p-6 rounded-2xl bg-slate-900/70 border border-emerald-500/20 mb-6">
+              <div className="p-6 rounded-2xl bg-[#091936] border border-[#1E3B75] mb-6">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
                   <div>
-                    <span className="text-xs text-slate-400 font-medium block mb-1">
+                    <span className="text-xs text-[#A9BCDC] font-medium block mb-1">
                       {language === "ar" ? "الراتب الشهري المرجح (SAR / شهرياً)" : language === "hi" ? "अनुमानित मासिक वेतन (SAR / माह)" : "Expected Monthly Compensation (SAR / Month)"}
                     </span>
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-4xl sm:text-5xl font-black font-heading text-white tracking-tight text-emerald-400">
+                      <span className="text-4xl sm:text-5xl font-black font-heading text-white tracking-tight">
                         {baseAvgSalary.toLocaleString()}
                       </span>
-                      <span className="text-sm sm:text-base font-bold text-slate-300">
+                      <span className="text-sm sm:text-base font-bold text-[#8FB4FF]">
                         {language === "ar" ? "ريال سعودي" : "SAR"}
                       </span>
                     </div>
                   </div>
 
                   <div className="text-start sm:text-end">
-                    <span className="text-xs text-slate-400 block mb-0.5">
+                    <span className="text-xs text-[#A9BCDC] block mb-0.5">
                       {language === "ar" ? "النطاق العادل للتعاقد" : language === "hi" ? "निष्पक्ष प्रस्ताव सीमा" : "Fair Contract Range"}
                     </span>
-                    <p className="text-sm font-bold text-slate-200">
+                    <p className="text-sm font-bold text-[#D7E3F8]">
                       {baseMinSalary.toLocaleString()} – {baseMaxSalary.toLocaleString()} SAR
                     </p>
                   </div>
                 </div>
 
                 {/* Range Bar Graphic */}
-                <div className="mt-4 pt-4 border-t border-white/5 space-y-2">
-                  <div className="flex justify-between text-[11px] text-slate-400">
+                <div className="mt-4 pt-4 border-t border-[#1E3B75] space-y-2">
+                  <div className="flex justify-between text-[11px] text-[#A9BCDC]">
                     <span>{language === "ar" ? "الحد الأدنى المتوقع" : language === "hi" ? "न्यूनतम" : "Min"}: {baseMinSalary.toLocaleString()}</span>
-                    <span className="text-emerald-400 font-bold">{language === "ar" ? "المعدل المرجح" : language === "hi" ? "औसत" : "Target"}: {baseAvgSalary.toLocaleString()}</span>
+                    <span className="text-[#8FB4FF] font-bold">{language === "ar" ? "المعدل المرجح" : language === "hi" ? "औसत" : "Target"}: {baseAvgSalary.toLocaleString()}</span>
                     <span>{language === "ar" ? "الحد الأعلى المقترح" : language === "hi" ? "उच्चतम" : "Max"}: {baseMaxSalary.toLocaleString()}</span>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden relative">
+                  <div className="w-full h-2.5 rounded-full bg-[#061329] overflow-hidden relative border border-[#1E3B75]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-primary to-sky-400"
+                      className="h-full rounded-full bg-[#2F6BF0]"
                       style={{ width: "70%" }}
                     />
                   </div>
@@ -506,19 +537,19 @@ export function CandidateMarketValuePage() {
             </div>
 
             {/* Quick Metrics Footer */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 border-t border-white/10">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5">
-                <span className="text-[11px] text-slate-400 block">{language === "ar" ? "التقييم السنوي" : language === "hi" ? "वार्षिक मूल्यांकन" : "Annual Valuation"}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 border-t border-[#1E3B75]">
+              <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75]">
+                <span className="text-[11px] text-[#A9BCDC] block">{language === "ar" ? "التقييم السنوي" : language === "hi" ? "वार्षिक मूल्यांकन" : "Annual Valuation"}</span>
                 <span className="text-sm font-bold text-white">{(baseAvgSalary * 12).toLocaleString()} SAR</span>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5">
-                <span className="text-[11px] text-slate-400 block">{language === "ar" ? "تصنيف الجامعة (QS)" : language === "hi" ? "क्यूएस यूनिवर्सिटी" : "QS University Tier"}</span>
-                <span className="text-sm font-bold text-sky-400 truncate block">{qsRank}</span>
+              <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75]">
+                <span className="text-[11px] text-[#A9BCDC] block">{language === "ar" ? "تصنيف الجامعة (QS)" : language === "hi" ? "क्यूएस यूनिवर्सिटी" : "QS University Tier"}</span>
+                <span className="text-sm font-bold text-[#8FB4FF] truncate block">{qsRank}</span>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 col-span-2 sm:col-span-1">
-                <span className="text-[11px] text-slate-400 block">{language === "ar" ? "مستوى الطلب بالسوق" : language === "hi" ? "बाजार मांग स्तर" : "Market Competitiveness"}</span>
-                <span className="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] col-span-2 sm:col-span-1">
+                <span className="text-[11px] text-[#A9BCDC] block">{language === "ar" ? "مستوى الطلب بالسوق" : language === "hi" ? "बाजार मांग स्तर" : "Market Competitiveness"}</span>
+                <span className="text-sm font-bold text-white flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#2F6BF0]" />
                   <span>{language === "ar" ? "مرتفع جداً" : language === "hi" ? "बहुत उच्च" : "Very High"}</span>
                 </span>
               </div>
@@ -528,13 +559,13 @@ export function CandidateMarketValuePage() {
 
         {/* Right Card: Score Ring & Tier Badge (5 cols) */}
         <div className="lg:col-span-5 flex flex-col">
-          <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 shadow-2xl rounded-3xl flex flex-col items-center justify-between text-center h-full">
-            <div className="w-full flex items-center justify-between pb-3 border-b border-white/5">
-              <span className="text-xs font-bold text-primary flex items-center gap-1.5 uppercase tracking-wider">
-                <Zap className="w-4 h-4 text-primary" />
+          <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] shadow-2xl rounded-3xl flex flex-col items-center justify-between text-center h-full">
+            <div className="w-full flex items-center justify-between pb-3 border-b border-[#1E3B75]">
+              <span className="text-xs font-bold text-[#8FB4FF] flex items-center gap-1.5 uppercase tracking-wider">
+                <Zap className="w-4 h-4 text-[#2F6BF0]" />
                 <span>{language === "ar" ? "مؤشر الجاهزية والتطور المهني" : language === "hi" ? "एआई स्कोर इंडिकेटर" : "Career Readiness & Development Index"}</span>
               </span>
-              <span className="text-xs font-bold text-slate-400">100 / {baseScore}</span>
+              <span className="text-xs font-bold text-[#A9BCDC]">100 / {baseScore}</span>
             </div>
 
             {/* Glowing Circular Radial Meter */}
@@ -606,14 +637,20 @@ export function CandidateMarketValuePage() {
 
       </div>
 
+      {/* ── 2.2 Market Segments Tier Selector, Company Size Bars & 12-Month Trend (Screenshot #1) ── */}
+      <MarketValueInsightsBand
+        baseAvgSalary={baseAvgSalary}
+        baseScore={baseScore}
+        language={language}
+        onOpenOptimizer={() => setIsOptimizerModalOpen(true)}
+      />
+
       {/* ── 2.5 Faeda Profile Optimizer & Saudi Market Benchmark Card ── */}
-      <GlassCard className="p-6 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-cyan-500/30 rounded-3xl shadow-xl">
+      <GlassCard className="p-6 rounded-3xl shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-600 via-teal-600 to-emerald-400 p-0.5 shadow-lg shadow-cyan-500/25 shrink-0 flex items-center justify-center">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                <ShieldCheck className="w-7 h-7 text-cyan-400" />
-              </div>
+            <div className="w-14 h-14 rounded-2xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 shrink-0 flex items-center justify-center">
+              <ShieldCheck className="w-7 h-7 text-[#8FB4FF]" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -624,12 +661,12 @@ export function CandidateMarketValuePage() {
                     ? "फायदा प्रोफाइल ऑप्टिमाइज़र एवं मार्केट वैल्यू"
                     : "Faeda Profile Optimizer & Saudi Tech Benchmark"}
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75] flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[#2F6BF0]" />
                   {language === "ar" ? "معيار سوق العمل السعودي" : "Saudi Market Benchmark"}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+              <p className="text-xs text-[#A9BCDC] max-w-2xl leading-relaxed">
                 {language === "ar"
                   ? "تدقيق شامل لملفك الشخصي على منصة فائدة وظائف: فحص العنوان والنبذة والمهارات والظهور لمستقطبي الشركات السعودية مع محاكاة فورية للمعيار السعري."
                   : language === "hi"
@@ -641,7 +678,7 @@ export function CandidateMarketValuePage() {
 
           <Button
             onClick={() => setIsOptimizerModalOpen(true)}
-            className="text-xs font-bold bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-500 hover:from-cyan-500 hover:to-emerald-400 text-white shadow-lg shadow-cyan-600/30 gap-2 rounded-xl py-5 px-5 shrink-0 self-end md:self-center"
+            className="text-xs font-bold bg-[#2F6BF0] hover:bg-[#2559D4] text-white gap-2 rounded-xl py-5 px-5 shrink-0 self-end md:self-center cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>{language === "ar" ? "فتح مطور ملف فائدة الآن" : language === "hi" ? "फायदा प्रोफाइल ऑप्टिमाइज़र खोलें" : "Open Faeda Optimizer"}</span>
@@ -671,7 +708,7 @@ export function CandidateMarketValuePage() {
             <select
               value={benchmarkSpecialization}
               onChange={(e) => setBenchmarkSpecialization(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white font-medium focus:border-primary focus:outline-none"
+              className="px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white font-medium focus:border-[#2F6BF0] focus:outline-none"
             >
               <option value="software-engineering">{language === "ar" ? "هندسة البرمجيات والتطبيقات" : language === "hi" ? "सॉफ्टवेयर इंजीनियरिंग" : "Software Engineering"}</option>
               <option value="cloud-architecture">{language === "ar" ? "الحوسبة السحابية وبنية الأنظمة" : language === "hi" ? "क्लाउड आर्किटेक्चर" : "Cloud & DevOps"}</option>
@@ -704,8 +741,8 @@ export function CandidateMarketValuePage() {
                     <span
                       className={`px-2.5 py-0.5 rounded-md text-xs font-bold font-mono ${
                         isCurrentBracket
-                          ? "bg-primary text-white"
-                          : "bg-slate-800 text-slate-300 border border-slate-700"
+                          ? "bg-[#2F6BF0] text-white"
+                          : "bg-[#091936] text-[#D7E3F8] border border-[#1E3B75]"
                       }`}
                     >
                       {tier.percentile}
@@ -714,7 +751,7 @@ export function CandidateMarketValuePage() {
                       <span className="text-sm font-bold text-white block">
                         {language === "ar" ? tier.label_ar : language === "hi" ? tier.label_hi : tier.label_en}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-[#A9BCDC]">
                         {language === "ar" ? tier.desc_ar : language === "hi" ? tier.desc_hi : tier.desc_en}
                       </span>
                     </div>
@@ -722,24 +759,24 @@ export function CandidateMarketValuePage() {
 
                   <div className="flex items-center gap-3">
                     {isCurrentBracket && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2F6BF0] text-white flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>{language === "ar" ? "نطاقك الحالي" : language === "hi" ? "आपका वर्तमान स्तर" : "Your Standing"}</span>
                       </span>
                     )}
                     <span className="text-base sm:text-lg font-black font-heading font-mono text-white">
-                      {tier.amount.toLocaleString()} <span className="text-xs font-sans text-slate-400">SAR/mo</span>
+                      {tier.amount.toLocaleString()} <span className="text-xs font-sans text-[#A9BCDC]">SAR/mo</span>
                     </span>
                   </div>
                 </div>
 
                 {/* Progress Visual Bar */}
-                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden relative mt-1">
+                <div className="w-full h-2 rounded-full bg-[#091936] border border-[#1E3B75] overflow-hidden relative mt-1">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${
                       isCurrentBracket
-                        ? "bg-gradient-to-r from-emerald-400 via-primary to-sky-400"
-                        : "bg-slate-600"
+                        ? "bg-[#2F6BF0]"
+                        : "bg-[#1E3B75]"
                     }`}
                     style={{ width: `${barWidthPercent}%` }}
                   />
@@ -980,19 +1017,19 @@ export function CandidateMarketValuePage() {
       </GlassCard>
 
       {/* ── 5. Interactive "What-If" AI Market Value Simulator (The Calculator UI) ── */}
-      <GlassCard className="p-6 sm:p-8 bg-gradient-to-br from-card/90 via-slate-900/80 to-primary/10 border-primary/20 shadow-2xl rounded-3xl space-y-8 relative overflow-hidden">
+      <GlassCard className="p-6 sm:p-8 rounded-3xl space-y-8 relative overflow-hidden">
         
         {/* Top Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#1E3B75]">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-primary">
-              <SlidersHorizontal className="w-4 h-4" />
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#8FB4FF]">
+              <SlidersHorizontal className="w-4 h-4 text-[#2F6BF0]" />
               <span>{language === "ar" ? "محاكي القيمة السوقية التفاعلي (What-If Simulator)" : language === "hi" ? "इंटरैक्टिव बाजार मूल्य सिम्युलेटर" : "Interactive Market Value Simulator (What-If Calculator)"}</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black font-heading text-white">
               {language === "ar" ? "كم ستكون قيمتك السوقية عند إضافة مهارات أو شهادات جديدة؟" : language === "hi" ? "नए कौशल या प्रमाणपत्र जोड़ने पर आपका वेतन कितना होगा?" : "Simulate Your Future Market Value & Salary Growth"}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#A9BCDC]">
               {language === "ar"
                 ? "غيّر المتغيرات أدناه لترى كيف تؤثر كل شهادة إضافية أو سنة خبرة أو درجة أكاديمية على معيار الراتب الاسترشادي بناءً على أحدث بيانات السوق المتاحة."
                 : language === "hi"
@@ -1002,21 +1039,21 @@ export function CandidateMarketValuePage() {
           </div>
 
           {/* Live Simulated Result Capsule */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-emerald-500/30 text-start sm:text-end shrink-0 shadow-xl">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#091936] border border-[#2F6BF0] text-start sm:text-end shrink-0 shadow-lg">
+            <span className="text-[11px] font-bold text-[#A9BCDC] uppercase tracking-wider block mb-0.5">
               {language === "ar" ? "الراتب المتوقع بالمحاكاة" : language === "hi" ? "अनुमानित सिम्युलेटेड वेतन" : "Projected Monthly Compensation"}
             </span>
             <div className="flex items-baseline justify-start sm:justify-end gap-2">
-              <span className="text-3xl sm:text-4xl font-black font-heading font-mono text-emerald-400">
+              <span className="text-3xl sm:text-4xl font-black font-heading font-mono text-white">
                 {simulationResults.simulatedSalary.toLocaleString()}
               </span>
-              <span className="text-xs font-bold text-slate-300">SAR/mo</span>
+              <span className="text-xs font-bold text-[#8FB4FF]">SAR/mo</span>
             </div>
             <div className="flex items-center justify-start sm:justify-end gap-2 mt-1">
-              <span className="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">
+              <span className="text-xs font-bold text-white bg-[#2F6BF0] px-2.5 py-0.5 rounded-full">
                 +{simulationResults.salaryDiff.toLocaleString()} SAR (+{simulationResults.pctDiff}%)
               </span>
-              <span className="text-[11px] text-slate-400 font-mono">Score: {simulationResults.simulatedScore}/100</span>
+              <span className="text-[11px] text-[#A9BCDC] font-mono">Score: {simulationResults.simulatedScore}/100</span>
             </div>
           </div>
         </div>
@@ -1146,13 +1183,13 @@ export function CandidateMarketValuePage() {
             </div>
 
             {/* Control 5: Employer Prestige Tier & Company Valuation Multiplier */}
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-950/30 to-slate-900/60 border border-indigo-500/20 space-y-3">
+            <div className="p-5 rounded-2xl bg-[#091936] border border-[#1E3B75] space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-bold text-white flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-indigo-400" />
+                  <Building2 className="w-4 h-4 text-[#2F6BF0]" />
                   <span>{language === "ar" ? "تصنيف وقيمة جهة العمل (Employer Prestige)" : "Employer Valuation & Prestige Tier"}</span>
                 </label>
-                <span className="text-xs font-bold font-mono text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/30">
+                <span className="text-xs font-bold font-mono text-[#8FB4FF] bg-[#0C1F44] px-2.5 py-0.5 rounded-full border border-[#1E3B75]">
                   {simCompanyTier === "tier1" ? "+25% Boost" : simCompanyTier === "growth" ? "+15% Boost" : simCompanyTier === "corporate" ? "+8% Boost" : "1.0x Base"}
                 </span>
               </div>
@@ -1169,10 +1206,10 @@ export function CandidateMarketValuePage() {
                     key={tier.key}
                     type="button"
                     onClick={() => setSimCompanyTier(tier.key)}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold transition-all text-center border ${
+                    className={`py-2 px-2 rounded-xl text-xs font-bold transition-all text-center border cursor-pointer ${
                       simCompanyTier === tier.key
-                        ? "bg-indigo-600 text-white border-indigo-400 shadow-md shadow-indigo-600/20"
-                        : "bg-slate-900/60 text-slate-300 border-white/5 hover:border-white/20"
+                        ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+                        : "bg-[#0C1F44] text-[#D7E3F8] border-[#1E3B75] hover:border-[#2F6BF0]"
                     }`}
                   >
                     {language === "ar" ? tier.label_ar : tier.label_en}
@@ -1182,13 +1219,13 @@ export function CandidateMarketValuePage() {
             </div>
 
             {/* Control 6: Delivered Enterprise Projects Scale */}
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-950/30 to-slate-900/60 border border-amber-500/20 space-y-3">
+            <div className="p-5 rounded-2xl bg-[#091936] border border-[#1E3B75] space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-bold text-white flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-amber-400" />
+                  <CheckCircle2 className="w-4 h-4 text-[#2F6BF0]" />
                   <span>{language === "ar" ? "المشاريع الكبرى المنجزة (Enterprise Projects)" : "Verified Enterprise Projects"}</span>
                 </label>
-                <span className="text-xs font-bold font-mono text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">
+                <span className="text-xs font-bold font-mono text-[#8FB4FF] bg-[#0C1F44] px-2.5 py-0.5 rounded-full border border-[#1E3B75]">
                   {simEnterpriseProjects} {language === "ar" ? "مشاريع مؤسسية" : "Projects"} (+{simEnterpriseProjects * 1800} SAR)
                 </span>
               </div>
@@ -1199,9 +1236,9 @@ export function CandidateMarketValuePage() {
                 step="1"
                 value={simEnterpriseProjects}
                 onChange={(e) => setSimEnterpriseProjects(Number(e.target.value))}
-                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                className="w-full h-2 bg-[#061329] rounded-lg appearance-none cursor-pointer accent-[#2F6BF0]"
               />
-              <div className="flex justify-between text-[11px] text-slate-400">
+              <div className="flex justify-between text-[11px] text-[#A9BCDC]">
                 <span>0 {language === "ar" ? "بدون مشاريع كبرى" : "None"}</span>
                 <span>2-3 {language === "ar" ? "مشاريع متوسطة وكبرى" : "2-3 Enterprise"}</span>
                 <span>5+ {language === "ar" ? "محفظة مشاريع خبيرة" : "5+ Elite"}</span>
@@ -1212,17 +1249,17 @@ export function CandidateMarketValuePage() {
 
           {/* Right Column: High-Value Certifications Multi-select (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <div className="flex items-center justify-between pb-2 border-b border-[#1E3B75]">
               <span className="text-sm font-bold text-white flex items-center gap-2">
-                <Award className="w-4 h-4 text-purple-400" />
+                <Award className="w-4 h-4 text-[#2F6BF0]" />
                 <span>{language === "ar" ? "إضافة شهادات مهنية للمحاكاة" : language === "hi" ? "सिम्युलेटर में प्रमाणपत्र जोड़ें" : "Add Target Certifications"}</span>
               </span>
-              <span className="text-xs text-primary font-bold">
+              <span className="text-xs text-[#8FB4FF] font-bold">
                 {simSelectedCerts.length} {language === "ar" ? "محددة" : "selected"}
               </span>
             </div>
 
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#A9BCDC] leading-relaxed">
               {language === "ar"
                 ? "اختر الشهادات التي تنوي الحصول عليها لترى العائد الاستثماري (ROI) المباشر على راتبك الشهري."
                 : language === "hi"
@@ -1239,16 +1276,16 @@ export function CandidateMarketValuePage() {
                     onClick={() => toggleSimCert(cert.id)}
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isChecked
-                        ? "bg-purple-950/30 border-purple-500/40 text-white shadow-md shadow-purple-950/20"
-                        : "bg-white/5 border-white/5 hover:border-white/20 text-slate-300"
+                        ? "bg-[#2F6BF0]/15 border-[#2F6BF0] text-white"
+                        : "bg-[#091936] border-[#1E3B75] hover:border-[#2F6BF0]/60 text-[#D7E3F8]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div
                         className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                           isChecked
-                            ? "bg-purple-600 border-purple-500 text-white"
-                            : "border-slate-600 bg-slate-800"
+                            ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                            : "border-[#1E3B75] bg-[#0C1F44]"
                         }`}
                       >
                         {isChecked && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -1257,11 +1294,11 @@ export function CandidateMarketValuePage() {
                         <h5 className="text-xs sm:text-sm font-bold leading-tight">
                           {language === "ar" ? cert.name_ar : language === "hi" ? cert.name_hi : cert.name_en}
                         </h5>
-                        <span className="text-[10px] text-slate-400">{cert.category} • +{cert.bonusPoints} pts</span>
+                        <span className="text-[10px] text-[#A9BCDC]">{cert.category} • +{cert.bonusPoints} pts</span>
                       </div>
                     </div>
 
-                    <span className="text-xs font-bold font-mono text-purple-400 shrink-0">
+                    <span className="text-xs font-bold font-mono text-[#8FB4FF] shrink-0">
                       +{cert.bonusSalary} SAR
                     </span>
                   </div>
@@ -1270,12 +1307,12 @@ export function CandidateMarketValuePage() {
             </div>
 
             {/* Growth CTA */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-primary/20 via-card to-card border border-primary/30 mt-4 space-y-2">
+            <div className="p-4 rounded-2xl bg-[#091936] border border-[#1E3B75] mt-4 space-y-2">
               <h5 className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <Sparkles className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{language === "ar" ? "كيف تبدأ زيادة قيمتك السوقية؟" : language === "hi" ? "शुरुआत कैसे करें?" : "Ready to lock in this valuation?"}</span>
               </h5>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#A9BCDC] leading-relaxed">
                 {language === "ar"
                   ? "قم بتحديث شهاداتك وإرفاق مشاريعك الفعلية لتمكين أصحاب العمل من تقديم عروض تفوق سقف السوق."
                   : language === "hi"
@@ -1283,7 +1320,7 @@ export function CandidateMarketValuePage() {
                   : "Add your latest projects and certifications to your profile so employers match your target salary."}
               </p>
               <Link to={ROUTES.CANDIDATE.PROFILE}>
-                <Button size="sm" className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs gap-1.5 mt-2">
+                <Button size="sm" className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs gap-1.5 mt-2">
                   <span>{language === "ar" ? "الانتقال إلى محرر الملف الشخصي" : language === "hi" ? "प्रोफ़ाइल अपडेट करें" : "Go to Profile Editor"}</span>
                   <ArrowIcon className="w-3.5 h-3.5" />
                 </Button>
@@ -1463,6 +1500,8 @@ export function CandidateMarketValuePage() {
 
         </div>
       </GlassCard>
+        </>
+      )}
 
       {/* AI Faeda Profile Analyzer & Optimizer Modal */}
       <FaedaProfileOptimizerModal

@@ -14,33 +14,28 @@ export function AdminInterviewsPage() {
 
   return (
     <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#08162a] via-[#0d2241] to-[#050c18] p-6 sm:p-8 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
-              <CalendarCheck2 className="w-4 h-4" />
-              <span>{L("مركز إدارة المقابلات الحضورية والمرئية", "In-Person & Live Interview Command")}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-              {L("إدارة وجدولة المقابلات الشخصية عبر الموقع", "Platform Interviews (In-Person & Virtual)")}
-            </h1>
-            <p className="text-xs text-muted-foreground max-w-2xl">
-              {L(
-                "جدولة وإدارة المقابلات الحضورية في مقرات الشركات أو مقابلات الفيديو المباشرة على الموقع مع تسجيل التقييمات والحضور.",
-                "Schedule and supervise physical in-person interviews with venue details and live on-site video interviews with ratings."
-              )}
-            </p>
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-bold">
+            <CalendarCheck2 className="w-3.5 h-3.5 text-[#2F6BF0]" />
+            <span>{L("مركز إدارة المقابلات الحضورية والمرئية", "In-Person & Live Interview Command")}</span>
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
-              <MapPin className="w-3.5 h-3.5" />
-              {L("مقابلات حضورية", "In-Person")}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
-              <Video className="w-3.5 h-3.5" />
-              {L("مقابلات فيديو بالموقع", "On-Site Video")}
-            </span>
-          </div>
+          <p className="text-xs text-[#A9BCDC]">
+            {L(
+              "جدولة وإدارة المقابلات الحضورية ومقابلات الفيديو المباشرة مع التقييم المباشر والمحضر الرسمي.",
+              "Supervise on-site video & in-person interviews with live committee evaluation and minutes."
+            )}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] font-bold">
+            <MapPin className="w-3.5 h-3.5 text-[#8FB4FF]" />
+            {L("مقابلات حضورية", "In-Person")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] font-bold">
+            <Video className="w-3.5 h-3.5" />
+            {L("مقابلات فيديو بالموقع", "On-Site Video")}
+          </span>
         </div>
       </div>
 

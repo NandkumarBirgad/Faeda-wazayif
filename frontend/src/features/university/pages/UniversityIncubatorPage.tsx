@@ -395,38 +395,26 @@ export function UniversityIncubatorPage() {
 
   return (
     <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── LUXURY HERO HEADER WITH AMBIENT LIGHT MESH ── */}
-      <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-[#071326] via-[#0b1f3d] to-[#050c18] p-7 md:p-10 backdrop-blur-3xl shadow-2xl transition-all">
-        {/* Ambient Glowing Orbs */}
-        <div className="absolute -top-28 -right-28 w-96 h-96 bg-emerald-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-sky-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        {/* Signature Multi-Hue Accent Gradient Top Border */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-sky-400 via-purple-400 to-amber-400 shadow-md shadow-sky-500/20" />
-
+      {/* ── EXECUTIVE UNIVERSITY INCUBATOR HERO ── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 backdrop-blur-md shadow-inner shadow-emerald-500/10">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <Lightbulb className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                <Lightbulb className="w-3.5 h-3.5 text-[#2F6BF0]" />
                 <span>{tl(language, "الابتكار وحاضنات الأعمال الجامعية (منشآت)", "University Innovation & Incubation", "विश्वविद्यालय नवाचार एवं इनक्यूबेशन")}</span>
               </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 text-sky-300 border border-white/10 flex items-center gap-1.5 backdrop-blur-md">
-                <MapPin className="w-3 h-3 text-sky-400" />
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
+                <MapPin className="w-3 h-3 text-[#2F6BF0]" />
                 <span>{tl(language, "جامعة الملك فيصل - محافظة الأحساء", "King Faisal University - Al-Ahsa", "किंग फैसल विश्वविद्यालय - अल-अहसा")}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
               {tl(language, "مركز الابتكار وحاضنات الأعمال والشركات المتخرجة والشريكة", "University Innovation, Incubators & Ventures Hub", "विश्वविद्यालय नवाचार, इनक्यूबेटर एवं उद्यम केंद्र")}
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-300/90 leading-relaxed font-normal">
+            <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
               {tl(
                 language,
                 "منظومة متكاملة تنظم حاضنات الأعمال، الشركات الناشئة، الشركات المتخرجة، والشركات الشريكة المستهدفة (مستهدف 30 شركة و 40 موظفاً للاستمرارية)، مع الربط المباشر بخرائط Google ومشاركة أطروحات الماجستير والدكتوراه للأطباء المشرفين.",
@@ -441,24 +429,24 @@ export function UniversityIncubatorPage() {
               href="https://faedadigitalincubator2.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-teal-500/25 to-sky-500/20 hover:from-emerald-500 hover:to-teal-500 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black transition-all shadow-xl shadow-emerald-500/10 transform hover:-translate-y-0.5 group"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all"
             >
-              <Rocket className="w-4 h-4 text-emerald-400 group-hover:text-white transition-colors" />
+              <Rocket className="w-4 h-4 text-[#8FB4FF]" />
               <span>{tl(language, "بوابة حاضنة فائدة الرقمية الوطنية 🚀", "Faeda Digital Incubator Portal 🚀", "डिजिटल इनक्यूबेटर पोर्टल 🚀")}</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-80" />
             </a>
             <button
               type="button"
               onClick={() => setIsCreateThesisOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600/30 via-indigo-600/30 to-purple-700/30 hover:from-purple-600 hover:to-indigo-600 text-purple-100 hover:text-white border border-purple-500/40 text-xs font-black transition-all shadow-xl shadow-purple-500/10 transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-purple-300" />
+              <FileText className="w-4 h-4 text-[#8FB4FF]" />
               <span>{tl(language, "مشاركة أطروحة ماجستير / دكتوراه", "Share PhD / Master's Thesis", "थीसिस साझा करें")}</span>
             </button>
             <button
               type="button"
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black shadow-xl shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{tl(language, "تسجيل شركة ريادية", "Register Venture", "स्टार्टअप पंजीकृत करें")}</span>
@@ -468,13 +456,13 @@ export function UniversityIncubatorPage() {
       </div>
 
       {/* Visual Innovation & Incubation Pipeline (Step 9 Flow) */}
-      <div className="rounded-3xl border border-border bg-card/85 p-5 backdrop-blur-xl shadow-xl space-y-3">
-        <div className="flex items-center justify-between text-xs font-bold text-secondary">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-5 shadow-xl space-y-3">
+        <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
           <span className="flex items-center gap-1.5 font-heading">
-            <Lightbulb className="w-4 h-4 text-secondary" />
+            <Lightbulb className="w-4 h-4 text-[#2F6BF0]" />
             <span>{tl(language, "مسار الأثر الاقتصادي والأكاديمي لحاضنة منشآت الجامعية", "Monsha'at University Economic & Academic Impact Flow", "मनशाआत विश्वविद्यालय आर्थिक और शैक्षणिक प्रभाव प्रवाह")}</span>
           </span>
-          <span className="text-[11px] text-muted-foreground font-mono">VISION-2030-INNOVATION-PIPELINE</span>
+          <span className="text-[11px] text-[#A9BCDC] font-mono">VISION-2030-INNOVATION-PIPELINE</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-[10px]">
@@ -512,95 +500,90 @@ export function UniversityIncubatorPage() {
       {/* KPI Performance Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {/* 1. Graduated Entrepreneurs */}
-        <div className="relative overflow-hidden p-5 rounded-[2rem] bg-gradient-to-b from-slate-900/90 to-slate-950/95 border border-purple-500/30 backdrop-blur-xl shadow-xl space-y-2 group hover:border-purple-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-full blur-[35px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-purple-400">
+        <div className="relative overflow-hidden p-5 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] shadow-lg space-y-2 transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{tl(language, "رواد الأعمال المتخرجون", "Graduated Founders", "स्नातक उद्यमी")}</span>
-            <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30">
-              <Users className="w-4 h-4 text-purple-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Users className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
             {incubatorInfo?.total_graduated_entrepreneurs || 42}+
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#A9BCDC]">
             {tl(language, "رائد ورائدة أعمال من خريجي الجامعة", "Graduated university founders", "विश्वविद्यालय के स्नातक उद्यमी")}
           </p>
         </div>
 
         {/* 2. Active Ventures */}
-        <div className="relative overflow-hidden p-5 rounded-[2rem] bg-gradient-to-b from-slate-900/90 to-slate-950/95 border border-sky-500/30 backdrop-blur-xl shadow-xl space-y-2 group hover:border-sky-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-sky-500/10 rounded-full blur-[35px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-sky-400">
+        <div className="relative overflow-hidden p-5 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] shadow-lg space-y-2 transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{tl(language, "الشركات الناشطة بالسوق", "Active Companies", "सक्रिय कंपनियाँ")}</span>
-            <div className="p-2 rounded-xl bg-sky-500/15 border border-sky-500/30">
-              <Building2 className="w-4 h-4 text-sky-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Building2 className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
             {incubatorInfo?.active_startups_count || ventures.length}
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#A9BCDC]">
             {tl(language, "كيانات تجارية مسجلة وفعالة", "Registered active startups", "पंजीकृत सक्रिय स्टार्टअप")}
           </p>
         </div>
 
         {/* 3. Jobs Created */}
-        <div className="relative overflow-hidden p-5 rounded-[2rem] bg-gradient-to-b from-slate-900/90 to-slate-950/95 border border-emerald-500/30 backdrop-blur-xl shadow-xl space-y-2 group hover:border-emerald-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-[35px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
+        <div className="relative overflow-hidden p-5 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] shadow-lg space-y-2 transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{tl(language, "الوظائف المستحدثة", "Jobs Created", "सृजित नौकरियाँ")}</span>
-            <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
-              <Briefcase className="w-4 h-4 text-emerald-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Briefcase className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
             {incubatorInfo?.total_jobs_created || 165}+
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#A9BCDC]">
             {tl(language, "وظيفة مستحدثة في السوق المحلي", "New jobs in local economy", "स्थानीय अर्थव्यवस्था में नई नौकरियाँ")}
           </p>
         </div>
 
         {/* 4. Funding Raised */}
-        <div className="relative overflow-hidden p-5 rounded-[2rem] bg-gradient-to-b from-slate-900/90 to-slate-950/95 border border-amber-500/30 backdrop-blur-xl shadow-xl space-y-2 group hover:border-amber-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-[35px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-amber-400">
+        <div className="relative overflow-hidden p-5 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] shadow-lg space-y-2 transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{tl(language, "التمويل والاستثمارات", "Funding Raised", "जुटाया गया फंड")}</span>
-            <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30">
-              <DollarSign className="w-4 h-4 text-amber-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <DollarSign className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-2xl font-black text-white font-mono tracking-tight">
             {(incubatorInfo?.total_funding_raised_sar || 4200000).toLocaleString()}{" "}
-            <span className="text-xs font-normal text-slate-400 font-sans">{tl(language, "ر.س", "SAR", "SAR")}</span>
+            <span className="text-xs font-normal text-[#A9BCDC] font-sans">{tl(language, "ر.س", "SAR", "SAR")}</span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#A9BCDC]">
             {tl(language, "استثمارات تم استقطابها للشركات", "Total venture capital raised", "कंपनियों के लिए जुटाया गया कुल निवेश")}
           </p>
         </div>
 
         {/* 5. University Criteria Match */}
-        <div className="relative overflow-hidden p-5 rounded-[2rem] bg-gradient-to-b from-slate-900/90 to-slate-950/95 border border-teal-500/30 backdrop-blur-xl shadow-xl space-y-2 group hover:border-teal-500/50 transition-all">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-teal-500/10 rounded-full blur-[35px] pointer-events-none" />
-          <div className="flex items-center justify-between text-xs font-bold text-teal-400">
+        <div className="relative overflow-hidden p-5 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] shadow-lg space-y-2 transition-all">
+          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
             <span className="font-heading">{tl(language, "معيار الاعتماد المؤسسي", "Criteria Compliance", "मान्यता अनुपालन")}</span>
-            <div className="p-2 rounded-xl bg-teal-500/15 border border-teal-500/30">
-              <Award className="w-4 h-4 text-teal-400" />
+            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+              <Award className="w-4 h-4 text-[#2F6BF0]" />
             </div>
           </div>
           <div className="text-3xl font-black text-white font-mono tracking-tight">
             96.4%
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#A9BCDC]">
             {tl(language, "مطابق لمعايير هيئة تقويم التعليم ومنشآت", "Accreditation alignment", "मान्यता और मनशाआत मानकों के अनुरूप")}
           </p>
         </div>
       </div>
 
       {/* Primary Organization Tabs: 1. Incubators 2. Startups 3. Graduated 4. Partners 5. Theses */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3B75] pb-4">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
           {[
             { id: "all", label_ar: "جميع الكيانات والشركات", label_en: "All Entities", label_hi: "सभी इकाइयाँ", count: ventures.length },
             { id: "incubators", label_ar: "حاضنات الأعمال (منشآت)", label_en: "Monsha'at Incubator", label_hi: "मनशाआत इनक्यूबेटर", count: 1 },
@@ -613,15 +596,15 @@ export function UniversityIncubatorPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveMainTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 activeMainTab === tab.id
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 font-black"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2F6BF0] text-white font-black"
+                  : "text-[#A9BCDC] hover:text-white"
               }`}
             >
               <span>{tl(language, tab.label_ar, tab.label_en, tab.label_hi)}</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-black font-mono ${
-                activeMainTab === tab.id ? "bg-white/20 text-white" : "bg-black/40 text-slate-300"
+                activeMainTab === tab.id ? "bg-[#091936] text-white" : "bg-[#0C1F44] text-[#D7E3F8]"
               }`}>
                 {tab.count}
               </span>

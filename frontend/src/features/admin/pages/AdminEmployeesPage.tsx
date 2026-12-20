@@ -21,8 +21,10 @@ import {
   Loader2,
   X,
   Sliders,
+  Network,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { OrgChartModelsPanel } from "../components/OrgChartModelsPanel"
 
 const PERMISSION_LABELS: Record<string, { ar: string; en: string }> = {
   dashboard: { ar: "لوحة التحكم والتحليلات", en: "Dashboard & Analytics" },
@@ -53,6 +55,7 @@ export function AdminEmployeesPage() {
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const queryClient = useQueryClient()
 
+  const [viewMode, setViewMode] = useState<"org" | "rbac">("org")
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [editingEmp, setEditingEmp] = useState<AdminEmployeeItem | null>(null)
   const [selectedPerms, setSelectedPerms] = useState<string[]>([])
@@ -122,44 +125,71 @@ export function AdminEmployeesPage() {
   return (
     <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-[#08162a] via-[#0c213f] to-[#050c18] p-6 sm:p-8 shadow-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-xl">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-secondary text-xs font-bold">
-            <ShieldCheck className="w-4 h-4" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-bold">
+            <ShieldCheck className="w-4 h-4 text-[#2F6BF0]" />
             <span>{L("الحوكمة الكاملة للمدير العام", "Super Admin Governance & Org Structure")}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-            {L("إدارة الموظفين والهيكل التنظيمي والصلاحيات", "Staff Structure & RBAC Permissions Control")}
+            {L("الهيكل التنظيمي والصلاحيات", "Organizational Structure & RBAC Permissions")}
           </h1>
-          <p className="text-xs text-muted-foreground max-w-2xl">
+          <p className="text-xs text-[#A9BCDC] max-w-2xl">
             {L(
-              "تحكم كامل من المدير العام في إضافة الموظفين، تحديد أدوارهم (مالي، تسويق، محتوى، دعم)، وتخصيص صلاحيات كل قسم بدقة.",
-              "Centralized Super Admin control to onboard staff, structure departments, and grant or revoke granular module permissions."
+              "نماذج هيكلة متعددة لوظائف فائدة (هرمي، مسطح، مصفوفي، حسب المشاريع) مع التحكم الدقيق في صلاحيات الموظفين.",
+              "Multi-model org chart views paired with Super Admin RBAC permission controls."
             )}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsAddOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-primary to-secondary text-white text-xs font-black shadow-lg shadow-primary/25 hover:opacity-95 cursor-pointer"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>{L("إضافة موظف جديد", "Add Employee & Role")}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#091936] border border-[#1E3B75]">
+            <button
+              type="button"
+              onClick={() => setViewMode("org")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                viewMode === "org" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+              }`}
+            >
+              <Network className="w-3.5 h-3.5" />
+              <span>{L("الهيكل التنظيمي", "Org Chart")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("rbac")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                viewMode === "rbac" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>{L("الموظفون والصلاحيات", "Staff & RBAC")}</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black cursor-pointer"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>{L("إضافة موظف جديد", "Add Employee & Role")}</span>
+          </button>
+        </div>
       </div>
+
+      {viewMode === "org" && <OrgChartModelsPanel />}
 
       {/* Role Hierarchy Structure Cards */}
       {data?.roles && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {data.roles.map((r) => (
-            <div key={r.key} className="p-4 rounded-2xl border border-white/10 bg-card/60 space-y-1.5">
+            <div key={r.key} className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white">{r.label}</span>
-                <Lock className="w-3.5 h-3.5 text-secondary" />
+                <Lock className="w-3.5 h-3.5 text-[#8FB4FF]" />
               </div>
-              <p className="text-[11px] font-mono text-muted-foreground">{r.key}</p>
-              <p className="text-[11px] text-emerald-400 font-bold">
+              <p className="text-[11px] font-mono text-[#A9BCDC]">{r.key}</p>
+              <p className="text-[11px] text-[#8FB4FF] font-bold">
                 {r.default_permissions.length} {L("صلاحية افتراضية", "permissions")}
               </p>
             </div>

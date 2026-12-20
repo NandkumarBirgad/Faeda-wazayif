@@ -72,11 +72,12 @@ def create_app():
             CampaignContent
         )
         from services.market_insights import MarketInsight, CandidateMarketInsight
-        from services.interview import Interview
-        from services.marketing_asset import MarketingContent, MarketingDesign
-        from services.employee_collaboration import ScientificResearch, EmployeeTask
+        from services.interview import Interview, MeetingMessage, MeetingSignal
+        from services.marketing_asset import MarketingContent, MarketingDesign, SitePageBlock, seed_default_site_blocks
+        from services.employee_collaboration import ScientificResearch, EmployeeTask, Department
         from services.analytics import UserLoginEvent, PageVisitEvent
-        from services.smart_hardware import SeeratCard, SmartStand, HardwareShipment
+        from services.smart_hardware import SeeratCard, SmartStand, HardwareShipment, StandTapEvent, seed_default_smart_hardware
+        from services.mail_box import OfficialMail, seed_default_official_mails
         
         # استيراد وتسجيل المسارات (Blueprints)
         from app.blueprints.core import core_bp
@@ -95,6 +96,7 @@ def create_app():
         from app.blueprints.billing_v1 import billing_v1_bp
         from app.blueprints.interviews import interviews_bp
         from app.blueprints.marketing_v1 import marketing_v1_bp
+        from app.blueprints.mail_v1 import mail_v1_bp
         
         app.register_blueprint(core_bp)
         app.register_blueprint(customer)
@@ -112,10 +114,15 @@ def create_app():
         app.register_blueprint(billing_v1_bp)
         app.register_blueprint(interviews_bp)
         app.register_blueprint(marketing_v1_bp)
+        app.register_blueprint(mail_v1_bp)
         
         from services.team_offer import TeamOffer
+        from services.teams import TeamOrgNode
         from services.auth_token import process_request_auth
         db.create_all()
+        seed_default_site_blocks()
+        seed_default_smart_hardware()
+        seed_default_official_mails()
 
         # Safe additive schema migration for existing SQLite/Postgres databases
         try:
@@ -126,6 +133,26 @@ def create_app():
                 if 'custom_permissions' not in cols:
                     db.session.execute(text("ALTER TABLE admin ADD COLUMN custom_permissions TEXT"))
                     db.session.commit()
+            if 'smart_stands' in insp.get_table_names():
+                scols = {c['name'] for c in insp.get_columns('smart_stands')}
+                if 'stand_type' not in scols:
+                    db.session.execute(text("ALTER TABLE smart_stands ADD COLUMN stand_type VARCHAR(32) NOT NULL DEFAULT 'company'"))
+                if 'university_id' not in scols:
+                    db.session.execute(text("ALTER TABLE smart_stands ADD COLUMN university_id INTEGER"))
+                if 'university_name' not in scols:
+                    db.session.execute(text("ALTER TABLE smart_stands ADD COLUMN university_name VARCHAR(128) DEFAULT ''"))
+                db.session.commit()
+            if 'campaigns' in insp.get_table_names():
+                ccols = {c['name'] for c in insp.get_columns('campaigns')}
+                if 'team_id' not in ccols:
+                    db.session.execute(text("ALTER TABLE campaigns ADD COLUMN team_id INTEGER"))
+                if 'team_name' not in ccols:
+                    db.session.execute(text("ALTER TABLE campaigns ADD COLUMN team_name VARCHAR(255)"))
+                if 'team_logo' not in ccols:
+                    db.session.execute(text("ALTER TABLE campaigns ADD COLUMN team_logo VARCHAR(500)"))
+                if 'team_member_role' not in ccols:
+                    db.session.execute(text("ALTER TABLE campaigns ADD COLUMN team_member_role VARCHAR(180)"))
+                db.session.commit()
         except Exception:
             db.session.rollback()
 
@@ -148,7 +175,7 @@ def create_app():
                 return None
 
             exact_spa_paths = {'/login', '/register', '/forgot-password', '/reset-password'}
-            prefix_spa_paths = ('/admin', '/auth', '/candidate', '/company', '/university', '/card', '/c/', '/stand', '/s/')
+            prefix_spa_paths = ('/admin', '/auth', '/candidate', '/company', '/university', '/meeting', '/card', '/c/', '/stand', '/s/')
             matches_exact = path in exact_spa_paths
             matches_prefix = any(path == p.rstrip('/') or path.startswith(p.rstrip('/') + '/') for p in prefix_spa_paths)
             if matches_exact or matches_prefix:

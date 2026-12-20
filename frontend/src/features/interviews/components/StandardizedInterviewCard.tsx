@@ -4,6 +4,7 @@
  * Unified card component representing a scheduled or completed personal interview.
  * Standardized across Candidate, Company, University, and Incubator roles.
  */
+import { Link } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import type { InterviewItem } from "../types/interview.types"
 import {
@@ -16,7 +17,6 @@ import {
   Rocket,
   CheckCircle2,
   XCircle,
-  ExternalLink,
   Star,
   MessageSquare,
   Sparkles,
@@ -198,17 +198,18 @@ export function StandardizedInterviewCard({
 
       {/* Action Buttons Row */}
       <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/10">
-        {interview.meeting_link && interview.status === "scheduled" && (
-          <a
-            href={interview.meeting_link}
-            target="_blank"
-            rel="noopener noreferrer"
+        {interview.meeting_type !== "in_person" && interview.status === "scheduled" && (
+          <Link
+            to={
+              interview.meeting_link && interview.meeting_link.startsWith("/meeting/")
+                ? interview.meeting_link
+                : `/meeting/fae-${interview.id}`
+            }
             className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/20 transition-all hover:scale-[1.02] active:scale-95"
           >
             <Video className="w-3.5 h-3.5" />
-            <span>{L("دخول غرفة المقابلة الافتراضية", "Join Virtual Room")}</span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-          </a>
+            <span>{L("دخول غرفة الاجتماع بالموقع", "Join On-Site Meeting")}</span>
+          </Link>
         )}
 
         <button

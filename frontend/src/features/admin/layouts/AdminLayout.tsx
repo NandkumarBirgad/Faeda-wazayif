@@ -2,11 +2,13 @@
  * features/admin/layouts/AdminLayout.tsx
  *
  * Master layout for the Faeda Admin Governance Console.
- * Matches the University layout design — dark navy, grouped sidebar, sign-out in footer.
- * Enhanced with real-time pending moderation badges, glassmorphic telemetry header, and active glows.
+ * Matches all 12 Admin reference screenshots:
+ * Full-height Start Sidebar starting with the White Card FaedaBrandMark,
+ * 4 grouped operational sections ("الإدارة", "أقسامنا", "التواصل", "المالية والموارد"),
+ * slim search topbar beside the sidebar, and Midnight Navy #061329 workspace canvas.
  */
 import { useState } from "react"
-import { Outlet, NavLink, Link, useNavigate } from "react-router-dom"
+import { Outlet, Link, useNavigate, useLocation } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
@@ -14,43 +16,45 @@ import { useQuery } from "@tanstack/react-query"
 import { adminService } from "../services/admin.service"
 import {
   LayoutDashboard,
-  Database,
+  Layers,
+  BarChart3,
+  FileText,
+  ShieldCheck,
+  Palette,
+  Cpu,
   Users,
+  Wallet,
+  PenTool,
+  Mail,
+  Send,
+  MessageSquare,
+  UserCheck,
+  BookOpen,
+  GitFork,
+  CalendarCheck2,
+  Building2,
   Briefcase,
-  ScrollText,
-  ShieldAlert,
   Settings,
-  FolderTree,
+  Search,
   LogOut,
   Menu,
   X,
-  ShieldCheck,
-  ChevronRight,
-  ChevronLeft,
-  Sparkles,
   ExternalLink,
-  UserCheck,
-  Building2,
-  DollarSign,
-  Megaphone,
-  Lock,
-  Wifi,
-  Activity,
-  CheckSquare,
-  GraduationCap,
-  CalendarCheck2,
-  UserCog,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
-import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
+import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
+import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
+import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
+import { useUnreadCount } from "@/features/chat/hooks/useChat"
 
 export function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [topSearch, setTopSearch] = useState("")
   const { user, logout } = useAuthStore()
   const { isRTL, language } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
 
-  // Optional background fetch for live sidebar badges (cached, 60s stale)
   const { data: dashboardData } = useQuery({
     queryKey: ["admin", "dashboard"],
     queryFn: () => adminService.getDashboard(),
@@ -62,13 +66,13 @@ export function AdminLayout() {
     queryFn: () => adminService.getAdminMe(),
     staleTime: 60000,
   })
+  const { data: unreadChatCount = 0 } = useUnreadCount()
 
   const activePermissions = adminMeData?.admin?.permissions || []
   const isSuperAdmin = !adminMeData?.admin || adminMeData.admin.role === "super_admin"
   const canSee = (perm?: string) => !perm || isSuperAdmin || activePermissions.includes(perm)
 
   const pendingJobsCount = dashboardData?.stats?.pending_jobs || 0
-  const pendingReportsCount = dashboardData?.stats?.pending_reports || 0
   const pendingCompaniesCount = dashboardData?.stats?.pending_companies || 0
 
   const handleLogout = async () => {
@@ -77,405 +81,281 @@ export function AdminLayout() {
   }
 
   const L = (ar: string, en: string, hi?: string) =>
-    language === "ar" ? ar : language === "hi" ? (hi || en) : en
+    language === "ar" ? ar : language === "hi" ? hi || en : en
 
   const navSections = [
     {
-      title: L("النظرة العامة", "OVERVIEW", "अवलोकन"),
+      title: L("الإدارة", "MANAGEMENT", "प्रबंधन"),
       items: [
-        {
-          to: ROUTES.ADMIN.DASHBOARD,
-          icon: LayoutDashboard,
-          label: L("لوحة التحليلات", "Analytics Dashboard", "एनालिटिक्स डैशबोर्ड"),
-          end: true,
-          badge: null,
-        },
-        {
-          to: (ROUTES.ADMIN as any).CLIENT_HALL || "/admin/client-hall",
-          icon: Activity,
-          label: L("بهو تفاعل وتحليلات العملاء", "Client Engagement Hall", "क्लाइंट एंगेजमेंट हॉल"),
-          end: false,
-          badge: { count: L("مباشر", "LIVE", "लाइव") as any, color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30" },
-        },
+        { to: ROUTES.ADMIN.DASHBOARD, icon: LayoutDashboard, label: L("لوحة التحكم", "Dashboard", "डैशबोर्ड"), match: "/admin/dashboard" },
+        { to: "/admin/tasks", icon: Layers, label: L("الأقسام", "Departments", "विभाग"), match: "/admin/tasks" },
+        { to: ROUTES.ADMIN.REPORTS, icon: BarChart3, label: L("التقارير", "Reports", "रिपोर्ट"), match: "/admin/reports" },
+        { to: `${ROUTES.ADMIN.REPORTS}?tab=plans`, icon: FileText, label: L("الخطط والتقارير", "Plans & Reports", "योजनाएं"), match: "plans" },
+        { to: ROUTES.ADMIN.APPROVALS, icon: ShieldCheck, label: L("الصلاحيات والموافقات", "Approvals & RBAC", "स्वीकृति"), match: "/admin/approvals" },
       ],
     },
     {
-      title: L("إدارة المستخدمين والمحتوى", "USERS & CONTENT", "उपयोगकर्ता एवं सामग्री"),
+      title: L("أقسامنا", "DEPARTMENTS", "हमारे विभाग"),
       items: [
-        {
-          to: ROUTES.ADMIN.USERS,
-          icon: Users,
-          label: L("إدارة المستخدمين", "User Management", "उपयोगकर्ता प्रबंधन"),
-          end: false,
-          badge: null,
-          perm: "users",
-        },
-        {
-          to: (ROUTES.ADMIN as any).EMPLOYEES || "/admin/employees",
-          icon: UserCog,
-          label: L("هيكل الموظفين والصلاحيات", "Staff & RBAC Permissions", "कर्मचारी एवं अधिकार"),
-          end: false,
-          badge: { count: "RBAC" as any, color: "bg-purple-500/20 text-purple-300 border-purple-500/30" },
-          perm: "settings.admins",
-        },
-        {
-          to: (ROUTES.ADMIN as any).INTERVIEWS || "/admin/interviews",
-          icon: CalendarCheck2,
-          label: L("المقابلات الحضورية والمرئية", "In-Person & Video Interviews", "साक्षात्कार"),
-          end: false,
-          badge: null,
-          perm: "dashboard",
-        },
-        {
-          to: ROUTES.ADMIN.COMPANIES,
-          icon: Building2,
-          label: L("إدارة وتوثيق الشركات", "Company Verification", "कंपनी सत्यापन"),
-          end: false,
-          badge: pendingCompaniesCount > 0 ? { count: pendingCompaniesCount, color: "bg-sky-500/20 text-sky-300 border-sky-500/30" } : null,
-        },
-        {
-          to: ROUTES.ADMIN.HIRED_CANDIDATES,
-          icon: UserCheck,
-          label: L("تحليلات المتوظفين", "Hired Candidates", "चयनित उम्मीदवार"),
-          end: false,
-          badge: { count: L("جديد", "NEW", "नया") as any, color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
-        },
-        {
-          to: ROUTES.ADMIN.JOBS,
-          icon: Briefcase,
-          label: L("مراجعة الوظائف", "Job Moderation", "नौकरी समीक्षा"),
-          end: false,
-          badge: pendingJobsCount > 0 ? { count: pendingJobsCount, color: "bg-amber-500/20 text-amber-300 border-amber-500/30" } : null,
-        },
-        {
-          to: ROUTES.ADMIN.CATEGORIES,
-          icon: FolderTree,
-          label: L("الفلاتر والتصنيفات", "Taxonomy & Filters", "वर्गीकरण एवं फ़िल्टर"),
-          end: false,
-          badge: null,
-        },
-        {
-          to: (ROUTES.ADMIN as any).SCIENTIFIC_RESEARCH || "/admin/scientific-research",
-          icon: GraduationCap,
-          label: L("الأبحاث العلمية والابتكار", "Scientific Research Desk", "वैज्ञानिक अनुसंधान"),
-          end: false,
-          badge: { count: L("أبحاث", "R&D", "शोध") as any, color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
-        },
-        {
-          to: (ROUTES.ADMIN as any).TASKS || "/admin/tasks",
-          icon: CheckSquare,
-          label: L("مشاركة المهام وفرق العمل", "Team Task Sharing", "कार्य साझाकरण"),
-          end: false,
-          badge: { count: L("فريق", "Kanban", "टीम") as any, color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
-        },
+        { to: ROUTES.ADMIN.MARKETING, icon: Palette, label: L("التسويق • التصميم", "Marketing • Design", "डिजाइन"), perm: "marketing", match: "/admin/marketing" },
+        { to: "/admin/tasks?dept=it", icon: Cpu, label: L("تقنية المعلومات", "IT Department", "आईटी"), match: "dept=it" },
+        { to: "/admin/tasks?dept=hr", icon: Users, label: L("الموارد البشرية", "Human Resources", "एचआर"), match: "dept=hr" },
+        { to: ROUTES.ADMIN.FINANCE, icon: Wallet, label: L("المالية والمحاسبة", "Finance & Accounting", "वित्त"), perm: "billing", match: "/admin/finance" },
+        { to: `${ROUTES.ADMIN.MARKETING}?tab=content`, icon: PenTool, label: L("التسويق • المحتوى", "Marketing • Content", "सामग्री"), perm: "marketing", match: "tab=content" },
       ],
     },
     {
-      title: L("العمليات والإدارة المالية", "ERP & OPERATIONS", "संचालन एवं वित्त"),
+      title: L("التواصل", "COMMUNICATION", "संचार"),
       items: [
+        { to: "/admin/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/admin/mail" },
+        { to: "/admin/client-hall?tab=broadcast", icon: Send, label: L("رسالة للعملاء", "Client Broadcast", "संदेश"), match: "tab=broadcast" },
         {
-          to: ROUTES.ADMIN.FINANCE,
-          icon: DollarSign,
-          label: L("المالية والعملاء الدافعين", "Finance & Detailed Payers", "वित्त एवं लेखा"),
-          end: false,
-          badge: null,
-          perm: "billing",
+          to: "/admin/chat",
+          icon: MessageSquare,
+          label: L("الدردشة", "Chat", "चैट"),
+          badge: unreadChatCount > 0 ? unreadChatCount : null,
+          match: "/admin/chat",
         },
-        {
-          to: ROUTES.ADMIN.MARKETING,
-          icon: Megaphone,
-          label: L("المحتوى والتصاميم والتسويق", "Content & Design CMS", "विपणन एवं सामग्री"),
-          end: false,
-          badge: null,
-          perm: "marketing",
-        },
-        {
-          to: ROUTES.ADMIN.APPROVALS,
-          icon: Lock,
-          label: L("طابور اعتمادات الأسعار والخدمات", "Change Approvals Queue", "अनुमोदन कतार"),
-          end: false,
-          badge: { count: L("4-عيون", "4-Eyes", "समीक्षा") as any, color: "bg-amber-500/20 text-amber-300 border-amber-500/30" },
-        },
-        {
-          to: (ROUTES.ADMIN as any).CARDS || "/admin/cards",
-          icon: Wifi,
-          label: L("بطاقات سيرة والستاند الذكي", "Seerat Cards & Stands", "स्मार्ट कार्ड एवं स्टैंड"),
-          end: false,
-          badge: { count: L("NFC", "NFC", "NFC") as any, color: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
-        },
+        { to: "/admin/client-hall", icon: UserCheck, label: L("العملاء", "Clients", "ग्राहक"), match: "/admin/client-hall" },
       ],
     },
     {
-      title: L("المراقبة والامتثال", "MONITORING", "निगरानी एवं अनुपालन"),
+      title: L("المالية والموارد", "FINANCE & ORG", "वित्त और संगठन"),
       items: [
-        {
-          to: ROUTES.ADMIN.REPORTS,
-          icon: ShieldAlert,
-          label: L("البلاغات وتذاكر الدعم", "Reports & Tickets", "रिपोर्ट एवं टिकट"),
-          end: false,
-          badge: pendingReportsCount > 0 ? { count: pendingReportsCount, color: "bg-rose-500/20 text-rose-300 border-rose-500/30" } : null,
-        },
-        {
-          to: ROUTES.ADMIN.AUDIT_LOGS,
-          icon: ScrollText,
-          label: L("سجل التدقيق الأمني", "Audit Trail", "ऑडिट ट्रेल"),
-          end: false,
-          badge: null,
-        },
+        { to: `${ROUTES.ADMIN.FINANCE}?tab=journal`, icon: BookOpen, label: L("المحاسبة والقيود", "Accounting & Entries", "लेखा"), perm: "billing", match: "tab=journal" },
+        { to: "/admin/employees", icon: GitFork, label: L("الهيكل التنظيمي", "Org Chart", "संगठन चार्ट"), perm: "settings.admins", match: "/admin/employees" },
       ],
     },
     {
-      title: L("البيانات والإعدادات", "DATA & SETTINGS", "डेटा एवं सेटिंग्स"),
+      title: L("النظام والمراجعة", "SYSTEM", "सिस्टम"),
       items: [
-        {
-          to: "/admin/market-data",
-          icon: Database,
-          label: L("بيانات السوق والرواتب", "Market & Salary Data", "बाज़ार एवं वेतन डेटा"),
-          end: false,
-          badge: null,
-        },
-        {
-          to: ROUTES.ADMIN.SETTINGS,
-          icon: Settings,
-          label: L("إعدادات المنصة", "Platform Settings", "प्लेटफ़ॉर्म सेटिंग्स"),
-          end: false,
-          badge: null,
-        },
+        { to: "/admin/interviews", icon: CalendarCheck2, label: L("المقابلات", "Interviews", "साक्षात्कार"), match: "/admin/interviews" },
+        { to: ROUTES.ADMIN.COMPANIES, icon: Building2, label: L("الشركات", "Companies", "कंपनियां"), badge: pendingCompaniesCount > 0 ? pendingCompaniesCount : null, match: "/admin/companies" },
+        { to: ROUTES.ADMIN.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), badge: pendingJobsCount > 0 ? pendingJobsCount : null, match: "/admin/jobs" },
+        { to: ROUTES.ADMIN.USERS, icon: Users, label: L("المستخدمون", "Users", "उपयोगकर्ता"), perm: "users", match: "/admin/users" },
+        { to: ROUTES.ADMIN.SETTINGS, icon: Settings, label: L("الإعدادات", "Settings", "सेटिंग्स"), match: "/admin/settings" },
       ],
     },
   ]
 
-  const ChevronIcon = isRTL ? ChevronLeft : ChevronRight
+  const isItemActive = (to: string, match: string) => {
+    const full = `${location.pathname}${location.search}`
+    if (match === "plans") return full.includes("tab=plans")
+    if (match === "dept=it") return full.includes("dept=it")
+    if (match === "dept=hr") return full.includes("dept=hr")
+    if (match === "tab=content") return full.includes("tab=content")
+    if (match === "/admin/mail") return location.pathname === "/admin/mail"
+    if (match === "tab=broadcast") return full.includes("tab=broadcast")
+    if (match === "tab=journal") return full.includes("tab=journal")
+    if (match === "/admin/chat") return location.pathname === "/admin/chat"
+    if (match === "/admin/client-hall") return location.pathname === "/admin/client-hall" && !location.search.includes("tab=broadcast")
+    if (match === "/admin/reports") return location.pathname === "/admin/reports" && !location.search.includes("tab=plans")
+    if (match === "/admin/finance") return location.pathname === "/admin/finance" && !location.search.includes("tab=journal")
+    if (match === "/admin/marketing") return location.pathname === "/admin/marketing" && !location.search.includes("tab=content")
+    if (match === "/admin/tasks") return location.pathname === "/admin/tasks" && !location.search.includes("dept=")
+    if (match === "/admin/dashboard") return location.pathname === "/admin" || location.pathname === "/admin/dashboard"
+    return location.pathname.startsWith(to.split("?")[0])
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── Top Bar ────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-white/10 bg-[#081628]/95 px-4 md:px-8 backdrop-blur-xl shadow-lg shadow-black/20">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80 md:hidden"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+    <div
+      className="min-h-screen bg-[#061329] text-white flex font-sans relative selection:bg-[#2F6BF0]/30"
+      dir={isRTL ? "rtl" : "ltr"}
+    >
+      <BackPageWatermark />
 
-          <Link to={ROUTES.ADMIN.DASHBOARD} className="flex items-center gap-3 group">
-            <img
-              src={faedaWhiteLogo}
-              alt="Faeda Logo"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-            />
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-secondary">
-              <Sparkles className="w-3 h-3" />
-              {L("لوحة الإدارة والحوكمة", "Admin Console")}
-            </span>
-          </Link>
-        </div>
-
-        {/* Right Topbar Controls */}
-        <div className="flex items-center gap-3">
-          {/* View Live Site */}
-          <Link
-            to={ROUTES.PUBLIC.HOME}
-            target="_blank"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-white px-3 py-1.5 rounded-xl border border-white/10 hover:border-primary/40 hover:bg-card/50 transition-all"
-          >
-            <ExternalLink className="w-3.5 h-3.5 text-primary" />
-            <span>{L("معاينة المنصة", "View Live Site")}</span>
+      {/* ── Full-Height Desktop Sidebar matching Reference Admin Screenshots ── */}
+      <aside className="hidden md:flex w-64 flex-col justify-between border-e border-[#1E3B75] bg-[#07152E] p-4 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
+        <div className="space-y-5">
+          {/* Official White Card Brand Mark at Top of Sidebar */}
+          <Link to={ROUTES.ADMIN.DASHBOARD} className="block text-center focus:outline-none">
+            <FaedaBrandMark className="w-full py-2.5" />
           </Link>
 
-          <LanguageSelector variant="compact" dropdownAlign="end" />
-
-          {/* Admin User Capsule */}
-          <div className="hidden sm:flex items-center gap-2.5 pl-2 rtl:pl-0 rtl:pr-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/20 border border-primary/30 text-secondary font-bold text-xs shadow-md">
-              {user?.name ? user.name.slice(0, 2).toUpperCase() : "AD"}
-            </div>
-            <div className="text-start">
-              <div className="text-xs font-bold text-white max-w-[140px] truncate flex items-center gap-1">
-                {user?.name || L("مدير النظام", "System Admin")}
-                <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
-              </div>
-              <div className="text-[10px] text-muted-foreground">
-                {user?.email || "admin@faeda.jobs"}
-              </div>
-            </div>
-
-            {/* Sign Out button */}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
-              title={L("تسجيل الخروج", "Sign Out")}
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* ── Workspace Body ─────────────────────────────────────────────── */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Desktop Sidebar */}
-        <aside className="hidden md:flex w-64 flex-col justify-between border-e border-white/10 bg-[#081628]/95 p-4 shrink-0 shadow-xl">
-          <div className="space-y-6">
-            {/* Admin Brand Telemetry Badge */}
-            <div className="p-3.5 rounded-2xl border border-white/10 bg-card/60 backdrop-blur-md shadow-inner">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-secondary border border-primary/30 font-bold">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
-                    {user?.name || L("مدير النظام", "System Admin")}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground truncate flex items-center gap-1.5 mt-0.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse" />
-                    <span>{L("النظام: تشغيل طبيعي", "Core Engine: Online")}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Navigation Menu — grouped sections */}
-            <nav className="space-y-4">
-              {navSections.map((section) => (
+          {/* Navigation Menu */}
+          <nav className="space-y-4">
+            {navSections.map((section) => {
+              const items = section.items.filter((item: any) => canSee(item.perm))
+              if (items.length === 0) return null
+              return (
                 <div key={section.title} className="space-y-1">
-                  <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                  <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7C95BC]">
                     {section.title}
                   </div>
-                  {section.items.filter((item: any) => canSee(item.perm)).map((item) => {
+                  {items.map((item: any) => {
                     const Icon = item.icon
+                    const active = isItemActive(item.to, item.match)
                     return (
-                      <NavLink
+                      <Link
                         key={item.to}
                         to={item.to}
-                        end={item.end}
-                        className={({ isActive }) =>
-                          `group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${
-                            isActive
-                              ? "bg-gradient-to-r from-primary/25 to-secondary/15 text-white border border-primary/40 shadow-md shadow-primary/10"
-                              : "text-muted-foreground hover:text-white hover:bg-card/50 hover:border hover:border-white/5"
-                          }`
-                        }
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                          active
+                            ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
+                            : "text-[#D7E3F8] hover:text-white hover:bg-[#0C1F44]"
+                        }`}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
-                          <span>{item.label}</span>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-[#8FB4FF]"}`} />
+                          <span className="truncate">{item.label}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          {item.badge && (
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.badge.color}`}>
-                              {item.badge.count}
-                            </span>
-                          )}
-                          <ChevronIcon className="w-3 h-3 opacity-30 group-hover:opacity-80 transition-opacity" />
-                        </div>
-                      </NavLink>
+                        {item.badge !== undefined && item.badge !== null && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#091936] border border-[#1E3B75] text-[10px] font-bold text-[#8FB4FF]">
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
                     )
                   })}
                 </div>
-              ))}
-            </nav>
-          </div>
+              )
+            })}
+          </nav>
+        </div>
 
-          {/* Sidebar Footer — Sign Out */}
-          <div className="pt-4 border-t border-white/10 space-y-2">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>{L("تسجيل الخروج", "Sign Out")}</span>
-            </button>
-          </div>
-        </aside>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden">
-            <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm"
-              onClick={() => setMobileOpen(false)}
-            />
-            <div
-              className={`fixed top-0 bottom-0 ${
-                isRTL ? "right-0" : "left-0"
-              } w-72 bg-[#081628] border-r border-white/10 p-5 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto`}
-            >
-              <div className="space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <span className="font-heading font-black text-white text-base">
-                    FAEDA <span className="text-secondary">ADMIN</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMobileOpen(false)}
-                    className="p-1 rounded-lg text-muted-foreground hover:text-white hover:bg-card"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <nav className="space-y-4">
-                  {navSections.map((section) => (
-                    <div key={section.title} className="space-y-1">
-                      <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                        {section.title}
-                      </div>
-                      {section.items.map((item) => {
-                        const Icon = item.icon
-                        return (
-                          <NavLink
-                            key={item.to}
-                            to={item.to}
-                            end={item.end}
-                            onClick={() => setMobileOpen(false)}
-                            className={({ isActive }) =>
-                              `flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                                isActive
-                                  ? "bg-primary/20 text-secondary border border-primary/30"
-                                  : "text-muted-foreground hover:text-white hover:bg-card/50"
-                              }`
-                            }
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <Icon className="w-4 h-4 shrink-0" />
-                              <span>{item.label}</span>
-                            </div>
-                            {item.badge && (
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.badge.color}`}>
-                                {item.badge.count}
-                              </span>
-                            )}
-                          </NavLink>
-                        )
-                      })}
-                    </div>
-                  ))}
-                </nav>
+        {/* Bottom Platform Admin Profile */}
+        <div className="pt-4 mt-4 border-t border-[#1E3B75] space-y-2">
+          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-[#0C1F44] border border-[#1E3B75]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2F6BF0] text-white font-bold text-xs">
+              {user?.name ? user.name.slice(0, 1).toUpperCase() : "م"}
+            </div>
+            <div className="min-w-0 flex-1 text-start">
+              <div className="text-xs font-bold text-white truncate">
+                {user?.name || L("إدارة المنصة", "Platform Admin")}
               </div>
-
-              <div className="pt-4 border-t border-white/10">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>{L("تسجيل الخروج", "Sign Out")}</span>
-                </button>
+              <div className="text-[10px] text-[#A9BCDC] truncate">
+                {L("وظائف فائدة", "Faeda Jobs")}
               </div>
             </div>
           </div>
-        )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>{L("تسجيل الخروج", "Sign Out")}</span>
+          </button>
+        </div>
+      </aside>
 
-        {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto bg-background p-4 md:p-8">
-          <div className="mx-auto max-w-7xl">
+      {/* Mobile Sidebar Drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm md:hidden flex"
+          onClick={() => setMobileOpen(false)}
+        >
+          <div
+            className="w-72 max-w-[85%] bg-[#07152E] border-e border-[#1E3B75] h-full p-5 flex flex-col justify-between overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
+                <FaedaBrandMark compact />
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <nav className="space-y-4">
+                {navSections.map((section) => (
+                  <div key={section.title} className="space-y-1">
+                    <div className="px-3 text-[10px] font-bold uppercase text-[#7C95BC]">
+                      {section.title}
+                    </div>
+                    {section.items.map((item: any) => {
+                      const Icon = item.icon
+                      const active = isItemActive(item.to, item.match)
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold ${
+                            active ? "bg-[#2F6BF0] text-white" : "text-[#D7E3F8] hover:bg-[#0C1F44]"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span>{item.label}</span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                ))}
+              </nav>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{L("تسجيل الخروج", "Sign Out")}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Main Content Column (Search Header + Canvas) ── */}
+      <div className="relative z-10 flex-1 flex flex-col min-w-0">
+        {/* Top Utility & Centered Search Bar */}
+        <header className="sticky top-0 z-30 flex h-[64px] items-center justify-between gap-4 border-b border-[#1E3B75]/70 bg-[#061329]/90 px-4 md:px-6 backdrop-blur-xl">
+          <div className="flex items-center gap-3 md:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#A9BCDC] hover:text-white cursor-pointer"
+              aria-label="Toggle Menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <FaedaBrandMark compact />
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (topSearch.trim()) {
+                navigate(`/admin/tasks?q=${encodeURIComponent(topSearch.trim())}`)
+              }
+            }}
+            className="hidden sm:flex flex-1 max-w-lg mx-auto relative"
+          >
+            <Search
+              className={`w-4 h-4 text-[#8FB4FF] absolute top-1/2 -translate-y-1/2 ${
+                isRTL ? "right-4" : "left-4"
+              }`}
+            />
+            <input
+              type="text"
+              value={topSearch}
+              onChange={(e) => setTopSearch(e.target.value)}
+              placeholder={L("ابحث في المهام والرسائل والعملاء", "Search tasks, messages & clients")}
+              className={`w-full rounded-full border border-[#1E3B75] bg-[#091936] py-2 text-xs text-white placeholder-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none ${
+                isRTL ? "pr-10 pl-4" : "pl-10 pr-4"
+              }`}
+            />
+          </form>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to={ROUTES.PUBLIC.HOME}
+              target="_blank"
+              className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white px-3 py-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-[#8FB4FF]" />
+              <span>{L("الموقع", "Site")}</span>
+            </Link>
+            <NotificationsPopover />
+            <LanguageSelector variant="compact" dropdownAlign="end" />
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 md:p-7">
+          <div className="mx-auto max-w-[1260px]">
             <Outlet />
           </div>
         </main>

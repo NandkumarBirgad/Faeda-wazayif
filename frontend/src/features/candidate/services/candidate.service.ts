@@ -28,6 +28,8 @@ import type {
   InviteMemberPayload,
   CandidateSearchResponse,
   ReceivedInvitationItem,
+  TeamOrgNode,
+  TeamOrgNodePayload,
   CandidateSettingsData,
 } from "../types/candidate.types"
 
@@ -609,6 +611,39 @@ class CandidateService {
   async cancelInvitation(invId: number): Promise<{ success: boolean; message: string }> {
     const { data } = await apiClient.delete(
       API_CONFIG.ENDPOINTS.CANDIDATES.TEAM_INVITATION_CANCEL(invId)
+    )
+    return data
+  }
+
+  async addTeamOrgNode(
+    teamId: string | number,
+    payload: TeamOrgNodePayload
+  ): Promise<{ success: boolean; node: TeamOrgNode; orgNodes: TeamOrgNode[]; message: string }> {
+    const { data } = await apiClient.post(
+      API_CONFIG.ENDPOINTS.CANDIDATES.TEAM_ORG_NODES(teamId),
+      payload
+    )
+    return data
+  }
+
+  async updateTeamOrgNode(
+    teamId: string | number,
+    nodeId: string | number,
+    payload: Partial<TeamOrgNodePayload>
+  ): Promise<{ success: boolean; node: TeamOrgNode; orgNodes: TeamOrgNode[]; message: string }> {
+    const { data } = await apiClient.put(
+      API_CONFIG.ENDPOINTS.CANDIDATES.TEAM_ORG_NODE(teamId, nodeId),
+      payload
+    )
+    return data
+  }
+
+  async deleteTeamOrgNode(
+    teamId: string | number,
+    nodeId: string | number
+  ): Promise<{ success: boolean; orgNodes: TeamOrgNode[]; message: string }> {
+    const { data } = await apiClient.delete(
+      API_CONFIG.ENDPOINTS.CANDIDATES.TEAM_ORG_NODE(teamId, nodeId)
     )
     return data
   }

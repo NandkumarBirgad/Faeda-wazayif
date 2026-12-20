@@ -23,6 +23,7 @@ import { CandidateProfilePage } from "./features/candidate/pages/CandidateProfil
 import { CandidateJobsPage } from "./features/candidate/pages/CandidateJobsPage"
 import { CandidateJobDetailPage } from "./features/candidate/pages/CandidateJobDetailPage"
 import { CandidateApplicationsPage } from "./features/candidate/pages/CandidateApplicationsPage"
+import { CandidateInterviewsPage } from "./features/candidate/pages/CandidateInterviewsPage"
 import { CandidateApplicationDetailPage } from "./features/candidate/pages/CandidateApplicationDetailPage"
 import { CandidateSavedJobsPage } from "./features/candidate/pages/CandidateSavedJobsPage"
 import { CandidateTeamsPage } from "./features/candidate/pages/CandidateTeamsPage"
@@ -75,6 +76,7 @@ import { AdminScientificResearchPage } from "./features/admin/pages/AdminScienti
 import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
 import { AdminEmployeesPage } from "./features/admin/pages/AdminEmployeesPage"
 import { AdminInterviewsPage } from "./features/admin/pages/AdminInterviewsPage"
+import { AdminMailPage } from "./features/admin/pages/AdminMailPage"
 import { PageTimeTracker } from "./shared/components/PageTimeTracker"
 
 // Guards
@@ -95,10 +97,13 @@ import { ContactPage } from "./features/public/pages/ContactPage"
 import { CandidatePortfolioPage } from "./features/public/pages/CandidatePortfolioPage"
 import { PostsPage } from "./features/public/pages/PostsPage"
 import { PostDetailPage } from "./features/public/pages/PostDetailPage"
+import { UniversitiesPage } from "./features/public/pages/UniversitiesPage"
 import { UniversityDetailPage } from "./features/public/pages/UniversityDetailPage"
 import { CardRedirectPage } from "./features/public/pages/CardRedirectPage"
 import { StandRedirectPage } from "./features/public/pages/StandRedirectPage"
 import { CandidateVideoInterviewPage } from "./features/video-interview/pages/CandidateVideoInterviewPage"
+import { OnSiteMeetingRoomPage } from "./features/interviews/pages/OnSiteMeetingRoomPage"
+import { StandardizedInterviewHub } from "./features/interviews/components/StandardizedInterviewHub"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -119,7 +124,11 @@ function App() {
   }, [checkSession])
 
   useEffect(() => {
-    const savedFont = localStorage.getItem("faeda_font") || "ibm"
+    const stored = localStorage.getItem("faeda_font")
+    const savedFont = !stored || stored === "ibm" ? "cairo" : stored
+    if (!stored || stored === "ibm") {
+      localStorage.setItem("faeda_font", "cairo")
+    }
     document.body.setAttribute("data-font", savedFont)
   }, [])
 
@@ -145,6 +154,7 @@ function App() {
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="portfolio/:username" element={<CandidatePortfolioPage />} />
+          <Route path="universities" element={<UniversitiesPage />} />
           <Route path="universities/:id" element={<UniversityDetailPage />} />
           <Route path="posts" element={<PostsPage />} />
           <Route path="posts/:id" element={<PostDetailPage />} />
@@ -156,6 +166,10 @@ function App() {
           <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="candidate/video-interview" element={<CandidateVideoInterviewPage />} />
         </Route>
+
+        {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}
+        <Route path="/meeting" element={<OnSiteMeetingRoomPage />} />
+        <Route path="/meeting/:roomId" element={<OnSiteMeetingRoomPage />} />
 
         {/* ── Auth Routes (standalone — no Navbar/Footer) ───── */}
         <Route path={ROUTES.AUTH.LOGIN} element={<Login />} />
@@ -181,6 +195,7 @@ function App() {
               <Route path="jobs/:id" element={<CandidateJobDetailPage />} />
               <Route path="applications" element={<CandidateApplicationsPage />} />
               <Route path="applications/:id" element={<CandidateApplicationDetailPage />} />
+              <Route path="interviews" element={<CandidateInterviewsPage />} />
               <Route path="saved-jobs" element={<CandidateSavedJobsPage />} />
               <Route path="teams" element={<CandidateTeamsPage />} />
               <Route path="teams/:id" element={<CandidateTeamDetailPage />} />
@@ -208,6 +223,7 @@ function App() {
               <Route path="campaigns/:id" element={<CompanyCampaignDetailPage />} />
               <Route path="talent" element={<CompanyTalentPage />} />
               <Route path="teams" element={<CompanyTeamsPage />} />
+              <Route path="interviews" element={<div className="py-2"><StandardizedInterviewHub userRole="company" allowScheduling={true} /></div>} />
               <Route path="chat" element={<ChatPage />} />
               <Route path="settings" element={<CompanySettingsPage />} />
               <Route path="billing" element={<CompanyBillingPage />} />
@@ -263,8 +279,11 @@ function App() {
               <Route path="client-hall" element={<AdminClientHallPage />} />
               <Route path="scientific-research" element={<AdminScientificResearchPage />} />
               <Route path="tasks" element={<AdminTasksPage />} />
+              <Route path="departments" element={<AdminTasksPage />} />
               <Route path="employees" element={<AdminEmployeesPage />} />
               <Route path="interviews" element={<AdminInterviewsPage />} />
+              <Route path="mail" element={<AdminMailPage />} />
+              <Route path="chat" element={<ChatPage />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
           </Route>

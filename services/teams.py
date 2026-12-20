@@ -130,4 +130,177 @@ class TeamInvitation(db.Model):
 
     team = db.relationship('Teams', backref=db.backref('invitations', lazy=True, cascade='all, delete-orphan'))
     candidate = db.relationship('Customers', foreign_keys=[candidate_id], backref=db.backref('received_team_invitations', lazy=True))
-    invited_by = db.relationship('Customers', foreign_keys=[invited_by_id], backref=db.backref('sent_team_invitations', lazy=True))
+    invited_by = db.relationship('Customers', foreign_keys=[invited_by_id], backref=db.backref('sent_team_invitations', lazy=True))
+
+
+class TeamOrgNode(db.Model):
+    """Hierarchical organizational tree node for Teams (CEO/Lead -> Branch -> Sub-roles with tasks & credentials)."""
+    __tablename__ = 'team_org_nodes'
+
+    id = db.Column(db.Integer, primary_key=True)
+    team_id = db.Column(db.Integer, db.ForeignKey('teams.id', ondelete='CASCADE'), nullable=False, index=True)
+    parent_id = db.Column(db.Integer, db.ForeignKey('team_org_nodes.id', ondelete='SET NULL'), nullable=True, index=True)
+    member_user_id = db.Column(db.String(120), nullable=True)
+    member_name = db.Column(db.String(160), nullable=True)
+    avatar_url = db.Column(db.String(500), nullable=True)
+    position_title = db.Column(db.String(180), nullable=False)
+    department_branch = db.Column(db.String(120), nullable=True)
+    tasks_json = db.Column(db.Text, nullable=True)  # JSON array of task bullet items
+    education = db.Column(db.Text, nullable=True)
+    experience = db.Column(db.Text, nullable=True)
+    sort_order = db.Column(db.Integer, default=0)
+    is_root = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    team = db.relationship('Teams', backref=db.backref('org_nodes', lazy=True, cascade='all, delete-orphan'))
+
+    def get_tasks(self):
+        import json
+        if not self.tasks_json:
+            return []
+        try:
+            parsed = json.loads(self.tasks_json)
+            return [str(x).strip() for x in parsed if str(x).strip()] if isinstance(parsed, list) else []
+        except Exception:
+            return [line.strip() for line in str(self.tasks_json).splitlines() if line.strip()]
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "teamId": self.team_id,
+            "parentId": self.parent_id,
+            "memberUserId": self.member_user_id,
+            "memberName": self.member_name,
+            "avatarUrl": self.avatar_url,
+            "positionTitle": self.position_title,
+            "departmentBranch": self.department_branch or "",
+            "tasks": self.get_tasks(),
+            "education": self.education or "",
+            "experience": self.experience or "",
+            "sortOrder": self.sort_order or 0,
+            "isRoot": bool(self.is_root),
+            "isOpenSeat": not bool(self.member_user_id or (self.member_name and self.member_name.strip())),
+        }
+
+
+def _extract_customer_credentials(cust):
+    """Extract formatted education and practical experience strings from a Customers record."""
+    if not cust:
+        return "", ""
+    edu_parts = []
+    if getattr(cust, 'academic_certificates', None):
+        edu_parts.append(str(cust.academic_certificates).strip())
+    if getattr(cust, 'preferred_field_of_work', None):
+        edu_parts.append(str(cust.preferred_field_of_work).strip())
+    edu = " • ".join([p for p in edu_parts if p]) or "بكالوريوس تخصصي / مؤهل مهني معتمد"
+
+    exp_parts = []
+    if getattr(cust, 'years_of_skills', None):
+        exp_parts.append(str(cust.years_of_skills).strip())
+    if getattr(cust, 'about', None):
+        about_s = str(cust.about).strip()
+        exp_parts.append(about_s[:110] + ("..." if len(about_s) > 110 else ""))
+    exp = " — ".join([p for p in exp_parts if p]) or "خبرة عملية في تطوير المشاريع التقنية"
+    return edu, exp
+
+
+def ensure_team_org_nodes(team):
+    """Ensure a team has at least a root Founder node and synced member nodes in team_org_nodes."""
+    import json
+    from services.customer import Customers
+
+    existing = TeamOrgNode.query.filter_by(team_id=team.id).order_by(
+        TeamOrgNode.is_root.desc(), TeamOrgNode.sort_order.asc(), TeamOrgNode.id.asc()
+    ).all()
+    if existing:
+        # Refresh live member avatar/name if linked
+        user_ids = [n.member_user_id for n in existing if n.member_user_id]
+        if user_ids:
+            custs = Customers.query.filter(
+                db.or_(Customers.user_id.in_(user_ids), Customers.id.in_([int(u) for u in user_ids if str(u).isdigit()]))
+            ).all()
+            cmap = {}
+            for c in custs:
+                cmap[str(c.user_id)] = c
+                cmap[str(c.id)] = c
+            changed = False
+            for node in existing:
+                c = cmap.get(str(node.member_user_id))
+                if c:
+                    if c.fullname and node.member_name != c.fullname:
+                        node.member_name = c.fullname
+                        changed = True
+                    img_url = f"/download_image/{c.img}" if c.img else None
+                    if img_url and node.avatar_url != img_url:
+                        node.avatar_url = img_url
+                        changed = True
+            if changed:
+                db.session.commit()
+        return existing
+
+    # Bootstrap initial tree from Founder + joined members
+    founder = None
+    if team.admin_id:
+        founder = Customers.query.filter(
+            db.or_(
+                Customers.user_id == str(team.admin_id),
+                Customers.id == (int(team.admin_id) if str(team.admin_id).isdigit() else -1),
+            )
+        ).first()
+
+    f_edu, f_exp = _extract_customer_credentials(founder)
+    root_node = TeamOrgNode(
+        team_id=team.id,
+        parent_id=None,
+        member_user_id=str(founder.user_id) if founder else str(team.admin_id or ""),
+        member_name=founder.fullname if founder else "قائد ومؤسس الفريق",
+        avatar_url=f"/download_image/{founder.img}" if (founder and founder.img) else None,
+        position_title="Founder & Executive Lead • مؤسس وقائد الفريق",
+        department_branch="Executive Leadership • القيادة العليا",
+        tasks_json=json.dumps([
+            "التخطيط الاستراتيجي وإدارة رؤية الفريق",
+            "توزيع المهام والإشراف على جودة التنفيذ",
+            "التواصل مع الشركات والمؤسسات والشركاء",
+        ], ensure_ascii=False),
+        education=f_edu,
+        experience=f_exp,
+        sort_order=0,
+        is_root=True,
+    )
+    db.session.add(root_node)
+    db.session.commit()
+
+    # Add existing joined members directly under root if any
+    member_rows = db.session.query(team_members_association).filter(
+        team_members_association.c.team_id == team.id,
+        team_members_association.c.status.in_(['منضم', 'عضو', 'قائد'])
+    ).all()
+    m_ids = [r.member_id for r in member_rows if str(r.member_id) not in [str(team.admin_id), str(founder.id if founder else '')]]
+    if m_ids:
+        custs = Customers.query.filter(Customers.user_id.in_(m_ids)).all()
+        for idx, c in enumerate(custs, start=1):
+            c_edu, c_exp = _extract_customer_credentials(c)
+            child = TeamOrgNode(
+                team_id=team.id,
+                parent_id=root_node.id,
+                member_user_id=str(c.user_id),
+                member_name=c.fullname or "عضو متخصص",
+                avatar_url=f"/download_image/{c.img}" if c.img else None,
+                position_title=c.preferred_field_of_work or "أخصائي تطوير وتنفيذ",
+                department_branch=c.preferred_field_of_work or "الفريق التنفيذي",
+                tasks_json=json.dumps([
+                    f"تنفيذ مهام {c.preferred_field_of_work or 'التخصص التقني'}",
+                    "المساهمة في مشاريع الفريق والتوثيق",
+                ], ensure_ascii=False),
+                education=c_edu,
+                experience=c_exp,
+                sort_order=idx,
+                is_root=False,
+            )
+            db.session.add(child)
+        db.session.commit()
+
+    return TeamOrgNode.query.filter_by(team_id=team.id).order_by(
+        TeamOrgNode.is_root.desc(), TeamOrgNode.sort_order.asc(), TeamOrgNode.id.asc()
+    ).all()
+

@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { Crown, Shield, Trash2, Calendar, Briefcase, Loader2, AlertTriangle } from "lucide-react"
+import { Crown, Shield, Trash2, Calendar, Briefcase, GraduationCap, Loader2, AlertTriangle } from "lucide-react"
 import type { TeamMember } from "../../types/candidate.types"
 import { useCandidateTeamActions } from "../../hooks/useCandidateTeamActions"
 import { ModalPortal } from "@/shared/components/ui/ModalPortal"
@@ -84,6 +84,12 @@ export const TeamMemberCard: React.FC<TeamMemberCardProps> = ({
 
       {/* Meta */}
       <div className="mt-3.5 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+        {member.education && (
+          <div className="flex items-center gap-1 text-indigo-300">
+            <GraduationCap className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+            <span>{member.education}</span>
+          </div>
+        )}
         {member.experience && (
           <div className="flex items-center gap-1">
             <Briefcase className="h-3.5 w-3.5 text-slate-500" />

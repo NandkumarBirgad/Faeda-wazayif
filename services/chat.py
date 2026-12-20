@@ -138,6 +138,17 @@ class Conversation(db.Model):
                 "badge": team.specialization or "فريق مهني",
                 "badgeEn": "Team"
             }
+        elif primary_other.participant_type == 'admin':
+            from services.admin import Admin
+            adm = Admin.query.get(primary_other.participant_id)
+            return {
+                "type": "admin",
+                "id": adm.id if adm else primary_other.participant_id,
+                "name": f"{adm.username} — إدارة فائدة" if (adm and adm.username) else "إدارة وظائف فائدة — خدمة العملاء",
+                "avatar": None,
+                "badge": "🛡️ إدارة المنصة وخدمة العملاء",
+                "badgeEn": "Faeda Admin Support"
+            }
 
         return {
             "type": primary_other.participant_type,
@@ -184,6 +195,10 @@ class ConversationParticipant(db.Model):
             team = Teams.query.get(self.participant_id)
             name = team.name if team else f"Team #{self.participant_id}"
             avatar = f"/download_image_team/{team.team_img}" if (team and team.team_img) else None
+        elif self.participant_type == 'admin':
+            from services.admin import Admin
+            adm = Admin.query.get(self.participant_id)
+            name = adm.username if adm else "إدارة فائدة"
 
         return {
             "id": self.id,
@@ -229,7 +244,9 @@ class ChatMessage(db.Model):
             sender_name = (comp.company_arabic_name or comp.company_english_name) if comp else "المنشأة"
             sender_avatar = f"/download_image_company/{comp.company_logo}" if (comp and comp.company_logo) else None
         elif self.sender_type == 'admin':
-            sender_name = "فريق الدعم الفني"
+            from services.admin import Admin
+            adm = Admin.query.get(self.sender_id)
+            sender_name = f"{adm.username} (إدارة فائدة)" if (adm and adm.username) else "فريق الدعم والإدارة — فائدة"
 
         is_own = False
         if current_user_type and current_user_id:

@@ -63,11 +63,11 @@ export function UniversityVerificationsPage() {
   return (
     <div className="space-y-6" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 via-secondary to-primary opacity-80" />
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#2F6BF0] via-[#5B9BF8] to-[#1E3B75] opacity-90" />
         <div className="relative z-10 space-y-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{tl(language, "نظام التحقق الرقمي المعتمد", "Official Digital Verification System", "आधिकारिक डिजिटल सत्यापन प्रणाली")}</span>
             </span>
@@ -80,7 +80,7 @@ export function UniversityVerificationsPage() {
               "शैक्षणिक सत्यापन और डिजिटल बैजिंग"
             )}
           </h1>
-          <p className="text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xl">
+          <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed max-w-xl">
             {tl(
               language,
               "معالجة طلبات توثيق المؤهلات الأكاديمية والدرجات العلمية وإصدار أختام الاعتماد الرقمية.",
@@ -93,28 +93,28 @@ export function UniversityVerificationsPage() {
 
       {/* KPI Stats */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <div className="p-4 rounded-2xl border border-border bg-card/80 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44]/90 space-y-1">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#A9BCDC]">
             <span>{tl(language, "إجمالي الطلبات", "Total Requests", "कुल अनुरोध")}</span>
-            <ShieldCheck className="w-4 h-4 text-slate-400" />
+            <ShieldCheck className="w-4 h-4 text-[#8FB4FF]" />
           </div>
           <div className="text-2xl font-black text-white">{totalRequests}</div>
         </div>
-        <div className="p-4 rounded-2xl border border-emerald-500/20 bg-emerald-950/20 space-y-1">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44]/90 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-emerald-300">
             <span>{tl(language, "تم التوثيق", "Verified", "सत्यापित")}</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-black text-white">{verifiedCount}</div>
         </div>
-        <div className="p-4 rounded-2xl border border-amber-500/20 bg-amber-950/20 space-y-1">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44]/90 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
             <span>{tl(language, "بانتظار المعالجة", "Pending Review", "समीक्षा लंबित")}</span>
             <Clock className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-2xl font-black text-white">{pendingCount}</div>
         </div>
-        <div className="p-4 rounded-2xl border border-rose-500/20 bg-rose-950/20 space-y-1">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44]/90 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-rose-300">
             <span>{tl(language, "مرفوضة", "Rejected", "अस्वीकृत")}</span>
             <XCircle className="w-4 h-4 text-rose-400" />

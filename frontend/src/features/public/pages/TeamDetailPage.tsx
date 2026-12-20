@@ -13,6 +13,8 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { useTeamDetail } from "@/features/teams/hooks/useTeams"
 import { TeamDetailSkeleton } from "@/features/teams/components/TeamSkeleton"
+import { TeamOrgTree } from "@/features/candidate/components/teams/TeamOrgTree"
+import { TeamRecruitmentShowcasePanel } from "@/features/teams/components/TeamRecruitmentShowcasePanel"
 import { JobCard } from "@/features/public/components/JobCard"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
@@ -159,12 +161,21 @@ export function TeamDetailPage() {
 
           {/* Achievements Ribbon */}
           {team.achievements && (
-            <div className="pt-4 text-xs sm:text-sm text-emerald-300 font-semibold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="pt-4 text-xs sm:text-sm text-[#8FB4FF] font-semibold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#2F6BF0] shrink-0" />
               <span>{team.achievements}</span>
             </div>
           )}
         </GlassCard>
+
+        {/* Interactive Recruitment Hierarchy Showcase (Screenshot #20) */}
+        <TeamRecruitmentShowcasePanel
+          teamId={team.id}
+          teamName={team.name}
+          specialization={team.generalProgram || (language === "ar" ? "فريق متخصص متعدد المهارات" : "Cross-functional Team")}
+          members={team.members || []}
+          isRtl={isRTL}
+        />
 
         {/* Main Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -173,7 +184,7 @@ export function TeamDetailPage() {
             
             {/* About Team */}
             {team.about && (
-              <GlassCard className="p-6 sm:p-8 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-3">
+              <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-3">
                 <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
                   <Users className="w-5 h-5 text-primary" />
                   <span>{language === "en" ? "About Team" : language === "hi" ? "टीम के बारे में" : "عن الفريق"}</span>
@@ -186,7 +197,7 @@ export function TeamDetailPage() {
 
             {/* Capabilities */}
             {team.capabilities && team.capabilities.length > 0 && (
-              <GlassCard className="p-6 sm:p-8 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
+              <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-4">
                 <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-primary" />
                   <span>{t("teams.detail.capabilitiesTitle")}</span>
@@ -206,8 +217,21 @@ export function TeamDetailPage() {
               </GlassCard>
             )}
 
+            {/* Hierarchical Org Tree Structure */}
+            {team.orgNodes && team.orgNodes.length > 0 && (
+              <div className="space-y-4">
+                <TeamOrgTree
+                  teamId={team.id}
+                  teamName={team.name}
+                  orgNodes={team.orgNodes}
+                  editable={false}
+                  isRtl={isRTL}
+                />
+              </div>
+            )}
+
             {/* Members Roster */}
-            <GlassCard className="p-6 sm:p-8 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
+            <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-primary" />
@@ -284,7 +308,7 @@ export function TeamDetailPage() {
           {/* Sidebar */}
           <div className="lg:col-span-4 space-y-6">
             
-            <GlassCard className="p-6 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
+            <GlassCard className="p-6 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-4">
               <h3 className="text-base font-bold font-heading text-white pb-3 border-b border-white/10">
                 {language === "en" ? "Team Overview" : language === "hi" ? "टीम अवलोकन" : "معلومات الفريق الأساسية"}
               </h3>

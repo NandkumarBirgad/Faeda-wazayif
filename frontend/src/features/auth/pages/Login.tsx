@@ -15,7 +15,7 @@ import { useAuthStore } from "@/store/auth.store"
 import { authService } from "../services/auth.service"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
-import faedaWhiteLogo from "@/assets/logos/faeda_white_logo.png"
+import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 
 export function Login() {
   const navigate = useNavigate()
@@ -179,11 +179,7 @@ export function Login() {
         <div className="w-full max-w-[420px] mx-auto my-auto py-8">
           <div className="flex justify-center mb-6 lg:hidden">
             <Link to="/" className="group">
-              <img
-                src={faedaWhiteLogo}
-                alt="Faeda Jobs Logo"
-                className="h-10 w-auto object-contain transition-transform group-hover:scale-105"
-              />
+              <FaedaBrandMark compact className="transition-transform group-hover:scale-105" />
             </Link>
           </div>
 
@@ -419,11 +415,7 @@ export function Login() {
 
         <div className="flex items-center gap-3 relative z-10">
           <Link to="/" className="group">
-            <img
-              src={faedaWhiteLogo}
-              alt="Faeda Jobs Logo"
-              className="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-            />
+            <FaedaBrandMark compact className="transition-transform duration-300 group-hover:scale-105" />
           </Link>
         </div>
 

@@ -26,13 +26,13 @@ export function useConversations() {
   return useQuery({
     queryKey: CHAT_QUERY_KEYS.conversations,
     queryFn: () => chatService.getConversations(),
-    refetchInterval: 8000,
-    staleTime: 4000,
+    refetchInterval: 3500,
+    staleTime: 1800,
   })
 }
 
 /**
- * Hook to query active conversation detail and message history with fast polling (3s).
+ * Hook to query active conversation detail and message history with WhatsApp-speed polling (2s).
  */
 export function useConversation(convId: string | number | null | undefined) {
   return useQuery({
@@ -42,8 +42,8 @@ export function useConversation(convId: string | number | null | undefined) {
       return chatService.getConversationDetail(convId)
     },
     enabled: Boolean(convId && Number(convId) > 0),
-    refetchInterval: convId ? 3000 : false,
-    staleTime: 1500,
+    refetchInterval: convId ? 2000 : false,
+    staleTime: 800,
   })
 }
 
@@ -90,20 +90,23 @@ export function useChatActions() {
       queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations })
       queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversation(variables.convId) })
 
-      // Trigger automatic smart counterpart reply after 1.6s
-      chatService.triggerSimulatedReply(Number(variables.convId), variables.payload.body, (botReply) => {
-        queryClient.setQueryData(
-          CHAT_QUERY_KEYS.conversation(variables.convId),
-          (oldData: { conversation: ConversationSummary; messages: ChatMessage[] } | undefined) => {
-            if (!oldData) return oldData
-            return {
-              ...oldData,
-              messages: [...oldData.messages, botReply],
+      // Only trigger simulated reply when using offline local fallback (Date.now() IDs),
+      // never on real database-backed Admin <-> Customer / Company conversations.
+      if (newMsg.id > 1_000_000_000_000) {
+        chatService.triggerSimulatedReply(Number(variables.convId), variables.payload.body, (botReply) => {
+          queryClient.setQueryData(
+            CHAT_QUERY_KEYS.conversation(variables.convId),
+            (oldData: { conversation: ConversationSummary; messages: ChatMessage[] } | undefined) => {
+              if (!oldData) return oldData
+              return {
+                ...oldData,
+                messages: [...oldData.messages, botReply],
+              }
             }
-          }
-        )
-        queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations })
-      })
+          )
+          queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.conversations })
+        })
+      }
     },
   })
 

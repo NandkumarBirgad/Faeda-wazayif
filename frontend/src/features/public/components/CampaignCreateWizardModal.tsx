@@ -11,7 +11,7 @@
  * 4. Target Audience Engine (Roles, Specializations, Locations)
  * 5. Instant Publishing with live preview
  */
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   X,
@@ -58,6 +58,7 @@ interface CampaignCreateWizardModalProps {
   initialAccountType?: "university" | "company" | "candidate"
   initialCandidateMode?: "coop_trainee" | "graduate"
   initialCompanyMode?: "graduate_hiring" | "coop_programs"
+  initialTeamId?: string
 }
 
 // Preset banner images for quick selection
@@ -165,6 +166,7 @@ export function CampaignCreateWizardModal({
   initialAccountType,
   initialCandidateMode,
   initialCompanyMode,
+  initialTeamId,
 }: CampaignCreateWizardModalProps) {
   const { language } = useTranslation()
   const { user } = useAuthStore()
@@ -211,6 +213,36 @@ export function CampaignCreateWizardModal({
   const [tagsInput, setTagsInput] = useState("")
   const [ctaText, setCtaText] = useState("")
   const [ctaUrl, setCtaUrl] = useState("")
+
+  // Team Attribution State (Optional — publishes under Team Logo + Underlined Name above Member Title)
+  const [availableTeams, setAvailableTeams] = useState<{ id: string; name: string; logoUrl?: string | null }[]>([])
+  const [selectedTeamId, setSelectedTeamId] = useState<string>(initialTeamId || "")
+  const [teamMemberRole, setTeamMemberRole] = useState<string>("Software Developer")
+  const [teamMemberName, setTeamMemberName] = useState<string>(user?.name || "")
+
+  useEffect(() => {
+    if (initialTeamId) {
+      setSelectedTeamId(initialTeamId)
+      setAccountType("candidate")
+      setSelectedPostType("portfolio_showcase")
+    }
+  }, [initialTeamId])
+
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    fetch("/api/v1/teams?page_size=25")
+      .then((r) => r.json())
+      .then((res) => {
+        if (active && Array.isArray(res?.teams)) {
+          setAvailableTeams(res.teams)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [isOpen])
 
   // Media State
   const [mediaType, setMediaType] = useState<"image" | "video" | "document">("image")
@@ -473,6 +505,16 @@ export function CampaignCreateWizardModal({
         targetLocations: selectedLocations,
       }
 
+      const chosenTeam = availableTeams.find((t) => String(t.id) === String(selectedTeamId))
+      const resolvedAuthorName =
+        (selectedTeamId && teamMemberName.trim()) ||
+        user?.name ||
+        (accountType === "university"
+          ? tl("جامعة الملك فيصل", "King Faisal University", "किंग फैसल विश्वविद्यालय")
+          : accountType === "company"
+          ? tl("شركة وطنية رائدة", "Leading National Enterprise", "अग्रणी राष्ट्रीय उद्यम")
+          : (candidateMode === "coop_trainee" ? tl("طالب متدرب تعاوني", "Co-op Trainee Student", "सहकारी प्रशिक्षु छात्र") : tl("مهندس برمجيات متميز", "Professional Engineer", "पेशेवर इंजीनियर")))
+
       const dto: CreatePostDTO = {
         title: title.trim(),
         summary: summary.trim() || content.trim().slice(0, 140) + "...",
@@ -494,13 +536,12 @@ export function CampaignCreateWizardModal({
         ctaUrl: ctaUrl.trim() || undefined,
         targetAudience,
         tags: parsedTags.length > 0 ? parsedTags : [title.trim().split(" ")[0]],
-        authorName:
-          user?.name ||
-          (accountType === "university"
-            ? tl("جامعة الملك فيصل", "King Faisal University", "किंग फैसल विश्वविद्यालय")
-            : accountType === "company"
-            ? tl("شركة وطنية رائدة", "Leading National Enterprise", "अग्रणी राष्ट्रीय उद्यम")
-            : (candidateMode === "coop_trainee" ? tl("طالب متدرب تعاوني", "Co-op Trainee Student", "सहकारी प्रशिक्षु छात्र") : tl("مهندس برمجيات متميز", "Professional Engineer", "पेशेवर इंजीनियर"))),
+        authorName: resolvedAuthorName,
+        authorTitle: selectedTeamId ? teamMemberRole.trim() || "Software Developer" : undefined,
+        teamId: selectedTeamId || undefined,
+        teamName: chosenTeam?.name,
+        teamLogo: chosenTeam?.logoUrl || undefined,
+        teamMemberRole: selectedTeamId ? teamMemberRole.trim() || "Software Developer" : undefined,
         // ── Budget fields ──
         budgetType,
         totalBudget: budgetType !== "free" && totalBudget ? parseFloat(totalBudget) : null,
@@ -525,8 +566,6 @@ export function CampaignCreateWizardModal({
     }
   }
 
-  if (!isOpen) return null
-
   const availableCategories = useMemo(() => {
     if (accountType === "university") {
       return ACCOUNT_POST_TYPES.university || []
@@ -549,6 +588,8 @@ export function CampaignCreateWizardModal({
       ["portfolio_showcase", "seeking_work", "certifications", "career_tips"].includes(c.key)
     )
   }, [accountType, candidateMode, companyMode])
+
+  if (!isOpen) return null
 
   const getCatIcon = (key: string) => {
     switch (key) {
@@ -1081,6 +1122,76 @@ export function CampaignCreateWizardModal({
                     }
                     className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
                   />
+                </div>
+
+                {/* Team Achievement Attribution Box */}
+                <div className="rounded-2xl border border-[#22C7F2]/30 bg-[#081326]/90 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#22C7F2]">
+                      <Users className="w-3.5 h-3.5" />
+                      <span>{tl("نشر المنشور / الإنجاز باسم فريق (اختياري)", "Publish Under Team Attribution (Optional)", "टीम के नाम से प्रकाशित करें")}</span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                        {tl("اختر الفريق", "Select Team", "टीम चुनें")}
+                      </label>
+                      <select
+                        value={selectedTeamId}
+                        onChange={(e) => setSelectedTeamId(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-white text-xs focus:outline-none focus:border-[#22C7F2]"
+                      >
+                        <option value="">{tl("— منشور شخصي / مؤسسي —", "— Personal / Organization Post —")}</option>
+                        {availableTeams.map((tm) => (
+                          <option key={tm.id} value={tm.id}>
+                            {tm.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                        {tl("اسم العضو الناشر", "Member Name", "सदस्य का नाम")}
+                      </label>
+                      <input
+                        type="text"
+                        value={teamMemberName}
+                        onChange={(e) => setTeamMemberName(e.target.value)}
+                        placeholder={tl("مثال: علي", "e.g. Ali")}
+                        disabled={!selectedTeamId}
+                        className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-white text-xs placeholder-slate-500 disabled:opacity-40 focus:outline-none focus:border-[#22C7F2]"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                        {tl("المسمى / الصفة داخل الفريق", "Member Title / Role", "पद / भूमिका")}
+                      </label>
+                      <input
+                        type="text"
+                        value={teamMemberRole}
+                        onChange={(e) => setTeamMemberRole(e.target.value)}
+                        placeholder="Software Developer"
+                        disabled={!selectedTeamId}
+                        className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-white text-xs placeholder-slate-500 disabled:opacity-40 focus:outline-none focus:border-[#22C7F2]"
+                      />
+                    </div>
+                  </div>
+
+                  {selectedTeamId && (
+                    <div className="rounded-xl border border-white/10 bg-black/35 p-3 text-xs space-y-1.5">
+                      <div className="font-extrabold text-white underline underline-offset-4 decoration-[#22C7F2] pb-1 border-b border-white/10">
+                        {availableTeams.find((t) => String(t.id) === String(selectedTeamId))?.name || "Team"}
+                      </div>
+                      <div className="text-slate-200">
+                        <b className="text-white">{teamMemberName || user?.name || "Ali"}</b>,{" "}
+                        <span className="text-[#22C7F2] font-bold">{teamMemberRole || "Software Developer"}</span>{" "}
+                        {tl("نشر منشوراً وإنجازاً", "published a post and an achievement")} •{" "}
+                        <span className="text-indigo-200 font-mono">{teamMemberRole || "Software Developer"}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

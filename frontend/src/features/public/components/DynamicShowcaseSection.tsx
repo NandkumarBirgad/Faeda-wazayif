@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react"
 import { apiClient } from "@/lib/api-client"
 import { useTranslation } from "@/i18n"
+import { CmsTargetHighlights } from "@/components/shared/CmsTargetHighlights"
 import { FileText, Palette, Sparkles, Eye } from "lucide-react"
 
 interface ShowcaseArticle {
@@ -54,10 +55,18 @@ export function DynamicShowcaseSection() {
       })
   }, [])
 
-  if (articles.length === 0 && designs.length === 0) return null
-
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full" dir={isRTL ? "rtl" : "ltr"}>
+    <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-14" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Dedicated Target Group Strategic Icons (Universities, Job Seekers, Companies) */}
+      <CmsTargetHighlights
+        pageKey="home"
+        titleAr="منظومة فائدة لجميع الفئات المستهدفة"
+        titleEn="Built for Educational Institutions, Job Seekers & Companies"
+        subtitleAr="أيقونات ومسارات مخصصة تخدم الجامعات والباحثين عن عمل والشركات — قابلة للتطوير والتعديل مباشرة من لوحة التحكم"
+        subtitleEn="Dedicated pathways connecting universities, career seekers, and employers — customizable from the Admin CMS"
+      />
+
+      {(articles.length > 0 || designs.length > 0) && (
       <div className="space-y-10">
         <div className="text-center space-y-2">
           <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-secondary text-xs font-bold">
@@ -121,6 +130,7 @@ export function DynamicShowcaseSection() {
           </div>
         )}
       </div>
+      )}
     </section>
   )
 }
