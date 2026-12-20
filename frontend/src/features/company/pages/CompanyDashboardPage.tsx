@@ -381,6 +381,43 @@ export function CompanyDashboardPage() {
 
           <CompanyProfileHealthCard completeness={profileCompleteness} isRtl={isRTL} />
 
+          {/* PDF Page 37: الرسائل + الحملات النشطة Cards */}
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-white font-heading">{isRTL ? "الرسائل" : "Inbox Mail"}</h3>
+              <Link to="/company/mail" className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "فتح البريد" : "Open Mail"}</Link>
+            </div>
+            <div className="space-y-2 text-xs">
+              <Link to="/company/mail" className="block rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-white">فاطمة محمد</span>
+                  <span className="px-2 py-0.5 rounded bg-[#2F6BF0] text-white text-[10px] font-bold">{isRTL ? "جديد" : "New"}</span>
+                </div>
+                <p className="text-[11px] text-[#A9BCDC] truncate mt-0.5">{isRTL ? "شكراً لدعوتكم، أؤكد حضور المقابلة..." : "Thanks for the invite, confirming slot..."}</p>
+              </Link>
+              <Link to="/company/mail" className="block rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-3">
+                <span className="font-bold text-white">فريق فائدة</span>
+                <p className="text-[11px] text-[#A9BCDC] truncate mt-0.5">{isRTL ? "نرفق ملف أعمال الفريق للاطلاع..." : "Attached squad portfolio deck..."}</p>
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-white font-heading">{isRTL ? "الحملات النشطة" : "Active Campaigns"}</h3>
+              <Link to={ROUTES.COMPANY.CAMPAIGNS} className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "الحملات" : "Campaigns"}</Link>
+            </div>
+            <div className="space-y-2 text-xs">
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-white">{isRTL ? "إعلان: مطور مواقع" : "Web Dev Campaign"}</div>
+                  <div className="text-[10px] text-[#A9BCDC]">{isRTL ? "مشاهدات ١٫٢ ألف · تقديمات ٣٤" : "1.2K views · 34 apps"}</div>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">{isRTL ? "نشطة" : "Active"}</span>
+              </div>
+            </div>
+          </div>
+
           {/* Smart Desk Stand Hub Card (unified Midnight Navy palette) */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
             <div className="flex items-center gap-3">

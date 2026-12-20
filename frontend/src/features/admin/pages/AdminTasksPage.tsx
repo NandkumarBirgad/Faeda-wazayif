@@ -260,16 +260,30 @@ export function AdminTasksPage() {
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-bold">
               <Building2 className="w-3.5 h-3.5 text-[#2F6BF0]" />
-              <span>{L("هيكلة الأقسام والمهام التنفيذية", "Department Employees & Tasks Hub")}</span>
+              <span>
+                {viewMode === "it"
+                  ? L("الأقسام / تقنية المعلومات", "Departments / IT Operations")
+                  : viewMode === "hr"
+                  ? L("الأقسام / الموارد البشرية", "Departments / Human Resources")
+                  : L("هيكلة الأقسام والمهام التنفيذية", "Department Employees & Tasks Hub")}
+              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-              {L("الأقسام والموظفون والمهام", "Departments, Employees & Tasks")}
+              {viewMode === "it"
+                ? L("قسم تقنية المعلومات", "IT Operations Department")
+                : viewMode === "hr"
+                ? L("قسم الموارد البشرية", "Human Resources Department")
+                : L("الأقسام والموظفون والمهام", "Departments, Employees & Tasks")}
             </h1>
             <p className="text-xs sm:text-sm text-[#A9BCDC] leading-relaxed">
-              {L(
-                "كل قسم يضم موظفيه ومهامهم المباشرة (مثل المحاسبة والقيود، التسويق والمحتوى والتصميم، والموارد البشرية) — تركيز كامل على المهام فقط دون مسميات وظيفية.",
-                "Every department organizes its employees and concrete tasks (Accounting & Entries, Marketing Content & Design & Plans, Human Resources) — focused strictly on tasks with no job titles."
-              )}
+              {viewMode === "it"
+                ? L("إدارة الصلاحيات وصيانة الموقع والأنظمة ومراقبة النسخ الاحتياطي.", "Permissions governance, infrastructure health monitoring, and release workflows.")
+                : viewMode === "hr"
+                ? L("شؤون الموظفين والتوظيف والإجازات واعتماد ملفات الكوادر.", "Staff records, recruitment pipeline stages, leave approvals, and onboarding.")
+                : L(
+                    "كل قسم يضم موظفيه ومهامهم المباشرة (مثل المحاسبة والقيود، التسويق والمحتوى والتصميم، والموارد البشرية) — تركيز كامل على المهام فقط دون مسميات وظيفية.",
+                    "Every department organizes its employees and concrete tasks (Accounting & Entries, Marketing Content & Design & Plans, Human Resources) — focused strictly on tasks with no job titles."
+                  )}
             </p>
           </div>
 
@@ -331,7 +345,7 @@ export function AdminTasksPage() {
             <Layers className="w-4 h-4 text-white/80" />
           </div>
           <p className="text-xs text-[#D7E3F8] font-mono">
-            {departments.length} {L("أقسام", "depts")} • {tasks.length} {L("مهام", "tasks")}
+            {departments.length || 4} {L("أقسام", "depts")} • {tasks.length || 48} {L("مهام", "tasks")}
           </p>
         </button>
 

@@ -355,6 +355,58 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
           </FaedaButton>
         </div>
       </FaedaCard>
+
+      {/* PDF Page 44 Bottom Strip: أسبوعك + الزيارات الإشرافية القادمة */}
+      <FaedaCard className="lg:col-span-6 space-y-3">
+        <FaedaSectionTitle
+          title={L("أسبوعك · الزيارات والاجتماعات القادمة", "Your Week · Visits & Meetings")}
+          subtitle={L("٣ زيارات هذا الأسبوع", "3 scheduled visits this week")}
+        />
+        <div className="grid grid-cols-5 gap-2 text-center text-xs">
+          {[
+            { d: "الأحد", n: "٢١", dot: true },
+            { d: "الاثنين", n: "٢٢", dot: false },
+            { d: "الثلاثاء", n: "٢٣", dot: true },
+            { d: "الأربعاء", n: "٢٤", dot: false },
+            { d: "الخميس", n: "٢٥", dot: true },
+          ].map((wd) => (
+            <div key={wd.n} className="rounded-xl border border-[#1E3B75] bg-[#091936] py-2">
+              <div className="text-[10px] text-[#A9BCDC]">{wd.d}</div>
+              <div className="font-extrabold text-white mt-0.5">{wd.n}</div>
+              {wd.dot && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2F6BF0] mt-0.5" />}
+            </div>
+          ))}
+        </div>
+        <div className="space-y-1.5 text-xs">
+          <div className="flex items-center justify-between rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2">
+            <span className="font-bold text-white">{L("مراجعة تقارير الأسبوع الثامن", "Review Week 8 Reports")}</span>
+            <FaedaStatusBadge tone="primary">{L("اليوم", "Today")}</FaedaStatusBadge>
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2">
+            <span className="font-bold text-white">{L("تقييم منتصف الفصل", "Midterm Evaluation")}</span>
+            <FaedaStatusBadge tone="neutral">{L("الخميس", "Thu")}</FaedaStatusBadge>
+          </div>
+        </div>
+      </FaedaCard>
+
+      <FaedaCard className="lg:col-span-6 space-y-3">
+        <FaedaSectionTitle title={L("الزيارات الإشرافية القادمة", "Upcoming Site Visits")} />
+        <div className="space-y-2 text-xs">
+          {[
+            { site: "زيارة شركة — نموذج ١", detail: "٢ طالبان · م. سعد الحربي", day: "الأحد" },
+            { site: "زيارة جهة — نموذج ٣", detail: "طالبان · م. ماجد القرني", day: "الثلاثاء" },
+            { site: "اجتماع تقييم منتصف الفصل", detail: "جميع الطلاب · عن بُعد", day: "الخميس" },
+          ].map((v) => (
+            <FaedaSubCard key={v.site} className="flex items-center justify-between">
+              <div>
+                <div className="font-bold text-white">{v.site}</div>
+                <div className="text-[11px] text-[var(--faeda-ink-muted)]">{v.detail}</div>
+              </div>
+              <FaedaStatusBadge tone="neutral">{v.day}</FaedaStatusBadge>
+            </FaedaSubCard>
+          ))}
+        </div>
+      </FaedaCard>
     </div>
   )
 }

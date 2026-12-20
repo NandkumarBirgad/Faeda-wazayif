@@ -9,14 +9,14 @@ import { MobileAppDock } from "@/shared/components/MobileAppDock"
  */
 export function PublicLayout() {
   const location = useLocation()
-  const isHome = location.pathname === "/"
+  const hideFooter = location.pathname === "/" || location.pathname === "/posts/create"
   return (
     <div className="relative flex min-h-screen w-full overflow-x-hidden flex-col bg-[#061329] text-white pb-16 lg:pb-0">
       <Navbar />
       <main className="flex-1">
         <Outlet />
       </main>
-      {!isHome && <Footer />}
+      {!hideFooter && <Footer />}
       <MobileAppDock />
     </div>
   )

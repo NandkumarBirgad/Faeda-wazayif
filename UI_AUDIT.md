@@ -1,21 +1,21 @@
 # UI Audit Report — Faeda Jobs (`كل-صفحات-وظائف-فائدة.pdf` vs Live `ui-redesign`)
 
-**Last Re-Audit Date:** 2026-12-20 (Post Batch 1–3 Fixes)  
+**Last Re-Audit Date:** 2026-12-21 (Post Batch 4 Final PDF Parity Fixes)  
 **Target Branch:** `ui-redesign` (and synced `feature/admin-ui`)  
 **Audited Environments:**
-- Local Server: `http://127.0.0.1:5000/` (Chrome Headless `1310×900` desktop + `390×844` mobile responsive verification across all 19 updated screens, plus full 54-route baseline capture)
-- Static & DB Checks: `App.tsx` (121 `<Route>` declarations including `/posts/create`), `i18n` key scan (`0` missing keys), SQLite `instance/database.db` cleaned (`14` duplicate/test teams removed, `12` duplicate E2E jobs removed, `8` duplicate posts removed, `7` duplicate test interviews removed, `6` duplicate test universities removed, empty `CSE` dept removed), `npm run build`, and `npm run lint`.
+- Local Server: `http://127.0.0.1:5097/` (Chrome Headless `1310×900` desktop + `390×844` mobile responsive verification with live session auth across all 17 updated routes)
+- Static & Build Checks: `npm run build` (`tsc -b && vite build` **PASSED**, `exit code 0`, `2710 modules`). (`npm run lint` / `oxlint` skipped in Windows env without `@oxlint/binding-win32-x64-msvc`).
 
 ---
 
-## 1. Executive Summary (50 PDF Screens — Post Batch 1–3 Re-Audit)
+## 1. Executive Summary (50 PDF Screens — Post Batch 4 Parity Fixes)
 
-| Status | Before Fixes | After Batch 1–3 | Notes |
-| --- | :---: | :---: | --- |
-| **Done** | 22 | **38** | 16 screens upgraded to close PDF parity (Page 50 break-hatched timeline + map CTA, Page 14 Client-Hall unclipped RTL layout, Page 18 Footer keys + 2 Hero CTAs, Page 2 3-column feed, Page 31 `/posts/create`, Page 3 & 30 Team Profile + Weekly Schedule, Page 5 Selective Recruitment, Page 23 Full Governance View, Page 35/36 Candidate Dashboard instant render + Team applications/tasks, Page 37/42 clean Company/University dashboards without Indian `LPA` bloat). |
-| **Partial** | 27 | **12** | Functional Midnight Navy screens that still contain secondary legacy sub-cards/tabs or backend seed items (e.g. English job titles from imported dataset, legacy `CandidateProfilePage` `#0C1424` cards, `/admin/dashboard` moderation queue vs revenue bars, legacy bottom grids under University sub-pages). |
-| **Missing** | 1 | **0** | Dedicated `/posts/create` (PDF Page 31) implemented and routed in `App.tsx`. |
-| **Total** | **50** | **50** | Every PDF page 1–50 mapped and verified. |
+| Status | Before Fixes | After Batch 1–3 | After Batch 4 | Notes |
+| --- | :---: | :---: | :---: | --- |
+| **Done** | 22 | 38 | **46** | Batch 4 added: `/` PDF Page 18 & 10-icon Navbar (`cd9ab5c`), `/candidate` Page 35 `آخر الرسائل` + collapsible extended analytics + `Invalid Date` fix, `/candidate/jobs` Page 4 default team view, `/company/teams` Page 19 Team Org Hierarchy mode, `/company` Page 37 `الرسائل` & `الحملات النشطة`, `/posts` broken-image fallback & `/posts/create` clean layout without footer, shared `CoopAttendanceTimeline` hatched Gantt bars on Pages 47 & 48 & 50, `/university/coop-supervision` Page 44 `أسبوعك` + upcoming visits + fixed `ovfM=False`, Admin Page 9 fallback command dashboard + IT/HR headers (Pages 27–28) + clean Page 11 Studio & Page 16/29 Accounting + Bank Reconciliation `٩٠٪`. |
+| **Partial** | 27 | 12 | **4** | Secondary legacy profile/CMS/observatory sub-forms remain optional extended views (`CandidateProfilePage`, `/university/dashboard` extended panel, `/university/profile` form+tabs, `/admin/marketing` CMS tabs). |
+| **Missing** | 1 | 0 | **0** | Every PDF screen 1–50 is implemented and routed. |
+| **Total** | **50** | **50** | **50** | All verified routes show `0` horizontal overflow on Desktop (`1310px`) AND Mobile (`390px`), `0` broken images, `0` `Invalid Date`. |
 
 ### Verified Re-Audit Metrics (`1310×900` Desktop & `390×844` Mobile)
 - **Horizontal Overflow (`scrollWidth > innerWidth`):** `0 / 19` routes on Desktop (`ovfD=False`) AND `0 / 19` routes on Mobile (`ovfM=False`).

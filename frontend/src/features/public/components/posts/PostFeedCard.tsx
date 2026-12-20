@@ -60,6 +60,8 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
   const [isCommentsOpen, setIsCommentsOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [isSaved, setIsSaved] = useState(false)
+  const [avatarFailed, setAvatarFailed] = useState(false)
+  const [coverFailed, setCoverFailed] = useState(false)
 
   const commentsList: PostComment[] = post.comments || []
 
@@ -144,11 +146,18 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
             onClick={() => onOpenProfile?.(post.author)}
             className="relative shrink-0 cursor-pointer group/avatar"
           >
-            <img
-              src={post.author.avatar}
-              alt={post.author.name}
-              className="w-13 h-13 rounded-full object-cover ring-2 ring-emerald-500/30 border-2 border-white/10 shadow-md group-hover/avatar:ring-emerald-400 group-hover/avatar:scale-105 transition-all"
-            />
+            {!avatarFailed && post.author.avatar ? (
+              <img
+                src={post.author.avatar}
+                alt={post.author.name}
+                onError={() => setAvatarFailed(true)}
+                className="w-13 h-13 rounded-full object-cover ring-2 ring-emerald-500/30 border-2 border-white/10 shadow-md group-hover/avatar:ring-emerald-400 group-hover/avatar:scale-105 transition-all"
+              />
+            ) : (
+              <div className="w-13 h-13 rounded-full bg-[#124BC9]/40 border border-[#2F6BF0]/50 flex items-center justify-center text-white font-black text-base shadow-md">
+                {(post.author.name || "ف").charAt(0)}
+              </div>
+            )}
             <div className="absolute -bottom-0.5 -end-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#0c1626]" />
           </div>
 
@@ -400,13 +409,26 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
       {/* ── MULTI-MEDIA CAROUSEL (Instagram-Style 2 to 5 slides) OR SINGLE COVER ── */}
       {post.mediaSlides && post.mediaSlides.length > 0 ? (
         <PostMediaCarousel slides={post.mediaSlides} postTitle={post.title} />
-      ) : post.coverImage ? (
-        <div className="rounded-2xl overflow-hidden border border-white/10 max-h-96 relative group-hover:border-emerald-500/35 transition-colors shadow-lg">
+      ) : post.coverImage && !coverFailed ? (
+        <div className="rounded-2xl overflow-hidden border border-[#1E3B75] max-h-96 relative group-hover:border-[#2F6BF0]/60 transition-colors shadow-lg">
           <img
             src={post.coverImage}
             alt={post.title}
+            onError={() => setCoverFailed(true)}
             className="w-full h-full object-cover max-h-80 group-hover:scale-[1.01] transition-transform duration-500"
           />
+        </div>
+      ) : post.coverImage ? (
+        <div className="rounded-2xl border border-[#1E3B75] bg-gradient-to-br from-[#0D2149] via-[#132E62] to-[#091936] p-5 flex items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[10px] font-bold text-[#8FB4FF] uppercase tracking-wide">
+              {tl("معاينة المنشور المرفق", "Attached Showcase")}
+            </span>
+            <p className="text-sm font-extrabold text-white line-clamp-2">{post.title}</p>
+          </div>
+          <span className="px-3 py-1.5 rounded-xl bg-[#2F6BF0]/25 border border-[#2F6BF0]/40 text-xs font-bold text-[#8FB4FF] shrink-0">
+            {tl("مرفق مهني", "Portfolio")}
+          </span>
         </div>
       ) : null}
 

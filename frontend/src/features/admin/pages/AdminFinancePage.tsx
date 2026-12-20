@@ -209,36 +209,24 @@ export function AdminFinancePage() {
     : 0
 
   return (
-    <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── EXECUTIVE ACCOUNTING & FINANCE HEADER ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
-                <DollarSign className="w-3.5 h-3.5 text-[#2F6BF0]" />
-                <span>{L("المحاسبة والقيود والفوترة (ZATCA)", "Accounting, Ledger & ZATCA Compliance", "वित्त एवं कर अनुपालन")}</span>
-              </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
-                <ShieldCheck className="w-3 h-3 text-[#2F6BF0]" />
-                <span>{L("الفوترة الإلكترونية المرحلة 2 المعتمدة", "ZATCA Phase 2 Ready", "इलेक्ट्रॉनिक इनवॉइसिंग फेज 2")}</span>
-              </span>
-            </div>
-
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
-              {L("لوحة التحكم المالي وإدارة أسعار المنتجات والخدمات", "Financial Governance & Pricing Catalog", "वित्तीय नियंत्रण एवं सेवा मूल्य निर्धारण")}
-            </h1>
-
-            <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
-              {L(
-                "متابعة إيرادات الاشتراكات، فواتير ضريبة القيمة المضافة (15%) المتوافقة مع هيئة الزكاة والضريبة والجمارك، وحوكمة تعديل باقات الخدمات وفق مبدأ صانع القرار والمدقق.",
-                "Real-time subscription ARR/MRR metrics, ZATCA Phase 2 compliant tax invoicing, and Maker-Checker governed pricing catalog operations.",
-                "सब्सक्रिप्शन राजस्व, वैट चालान और मूल्य संशोधन अनुमोदन कार्यप्रवाह की निगरानी करें।"
-              )}
+    <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+      {activeTab === "journal" || activeTab === "ledger" || activeTab === "trial" ? (
+        /* Clean PDF Page 16 Header */
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">{L("المحاسبة والقيود", "Accounting & Ledger")}</h1>
+            <p className="text-xs sm:text-sm text-[#A9BCDC]">
+              {L("القيود اليومية وشجرة الحسابات وميزان المراجعة لإدارة وظائف فائدة", "Daily entries, chart of accounts, and trial balance for Faeda management.")}
             </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab("invoices")}
+              className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-white cursor-pointer"
+            >
+              {L("الفواتير والزكاة", "Invoices & ZATCA")}
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -246,87 +234,133 @@ export function AdminFinancePage() {
                 setProposedPrice(plans[0].price_sar)
                 setIsProposalModalOpen(true)
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-xs font-extrabold text-white cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>{L("طلب تعديل تسعير / خدمة", "Propose Pricing Change", "मूल्य संशोधन का प्रस्ताव दें")}</span>
+              + {L("تعديل تسعير", "Pricing Proposal")}
             </button>
           </div>
         </div>
-      </div>
-
-      {/* ── FINANCIAL TELEMETRY CARDS ── */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("إجمالي الإيرادات المحققة", "Total Revenue", "कुल राजस्व")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <DollarSign className="w-4 h-4 text-[#2F6BF0]" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-white font-mono tracking-tight space-y-1">
-            {Object.keys(totalsByCurrency).length === 0 ? (
-              <span>0.00 USD</span>
-            ) : (
-              Object.entries(totalsByCurrency).map(([curr, amt]) => (
-                <div key={curr} className="text-lg">
-                  {amt.toLocaleString()} <span className="text-xs text-[#8FB4FF]">{curr}</span>
+      ) : (
+        <>
+          {/* ── EXECUTIVE ACCOUNTING & FINANCE HEADER ── */}
+          <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
+              <div className="space-y-3 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                    <DollarSign className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                    <span>{L("المحاسبة والقيود والفوترة (ZATCA)", "Accounting, Ledger & ZATCA Compliance", "वित्त एवं कर अनुपालन")}</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
+                    <ShieldCheck className="w-3 h-3 text-[#2F6BF0]" />
+                    <span>{L("الفوترة الإلكترونية المرحلة 2 المعتمدة", "ZATCA Phase 2 Ready", "इलेक्ट्रॉनिक इनवॉइसिंग फेज 2")}</span>
+                  </span>
                 </div>
-              ))
-            )}
-          </div>
-          <div className="flex items-center gap-1.5 text-xs text-[#A9BCDC] font-bold">
-            <TrendingUp className="w-3.5 h-3.5 text-[#2F6BF0]" />
-            <span>{livePayments.length} {L("عملية دفع مسجلة بالأسماء", "detailed payer records")}</span>
-          </div>
-        </div>
 
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("الإيرادات الشهرية المتكررة (MRR)", "Monthly Recurring (MRR)", "मासिक आवर्ती राजस्व")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <Receipt className="w-4 h-4 text-[#2F6BF0]" />
+                <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
+                  {L("لوحة التحكم المالي وإدارة أسعار المنتجات والخدمات", "Financial Governance & Pricing Catalog", "वित्तीय नियंत्रण एवं सेवा मूल्य निर्धारण")}
+                </h1>
+
+                <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
+                  {L(
+                    "متابعة إيرادات الاشتراكات، فواتير ضريبة القيمة المضافة (15%) المتوافقة مع هيئة الزكاة والضريبة والجمارك، وحوكمة تعديل باقات الخدمات وفق مبدأ صانع القرار والمدقق.",
+                    "Real-time subscription ARR/MRR metrics, ZATCA Phase 2 compliant tax invoicing, and Maker-Checker governed pricing catalog operations.",
+                    "सब्सक्रिप्शन राजस्व, वैट चालान और मूल्य संशोधन अनुमोदन कार्यप्रवाह की निगरानी करें।"
+                  )}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPlan(plans[0])
+                    setProposedPrice(plans[0].price_sar)
+                    setIsProposalModalOpen(true)
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{L("طلب تعديل تسعير / خدمة", "Propose Pricing Change", "मूल्य संशोधन का प्रस्ताव दें")}</span>
+                </button>
+              </div>
             </div>
           </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            42,850 <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
-          </div>
-          <p className="text-xs text-[#A9BCDC]">
-            {L("عبر 38 اشتراكاً مؤسسياً نشطاً", "Across 38 active corporate clients", "38 सक्रिय कंपनियों के माध्यम से")}
-          </p>
-        </div>
 
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("ضريبة القيمة المضافة (15%)", "ZATCA VAT Collected (15%)", "एकत्रित वैट (15%)")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <ShieldCheck className="w-4 h-4 text-[#2F6BF0]" />
+          {/* ── FINANCIAL TELEMETRY CARDS ── */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("إجمالي الإيرادات المحققة", "Total Revenue", "कुल राजस्व")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <DollarSign className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-xl font-black text-white font-mono tracking-tight space-y-1">
+                {Object.keys(totalsByCurrency).length === 0 ? (
+                  <span>0.00 SAR</span>
+                ) : (
+                  Object.entries(totalsByCurrency).map(([curr, amt]) => (
+                    <div key={curr} className="text-lg">
+                      {amt.toLocaleString()} <span className="text-xs text-[#8FB4FF]">{curr}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-[#A9BCDC] font-bold">
+                <TrendingUp className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                <span>{livePayments.length} {L("عملية دفع مسجلة بالأسماء", "detailed payer records")}</span>
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("الإيرادات الشهرية المتكررة (MRR)", "Monthly Recurring (MRR)", "मासिक आवर्ती राजस्व")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <Receipt className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-3xl font-black text-white font-mono tracking-tight">
+                42,850 <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+              </div>
+              <p className="text-xs text-[#A9BCDC]">
+                {L("عبر 38 اشتراكاً مؤسسياً نشطاً", "Across 38 active corporate clients", "38 सक्रिय कंपनियों के माध्यम से")}
+              </p>
+            </div>
+
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("ضريبة القيمة المضافة (15%)", "ZATCA VAT Collected (15%)", "एकत्रित वैट (15%)")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <ShieldCheck className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-3xl font-black text-white font-mono tracking-tight">
+                27,678 <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+              </div>
+              <p className="text-xs text-[#D7E3F8] font-medium flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                <span>{L("إقرار ضريبي جاهز ومطابق", "Ready for quarterly filing", "तिमाही फाइलिंग हेतु तैयार")}</span>
+              </p>
+            </div>
+
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("حوكمة الأسعار (4-Eyes)", "Dual-Control Status", "मूल्य नियंत्रण")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <Lock className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-xl font-black text-white">
+                {L("نظام الرقابة مشدّد ونشط", "Enforced Dual-Control", "4-आँखों का सिद्धांत सक्रिय")}
+              </div>
+              <p className="text-xs text-[#A9BCDC]">
+                {L("لا تعديل إلا بمصادقة الإدارة والمدير", "Zero unilateral pricing changes allowed", "परिवर्तन के लिए अनुमोदन अनिवार्य")}
+              </p>
             </div>
           </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            27,678 <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
-          </div>
-          <p className="text-xs text-[#D7E3F8] font-medium flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#2F6BF0]" />
-            <span>{L("إقرار ضريبي جاهز ومطابق", "Ready for quarterly filing", "तिमाही फाइलिंग हेतु तैयार")}</span>
-          </p>
-        </div>
-
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("حوكمة الأسعار (4-Eyes)", "Dual-Control Status", "मूल्य नियंत्रण")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <Lock className="w-4 h-4 text-[#2F6BF0]" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-white">
-            {L("نظام الرقابة مشدّد ونشط", "Enforced Dual-Control", "4-आँखों का सिद्धांत सक्रिय")}
-          </div>
-          <p className="text-xs text-[#A9BCDC]">
-            {L("لا تعديل إلا بمصادقة الإدارة والمدير", "Zero unilateral pricing changes allowed", "परिवर्तन के लिए अनुमोदन अनिवार्य")}
-          </p>
-        </div>
-      </div>
+        </>
+      )}
 
       {/* ── SEGMENTED NAVIGATION TABS ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3B75] pb-4">

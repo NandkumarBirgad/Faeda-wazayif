@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom"
 import { Send, Eye, Upload, Plus, CheckCircle2, FileText, ArrowRight, ArrowLeft } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { MOCK_WEEKLY_SCHEDULE_DAYS } from "@/mocks/universityCoop.mock"
+import { CoopAttendanceTimeline } from "@/components/shared/CoopAttendanceTimeline"
 import {
   FaedaCard,
   FaedaButton,
@@ -276,9 +277,13 @@ export function CandidateCoopReportWriterPage() {
         </div>
       </div>
 
-      {/* Bottom Attendance Breakdown Table */}
+      {/* Bottom Attendance Breakdown Timeline + Table (PDF Page 47) */}
       <FaedaCard className="space-y-4">
-        <FaedaSectionTitle title={L("الحضور والانصراف هذا الأسبوع", "This Week's Verified Attendance")} />
+        <FaedaSectionTitle
+          title={L("الحضور والانصراف هذا الأسبوع", "This Week's Verified Attendance")}
+          subtitle={L("سجّل من كم إلى كم عملت كل يوم: ٣٢ ساعة من ٤٠", "Daily attendance & break windows · 32 of 40 hours")}
+        />
+        <CoopAttendanceTimeline days={MOCK_WEEKLY_SCHEDULE_DAYS} />
         <FaedaTable headers={[L("اليوم", "Day"), L("من", "From"), L("إلى", "To"), L("الاستراحة", "Break"), L("صافي الساعات", "Net Hours"), L("الحالة", "Status")]}>
           {MOCK_WEEKLY_SCHEDULE_DAYS.map((d) => (
             <tr key={d.day}>

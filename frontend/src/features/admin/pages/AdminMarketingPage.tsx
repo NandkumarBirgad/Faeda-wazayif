@@ -648,136 +648,166 @@ export function AdminMarketingPage() {
   const totalDownloads = designs.reduce((acc, d) => acc + d.downloads_count, 0)
 
   return (
-    <div className="space-y-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── EXECUTIVE MARKETING & PLANS HEADER ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
-                <Megaphone className="w-3.5 h-3.5 text-[#2F6BF0]" />
-                <span>{L("مركز العمليات التسويقية والمحتوى البصري", "Marketing & Creative Operations Hub", "विपणन एवं रचनात्मक संचालन")}</span>
-              </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[#2F6BF0]" />
-                <span>{L("صناعة الهوية ونمو الاستقطاب", "Brand Identity & Talent Acquisition Growth", "ब्रांड पहचान और विकास")}</span>
-              </span>
-            </div>
-
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
-              {L("إدارة كتابة المحتوى، التصاميم، والحملات الإعلانية", "Content Studio, Creative Assets & Ad Campaigns", "सामग्री, डिज़ाइन और विज्ञापन प्रबंधन")}
-            </h1>
-
-            <p className="text-xs md:text-sm text-slate-300/90 leading-relaxed font-normal">
-              {L(
-                "مركز تنفيذي متكامل يربط بين كتّاب المحتوى، مصممي الهوية البصرية، ومديري الحملات الإعلانية المدفوعة لحوكمة التسويق ومضاعفة العائد الاستثماري (ROI).",
-                "Unified command center orchestrating content copywriters, visual branding designers, and paid ad media buyers for maximum marketing ROI and compliance.",
-                "लेखकों, डिजाइनरों और विज्ञापन प्रबंधकों के लिए पूरक अनुमतियों کے साथ एकीकृत केंद्र।"
-              )}
+    <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+      {activeTab === "studio" ? (
+        /* Clean PDF Page 11 Header (Studio starts directly above the fold) */
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-xs text-[#A9BCDC] mb-1">{L("الأقسام / التسويق · استوديو التصميم", "Departments / Marketing · Design Studio")}</div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">{L("استوديو التسويق", "Marketing Design Studio")}</h1>
+            <p className="text-xs sm:text-sm text-[#A9BCDC]">
+              {L("ينزل المصمم التصميم هنا مباشرة، ويراجعه الفريق ويعتمده قبل نشره على الموقع", "Upload, annotate pins, compare versions & send for approval.")}
             </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Faeda Digital Incubator Live Bridge */}
-            <a
-              href="https://faedadigitalincubator2.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab("content")}
+              className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-white cursor-pointer"
             >
-              <Rocket className="w-4 h-4 text-[#8FB4FF]" />
-              <span>{L("بوابة حاضنة فائدة الرقمية", "Faeda Digital Incubator", "डिजिटल इनक्यूबेटर")}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-            </a>
-
+              {L("محرر المحتوى", "Content Editor")}
+            </button>
             <button
               type="button"
               onClick={() => setIsDesignModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-xs font-extrabold text-white cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-[#8FB4FF]" />
-              <span>{L("رفع وتحديث تصميم", "Upload Design", "नया डिज़ाइन अपलोड करें")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsArticleModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{L("إنشاء مسودة محتوى جديدة", "Draft New Content", "नया ड्राफ्ट बनाएं")}</span>
+              + {L("رفع تصميم", "Upload Design")}
             </button>
           </div>
         </div>
-      </div>
+      ) : (
+        <>
+          {/* ── EXECUTIVE MARKETING & PLANS HEADER ── */}
+          <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
+              <div className="space-y-3 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
+                    <Megaphone className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                    <span>{L("مركز العمليات التسويقية والمحتوى البصري", "Marketing & Creative Operations Hub", "विपणन एवं रचनात्मक संचालन")}</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-[#2F6BF0]" />
+                    <span>{L("صناعة الهوية ونمو الاستقطاب", "Brand Identity & Talent Acquisition Growth", "ब्रांड पहचान और विकास")}</span>
+                  </span>
+                </div>
 
-      {/* ── MARKETING TELEMETRY CARDS ── */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("المقالات والخطط المنشورة", "Articles & Plans Hub", "लेख और सामग्री")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <FileText className="w-4 h-4 text-[#2F6BF0]" />
+                <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
+                  {L("إدارة كتابة المحتوى، التصاميم، والحملات الإعلانية", "Content Studio, Creative Assets & Ad Campaigns", "सामग्री, डिज़ाइन और विज्ञापन प्रबंधन")}
+                </h1>
+
+                <p className="text-xs md:text-sm text-slate-300/90 leading-relaxed font-normal">
+                  {L(
+                    "مركز تنفيذي متكامل يربط بين كتّاب المحتوى، مصممي الهوية البصرية، ومديري الحملات الإعلانية المدفوعة لحوكمة التسويق ومضاعفة العائد الاستثماري (ROI).",
+                    "Unified command center orchestrating content copywriters, visual branding designers, and paid ad media buyers for maximum marketing ROI and compliance.",
+                    "लेखकों, डिजाइनरों और विज्ञापन प्रबंधकों के लिए पूरक अनुमतियों کے साथ एकीकृत केंद्र।"
+                  )}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="https://faedadigitalincubator2.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all"
+                >
+                  <Rocket className="w-4 h-4 text-[#8FB4FF]" />
+                  <span>{L("بوابة حاضنة فائدة الرقمية", "Faeda Digital Incubator", "डिजिटल इनक्यूबेटर")}</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setIsDesignModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#091936] hover:bg-[#112A5A] text-white border border-[#1E3B75] text-xs font-bold transition-all cursor-pointer"
+                >
+                  <Upload className="w-4 h-4 text-[#8FB4FF]" />
+                  <span>{L("رفع وتحديث تصميم", "Upload Design", "नया डिज़ाइन अपलोड करें")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsArticleModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{L("إنشاء مسودة محتوى جديدة", "Draft New Content", "नया ड्राफ्ट बनाएं")}</span>
+                </button>
+              </div>
             </div>
           </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {articles.length} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("مقالات", "articles", "लेख")}</span>
-          </div>
-          <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-[#2F6BF0]" />
-            <span>2,620 {L("مشاهدة تراكمية", "cumulative reads", "कुल पाठक")}</span>
-          </p>
-        </div>
 
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("الأصول البصرية والتصاميم", "Design & Brand Assets", "डिज़ाइन फ़ाइलें")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <Palette className="w-4 h-4 text-[#2F6BF0]" />
+          {/* ── MARKETING TELEMETRY CARDS ── */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("المقالات والخطط المنشورة", "Articles & Plans Hub", "लेख और सामग्री")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <FileText className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-3xl font-black text-white font-mono tracking-tight">
+                {articles.length} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("مقالات", "articles", "लेख")}</span>
+              </div>
+              <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                <span>2,620 {L("مشاهدة تراكمية", "cumulative reads", "कुल पाठक")}</span>
+              </p>
+            </div>
+
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("الأصول البصرية والتصاميم", "Design & Brand Assets", "डिज़ाइन फ़ाइलें")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <Palette className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-3xl font-black text-white font-mono tracking-tight">
+                {designs.length} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("أصول معتمدة", "creative kits", "फ़ाइलें")}</span>
+              </div>
+              <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+                <Download className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                <span>{totalDownloads} {L("عملية تحميل واستخدام", "downloads", "डाउनलोड")}</span>
+              </p>
+            </div>
+
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("إجمالي وصول الحملات", "Total Ad Impressions", "कुल विज्ञापन पहुंच")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <Users className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-3xl font-black text-white font-mono tracking-tight">
+                {totalImpressions.toLocaleString()}+
+              </div>
+              <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-[#2F6BF0]" />
+                <span>13,460 {L("نقرة وتحويل تفاعلي", "engaged clicks", "क्लिक")}</span>
+              </p>
+            </div>
+
+            <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
+              <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
+                <span className="font-heading">{L("الميزانية ومتوسط العائد (ROI)", "Blended Budget & ROI", "विज्ञापन बजट एवं आरओआई")}</span>
+                <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
+                  <TrendingUp className="w-4 h-4 text-[#2F6BF0]" />
+                </div>
+              </div>
+              <div className="text-3xl font-black text-white font-mono tracking-tight">
+                {totalBudget.toLocaleString()} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-white font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0] text-white">
+                  3.8x {L("عائد استثماري مدمج", "blended ROI", "आरओआई")}
+                </span>
+              </div>
             </div>
           </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {designs.length} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("أصول معتمدة", "creative kits", "फ़ाइलें")}</span>
-          </div>
-          <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
-            <Download className="w-3.5 h-3.5 text-[#2F6BF0]" />
-            <span>{totalDownloads} {L("عملية تحميل واستخدام", "downloads", "डाउनलोड")}</span>
-          </p>
-        </div>
-
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("إجمالي وصول الحملات", "Total Ad Impressions", "कुल विज्ञापन पहुंच")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <Users className="w-4 h-4 text-[#2F6BF0]" />
-            </div>
-          </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {totalImpressions.toLocaleString()}+
-          </div>
-          <p className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-[#2F6BF0]" />
-            <span>13,460 {L("نقرة وتحويل تفاعلي", "engaged clicks", "क्लिक")}</span>
-          </p>
-        </div>
-
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] shadow-lg space-y-3 hover:border-[#2F6BF0] transition-all">
-          <div className="flex items-center justify-between text-xs font-bold text-[#8FB4FF]">
-            <span className="font-heading">{L("الميزانية ومتوسط العائد (ROI)", "Blended Budget & ROI", "विज्ञापन बजट एवं आरओआई")}</span>
-            <div className="p-2 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30">
-              <TrendingUp className="w-4 h-4 text-[#2F6BF0]" />
-            </div>
-          </div>
-          <div className="text-3xl font-black text-white font-mono tracking-tight">
-            {totalBudget.toLocaleString()} <span className="text-xs text-[#A9BCDC] font-normal font-sans">{L("ر.س", "SAR", "SAR")}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs text-white font-bold">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0] text-white">
-              3.8x {L("عائد استثماري مدمج", "blended ROI", "आरओआई")}
-            </span>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
 
       {/* ── SEGMENTED NAVIGATION TABS ── */}
       <div className="flex items-center justify-between border-b border-[#1E3B75] pb-4">

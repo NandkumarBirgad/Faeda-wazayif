@@ -13,8 +13,12 @@ export function RecentActivityCard({ activity }: RecentActivityCardProps) {
   const { t, isRTL } = useTranslation()
 
   const formatDate = (isoString: string) => {
+    if (!isoString) return isRTL ? "حديثاً" : "Recently"
     try {
       const d = new Date(isoString)
+      if (isNaN(d.getTime())) {
+        return isoString
+      }
       return d.toLocaleDateString(isRTL ? "ar-SA" : "en-US", {
         month: "short",
         day: "numeric",

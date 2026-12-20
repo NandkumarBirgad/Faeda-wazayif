@@ -155,6 +155,34 @@ export function AccountingJournalPanel({ mode = "journal" }: { mode?: "journal" 
             ))}
           </div>
         ))}
+
+        {/* PDF Page 29 Summary Cards: المطابقة البنكية ٩٠٪ & مهام القسم */}
+        <div className="pt-3 border-t border-[#1E3B75] space-y-3">
+          <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-extrabold text-white">{L("المطابقة البنكية", "Bank Reconciliation")}</span>
+              <span className="font-black text-[#8FB4FF]">٩٠٪</span>
+            </div>
+            <div className="h-2 rounded-full bg-[#0C1F44] overflow-hidden">
+              <div className="h-full bg-[#2F6BF0] rounded-full" style={{ width: "90%" }} />
+            </div>
+            <p className="text-[10px] text-[#A9BCDC]">{L("٩٠٪ من الحركات مطابقة للقيود", "90% of transactions reconciled")}</p>
+          </div>
+
+          <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 space-y-2 text-xs">
+            <div className="font-extrabold text-white">{L("مهام القسم", "Department Tasks")}</div>
+            {[
+              L("اعتماد قيد الرواتب", "Approve payroll entry"),
+              L("إصدار فواتير العملاء", "Issue client invoices"),
+              L("ميزان المراجعة الشهري", "Monthly trial balance"),
+            ].map((task) => (
+              <div key={task} className="flex items-center gap-2 text-[11px] text-[#D7E3F8]">
+                <span className="w-3.5 h-3.5 rounded border border-[#2F6BF0] bg-[#2F6BF0]/20 inline-flex items-center justify-center text-[9px] text-[#8FB4FF]">✓</span>
+                <span>{task}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Main Content Area */}

@@ -236,105 +236,100 @@ export function CandidateJobsPage() {
         </div>
       )}
 
-      {/* Filter and Search Panel */}
-      <CandidateJobFilters
-        filters={filters}
-        onChange={setFilters}
-        onReset={handleResetFilters}
-      />
-
-      {/* Job Cards Grid */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-64 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-5 space-y-4">
-              <div className="h-10 w-32 bg-slate-800 rounded-xl" />
-              <div className="h-6 w-3/4 bg-slate-800 rounded-lg" />
-              <div className="h-4 w-full bg-slate-800/60 rounded" />
-              <div className="h-4 w-1/2 bg-slate-800/60 rounded" />
-            </div>
-          ))}
-        </div>
-      ) : isError ? (
-        <div className="rounded-2xl border border-rose-500/20 bg-rose-950/10 p-8 text-center space-y-3">
-          <h3 className="text-sm font-bold text-white">
-            {isRTL ? "تعذر تحميل الفرص الوظيفية" : "Unable to load opportunities"}
-          </h3>
-          <p className="text-xs text-slate-400">
-            {isRTL ? "حدث خطأ أثناء جلب الوظائف. يرجى المحاولة مرة أخرى." : "An error occurred while fetching jobs. Please try again."}
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>{isRTL ? "إعادة المحاولة" : "Try Again"}</span>
-          </button>
-        </div>
-      ) : jobs && jobs.length > 0 ? (
+      {/* Filter & Individual Jobs (visible in "الكل" tab; "تقبل فريقاً" matches PDF Page 4 cleanly) */}
+      {jobDiscoveryMode === "all" && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {jobs.map((job) => (
-              <CandidateJobCard
-                key={job.id}
-                job={job}
-                onApplyClick={(j) => setSelectedJobForApply(j)}
-              />
-            ))}
-          </div>
+          <CandidateJobFilters
+            filters={filters}
+            onChange={setFilters}
+            onReset={handleResetFilters}
+          />
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-6">
+          {/* Job Cards Grid */}
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-64 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-5 space-y-4">
+                  <div className="h-10 w-32 bg-slate-800 rounded-xl" />
+                  <div className="h-6 w-3/4 bg-slate-800 rounded-lg" />
+                  <div className="h-4 w-full bg-slate-800/60 rounded" />
+                  <div className="h-4 w-1/2 bg-slate-800/60 rounded" />
+                </div>
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-8 text-center space-y-3">
+              <h3 className="text-sm font-bold text-white">
+                {isRTL ? "يرجى تحديث القائمة لعرض كافة الوظائف المباشرة" : "Retry to load live opportunities"}
+              </h3>
               <button
                 type="button"
-                disabled={page <= 1}
-                onClick={() => setFilters({ ...filters, page: page - 1 })}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
-                aria-label="Previous Page"
+                onClick={() => refetch()}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] text-white text-xs font-bold hover:bg-[#2559D4] transition-colors cursor-pointer"
               >
-                {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>{isRTL ? "إعادة المحاولة" : "Try Again"}</span>
               </button>
+            </div>
+          ) : jobs && jobs.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {jobs.map((job) => (
+                  <CandidateJobCard
+                    key={job.id}
+                    job={job}
+                    onApplyClick={(j) => setSelectedJobForApply(j)}
+                  />
+                ))}
+              </div>
 
-              <span className="text-xs text-slate-400 px-3 py-1">
-                {page} / {totalPages}
-              </span>
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 pt-6">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setFilters({ ...filters, page: page - 1 })}
+                    className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+                    aria-label="Previous Page"
+                  >
+                    {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                  </button>
 
+                  <span className="text-xs text-slate-400 px-3 py-1">
+                    {page} / {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setFilters({ ...filters, page: page + 1 })}
+                    className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+                    aria-label="Next Page"
+                  >
+                    {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-12 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#091936] flex items-center justify-center mx-auto text-[#8FB4FF]">
+                <Briefcase className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-white font-heading">
+                {isRTL ? "لا توجد وظائف مطابقة للبحث" : "No matching opportunities found"}
+              </h3>
               <button
                 type="button"
-                disabled={page >= totalPages}
-                onClick={() => setFilters({ ...filters, page: page + 1 })}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
-                aria-label="Next Page"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-slate-200 text-xs font-semibold cursor-pointer"
               >
-                {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                <span>{isRTL ? "إعادة ضبط الفلاتر" : "Reset Filters"}</span>
               </button>
             </div>
           )}
         </>
-      ) : (
-        /* Empty state */
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-            <Briefcase className="w-6 h-6" />
-          </div>
-          <h3 className="text-base font-bold text-white font-heading">
-            {isRTL ? "لا توجد وظائف مطابقة للبحث" : "No matching opportunities found"}
-          </h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
-            {isRTL
-              ? "جرب تعديل كلمات البحث أو تصفية أنماط العمل لعرض المزيد من الفرص."
-              : "Try adjusting your search criteria or resetting filters to see more opportunities."}
-          </p>
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
-          >
-            <span>{isRTL ? "إعادة ضبط الفلاتر" : "Reset Filters"}</span>
-          </button>
-        </div>
       )}
 
       {/* Connected Apply Modal */}

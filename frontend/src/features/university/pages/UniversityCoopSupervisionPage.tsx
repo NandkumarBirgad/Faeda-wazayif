@@ -1270,7 +1270,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
   }
 
   return (
-    <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="space-y-8 min-w-0 max-w-full overflow-x-hidden" dir={isRTL ? "rtl" : "ltr"}>
       {/* Toast Notification Banner */}
       {successMessage && (
         <motion.div
@@ -1300,7 +1300,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             <span>{tl(language, "وضع العرض والمعاينة التفاعلي:", "View Mode / Active Persona:", "सक्रिय दृश्य मोड:")}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75]">
             <button
               type="button"
               onClick={() => setPersona("doctor")}
@@ -1982,7 +1982,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
       {/* Tabs Switcher: Students Roster vs. Supervision Schedule */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-card/80 border border-border">
+        <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-card/80 border border-border">
           <button
             type="button"
             onClick={() => setActiveTab("table")}
@@ -2110,7 +2110,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
       {/* TAB 1: Student Information Table Section */}
       {activeTab === "table" && (
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0 max-w-full overflow-x-hidden">
           {/* Section Header & Subtitle */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-5 rounded-2xl bg-card/70 border border-border backdrop-blur-sm shadow-md">
             <div className="space-y-1">
@@ -2151,8 +2151,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : filteredStudents.length > 0 ? (
-            <div className="overflow-x-auto rounded-3xl border border-border bg-card/85 shadow-2xl backdrop-blur-md">
-              <table className="w-full text-start text-xs border-collapse">
+            <div className="w-full max-w-full overflow-x-auto rounded-3xl border border-border bg-card/85 shadow-2xl backdrop-blur-md">
+              <table className="w-full min-w-[780px] text-start text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-border/80 bg-background/80 text-muted-foreground text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
                     {/* 1. Index */}

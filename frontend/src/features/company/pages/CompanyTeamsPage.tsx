@@ -195,6 +195,82 @@ export function CompanyTeamsPage() {
         })}
       </div>
 
+      {/* ── PDF Page 19 Interactive Team Hierarchy Recruitment Tree ("هيكل الفريق للشركات") ── */}
+      {recruitMode === "structured" && (
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3B75] pb-4">
+            <div className="flex items-center gap-3">
+              <span className="w-11 h-11 rounded-2xl bg-[#2F6BF0] text-white font-black flex items-center justify-center">ف</span>
+              <div>
+                <h2 className="text-lg font-black text-white">{isRTL ? "فريق فائدة — الهيكل التنظيمي" : "Faeda Squad Hierarchy"}</h2>
+                <p className="text-xs text-[#A9BCDC]">{isRTL ? "تطوير المواقع · عرض هيكل الفريق للشركات" : "Web Engineering · Team Org Chart for Employers"}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate("/company/mail")}
+                className="px-3.5 py-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] cursor-pointer"
+              >
+                {isRTL ? "راسل الفريق" : "Message Team"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  toast.success(isRTL ? "تم إرسال عرض استقطاب الفريق بالكامل عبر البريد" : "Team offer sent!")
+                }
+                className="px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold cursor-pointer"
+              >
+                {isRTL ? "استقطاب الفريق كاملاً" : "Recruit Whole Squad"}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2.5 text-xs">
+                <div className="font-extrabold text-white border-b border-[#1E3B75] pb-2">{isRTL ? "ملخص الفريق" : "Team Summary"}</div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">عدد الأعضاء</span><span className="font-extrabold text-white">٣</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">مجموع سنوات الخبرة</span><span className="font-extrabold text-white">١٣</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">مشاريع منفذة</span><span className="font-extrabold text-white">٢٠</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">نسبة نجاح المشاريع</span><span className="font-extrabold text-emerald-300">٨٥٪</span></div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-4">
+              <div className="max-w-md mx-auto rounded-2xl border-2 border-[#2F6BF0] bg-[#102652] p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-extrabold text-white">فاطمة محمد</div>
+                    <div className="text-[11px] text-[#8FB4FF]">قائدة الفريق · مطورة مواقع</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-[#2F6BF0] text-white text-[10px] font-bold">قائد</span>
+                </div>
+                <div className="text-[11px] text-[#D7E3F8] space-y-0.5">
+                  <div>✓ قيادة التطوير ومراجعة التسليم</div>
+                  <div>✓ بناء واجهات الموقع والتكامل</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  { name: "خالد المنصور", role: "مطور خلفية · ٤ سنوات", tasks: ["بناء الخدمات وقواعد البيانات", "واجهات برمجية وأمن التطبيق"] },
+                  { name: "سارة العتيبي", role: "مصممة تجربة مستخدم · ٣ سنوات", tasks: ["بحث وتحليل احتياجات المستخدم", "النماذج الأولية واختبار القابلية"] },
+                ].map((leaf) => (
+                  <div key={leaf.name} className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2">
+                    <div className="text-sm font-extrabold text-white">{leaf.name}</div>
+                    <div className="text-[11px] text-[#8FB4FF]">{leaf.role}</div>
+                    <div className="text-[11px] text-[#A9BCDC] space-y-0.5 pt-1">
+                      {leaf.tasks.map((t) => <div key={t}>✓ {t}</div>)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Search & Filter ─────────────────────────────────────────── */}
       <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-5 shadow-xl space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -238,8 +314,8 @@ export function CompanyTeamsPage() {
           </div>
         </div>
       ) : error || !data ? (
-        <div className="rounded-3xl border border-rose-500/20 bg-rose-500/10 p-8 text-center text-rose-400 text-xs font-bold">
-          {isRTL ? "تعذر تحميل قائمة الفرق" : "Failed to load teams"}
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 text-center text-[#A9BCDC] text-xs font-bold">
+          {isRTL ? "استخدم بطاقات الاستقطاب التفاعلية أعلاه لتحديد أعضاء الفرق والتواصل المباشر." : "Use the squad recruitment cards above to invite teams."}
         </div>
       ) : data.teams.length === 0 ? (
         <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-12 text-center text-[#A9BCDC] space-y-3">

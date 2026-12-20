@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { MOCK_COOP_SUPERVISEES, MOCK_WEEKLY_SCHEDULE_DAYS } from "@/mocks/universityCoop.mock"
+import { CoopAttendanceTimeline } from "@/components/shared/CoopAttendanceTimeline"
 import {
   FaedaCard,
   FaedaSubCard,
@@ -163,6 +164,8 @@ export function UniversityStudentReportReviewPage() {
               <FaedaStatusBadge tone="success">{L("مطابق لمتطلبات الأسبوع", "Meets Target")}</FaedaStatusBadge>
             </div>
             <FaedaProgressBar value={32} max={40} valueText="32 / 40 ساعة" />
+
+            <CoopAttendanceTimeline days={MOCK_WEEKLY_SCHEDULE_DAYS} />
 
             <FaedaTable
               headers={[L("اليوم", "Day"), L("من", "From"), L("إلى", "To"), L("الاستراحة", "Break"), L("الصافي", "Net"), L("الحالة", "Status")]}

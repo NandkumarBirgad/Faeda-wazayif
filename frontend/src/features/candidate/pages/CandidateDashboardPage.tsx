@@ -38,6 +38,8 @@ import {
   FilePlus2,
   GraduationCap,
   ArrowUpRight,
+  Mail,
+  ChevronDown,
 } from "lucide-react"
 
 function CompletionRing({ percentage }: { percentage: number }) {
@@ -79,6 +81,7 @@ export function CandidateDashboardPage() {
 
   const [upcomingInterviews, setUpcomingInterviews] = useState<InterviewItem[]>([])
   const [accountView, setAccountView] = useState<"individual" | "team">("individual")
+  const [showExtendedTools, setShowExtendedTools] = useState(false)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -402,6 +405,26 @@ export function CandidateDashboardPage() {
               </div>
 
               <RecommendedOpportunities jobs={activeDashboard.recommended_jobs} />
+
+              {/* PDF Page 36: أداء منشورات الفريق Bar Chart */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-extrabold text-white">{L("أداء منشورات الفريق", "Team Posts Engagement")}</h3>
+                  <Link to={ROUTES.POSTS.LIST} className="text-xs font-bold text-[#8FB4FF] hover:underline">{L("الشبكة المهنية", "Network")}</Link>
+                </div>
+                <div className="grid grid-cols-5 gap-3 items-end h-28 pt-2 px-2">
+                  {[42, 67, 31, 55, 48].map((val, idx) => (
+                    <div key={idx} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                      <span className="text-[11px] font-bold text-[#D7E3F8] tabular-nums">{val}</span>
+                      <div
+                        className="w-full max-w-[44px] rounded-t-lg bg-gradient-to-t from-[#2F6BF0] to-[#5B8DEF]"
+                        style={{ height: `${Math.round((val / 72) * 100)}%` }}
+                      />
+                      <span className="text-[10px] text-[#A9BCDC]">{idx + 1}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
             <div className="lg:col-span-4 space-y-6">
               <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
@@ -506,14 +529,14 @@ export function CandidateDashboardPage() {
             <div className="lg:col-span-8 space-y-6">
               <CandidateCampaignInvitesCard />
 
-              {/* Recommended / Tracked Opportunities */}
+              {/* PDF Page 35: طلبات التقديم & مشاهدات ملفك */}
               <RecommendedOpportunities jobs={activeDashboard.recommended_jobs} />
 
-              {/* Weekly Profile Engagement SVG Chart matching Screenshot #21 */}
+              {/* Weekly Profile Engagement SVG Chart matching PDF Page 35 */}
               <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-sm sm:text-base font-extrabold font-heading text-white">
-                    {L("مشاهدات ملفك وتفاعل الشركات", "Weekly Profile Views & Engagement")}
+                    {L("مشاهدات ملفك", "Profile Views")}
                   </h3>
                   <span className="text-xs font-bold text-[#8FB4FF] bg-[#091936] border border-[#1E3B75] px-2.5 py-1 rounded-lg">
                     {L("آخر ٧ أيام", "Last 7 Days")}
@@ -561,15 +584,13 @@ export function CandidateDashboardPage() {
                   </svg>
                 </div>
               </div>
-
-              <CandidateCoopCard />
             </div>
 
-            {/* Sidebar Column (4 cols) */}
+            {/* Sidebar Column (4 cols) matching PDF Page 35 */}
             <div className="lg:col-span-4 space-y-6">
               <MarketValueCard marketValue={activeDashboard.market_value} />
 
-              {/* Upgrade / Level-Up Steps Card matching Screenshot #21 */}
+              {/* Upgrade / Level-Up Steps Card */}
               <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
                 <h3 className="text-sm font-extrabold font-heading text-white">
                   {L("خطوات لرفع مستواك", "Steps to Boost Your Value")}
@@ -601,13 +622,69 @@ export function CandidateDashboardPage() {
                 </div>
               </div>
 
-              <ProfileHealthCard health={activeDashboard.profile_health} />
-              {activeDashboard.next_actions && activeDashboard.next_actions.length > 0 && (
-                <NextBestActions actions={activeDashboard.next_actions} />
-              )}
-              <RecentActivityCard activity={activeDashboard.activity} />
-              <QuickActionsGrid />
+              {/* PDF Page 35: آخر الرسائل Card */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-extrabold font-heading text-white flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-[#8FB4FF]" />
+                    <span>{L("آخر الرسائل", "Recent Mail")}</span>
+                  </h3>
+                  <Link to="/candidate/mail" className="text-xs font-bold text-[#8FB4FF] hover:underline">
+                    {L("فتح البريد", "Open Mail")}
+                  </Link>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    { sender: L("مسؤول توظيف — شركة كبرى", "Hiring Lead — Partner Co"), preview: L("نرغب بتحديد موعد للمقابلة الفنية.", "Scheduling technical interview."), badge: L("جديد", "New") },
+                    { sender: L("فريق التوظيف", "Talent Team"), preview: L("شكراً لتقديمكم، سنوافيكم بالتحديث.", "Thanks for applying, reviewing profile."), badge: "" },
+                  ].map((msg, i) => (
+                    <Link
+                      key={i}
+                      to="/candidate/mail"
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] transition-all"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white truncate">{msg.sender}</p>
+                        <p className="text-[11px] text-[#A9BCDC] truncate mt-0.5">{msg.preview}</p>
+                      </div>
+                      {msg.badge && (
+                        <span className="px-2 py-0.5 rounded-lg bg-[#2F6BF0] text-white text-[10px] font-bold shrink-0">
+                          {msg.badge}
+                        </span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
+          </div>
+
+          {/* Extended Analytics & Legacy Tools Accordion (Keeps PDF Page 35 clean while preserving every tool) */}
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => setShowExtendedTools((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
+            >
+              <span>{showExtendedTools ? L("إخفاء الأدوات التفصيلية", "Hide Extended Tools") : L("عرض أدوات السيرة والتدريب والنشاط التفصيلية", "Show Extended Profile, Co-op & Activity Tools")}</span>
+              <ChevronDown className={`w-4 h-4 transition-transform ${showExtendedTools ? "rotate-180" : ""}`} />
+            </button>
+
+            {showExtendedTools && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-5">
+                <div className="lg:col-span-8 space-y-6">
+                  <CandidateCoopCard />
+                  <RecentActivityCard activity={activeDashboard.activity} />
+                </div>
+                <div className="lg:col-span-4 space-y-6">
+                  <ProfileHealthCard health={activeDashboard.profile_health} />
+                  {activeDashboard.next_actions && activeDashboard.next_actions.length > 0 && (
+                    <NextBestActions actions={activeDashboard.next_actions} />
+                  )}
+                  <QuickActionsGrid />
+                </div>
+              </div>
+            )}
           </div>
         </>
       )}
