@@ -196,7 +196,7 @@ export function CandidatePortfolioPage() {
   // Loading skeleton
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8 animate-pulse text-start">
+      <div className="min-h-screen bg-transparent pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8 animate-pulse text-start">
         <div className="h-6 w-48 bg-white/10 rounded-lg mb-6" />
         <div className="h-72 w-full bg-card/60 rounded-3xl border border-white/5" />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -268,7 +268,7 @@ export function CandidatePortfolioPage() {
   const currentPortfolio = getLocalizedPortfolio(portfolio, language)
 
   return (
-    <div className="min-h-screen bg-background text-foreground pt-24 pb-20 relative selection:bg-primary/30">
+    <div className="min-h-screen bg-transparent text-foreground pt-24 pb-20 relative selection:bg-primary/30">
       {/* Background ambient lighting */}
       <div className="absolute top-20 start-1/4 w-[600px] h-[350px] bg-primary/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-80 end-1/4 w-[500px] h-[300px] bg-sky-500/5 rounded-full blur-[130px] pointer-events-none" />

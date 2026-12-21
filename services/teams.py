@@ -304,3 +304,35 @@ def ensure_team_org_nodes(team):
         TeamOrgNode.is_root.desc(), TeamOrgNode.sort_order.asc(), TeamOrgNode.id.asc()
     ).all()
 
+
+import re as _re
+
+_LOREM_FAKER_RE = _re.compile(
+    r"\b(?:lorem|ipsum|dolor|amet|consectetur|adipiscing|nobis|laudantium|aperiam|"
+    r"quae|ipsa|rerum|modi|totam|porro|voluptat\w*|exercitation\w*|molesti\w*|"
+    r"praesentium|dolorem\w*|aliquid|architecto|deserunt|provident|commodi|"
+    r"accusamus|magnam|placeat|assumenda|distinctio|asperiores|facilis|reiciendis|"
+    r"ratione|nesciunt|ullam|numquam|officiis|temporibus|explicabo|inventore|"
+    r"veritatis|blanditiis|sapiente|repudiandae|dignissimos|consequuntur|corporis|"
+    r"laboriosam|quibusdam)\b",
+    _re.IGNORECASE,
+)
+
+DEFAULT_TEAM_ABOUT_AR = "فريق مهني متخصص في بناء المشاريع التقنية والحلول السحابية بالتعاون المباشر مع الشركات."
+DEFAULT_TEAM_ACHIEVEMENTS_AR = "تسليم مشاريع تقنية متكاملة بجودة عالية والتزام كامل بمعايير الأداء."
+
+
+def sanitize_team_copy(text, fallback=DEFAULT_TEAM_ABOUT_AR):
+    """Replace seeded Latin Lorem/Faker boilerplate with clean Arabic copy."""
+    if not text or not isinstance(text, str):
+        return fallback
+    cleaned = text.strip()
+    if not cleaned:
+        return fallback
+    # Replace when 2+ pseudo-Latin Lorem tokens appear, or single unambiguous lorem token
+    matches = _LOREM_FAKER_RE.findall(cleaned)
+    if len(matches) >= 2 or (len(matches) == 1 and len(cleaned.split()) <= 18):
+        return fallback
+    return cleaned
+
+

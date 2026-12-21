@@ -55,7 +55,7 @@ export function TeamDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col w-full bg-background min-h-screen relative pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div className="flex flex-col w-full bg-transparent min-h-screen relative pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <TeamDetailSkeleton />
       </div>
     )
@@ -86,7 +86,7 @@ export function TeamDetailPage() {
   const initials = getTeamInitials(team.name)
 
   return (
-    <div className="flex flex-col w-full bg-background min-h-screen relative overflow-x-hidden pt-24 pb-20 text-start">
+    <div className="flex flex-col w-full bg-transparent min-h-screen relative overflow-x-hidden pt-24 pb-20 text-start">
       {/* Background Glow */}
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[180px] pointer-events-none -z-10" />
 

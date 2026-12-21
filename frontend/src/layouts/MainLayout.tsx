@@ -4,6 +4,7 @@ import { Footer } from "@/components/shared/Footer"
 import { MobileAppDock } from "@/shared/components/MobileAppDock"
 import { LiveSitePreviewOverlay } from "@/components/shared/LiveSitePreviewOverlay"
 import { EcosystemHubDock } from "@/components/shared/EcosystemHubDock"
+import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 
 /**
  * PublicLayout — The shell for all public/guest-facing routes.
@@ -15,12 +16,17 @@ export function PublicLayout() {
   const hideFooter = isHome || location.pathname === "/posts/create"
   return (
     <div className="relative flex min-h-screen w-full overflow-x-hidden flex-col bg-[#061329] text-white pb-16 lg:pb-0">
+      {!isHome && <BackPageWatermark />}
       <Navbar />
       <LiveSitePreviewOverlay />
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         <Outlet />
       </main>
-      {!hideFooter && <Footer />}
+      {!hideFooter && (
+        <div className="relative z-10">
+          <Footer />
+        </div>
+      )}
       {!isHome && <EcosystemHubDock />}
       <MobileAppDock />
     </div>

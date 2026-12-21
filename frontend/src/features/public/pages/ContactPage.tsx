@@ -16,7 +16,7 @@ export function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
 
   return (
-    <div className="flex flex-col w-full bg-background min-h-screen relative overflow-x-hidden pt-28 pb-20">
+    <div className="flex flex-col w-full bg-transparent min-h-screen relative overflow-x-hidden pt-28 pb-20">
       {/* Background Radial Glow */}
       <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[180px] pointer-events-none -z-10" />
       <div className="absolute top-1/3 left-[-10%] w-[400px] h-[400px] bg-accent/5 rounded-full blur-[160px] pointer-events-none -z-10" />

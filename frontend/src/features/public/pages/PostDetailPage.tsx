@@ -265,7 +265,7 @@ export function PostDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6 animate-pulse text-start">
+      <div className="min-h-screen bg-transparent pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6 animate-pulse text-start">
         <div className="h-6 w-48 bg-white/10 rounded-lg" />
         <div className="h-10 w-3/4 bg-white/15 rounded-xl" />
         <div className="h-96 w-full bg-card/60 rounded-3xl border border-white/5" />
@@ -304,7 +304,7 @@ export function PostDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground pt-24 pb-20 relative selection:bg-primary/30">
+    <div className="min-h-screen bg-transparent text-foreground pt-24 pb-20 relative selection:bg-primary/30">
       {/* Background ambient lighting */}
       <div className="absolute top-20 start-1/4 w-[600px] h-[350px] bg-primary/10 rounded-full blur-[140px] pointer-events-none" />
 

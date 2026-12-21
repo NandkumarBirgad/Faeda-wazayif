@@ -16,7 +16,7 @@ import { AboutCta } from "../components/about/AboutCta"
 
 export function AboutPage() {
   return (
-    <div className="flex flex-col w-full bg-background min-h-screen relative overflow-x-hidden">
+    <div className="flex flex-col w-full bg-transparent min-h-screen relative overflow-x-hidden">
       {/* 01 — Hero / What is Faeda? */}
       <AboutHero />
 

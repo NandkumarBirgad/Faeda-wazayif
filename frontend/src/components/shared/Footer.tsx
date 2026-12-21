@@ -33,7 +33,7 @@ export function Footer() {
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
 
   return (
-    <footer className="w-full bg-background pt-12 pb-6 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-t border-white/5">
+    <footer className="w-full bg-[#061329]/85 backdrop-blur-md pt-12 pb-6 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-t border-white/5">
       {/* Background Ambient Glow */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[200px] bg-primary/5 rounded-[100%] blur-[120px] pointer-events-none" />
 

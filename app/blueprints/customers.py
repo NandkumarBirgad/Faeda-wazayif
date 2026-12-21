@@ -3614,12 +3614,13 @@ def serialize_candidate_team_summary(team, current_cust):
             open_opps_count = Jobs.query.filter_by(status='approved').filter(db.or_(*clauses)).count()
 
     logo_url = f"/download_image_team/{team.img}" if team.img else None
+    from services.teams import sanitize_team_copy, DEFAULT_TEAM_ABOUT_AR, DEFAULT_TEAM_ACHIEVEMENTS_AR
 
     return {
         "id": str(team.id),
         "name": team.team_name,
-        "about": team.about or "",
-        "achievements": team.achievements or "",
+        "about": sanitize_team_copy(team.about, DEFAULT_TEAM_ABOUT_AR),
+        "achievements": sanitize_team_copy(team.achievements, DEFAULT_TEAM_ACHIEVEMENTS_AR),
         "specialization": team.special_program or team.general_program or "تطوير رقمي",
         "generalProgram": team.general_program,
         "semiSpecialProgram": team.semi_special_program,
@@ -3763,11 +3764,12 @@ def serialize_candidate_team_detail(team, current_cust):
     except Exception:
         team_posts = []
 
+    from services.teams import sanitize_team_copy, DEFAULT_TEAM_ABOUT_AR, DEFAULT_TEAM_ACHIEVEMENTS_AR
     return {
         "id": str(team.id),
         "name": team.team_name,
-        "about": team.about or "",
-        "achievements": team.achievements or "",
+        "about": sanitize_team_copy(team.about, DEFAULT_TEAM_ABOUT_AR),
+        "achievements": sanitize_team_copy(team.achievements, DEFAULT_TEAM_ACHIEVEMENTS_AR),
         "specialization": team.special_program or team.general_program or "تطوير رقمي",
         "generalProgram": team.general_program,
         "semiSpecialProgram": team.semi_special_program,

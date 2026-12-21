@@ -1876,8 +1876,8 @@ def serialize_employer_team_item(t):
     return {
         "id": t.id,
         "name": t.team_name,
-        "about": getattr(t, 'about', '') or getattr(t, 'about_team', '') or "",
-        "achievements": getattr(t, 'achievements', '') or "",
+        "about": sanitize_team_copy(getattr(t, 'about', '') or getattr(t, 'about_team', ''), DEFAULT_TEAM_ABOUT_AR),
+        "achievements": sanitize_team_copy(getattr(t, 'achievements', ''), DEFAULT_TEAM_ACHIEVEMENTS_AR),
         "specialization": t.special_program or t.general_program or "فريق مهني متكامل",
         "generalProgram": t.general_program,
         "specialProgram": t.special_program,

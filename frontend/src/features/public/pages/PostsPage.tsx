@@ -339,7 +339,7 @@ export function PostsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#061329] text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-cairo">
+    <div className="min-h-screen bg-transparent text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-cairo">
       {/* Subtle Cobalt Ambient Glow */}
       <div className="fixed top-0 left-0 w-[650px] h-[550px] bg-[#2F6BF0]/10 rounded-full blur-[150px] pointer-events-none" />
       <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-[#1E3B75]/15 rounded-full blur-[150px] pointer-events-none" />

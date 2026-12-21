@@ -82,7 +82,7 @@ export function UniversitiesPage() {
   const univSub = getCopy("universities", "hero_subtitle", "نمنح المؤسسات التعليمية أيقونات ومسارات واضحة لجذب الطلبة والخريجين، ومتابعة ساعات التدريب التعاوني، وإبراز التصنيفات الأكاديمية مباشرة أمام مسؤولي التوظيف.", "Dedicated academic pathways designed to attract students and graduates, streamline co-op training, and showcase university excellence directly to hiring companies.", language)
 
   return (
-    <div className="min-h-screen bg-[#061329] pt-24 pb-20 relative overflow-x-hidden text-start font-sans" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="min-h-screen bg-transparent pt-24 pb-20 relative overflow-x-hidden text-start font-sans" dir={isRTL ? "rtl" : "ltr"}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-10">
         {/* Hero */}
         <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-7 sm:p-10 shadow-xl space-y-5">

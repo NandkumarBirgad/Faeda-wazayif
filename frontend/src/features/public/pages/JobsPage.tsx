@@ -17,6 +17,8 @@ import { useJobs } from "@/features/jobs/hooks/useJobs"
 import { useAuthStore } from "@/store/auth.store"
 import { ROUTES } from "@/config/routes"
 import { CmsTargetHighlights } from "@/components/shared/CmsTargetHighlights"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 import { SearchAutocompleteInput } from "../components/SearchAutocompleteInput"
 import { JobCard } from "../components/JobCard"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -310,21 +312,41 @@ export function JobsPage() {
 
   const PrevChevron = isRTL ? ChevronRight : ChevronLeft
   const NextChevron = isRTL ? ChevronLeft : ChevronRight
+  const { getCopy } = useSitePreviewStore()
+  const jobsBadgeText = getCopy("jobs", "hero_badge", t("jobs.search.title"), "Career Opportunities", language)
+  const jobsHeroTitle = getCopy("jobs", "hero_title", t("jobs.search.subtitle"), "Discover jobs tailored to you & your team", language)
 
   return (
-    <div className="min-h-screen bg-background text-start">
+    <div className="min-h-screen bg-transparent text-start">
       
       {/* Search Header Bar */}
-      <div className="relative border-b border-[#1E3B75] bg-[#07152D] py-8 sm:py-10">
+      <div className="relative border-b border-[#1E3B75] bg-[#07152D]/85 backdrop-blur-md py-8 sm:py-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-0.5 text-[11px] font-bold text-primary mb-2">
-                {t("jobs.search.title")}
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white mb-1">
-                {t("jobs.search.subtitle")}
-              </h1>
+              <EditableRegion
+                pageKey="jobs"
+                sectionKey="hero_badge"
+                label="شارة صفحة الوظائف"
+                valueAr={t("jobs.search.title")}
+                valueEn="Career Opportunities"
+                asBlock={false}
+              >
+                <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-0.5 text-[11px] font-bold text-primary mb-2">
+                  {jobsBadgeText}
+                </div>
+              </EditableRegion>
+              <EditableRegion
+                pageKey="jobs"
+                sectionKey="hero_title"
+                label="عنوان صفحة الوظائف"
+                valueAr={t("jobs.search.subtitle")}
+                valueEn="Discover jobs tailored to you & your team"
+              >
+                <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white mb-1">
+                  {jobsHeroTitle}
+                </h1>
+              </EditableRegion>
             </div>
 
             {/* Search Box */}

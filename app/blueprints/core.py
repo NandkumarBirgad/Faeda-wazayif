@@ -516,15 +516,15 @@ def extract_team_capabilities(t):
 
 
 def serialize_team_summary(t):
-    from services.teams import Teams
+    from services.teams import Teams, sanitize_team_copy, DEFAULT_TEAM_ABOUT_AR, DEFAULT_TEAM_ACHIEVEMENTS_AR
     capabilities = extract_team_capabilities(t)
     member_count = len(t.members) if t.members else 0
 
     return {
         "id": str(t.id),
         "name": t.team_name,
-        "about": t.about or "",
-        "achievements": t.achievements or "",
+        "about": sanitize_team_copy(t.about, DEFAULT_TEAM_ABOUT_AR),
+        "achievements": sanitize_team_copy(t.achievements, DEFAULT_TEAM_ACHIEVEMENTS_AR),
         "generalProgram": t.general_program,
         "semiSpecialProgram": t.semi_special_program,
         "specialProgram": t.special_program,
@@ -539,7 +539,7 @@ def serialize_team_summary(t):
 
 def serialize_team_detail(t):
     from app.blueprints.jobs import serialize_job_summary
-    from services.teams import ensure_team_org_nodes
+    from services.teams import ensure_team_org_nodes, sanitize_team_copy
     base = serialize_team_summary(t)
 
     public_members = []
@@ -548,7 +548,7 @@ def serialize_team_detail(t):
             public_members.append({
                 "id": str(m.id),
                 "name": m.fullname,
-                "role": m.preferred_field_of_work or m.about or "عضو فريق",
+                "role": sanitize_team_copy(m.preferred_field_of_work or m.about, "عضو فريق"),
                 "avatarUrl": f"/download_image/{m.img}" if m.img else None,
                 "skills": [m.preferred_field_of_work] if m.preferred_field_of_work else [],
                 "education": getattr(m, "academic_certificates", None) or m.preferred_field_of_work or "",

@@ -83,7 +83,7 @@ export function TeamsPage() {
   const NextChevron = isRTL ? ChevronLeft : ChevronRight
 
   return (
-    <div className="flex flex-col w-full bg-background min-h-screen relative overflow-x-hidden pt-24 pb-20 text-start">
+    <div className="flex flex-col w-full bg-transparent min-h-screen relative overflow-x-hidden pt-24 pb-20 text-start">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-7xl">
         
         {/* Header */}

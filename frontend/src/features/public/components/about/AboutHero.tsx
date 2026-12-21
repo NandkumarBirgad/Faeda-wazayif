@@ -12,10 +12,25 @@ import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
+import { EditableRegion } from "@/components/shared/EditableRegion"
+import { useSitePreviewStore } from "@/store/sitePreview.store"
 
 export function AboutHero() {
   const { t, language, isRTL } = useTranslation()
+  const { getCopy } = useSitePreviewStore()
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+  const badgeText = getCopy("about", "hero_badge", t("about.hero.badge"), "Integrated Talent Ecosystem", language)
+  const titleText = getCopy("about", "hero_title", t("about.hero.title"), "Where Talent Meets Opportunity", language)
+  const subtitleText = getCopy("about", "hero_subtitle", t("about.hero.subtitle"), "Across One Transparent Platform", language)
+  const descText = getCopy(
+    "about",
+    "hero_desc",
+    "تصل فائدة بين هويتك المهنية، ذكاء المسار، الفرص الشاغرة، بيئات العمل الموثوقة والفرق التخصصية في مساحة موحدة تمتاز بالشفافية الكاملة.",
+    language === "hi"
+      ? "फ़ायदा आपकी पेशेवर पहचान, करियर मार्गदर्शन, रिक्त पदों, सत्यापित कार्य वातावरण और विशेषज्ञ टीमों को एक ही पारदर्शी पारिस्थितिकी तंत्र में जोड़ता है।"
+      : "Faeda connects your professional identity, career guidance, open positions, verified work environments, and specialized teams in a single transparent ecosystem.",
+    language
+  )
 
   const ecosystemNodes = [
     { label: t("about.ecosystem.candidates.title"), icon: UserCheck, color: "from-blue-500/30 to-primary/30 border-primary/40 text-primary" },
@@ -36,40 +51,61 @@ export function AboutHero() {
           
           {/* Editorial Headline & Narrative */}
           <div className="lg:col-span-7 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary"
+            <EditableRegion
+              pageKey="about"
+              sectionKey="hero_badge"
+              label="شارة صفحة عن المنصة"
+              valueAr={t("about.hero.badge")}
+              valueEn="Integrated Talent Ecosystem"
+              asBlock={false}
             >
-              <Sparkles className="w-4 h-4" />
-              <span>{t("about.hero.badge")}</span>
-            </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>{badgeText}</span>
+              </motion.div>
+            </EditableRegion>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-3xl font-extrabold font-heading tracking-tight sm:text-5xl text-white leading-tight"
+            <EditableRegion
+              pageKey="about"
+              sectionKey="hero_title"
+              label="العنوان الرئيسي لصفحة عن فائدة"
+              valueAr={t("about.hero.title")}
+              valueEn="Where Talent Meets Opportunity"
             >
-              {t("about.hero.title")} <br />
-              <span className="text-primary bg-clip-text text-transparent bg-gradient-to-l from-primary via-accent to-blue-300">
-                {t("about.hero.subtitle")}
-              </span>
-            </motion.h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="text-3xl font-extrabold font-heading tracking-tight sm:text-5xl text-white leading-tight"
+              >
+                {titleText} <br />
+                <span className="text-primary bg-clip-text text-transparent bg-gradient-to-l from-primary via-accent to-blue-300">
+                  {subtitleText}
+                </span>
+              </motion.h1>
+            </EditableRegion>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl"
+            <EditableRegion
+              pageKey="about"
+              sectionKey="hero_desc"
+              label="وصف المنصة الرئيسي"
+              valueAr="تصل فائدة بين هويتك المهنية، ذكاء المسار، الفرص الشاغرة، بيئات العمل الموثوقة والفرق التخصصية في مساحة موحدة تمتاز بالشفافية الكاملة."
+              valueEn="Faeda connects your professional identity, career guidance, open positions, verified work environments, and specialized teams in a single transparent ecosystem."
             >
-              {language === "en"
-                ? "Faeda connects your professional identity, career guidance, open positions, verified work environments, and specialized teams in a single transparent ecosystem."
-                : language === "hi"
-                ? "फ़ायदा आपकी पेशेवर पहचान, करियर मार्गदर्शन, रिक्त पदों, सत्यापित कार्य वातावरण और विशेषज्ञ टीमों को एक ही पारदर्शी पारिस्थितिकी तंत्र में जोड़ता है।"
-                : "تصل فائدة بين هويتك المهنية، ذكاء المسار، الفرص الشاغرة، بيئات العمل الموثوقة والفرق التخصصية في مساحة موحدة تمتاز بالشفافية الكاملة."}
-            </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl"
+              >
+                {descText}
+              </motion.p>
+            </EditableRegion>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
