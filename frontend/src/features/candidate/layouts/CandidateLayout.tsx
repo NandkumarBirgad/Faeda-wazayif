@@ -29,6 +29,7 @@ import {
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
+import { EcosystemHubDock } from "@/components/shared/EcosystemHubDock"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { useUnreadCount } from "@/features/chat/hooks/useChat"
 import { UnreadBadge } from "@/features/chat/components/UnreadBadge"
@@ -216,6 +217,7 @@ export function CandidateLayout() {
       <main className="relative z-10 flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
         <Outlet />
       </main>
+      <EcosystemHubDock />
     </div>
   )
 }

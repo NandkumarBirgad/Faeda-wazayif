@@ -2,6 +2,7 @@
  * ProjectsSection.tsx — Candidate Featured Projects Showcase Module.
  */
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import type {
   CandidateProfile,
@@ -9,7 +10,9 @@ import type {
   SaveProjectDTO,
 } from "../types/candidate.types"
 import { ModalPortal } from "@/shared/components/ui/ModalPortal"
-import { FolderGit2, Plus, ExternalLink, Edit2, Trash2, X, Loader2 } from "lucide-react"
+import { useEcosystemStore } from "@/store/ecosystem.store"
+import { FolderGit2, Plus, ExternalLink, Edit2, Trash2, X, Loader2, Rocket, Share2 } from "lucide-react"
+import toast from "react-hot-toast"
 
 interface ProjectsSectionProps {
   profile: CandidateProfile
@@ -22,7 +25,10 @@ export function ProjectsSection({
   onSaveProject,
   onDeleteProject,
 }: ProjectsSectionProps) {
-  const { t } = useTranslation()
+  const { t, isRTL } = useTranslation()
+  const navigate = useNavigate()
+  const submitProjectToIncubator = useEcosystemStore((s) => s.submitProjectToIncubator)
+  const recordAction = useEcosystemStore((s) => s.recordAction)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<CandidateProject | null>(null)
   const [projectName, setProjectName] = useState("")
@@ -65,6 +71,8 @@ export function ProjectsSection({
         description: description.trim(),
         project_url: projectUrl.trim(),
       })
+      recordAction("cv_project", 20)
+      toast.success(isRTL ? "تم حفظ المشروع وتحديث جاهزية سيرتك وقيمتك السوقية!" : "Project saved & CV score synced!")
       setIsModalOpen(false)
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || "فشل حفظ المشروع")
@@ -164,23 +172,55 @@ export function ProjectsSection({
                   )}
                 </div>
 
-                {proj.project_url && (
-                  <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between">
-                    <a
-                      href={
-                        proj.project_url.startsWith("http")
-                          ? proj.project_url
-                          : `https://${proj.project_url}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors truncate max-w-full"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{proj.project_url}</span>
-                    </a>
+                  <div className="pt-2 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+                    {proj.project_url ? (
+                      <a
+                        href={
+                          proj.project_url.startsWith("http")
+                            ? proj.project_url
+                            : `https://${proj.project_url}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors truncate max-w-[160px]"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{proj.project_url}</span>
+                      </a>
+                    ) : <span />}
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `/posts/create?prefillType=project&prefillTitle=${encodeURIComponent(proj.project_name)}&prefillDesc=${encodeURIComponent(proj.description || "")}`
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 hover:bg-[#2F6BF0] text-[11px] font-bold text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>{isRTL ? "نشر على الشبكة" : "Post"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          submitProjectToIncubator({
+                            title: proj.project_name,
+                            team: profile.fullname || "عضو فائدة",
+                            tag: (profile.skills && profile.skills[0]) || "ابتكار تقني",
+                            note: proj.description?.slice(0, 60) || "مقدم من السيرة",
+                            sourceUrl: proj.project_url || undefined,
+                          })
+                          toast.success(isRTL ? `تم رفع "${proj.project_name}" إلى مسار الحاضنة الرقمية!` : `Submitted "${proj.project_name}" to Incubator!`)
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 hover:bg-sky-500/30 text-[11px] font-bold text-sky-300 transition-all cursor-pointer"
+                      >
+                        <Rocket className="w-3 h-3" />
+                        <span>{isRTL ? "للحاضنة" : "Incubate"}</span>
+                      </button>
+                    </div>
                   </div>
-                )}
               </div>
             ))}
           </div>

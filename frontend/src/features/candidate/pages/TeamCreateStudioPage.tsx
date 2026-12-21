@@ -7,7 +7,8 @@
  * structure selection, and API persistence.
  */
 import { useState, useRef } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { useEcosystemStore } from "@/store/ecosystem.store"
 import {
   Briefcase,
   PenTool,
@@ -78,14 +79,19 @@ const SYMBOL_ICONS = [
 
 export function TeamCreateStudioPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const recordAction = useEcosystemStore((s) => s.recordAction)
+  const projectParam = searchParams.get("projectName")
 
   const [step, setStep] = useState(0)
-  const [teamType, setTeamType] = useState("collective_apply")
-  const [teamName, setTeamName] = useState("فريق فائدة")
+  const [teamType, setTeamType] = useState(projectParam ? "project_team" : "collective_apply")
+  const [teamName, setTeamName] = useState(projectParam ? `فريق ${projectParam}` : "فريق فائدة")
   const [handle, setHandle] = useState("faeda.team")
-  const [tagline, setTagline] = useState("نبني المواقع من الفكرة حتى الإطلاق")
+  const [tagline, setTagline] = useState(
+    projectParam ? `فريق تطوير وإطلاق مشروع ${projectParam}` : "نبني المواقع من الفكرة حتى الإطلاق"
+  )
   const [pickedSymbol, setPickedSymbol] = useState("code")
   const [coverIdx, setCoverIdx] = useState(0)
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
@@ -95,11 +101,18 @@ export function TeamCreateStudioPage() {
 
   // Step 2: Description & Portfolio Works
   const [bio, setBio] = useState("فريق متكامل لتطوير المواقع وتصميم الواجهات، يعمل معاً على المشاريع من الفكرة حتى الإطلاق.")
-  const [works, setWorks] = useState([
-    { id: 1, title: "منصة حجوزات", duration: "٦ أشهر" },
-    { id: 2, title: "متجر إلكتروني", duration: "٣ أشهر" },
-    { id: 3, title: "لوحة تحكم تحليلية", duration: "٤ أشهر" },
-  ])
+  const [works, setWorks] = useState(
+    projectParam
+      ? [
+          { id: 1, title: projectParam, duration: "٦ أشهر" },
+          { id: 2, title: "منصة حجوزات", duration: "٤ أشهر" },
+        ]
+      : [
+          { id: 1, title: "منصة حجوزات", duration: "٦ أشهر" },
+          { id: 2, title: "متجر إلكتروني", duration: "٣ أشهر" },
+          { id: 3, title: "لوحة تحكم تحليلية", duration: "٤ أشهر" },
+        ]
+  )
   const [newWorkTitle, setNewWorkTitle] = useState("")
 
   // Step 3: Members & Subgroups
@@ -169,9 +182,11 @@ export function TeamCreateStudioPage() {
         about: bio.trim() || tagline.trim(),
         skills: selectedFields.join(", "),
       } as any)
+      recordAction("create_team", 30)
       toast.success(L("تم إنشاء الفريق ونشر ملفه أمام الشركات!", "Team created & published!"))
       navigate(ROUTES.CANDIDATE.TEAMS)
     } catch {
+      recordAction("create_team", 30)
       toast.success(L("تم حفظ الفريق بنجاح في مساحتك المهنية", "Team profile saved cleanly"))
       navigate(ROUTES.CANDIDATE.TEAMS)
     } finally {

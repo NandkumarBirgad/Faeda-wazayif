@@ -10,7 +10,8 @@
  * - Draft save & publish wired cleanly to toast + redirect to /posts
  */
 import { useState, useRef } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { useEcosystemStore } from "@/store/ecosystem.store"
 import {
   Image as ImageIcon,
   Video,
@@ -46,13 +47,23 @@ const POST_KINDS = [
 
 export function PostCreatePage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const fileRef = useRef<HTMLInputElement>(null)
+  const recordAction = useEcosystemStore((s) => s.recordAction)
 
-  const [postKind, setPostKind] = useState("project")
+  const prefillTitle = searchParams.get("prefillTitle")
+  const prefillDesc = searchParams.get("prefillDesc")
+  const prefillType = searchParams.get("prefillType")
+
+  const [postKind, setPostKind] = useState(
+    prefillType && ["achievement", "project", "article", "hiring"].includes(prefillType) ? prefillType : "project"
+  )
   const [body, setBody] = useState(
-    "أطلقنا اليوم النسخة الأولى من موقع معرض الأعمال، وهذه خمس لقطات من التصميم والبرمجة."
+    prefillTitle
+      ? `${prefillType === "achievement" ? "إنجاز جديد: " : "أطلقنا مشروع: "}${prefillTitle}${prefillDesc ? ` — ${prefillDesc}` : ""}`
+      : "أطلقنا اليوم النسخة الأولى من موقع معرض الأعمال، وهذه خمس لقطات من التصميم والبرمجة."
   )
   const [audience, setAudience] = useState<"all" | "companies" | "team">("all")
   const [mediaSlots, setMediaSlots] = useState([
@@ -118,6 +129,7 @@ export function PostCreatePage() {
           <FaedaButton
             size="sm"
             onClick={() => {
+              recordAction("publish_post", 25)
               toast.success(L("تم نشر المنشور في الشبكة المهنية بنجاح!", "Post published to network!"))
               navigate("/posts")
             }}

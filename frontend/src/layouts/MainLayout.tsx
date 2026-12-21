@@ -3,6 +3,7 @@ import { Navbar } from "@/components/shared/Navbar"
 import { Footer } from "@/components/shared/Footer"
 import { MobileAppDock } from "@/shared/components/MobileAppDock"
 import { LiveSitePreviewOverlay } from "@/components/shared/LiveSitePreviewOverlay"
+import { EcosystemHubDock } from "@/components/shared/EcosystemHubDock"
 
 /**
  * PublicLayout — The shell for all public/guest-facing routes.
@@ -10,7 +11,8 @@ import { LiveSitePreviewOverlay } from "@/components/shared/LiveSitePreviewOverl
  */
 export function PublicLayout() {
   const location = useLocation()
-  const hideFooter = location.pathname === "/" || location.pathname === "/posts/create"
+  const isHome = location.pathname === "/"
+  const hideFooter = isHome || location.pathname === "/posts/create"
   return (
     <div className="relative flex min-h-screen w-full overflow-x-hidden flex-col bg-[#061329] text-white pb-16 lg:pb-0">
       <Navbar />
@@ -19,6 +21,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       {!hideFooter && <Footer />}
+      {!isHome && <EcosystemHubDock />}
       <MobileAppDock />
     </div>
   )

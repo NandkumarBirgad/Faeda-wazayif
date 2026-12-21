@@ -3,8 +3,11 @@
  */
 import { useState } from "react"
 import { useTranslation } from "@/i18n"
+import { useNavigate } from "react-router-dom"
 import type { CandidateProfile, UpdateSkillsDTO } from "../types/candidate.types"
-import { Cpu, Plus, X, Tag, Sparkles, Loader2 } from "lucide-react"
+import { useEcosystemStore } from "@/store/ecosystem.store"
+import { Cpu, Plus, X, Tag, Sparkles, Loader2, TrendingUp } from "lucide-react"
+import toast from "react-hot-toast"
 
 interface SkillsSectionProps {
   profile: CandidateProfile
@@ -30,10 +33,12 @@ const POPULAR_SKILLS = [
 ]
 
 export function SkillsSection({ profile, onUpdate }: SkillsSectionProps) {
-  const { t } = useTranslation()
+  const { t, isRTL } = useTranslation()
+  const navigate = useNavigate()
   const [newSkill, setNewSkill] = useState("")
   const [isUpdating, setIsUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const recordAction = useEcosystemStore((s) => s.recordAction)
 
   const currentSkills = profile.skills || []
 
@@ -51,6 +56,12 @@ export function SkillsSection({ profile, onUpdate }: SkillsSectionProps) {
     try {
       await onUpdate({ skills: updated })
       setNewSkill("")
+      recordAction("cv_skills", 15)
+      toast.success(
+        isRTL
+          ? `تمت إضافة "${trimmed}" وتحديث مؤشر قيمتك السوقية!`
+          : `Added "${trimmed}" & synced Market Value!`
+      )
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || "فشل إضافة المهارة")
     } finally {
@@ -105,7 +116,17 @@ export function SkillsSection({ profile, onUpdate }: SkillsSectionProps) {
           </div>
         </div>
 
-        {isUpdating && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate("/candidate/market-value")}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>{isRTL ? "الأثر على القيمة السوقية" : "Market Impact"}</span>
+          </button>
+          {isUpdating && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
+        </div>
       </div>
 
       {error && (

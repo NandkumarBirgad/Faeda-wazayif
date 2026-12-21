@@ -23,7 +23,9 @@ import {
   AlertTriangle,
   CheckCircle2,
   Users,
+  Video,
 } from "lucide-react"
+import { useEcosystemStore } from "@/store/ecosystem.store"
 import {
   MOCK_UNIV_MAJORS_EMPLOYMENT,
   MOCK_UNIV_COHORT_TREND,
@@ -414,7 +416,30 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
 /* ── Page 45: Innovations 4-Stage Kanban Band ─────────────────────────────── */
 export function UniversityInnovationsKanbanBand({ language }: { language: string }) {
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
-  const [columns, setColumns] = useState(MOCK_UNIV_INNOVATIONS_KANBAN)
+  const navigate = useNavigate()
+  const incubatedProjects = useEcosystemStore((s) => s.incubatedProjects)
+  const submitProjectToIncubator = useEcosystemStore((s) => s.submitProjectToIncubator)
+  const [columns, setColumns] = useState(() =>
+    MOCK_UNIV_INNOVATIONS_KANBAN.map((col, idx) =>
+      idx === 0 && incubatedProjects.length > 0
+        ? {
+            ...col,
+            count: col.count + incubatedProjects.length,
+            items: [
+              ...incubatedProjects.map((p) => ({
+                id: p.id,
+                title: p.title,
+                team: p.team,
+                tag: p.tag,
+                note: p.note,
+                views: p.views,
+              })),
+              ...col.items,
+            ],
+          }
+        : col
+    )
+  )
   const [openAdd, setOpenAdd] = useState(false)
   const [newTitle, setNewTitle] = useState("")
   const [newTag, setNewTag] = useState("الذكاء الاصطناعي")
@@ -436,13 +461,14 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
   const handleCreateInnovation = (e: React.FormEvent) => {
     e.preventDefault()
     if (!newTitle.trim()) return
+    const saved = submitProjectToIncubator({ title: newTitle.trim(), tag: newTag, team: "فريق طلابي جديد", note: "مفتوح للشركاء" })
     setColumns((prev) =>
       prev.map((col, idx) =>
         idx === 0
           ? {
               ...col,
               count: col.count + 1,
-              items: [{ id: Date.now(), title: newTitle.trim(), team: "فريق طلابي جديد", tag: newTag, note: "مفتوح للشركاء", views: 1 }, ...col.items],
+              items: [{ id: saved.id, title: saved.title, team: saved.team, tag: saved.tag, note: saved.note, views: saved.views }, ...col.items],
             }
           : col
       )
@@ -457,7 +483,7 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FaedaSectionTitle
           title={L("ابتكارات جامعتك أمام الشركات · مسار النضج (Kanban)", "University Innovations Pipeline (4 Stages)")}
-          subtitle={L("اسحب أو رقِّ المشاريع الطلابية والبحثية حتى مرحلة الجاهزية للتبني", "Track ventures from Ideation to Corporate Adoption")}
+          subtitle={L("اسحب أو رقِّ المشاريع الطلابية والبحثية، وشكّل فريقاً أو قابل الشركاء مباشرة", "Advance projects, form squads, or schedule corporate interviews")}
         />
         <FaedaButton size="sm" onClick={() => setOpenAdd(true)}>
           <Plus className="w-4 h-4" />
@@ -486,6 +512,27 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
                       <span>{L("ترقية للمرحلة التالية", "Advance Stage")}</span>
                     </FaedaButton>
                   )}
+                  <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#1E3B75]/60">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/candidate/teams/create?projectName=${encodeURIComponent(item.title)}`)}
+                      className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-[#091936] hover:bg-[#2F6BF0] border border-[#1E3B75] text-[10px] font-bold text-[#D7E3F8] hover:text-white transition-all cursor-pointer"
+                    >
+                      <Users className="w-3 h-3" />
+                      <span>{L("تشكيل فريق", "Form Squad")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toast.success(L(`تم فتح غرفة مقابلة وتبني المشروع: ${item.title}`, `Opening adoption room: ${item.title}`))
+                        navigate("/meeting")
+                      }}
+                      className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-[#091936] hover:bg-[#2F6BF0] border border-[#1E3B75] text-[10px] font-bold text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
+                    >
+                      <Video className="w-3 h-3" />
+                      <span>{L("تبنّي / مقابلة", "Adopt / Meet")}</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

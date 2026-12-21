@@ -1,50 +1,107 @@
 /**
  * components/shared/BackPageWatermark.tsx
  *
- * Official centered transparent Faeda Ecosystem watermark:
- * renders the clean shield emblem with localized brand title & slogan ("ar" | "en" | "hi")
- * behind workspace cards across all portals.
+ * Context-aware dynamic Tri-Identity Faeda Ecosystem watermark:
+ * Smoothly shifts subtle glow, badge, brand title & tagline across:
+ *   1) وظائف فائدة (Wazayif: Jobs, Teams, Network)
+ *   2) سيرة فائدة (Seerat: CV, ATS, Market Value, Smart Card)
+ *   3) حاضنة فائدة الرقمية (Digital Incubator: Innovations, Co-op, Startups)
  */
+import { useLocation } from "react-router-dom"
 import faedaEmblem from "@/assets/logos/faeda_emblem.png"
 import { useTranslation } from "@/i18n"
+import { resolvePillarFromPath, useEcosystemStore, type EcosystemPillar } from "@/store/ecosystem.store"
+
+const PILLAR_THEMES: Record<
+  EcosystemPillar,
+  {
+    arTitle: string
+    enTitle: string
+    hiTitle: string
+    arTag: string
+    enTag: string
+    hiTag: string
+    glowColor: string
+    accentLeft: string
+    accentRight: string
+  }
+> = {
+  wazayif: {
+    arTitle: "وظائف فائدة",
+    enTitle: "Faeda Jobs",
+    hiTitle: "फ़ायदा जॉब्स",
+    arTag: "نربط الكفاءات بالفرص والفرق",
+    enTag: "Connecting Talent, Teams & Opportunities",
+    hiTag: "प्रतिभा, टीमें और अवसरों का संगम",
+    glowColor: "rgba(47,107,240,0.16)",
+    accentLeft: "#1F6343",
+    accentRight: "#8E1B3A",
+  },
+  seerat: {
+    arTitle: "سيرة فائدة",
+    enTitle: "Seerat Faeda CV",
+    hiTitle: "सीरत फ़ायदा",
+    arTag: "هويتك الذكية وقيمتك السوقية",
+    enTag: "Verified Resume & Fair Market Valuation",
+    hiTag: "सत्यापित बायोडाटा और बाज़ार मूल्य",
+    glowColor: "rgba(16,185,129,0.15)",
+    accentLeft: "#10B981",
+    accentRight: "#2F6BF0",
+  },
+  incubator: {
+    arTitle: "حاضنة فائدة الرقمية",
+    enTitle: "Faeda Digital Incubator",
+    hiTitle: "डिजिटल इनक्यूबेटर",
+    arTag: "من مشروع التخرج والابتكار إلى السوق",
+    enTag: "From Campus Innovation to Venture Launch",
+    hiTag: "नवाचार से स्टार्टअप लॉन्च तक",
+    glowColor: "rgba(56,189,248,0.16)",
+    accentLeft: "#38BDF8",
+    accentRight: "#2F6BF0",
+  },
+}
 
 export function BackPageWatermark() {
   const { language } = useTranslation()
+  const location = useLocation()
+  const manualPillar = useEcosystemStore((s) => s.manualPillar)
+  const activePillar = manualPillar || resolvePillarFromPath(location.pathname)
+  const theme = PILLAR_THEMES[activePillar]
 
   const brandTitle =
-    language === "ar"
-      ? "وظائف فائدة"
-      : language === "hi"
-      ? "फ़ायदा जॉब्स"
-      : "Faeda Jobs"
-
+    language === "ar" ? theme.arTitle : language === "hi" ? theme.hiTitle : theme.enTitle
   const brandTagline =
-    language === "ar"
-      ? "نربط الكفاءات بالفرص"
-      : language === "hi"
-      ? "प्रतिभा और अवसरों का संगम"
-      : "Connecting Talent & Opportunity"
+    language === "ar" ? theme.arTag : language === "hi" ? theme.hiTag : theme.enTag
 
   return (
     <div
       aria-hidden="true"
+      data-watermark={activePillar}
       dir={language === "ar" ? "rtl" : "ltr"}
-      className="fixed inset-0 z-0 pointer-events-none select-none flex flex-col items-center justify-center overflow-hidden opacity-[0.065]"
+      className="fixed inset-0 z-0 pointer-events-none select-none flex flex-col items-center justify-center overflow-hidden transition-all duration-700"
     >
-      <img
-        src={faedaEmblem}
-        alt=""
-        className="w-52 sm:w-80 h-auto object-contain bg-transparent"
+      {/* Dynamic subtle ambient aura matched to active pillar */}
+      <div
+        className="absolute w-[560px] h-[560px] rounded-full blur-[150px] transition-colors duration-700"
+        style={{ backgroundColor: theme.glowColor }}
       />
-      <p className="mt-2 text-3xl sm:text-5xl font-black text-white tracking-tight">
-        {brandTitle}
-      </p>
-      <div className="mt-2 flex items-center justify-center gap-3 px-4">
-        <span className="h-[2px] w-14 bg-[#1F6343]" />
-        <p className="text-xs sm:text-base font-bold text-[#D7E3F8] tracking-wide">
-          {brandTagline}
+
+      <div className="relative flex flex-col items-center opacity-[0.07] transition-all duration-700">
+        <img
+          src={faedaEmblem}
+          alt=""
+          className="w-52 sm:w-80 h-auto object-contain bg-transparent transition-transform duration-700"
+        />
+        <p className="mt-2 text-3xl sm:text-5xl font-black text-white tracking-tight text-center px-4">
+          {brandTitle}
         </p>
-        <span className="h-[2px] w-14 bg-[#8E1B3A]" />
+        <div className="mt-2 flex items-center justify-center gap-3 px-4">
+          <span className="h-[2px] w-14 transition-colors duration-700" style={{ backgroundColor: theme.accentLeft }} />
+          <p className="text-xs sm:text-base font-bold text-[#D7E3F8] tracking-wide text-center">
+            {brandTagline}
+          </p>
+          <span className="h-[2px] w-14 transition-colors duration-700" style={{ backgroundColor: theme.accentRight }} />
+        </div>
       </div>
     </div>
   )

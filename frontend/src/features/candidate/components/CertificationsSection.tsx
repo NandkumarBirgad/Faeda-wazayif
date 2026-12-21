@@ -2,6 +2,7 @@
  * CertificationsSection.tsx — Professional Certifications & Credentials Module.
  */
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import type {
   CandidateProfile,
@@ -9,7 +10,8 @@ import type {
   SaveCertificationDTO,
 } from "../types/candidate.types"
 import { ModalPortal } from "@/shared/components/ui/ModalPortal"
-import { Award, Plus, ExternalLink, Edit2, Trash2, X, Loader2, Calendar } from "lucide-react"
+import { useEcosystemStore } from "@/store/ecosystem.store"
+import { Award, Plus, ExternalLink, Edit2, Trash2, X, Loader2, Calendar, Share2 } from "lucide-react"
 
 interface CertificationsSectionProps {
   profile: CandidateProfile
@@ -37,7 +39,9 @@ export function CertificationsSection({
   onSaveCertification,
   onDeleteCertification,
 }: CertificationsSectionProps) {
-  const { t } = useTranslation()
+  const { t, isRTL } = useTranslation()
+  const navigate = useNavigate()
+  const recordAction = useEcosystemStore((s) => s.recordAction)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingCert, setEditingCert] = useState<CandidateCertification | null>(null)
   const [certName, setCertName] = useState("")
@@ -233,8 +237,8 @@ export function CertificationsSection({
                   )}
                 </div>
 
-                {cert.credential_url && (
-                  <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between">
+                <div className="pt-2 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+                  {cert.credential_url ? (
                     <a
                       href={
                         cert.credential_url.startsWith("http")
@@ -248,8 +252,21 @@ export function CertificationsSection({
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>{t("candidate.profile.certifications.urlLabel")}</span>
                     </a>
-                  </div>
-                )}
+                  ) : <span />}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      recordAction("share_cert", 15)
+                      navigate(
+                        `/posts/create?prefillType=achievement&prefillTitle=${encodeURIComponent(cert.cert_name)}&prefillDesc=${encodeURIComponent(cert.issuing_org || "")}`
+                      )
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 hover:bg-[#2F6BF0] text-[11px] font-bold text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
+                  >
+                    <Share2 className="w-3 h-3" />
+                    <span>{isRTL ? "نشر كإنجاز" : "Share Milestone"}</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>

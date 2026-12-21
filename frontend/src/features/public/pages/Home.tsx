@@ -25,6 +25,7 @@ import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { EditableRegion } from "@/components/shared/EditableRegion"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
+import { useEcosystemStore } from "@/store/ecosystem.store"
 import {
   FaedaCard,
   FaedaStatusBadge,
@@ -37,6 +38,7 @@ export function Home() {
   const { language, isRTL } = useTranslation()
   const [activePersona, setActivePersona] = useState<PersonaTab>("candidates")
   const getCopy = useSitePreviewStore((s) => s.getCopy)
+  const setManualPillar = useEcosystemStore((s) => s.setManualPillar)
 
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const heroBadgeText = getCopy("home", "hero_badge", "شبكة مهنية للفرق والشركات والجهات التعليمية", "Professional Network for Teams, Companies & Universities", language)
@@ -234,7 +236,10 @@ export function Home() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActivePersona(tab.id)}
+                  onClick={() => {
+                    setActivePersona(tab.id)
+                    setManualPillar(tab.id === "universities" ? "incubator" : tab.id === "companies" ? "seerat" : "wazayif")
+                  }}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                     active
                       ? "bg-[#2F6BF0] text-white border border-[#5B8DEF]/50 shadow-lg shadow-[#2F6BF0]/30"

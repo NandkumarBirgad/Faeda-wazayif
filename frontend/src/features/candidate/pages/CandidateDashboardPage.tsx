@@ -21,6 +21,7 @@ import { CandidateCoopCard } from "../components/dashboard/CandidateCoopCard"
 import { DEFAULT_CANDIDATE_DASHBOARD } from "../services/candidate.service"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
+import { useEcosystemStore } from "@/store/ecosystem.store"
 import {
   TrendingUp,
   Sparkles,
@@ -110,6 +111,8 @@ export function CandidateDashboardPage() {
   const marketVal = activeDashboard.market_value
   const health = activeDashboard.profile_health
   const matchedJobsCount = activeDashboard.recommended_jobs?.length || 0
+  const engagementPoints = useEcosystemStore((s) => s.engagementPoints)
+  const incubatedProjectsCount = useEcosystemStore((s) => s.incubatedProjects.length)
 
   const nextInterview = upcomingInterviews[0]
   const nextMeetingPath = nextInterview?.meeting_link
@@ -124,22 +127,26 @@ export function CandidateDashboardPage() {
 
   const boostSteps = [
     {
-      title: L("أضف شهادة احترافية", "Add a Verified Certification", "प्रमाणपत्र जोड़ें"),
+      title: health.skills_count && health.skills_count > 3
+        ? L("شارك آخر مهارة في الشبكة", "Share Top Skill on Network", "कौशल साझा करें")
+        : L("أضف شهادة أو مهارة مهنية", "Add Skill or Certification", "प्रमाणपत्र जोड़ें"),
       sub: L("ترفع القيمة السوقية وتوافق ATS", "Boosts Market Value & ATS score", "बाज़ार मूल्य बढ़ाता है"),
-      bonus: "+6%",
-      to: ROUTES.CANDIDATE.MARKET_VALUE,
+      bonus: "+1,200 ر.س",
+      to: health.skills_count && health.skills_count > 3 ? "/posts/create" : ROUTES.CANDIDATE.PROFILE,
       icon: Award,
     },
     {
-      title: L("أرفق مشروعاً جديداً", "Attach a Portfolio Project", "नया प्रोजेक्ट जोड़ें"),
-      sub: L("يزيد ظهورك للشركات الكبرى", "Increases employer discovery", "कंपनियों में दृश्यता बढ़ाता है"),
+      title: incubatedProjectsCount > 0
+        ? L(`مشاريعك بالحاضنة (${incubatedProjectsCount})`, `Incubated Projects (${incubatedProjectsCount})`, "इनक्यूबेटर प्रोजेक्ट")
+        : L("ارفع مشروعاً للسيرة والحاضنة", "Add Project → Incubator", "नया प्रोजेक्ट जोड़ें"),
+      sub: L("يفتح لك تبني الشركات وتكوين الفرق", "Connects CV projects to squads & sponsors", "कंपनियों में दृश्यता बढ़ाता है"),
       bonus: "+4%",
       to: ROUTES.CANDIDATE.PROFILE,
       icon: FilePlus2,
     },
     {
-      title: L("أكمل المقابلة التعريفية", "Complete Video Intro", "वीडियो परिचय पूरा करें"),
-      sub: L("يرفع معدل دعوات المقابلات", "Raises interview invitation rate", "साक्षात्कार आमंत्रण बढ़ाता है"),
+      title: L("تحديث ساعات التدريب أو المقابلة", "Co-op Check-in / Video Intro", "साक्षात्कार परिचय"),
+      sub: L("استمرارية يومية ترفع موثوقية ملفك", "Daily check-in boosts employer trust", "दैनिक गतिविधि स्कोर बढ़ाता है"),
       bonus: "+3%",
       to: ROUTES.CANDIDATE.VIDEO_INTERVIEW,
       icon: Video,
@@ -592,9 +599,14 @@ export function CandidateDashboardPage() {
 
               {/* Upgrade / Level-Up Steps Card */}
               <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-                <h3 className="text-sm font-extrabold font-heading text-white">
-                  {L("خطوات لرفع مستواك", "Steps to Boost Your Value")}
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-extrabold font-heading text-white">
+                    {L("خطوات لرفع مستواك", "Steps to Boost Your Value")}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[10px] font-bold text-[#8FB4FF] tabular-nums">
+                    {engagementPoints} {L("نقطة", "pts")}
+                  </span>
+                </div>
                 <div className="space-y-2.5">
                   {boostSteps.map((step, i) => {
                     const StepIcon = step.icon
