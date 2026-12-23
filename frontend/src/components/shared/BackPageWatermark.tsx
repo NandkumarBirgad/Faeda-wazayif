@@ -7,10 +7,14 @@
  *   2) سيرة فائدة (Seerat: CV, ATS, Market Value, Smart Card)
  *   3) حاضنة فائدة الرقمية (Digital Incubator: Innovations, Co-op, Startups)
  */
+import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom"
 import faedaEmblem from "@/assets/logos/faeda_emblem.png"
 import { useTranslation } from "@/i18n"
 import { resolvePillarFromPath, useEcosystemStore, type EcosystemPillar } from "@/store/ecosystem.store"
+
+const PILLAR_CYCLE: EcosystemPillar[] = ["wazayif", "seerat", "incubator"]
+const ROTATE_INTERVAL_MS = 40_000 // 40 seconds calm executive cycle
 
 const PILLAR_THEMES: Record<
   EcosystemPillar,
@@ -30,18 +34,18 @@ const PILLAR_THEMES: Record<
     arTitle: "وظائف فائدة",
     enTitle: "Faeda Jobs",
     hiTitle: "फ़ायदा जॉब्स",
-    arTag: "نربط الكفاءات بالفرص والفرق",
-    enTag: "Connecting Talent, Teams & Opportunities",
+    arTag: "نربط الكفاءات بالفرص والفرق · مميزات فائدة",
+    enTag: "Features Faeda · Connecting Talent, Teams & Opportunities",
     hiTag: "प्रतिभा, टीमें और अवसरों का संगम",
     glowColor: "rgba(47,107,240,0.16)",
     accentLeft: "#1F6343",
     accentRight: "#8E1B3A",
   },
   seerat: {
-    arTitle: "سيرة فائدة",
-    enTitle: "Seerat Faeda CV",
+    arTitle: "سيرة فائدة · عن فائدة",
+    enTitle: "About Faeda · Seerat Faeda",
     hiTitle: "सीरत फ़ायदा",
-    arTag: "هويتك الذكية وقيمتك السوقية",
+    arTag: "هويتك الذكية وقيمتك السوقية العادلة",
     enTag: "Verified Resume & Fair Market Valuation",
     hiTag: "सत्यापित बायोडाटा और बाज़ार मूल्य",
     glowColor: "rgba(16,185,129,0.15)",
@@ -65,7 +69,39 @@ export function BackPageWatermark() {
   const { language } = useTranslation()
   const location = useLocation()
   const manualPillar = useEcosystemStore((s) => s.manualPillar)
-  const activePillar = manualPillar || resolvePillarFromPath(location.pathname)
+  const routePillar = resolvePillarFromPath(location.pathname)
+
+  const [cycleIndex, setCycleIndex] = useState<number>(() => {
+    const idx = PILLAR_CYCLE.indexOf(routePillar)
+    return idx >= 0 ? idx : 0
+  })
+  const [fading, setFading] = useState(false)
+
+  // Reset cycle starting point when navigating to a route tied to a different pillar
+  useEffect(() => {
+    const idx = PILLAR_CYCLE.indexOf(routePillar)
+    if (idx >= 0) setCycleIndex(idx)
+  }, [routePillar])
+
+  // Gently blink/crossfade across all 3 transparent Faeda identities every 40 seconds
+  useEffect(() => {
+    if (manualPillar) return
+    let swapTimer: number | undefined
+    const interval = window.setInterval(() => {
+      setFading(true)
+      swapTimer = window.setTimeout(() => {
+        setCycleIndex((prev) => (prev + 1) % PILLAR_CYCLE.length)
+        setFading(false)
+      }, 900)
+    }, ROTATE_INTERVAL_MS)
+
+    return () => {
+      window.clearInterval(interval)
+      if (swapTimer) window.clearTimeout(swapTimer)
+    }
+  }, [manualPillar])
+
+  const activePillar = manualPillar || PILLAR_CYCLE[cycleIndex]
   const theme = PILLAR_THEMES[activePillar]
 
   const brandTitle =
@@ -78,29 +114,33 @@ export function BackPageWatermark() {
       aria-hidden="true"
       data-watermark={activePillar}
       dir={language === "ar" ? "rtl" : "ltr"}
-      className="fixed inset-0 z-0 pointer-events-none select-none flex flex-col items-center justify-center overflow-hidden transition-all duration-700"
+      className="fixed inset-0 z-0 pointer-events-none select-none flex flex-col items-center justify-center overflow-hidden transition-all duration-1000"
     >
       {/* Dynamic subtle ambient aura matched to active pillar */}
       <div
-        className="absolute w-[560px] h-[560px] rounded-full blur-[150px] transition-colors duration-700"
+        className="absolute w-[560px] h-[560px] rounded-full blur-[150px] transition-colors duration-1000"
         style={{ backgroundColor: theme.glowColor }}
       />
 
-      <div className="relative flex flex-col items-center opacity-[0.07] transition-all duration-700">
+      <div
+        className={`relative flex flex-col items-center transition-opacity duration-[900ms] ease-in-out ${
+          fading ? "opacity-0" : "opacity-[0.075]"
+        }`}
+      >
         <img
           src={faedaEmblem}
           alt=""
-          className="w-52 sm:w-80 h-auto object-contain bg-transparent transition-transform duration-700"
+          className="w-52 sm:w-80 h-auto object-contain bg-transparent transition-transform duration-1000"
         />
         <p className="mt-2 text-3xl sm:text-5xl font-black text-white tracking-tight text-center px-4">
           {brandTitle}
         </p>
         <div className="mt-2 flex items-center justify-center gap-3 px-4">
-          <span className="h-[2px] w-14 transition-colors duration-700" style={{ backgroundColor: theme.accentLeft }} />
+          <span className="h-[2px] w-14 transition-colors duration-1000" style={{ backgroundColor: theme.accentLeft }} />
           <p className="text-xs sm:text-base font-bold text-[#D7E3F8] tracking-wide text-center">
             {brandTagline}
           </p>
-          <span className="h-[2px] w-14 transition-colors duration-700" style={{ backgroundColor: theme.accentRight }} />
+          <span className="h-[2px] w-14 transition-colors duration-1000" style={{ backgroundColor: theme.accentRight }} />
         </div>
       </div>
     </div>
