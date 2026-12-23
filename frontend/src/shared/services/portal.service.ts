@@ -1,0 +1,83 @@
+import { apiClient } from "@/lib/api-client"
+
+export const portalService = {
+  // #10 Candidate Experience
+  async getExperience() {
+    const res = await apiClient.get("/api/v1/candidate/experience")
+    return res.data?.data || []
+  },
+  async addExperience(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/candidate/experience", payload)
+    return res.data
+  },
+  async deleteExperience(id: string) {
+    const res = await apiClient.delete(`/api/v1/candidate/experience/${id}`)
+    return res.data
+  },
+
+  // #11 Plans Checkout
+  async checkoutPlan(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/plans/checkout", payload)
+    return res.data
+  },
+
+  // #6 Team Recruit
+  async recruitTeam(teamId: string, payload: Record<string, unknown>) {
+    const res = await apiClient.post(`/api/v1/portal/teams/${teamId}/recruit`, payload)
+    return res.data
+  },
+
+  // #26 Co-op Coordinator
+  async getCoopCoordinator() {
+    const res = await apiClient.get("/api/v1/university/coop-coordinator")
+    return res.data
+  },
+  async addFaculty(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/university/coop-coordinator/faculty", payload)
+    return res.data
+  },
+  async deleteFaculty(id: string) {
+    const res = await apiClient.delete(`/api/v1/university/coop-coordinator/faculty/${id}`)
+    return res.data
+  },
+
+  // #27 & #33 Evaluations
+  async submitEvaluation(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/university/evaluations", payload)
+    return res.data
+  },
+  async updateEvaluationStatus(id: string, status: string) {
+    const res = await apiClient.patch(`/api/v1/university/evaluations/${id}`, { status })
+    return res.data
+  },
+
+  // #29 Structure Matrix
+  async getPermissionsMatrix() {
+    const res = await apiClient.get("/api/v1/university/structure/matrix")
+    return res.data?.matrix
+  },
+  async savePermissionsMatrix(matrix: unknown) {
+    const res = await apiClient.put("/api/v1/university/structure/matrix", { matrix })
+    return res.data
+  },
+
+  // #30 University Registration
+  async registerUniversity(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/university/register", payload)
+    return res.data
+  },
+
+  // #32 Access Management
+  async getAccess() {
+    const res = await apiClient.get("/api/v1/university/access")
+    return res.data
+  },
+  async inviteAccessUser(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/university/access/invite", payload)
+    return res.data
+  },
+  async updateAccessSecurity(security: Record<string, boolean>) {
+    const res = await apiClient.put("/api/v1/university/access/security", security)
+    return res.data
+  },
+}

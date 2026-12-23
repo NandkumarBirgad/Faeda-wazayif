@@ -1943,4 +1943,4 @@ def api_company_get_team_detail(team_id):
     if not team:
         return jsonify({"message": "الفريق غير موجود"}), 404
 
-    return jsonify(serialize_employer_team_item(team))
+    return jsonify(serialize_employer_team_item(team))

@@ -78,6 +78,7 @@ def create_app():
         from services.analytics import UserLoginEvent, PageVisitEvent
         from services.smart_hardware import SeeratCard, SmartStand, HardwareShipment, StandTapEvent, seed_default_smart_hardware
         from services.mail_box import OfficialMail, seed_default_official_mails
+        from services.portal_records import PortalRecord
         
         # استيراد وتسجيل المسارات (Blueprints)
         from app.blueprints.core import core_bp
@@ -97,6 +98,7 @@ def create_app():
         from app.blueprints.interviews import interviews_bp
         from app.blueprints.marketing_v1 import marketing_v1_bp
         from app.blueprints.mail_v1 import mail_v1_bp
+        from app.blueprints.portal_v1 import portal_v1_bp
         
         app.register_blueprint(core_bp)
         app.register_blueprint(customer)
@@ -115,6 +117,8 @@ def create_app():
         app.register_blueprint(interviews_bp)
         app.register_blueprint(marketing_v1_bp)
         app.register_blueprint(mail_v1_bp)
+        app.register_blueprint(portal_v1_bp)
+        csrf.exempt(portal_v1_bp)
         
         from services.team_offer import TeamOffer
         from services.teams import TeamOrgNode

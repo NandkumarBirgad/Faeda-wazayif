@@ -57,6 +57,7 @@ export function CompanyLayout() {
     { to: "/company/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/company/mail" },
     { to: ROUTES.COMPANY.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/company/chat" },
     { to: ROUTES.COMPANY.PROFILE, icon: Building2, label: L("المنشأة", "Company", "कंपनी"), match: "/company/profile" },
+    { to: "/universities-directory", icon: Users, label: L("الجامعات", "Universities", "विश्वविद्यालय"), match: "/universities-directory" },
     { to: ROUTES.COMPANY.BILLING, icon: CreditCard, label: L("الاشتراك", "Billing", "बिलिंग"), match: "/company/billing" },
   ]
 

@@ -23,6 +23,9 @@ import {
   LogOut,
   Menu,
   X,
+  ClipboardCheck,
+  ShieldCheck,
+  BarChart3,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
@@ -49,10 +52,13 @@ export function UniversityLayout() {
     { to: ROUTES.UNIVERSITY.DASHBOARD, icon: LayoutDashboard, label: L("لوحة الجامعة", "Dashboard", "डैशबोर्ड"), match: "/university/dashboard" },
     { to: ROUTES.UNIVERSITY.STUDENTS, icon: Users, label: L("الخريجون", "Graduates", "स्नातक"), match: "/university/students" },
     { to: ROUTES.UNIVERSITY.COOP, icon: UserCheck, label: L("التدريب التعاوني", "Co-op", "प्रशिक्षण"), match: "/university/coop-supervision" },
+    { to: "/university/coop-coordinator", icon: ShieldCheck, label: L("مسؤول التدريب", "Coordinator", "समन्वयक"), match: "/university/coop-coordinator" },
+    { to: "/university/student-evaluation", icon: ClipboardCheck, label: L("تقييم الطالب", "Evaluate", "मूल्यांकन"), match: "/university/student-evaluation" },
     { to: ROUTES.UNIVERSITY.INCUBATOR, icon: Lightbulb, label: L("الابتكارات", "Innovations", "नवाचार"), match: "/university/incubator" },
-    { to: ROUTES.UNIVERSITY.PROFILE, icon: GraduationCap, label: L("صفحة الجامعة", "University Page", "विश्वविद्यालय"), match: "/university/profile" },
+    { to: "/university/structure", icon: GraduationCap, label: L("هيكل الجامعة", "Structure", "संरचना"), match: "/university/structure" },
+    { to: "/university/kpis", icon: BarChart3, label: L("مؤشرات الأداء", "KPIs", "KPIs"), match: "/university/kpis" },
+    { to: "/university/coop-reports", icon: FileBarChart2, label: L("تقارير الطلاب", "Reports", "रिपोर्ट"), match: "/university/coop-reports" },
     { to: "/university/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/university/mail" },
-    { to: "/university/coop-reports", icon: FileBarChart2, label: L("تقارير الطلاب", "Student Reports", "रिपोर्ट"), match: "/university/coop-reports" },
     { to: "/university/chat", icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), match: "/university/chat" },
   ]
 

@@ -29,6 +29,21 @@ import { CandidateSavedJobsPage } from "./features/candidate/pages/CandidateSave
 import { CandidateTeamsPage } from "./features/candidate/pages/CandidateTeamsPage"
 import { CandidateTeamDetailPage } from "./features/candidate/pages/CandidateTeamDetailPage"
 import { TeamCreateStudioPage } from "./features/candidate/pages/TeamCreateStudioPage"
+import { CandidateExperiencePage } from "./features/candidate/pages/CandidateExperiencePage"
+import { SelectTeamMembersPage } from "./features/candidate/pages/SelectTeamMembersPage"
+import { TeamStructureViewPage } from "./features/company/pages/TeamStructureViewPage"
+import { TalentProfileViewPage } from "./features/company/pages/TalentProfileViewPage"
+import { PlansPaymentPage } from "./features/public/pages/PlansPaymentPage"
+import { UniversitiesDirectoryPage } from "./features/public/pages/UniversitiesDirectoryPage"
+import { UniversityCoopCoordinatorPage } from "./features/university/pages/UniversityCoopCoordinatorPage"
+import { UniversityStudentEvaluationPage } from "./features/university/pages/UniversityStudentEvaluationPage"
+import { UniversityCollegePage } from "./features/university/pages/UniversityCollegePage"
+import { UniversityStructurePage } from "./features/university/pages/UniversityStructurePage"
+import { UniversityRegisterPage } from "./features/university/pages/UniversityRegisterPage"
+import { UniversityLoginPage } from "./features/university/pages/UniversityLoginPage"
+import { UniversityAccessPage } from "./features/university/pages/UniversityAccessPage"
+import { UniversityDepartmentHeadPage } from "./features/university/pages/UniversityDepartmentHeadPage"
+import { UniversityKpisPage } from "./features/university/pages/UniversityKpisPage"
 import { CandidateReportsPage } from "./features/candidate/pages/CandidateReportsPage"
 import { CandidateCoopDashboardPage } from "./features/candidate/pages/CandidateCoopDashboardPage"
 import { CandidateCoopReportWriterPage } from "./features/candidate/pages/CandidateCoopReportWriterPage"
@@ -165,6 +180,8 @@ function App() {
           <Route path="contact" element={<ContactPage />} />
           <Route path="portfolio/:username" element={<CandidatePortfolioPage />} />
           <Route path="universities" element={<UniversitiesPage />} />
+          <Route path="universities-directory" element={<UniversitiesDirectoryPage />} />
+          <Route path="plans" element={<PlansPaymentPage />} />
           <Route path="universities/:id" element={<UniversityDetailPage />} />
           <Route path="posts" element={<PostsPage />} />
           <Route path="posts/create" element={<PostCreatePage />} />
@@ -185,6 +202,8 @@ function App() {
         {/* ── Auth Routes (standalone — no Navbar/Footer) ───── */}
         <Route path={ROUTES.AUTH.LOGIN} element={<Login />} />
         <Route path={ROUTES.AUTH.REGISTER} element={<Register />} />
+        <Route path="/register/university" element={<UniversityRegisterPage />} />
+        <Route path="/login/university" element={<UniversityLoginPage />} />
         <Route path={ROUTES.AUTH.FORGOT_PASSWORD} element={<ForgotPassword />} />
         <Route path={ROUTES.AUTH.RESET_PASSWORD} element={<ResetPassword />} />
 
@@ -210,6 +229,8 @@ function App() {
               <Route path="saved-jobs" element={<CandidateSavedJobsPage />} />
               <Route path="teams" element={<CandidateTeamsPage />} />
               <Route path="teams/create" element={<TeamCreateStudioPage />} />
+              <Route path="teams/select-members" element={<SelectTeamMembersPage />} />
+              <Route path="experience" element={<CandidateExperiencePage />} />
               <Route path="teams/:id" element={<CandidateTeamDetailPage />} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />
@@ -239,7 +260,9 @@ function App() {
               <Route path="campaigns" element={<CompanyCampaignsPage />} />
               <Route path="campaigns/:id" element={<CompanyCampaignDetailPage />} />
               <Route path="talent" element={<CompanyTalentPage />} />
+              <Route path="talent/:id" element={<TalentProfileViewPage />} />
               <Route path="teams" element={<CompanyTeamsPage />} />
+              <Route path="teams/:id/structure" element={<TeamStructureViewPage />} />
               <Route path="interviews" element={<div className="py-2"><StandardizedInterviewHub userRole="company" allowScheduling={true} /></div>} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />
@@ -270,6 +293,13 @@ function App() {
               <Route path="coop-supervision" element={<UniversityCoopSupervisionPage />} />
               <Route path="coop" element={<UniversityCoopSupervisionPage />} />
               <Route path="coop-reports" element={<UniversityCoopReportsHubPage />} />
+              <Route path="coop-coordinator" element={<UniversityCoopCoordinatorPage />} />
+              <Route path="student-evaluation" element={<UniversityStudentEvaluationPage />} />
+              <Route path="college" element={<UniversityCollegePage />} />
+              <Route path="structure" element={<UniversityStructurePage />} />
+              <Route path="access" element={<UniversityAccessPage />} />
+              <Route path="department-head" element={<UniversityDepartmentHeadPage />} />
+              <Route path="kpis" element={<UniversityKpisPage />} />
               <Route path="coop/report/:id" element={<UniversityStudentReportReviewPage />} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />

@@ -587,134 +587,241 @@ export function OnSiteMeetingRoomPage() {
 
   // ── STAGE 1: PRE-JOIN GREEN ROOM LOBBY ──
   if (!hasJoined) {
+    const preJoinChecks = [
+      {
+        label: L("الكاميرا", "Camera"),
+        status: camEnabled ? L("تعمل", "Ready") : L("مغلقة", "Off"),
+        ok: camEnabled,
+      },
+      {
+        label: L("الميكروفون", "Microphone"),
+        status: micEnabled ? L("تعمل", "Ready") : L("مكتوم", "Muted"),
+        ok: micEnabled,
+      },
+      {
+        label: L("جودة الاتصال", "Connection Quality"),
+        status: L("ممتازة", "Excellent"),
+        ok: true,
+      },
+      {
+        label: L("الملف المهني مكتمل", "Profile Complete"),
+        status: "98%",
+        ok: true,
+      },
+    ]
+
+    const committeeMembers = [
+      {
+        initial: "م",
+        name: interviewInfo?.interviewer_name || L("د. محمد العتيبي", "Dr. Mohammed Al-Otaibi"),
+        role: L("رئيس اللجنة · شركة نموذج ١", "Panel Chair · Tech Corp"),
+      },
+      {
+        initial: "ه",
+        name: L("م. هالة السالم", "Eng. Hala Al-Salem"),
+        role: L("مدير التقنية", "Engineering Director"),
+      },
+      {
+        initial: "ن",
+        name: L("أ. نورة القحطاني", "Noura Al-Qahtani"),
+        role: L("الموارد البشرية", "Human Resources"),
+      },
+    ]
+
     return (
-      <div className="min-h-screen bg-[#061329] text-white flex flex-col items-center justify-center p-4 sm:p-8 relative" dir={isRTL ? "rtl" : "ltr"}>
+      <div
+        className="min-h-screen bg-[#061329] text-white flex flex-col p-4 sm:p-8 relative"
+        dir={isRTL ? "rtl" : "ltr"}
+      >
         <BackPageWatermark />
-        <div className="relative z-10 w-full max-w-4xl rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Camera Preview */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-white/10 aspect-video flex items-center justify-center">
-              <video
-                ref={localVideoRef}
-                autoPlay
-                muted
-                playsInline
-                className={`w-full h-full object-cover ${camEnabled ? "block" : "hidden"}`}
-              />
-              {!camEnabled && (
-                <div className="flex flex-col items-center gap-3 text-slate-400">
-                  <div className="w-20 h-20 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-2xl font-black text-white">
-                    {displayName.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="text-xs font-semibold">{L("الكاميرا مغلقة", "Camera Off")}</span>
-                </div>
-              )}
-
-              <div className="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={toggleMic}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border backdrop-blur-md cursor-pointer ${
-                    micEnabled
-                      ? "bg-black/60 border-white/20 text-white"
-                      : "bg-rose-500/30 border-rose-400/50 text-rose-200"
-                  }`}
-                >
-                  {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-                  <span>{micEnabled ? L("المايك يعمل", "Mic On") : L("المايك مكتوم", "Mic Muted")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleCamera}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border backdrop-blur-md cursor-pointer ${
-                    camEnabled
-                      ? "bg-black/60 border-white/20 text-white"
-                      : "bg-rose-500/30 border-rose-400/50 text-rose-200"
-                  }`}
-                >
-                  {camEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
-                  <span>{camEnabled ? L("الكاميرا تعمل", "Cam On") : L("الكاميرا مغلقة", "Cam Off")}</span>
-                </button>
-              </div>
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center space-y-5">
+          {/* Breadcrumb + Top Brand */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[#A9BCDC]">
+              <span>{L("المقابلات", "Interviews")}</span>
+              <span>/</span>
+              <span className="text-white font-bold">{L("غرفة المقابلة", "Waiting Room")}</span>
             </div>
-
-            {mediaNotice && (
-              <div className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs">
-                {mediaNotice}
-              </div>
-            )}
+            <FaedaBrandMark compact />
           </div>
 
-          {/* Join Details Panel */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{L("غرفة مقابلات مستقلة على الموقع", "Faeda On-Site Interview Room")}</span>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Right (RTL) / Left: Join Card + Committee */}
+            <div className="lg:col-span-6 faeda-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="space-y-5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{L("غرفة مقابلات مستقلة وآمنة", "Independent & Secure Interview Room")}</span>
+                </div>
 
-              <h1 className="text-xl font-black text-white leading-snug">
-                {interviewInfo?.title || L("جاهز للانضمام للاجتماع؟", "Ready to join the interview?")}
-              </h1>
+                <div className="space-y-2">
+                  <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+                    {interviewInfo?.title || L("جاهز للانضمام إلى المقابلة؟", "Ready to join the interview?")}
+                  </h1>
+                  <p className="text-sm text-[#A9BCDC]">
+                    {interviewInfo
+                      ? `${interviewInfo.scheduled_date_str} • ${interviewInfo.scheduled_time_str}`
+                      : L(
+                          "مقابلة جماعية لمشروع منصة الخدمات الرقمية · الأحد ١٠:٠٠ ص · مدتها ٤٥ دقيقة",
+                          "Panel interview for Digital Services Platform • Sun 10:00 AM • 45 min"
+                        )}
+                  </p>
+                </div>
 
-              {interviewInfo && (
-                <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1.5 text-xs text-slate-300">
-                  <div>
-                    <span className="text-slate-400">{L("الموعد:", "Scheduled:")} </span>
-                    <span className="font-mono font-bold text-white">
-                      {interviewInfo.scheduled_date_str} • {interviewInfo.scheduled_time_str}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400">{L("المرشح / الطالب:", "Candidate:")} </span>
-                    <span className="font-bold text-sky-300">{interviewInfo.candidate_name}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400">{L("المحاور:", "Interviewer:")} </span>
-                    <span className="font-bold text-white">{interviewInfo.interviewer_name}</span>
+                <div>
+                  <label className="block text-xs font-bold text-[#D7E3F8] mb-2">
+                    {L("اسمك الظاهر في الجلسة", "Your Display Name")}
+                  </label>
+                  <input
+                    type="text"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-[#091936] border border-[#1E3B75] text-sm text-white focus:outline-none focus:border-[#2F6BF0]"
+                  />
+                </div>
+
+                <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setHasJoined(true)}
+                    className="w-full py-3.5 px-5 rounded-xl faeda-btn-primary font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Video className="w-4 h-4" />
+                    <span>{L("دخول غرفة المقابلة الآن", "Join Live Interview Room")}</span>
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyInvite}
+                      className="flex-1 py-2.5 px-3 rounded-xl bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-xs font-bold text-[#D7E3F8] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{L("نسخ رابط الدعوة", "Copy Room Link")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLeaveRoom}
+                      className="py-2.5 px-5 rounded-xl bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-xs font-semibold text-[#A9BCDC] hover:text-white cursor-pointer transition-colors"
+                    >
+                      {L("رجوع", "Back")}
+                    </button>
                   </div>
                 </div>
-              )}
+              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                  {L("اسمك الظاهر في الجلسة", "Your Display Name")}
-                </label>
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-primary"
-                />
+              {/* Interview Committee (PDF #18) */}
+              <div className="pt-4 border-t border-[#1E3B75] space-y-3">
+                <h2 className="text-sm font-bold text-white faeda-section-title">
+                  {L("لجنة المقابلة", "Interview Panel")}
+                </h2>
+                <div className="space-y-2">
+                  {committeeMembers.map((member, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-3 p-2.5 rounded-xl bg-[#091936] border border-[#1E3B75]/70"
+                    >
+                      <div className="w-9 h-9 rounded-full bg-[#132C5C] border border-[#2F6BF0]/40 flex items-center justify-center text-xs font-black text-[#8FB4FF] shrink-0">
+                        {member.initial}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{member.name}</div>
+                        <div className="text-[11px] text-[#A9BCDC] truncate">{member.role}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setHasJoined(true)}
-                className="w-full py-3.5 px-5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-extrabold text-sm shadow-xl shadow-[#2F6BF0]/25 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Video className="w-4 h-4" />
-                <span>{L("دخول غرفة المقابلة الآن", "Join Live Interview Room")}</span>
-              </button>
+            {/* Left (RTL) / Right: Camera Preview + Quick Pre-Join Checks */}
+            <div className="lg:col-span-6 faeda-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="space-y-4">
+                <div className="relative rounded-2xl overflow-hidden bg-[#050E22] border border-[#1E3B75] aspect-[16/10] flex items-center justify-center">
+                  <video
+                    ref={localVideoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    className={`w-full h-full object-cover ${camEnabled ? "block" : "hidden"}`}
+                  />
+                  {!camEnabled && (
+                    <div className="flex flex-col items-center gap-3 text-[#A9BCDC]">
+                      <div className="w-24 h-24 rounded-full bg-[#0C1F44] border-2 border-[#2F6BF0]/50 flex items-center justify-center text-3xl font-black text-white shadow-lg shadow-[#2F6BF0]/20">
+                        {displayName.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="text-xs font-semibold">{L("الكاميرا مغلقة", "Camera Off")}</span>
+                    </div>
+                  )}
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyInvite}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-xs font-bold text-[#D7E3F8] flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5 text-[#8FB4FF]" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{L("نسخ رابط الدعوة", "Copy Room Link")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLeaveRoom}
-                  className="py-2.5 px-4 rounded-xl bg-[#091936] hover:border-[#2F6BF0] border border-[#1E3B75] text-xs font-semibold text-[#A9BCDC] hover:text-white cursor-pointer"
-                >
-                  {L("رجوع", "Back")}
-                </button>
+                  <div className="absolute bottom-4 inset-x-4 flex items-center justify-center gap-3 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={toggleMic}
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border backdrop-blur-md cursor-pointer transition-colors ${
+                        micEnabled
+                          ? "bg-[#0C1F44]/90 border-[#2F6BF0] text-white"
+                          : "bg-rose-500/20 border-rose-400/50 text-rose-200"
+                      }`}
+                    >
+                      {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                      <span>{micEnabled ? L("الميكروفون يعمل", "Mic Ready") : L("الميكروفون مكتوم", "Mic Muted")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleCamera}
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border backdrop-blur-md cursor-pointer transition-colors ${
+                        camEnabled
+                          ? "bg-[#0C1F44]/90 border-[#2F6BF0] text-white"
+                          : "bg-rose-500/20 border-rose-400/50 text-rose-200"
+                      }`}
+                    >
+                      {camEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+                      <span>{camEnabled ? L("الكاميرا تعمل", "Camera On") : L("الكاميرا مغلقة", "Camera Off")}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {mediaNotice && (
+                  <div className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
+                    {mediaNotice}
+                  </div>
+                )}
+              </div>
+
+              {/* Pre-Join Quick Check Panel (PDF #18) */}
+              <div className="space-y-3 pt-2 border-t border-[#1E3B75]">
+                <h2 className="text-sm font-bold text-white">
+                  {L("فحص سريع قبل الدخول", "Quick Pre-Join Check")}
+                </h2>
+                <div className="space-y-2">
+                  {preJoinChecks.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#091936] border border-[#1E3B75]"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`w-5 h-5 rounded-md flex items-center justify-center border ${
+                            item.ok
+                              ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                              : "bg-transparent border-[#1E3B75] text-transparent"
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="text-xs font-bold text-[#D7E3F8]">{item.label}</span>
+                      </div>
+                      <span
+                        className={`text-xs font-bold ${
+                          item.ok ? "text-[#8FB4FF]" : "text-[#7C95BC]"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
