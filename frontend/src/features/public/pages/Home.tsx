@@ -21,7 +21,6 @@ import {
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
-import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { EditableRegion } from "@/components/shared/EditableRegion"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
@@ -118,8 +117,6 @@ export function Home() {
 
   return (
     <div className="min-h-screen relative overflow-x-hidden pb-12" dir={isRTL ? "rtl" : "ltr"}>
-      <BackPageWatermark />
-
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 space-y-10 relative z-10">
         {/* ── Hero Section matching PDF Page 18 ── */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center py-2">

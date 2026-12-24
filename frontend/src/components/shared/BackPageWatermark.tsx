@@ -14,7 +14,7 @@ import { useTranslation } from "@/i18n"
 import { resolvePillarFromPath, useEcosystemStore, type EcosystemPillar } from "@/store/ecosystem.store"
 
 const PILLAR_CYCLE: EcosystemPillar[] = ["wazayif", "seerat", "incubator"]
-const ROTATE_INTERVAL_MS = 40_000 // 40 seconds calm executive cycle
+const ROTATE_INTERVAL_MS = 15_000 // 15 seconds — calm cycle yet clearly noticeable
 
 const PILLAR_THEMES: Record<
   EcosystemPillar,
@@ -116,21 +116,25 @@ export function BackPageWatermark() {
       dir={language === "ar" ? "rtl" : "ltr"}
       className="fixed inset-0 z-0 pointer-events-none select-none flex flex-col items-center justify-center overflow-hidden transition-all duration-1000"
     >
-      {/* Dynamic subtle ambient aura matched to active pillar */}
+      {/* Soft spotlight glow behind emblem so the dark navy shield wing stands out clearly like the PDF */}
       <div
-        className="absolute w-[560px] h-[560px] rounded-full blur-[150px] transition-colors duration-1000"
+        className="absolute w-[620px] h-[620px] rounded-full blur-[130px] transition-colors duration-1000"
         style={{ backgroundColor: theme.glowColor }}
+      />
+      <div
+        className="absolute w-[340px] h-[340px] rounded-full blur-[70px] opacity-35"
+        style={{ background: "radial-gradient(circle, rgba(143,180,255,0.55) 0%, rgba(47,107,240,0.18) 55%, transparent 75%)" }}
       />
 
       <div
         className={`relative flex flex-col items-center transition-opacity duration-[900ms] ease-in-out ${
-          fading ? "opacity-0" : "opacity-[0.075]"
+          fading ? "opacity-0" : "opacity-[0.22]"
         }`}
       >
         <img
           src={faedaEmblem}
           alt=""
-          className="w-52 sm:w-80 h-auto object-contain bg-transparent transition-transform duration-1000"
+          className="w-56 sm:w-80 h-auto object-contain bg-transparent transition-transform duration-1000 drop-shadow-[0_0_3px_rgba(255,255,255,0.75)] brightness-110"
         />
         <p className="mt-2 text-3xl sm:text-5xl font-black text-white tracking-tight text-center px-4">
           {brandTitle}

@@ -16,7 +16,7 @@ export function PublicLayout() {
   const hideFooter = isHome || location.pathname === "/posts/create"
   return (
     <div className="relative flex min-h-screen w-full overflow-x-hidden flex-col bg-[#061329] text-white pb-16 lg:pb-0">
-      {!isHome && <BackPageWatermark />}
+      <BackPageWatermark />
       <Navbar />
       <LiveSitePreviewOverlay />
       <main className="flex-1 relative z-10">
