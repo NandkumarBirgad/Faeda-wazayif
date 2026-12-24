@@ -22,6 +22,10 @@ import {
   X,
   Sliders,
   Network,
+  Eye,
+  EyeOff,
+  Copy,
+  Check,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { OrgChartModelsPanel } from "../components/OrgChartModelsPanel"
@@ -67,6 +71,15 @@ export function AdminEmployeesPage() {
     password: "",
     role: "marketing_admin",
   })
+  const [showPassword, setShowPassword] = useState(false)
+  const [showCreatedPassword, setShowCreatedPassword] = useState(true)
+  const [copiedCreds, setCopiedCreds] = useState(false)
+  const [createdAccount, setCreatedAccount] = useState<{
+    username: string
+    email: string
+    password: string
+    role: string
+  } | null>(null)
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["admin", "employees"],
@@ -75,11 +88,20 @@ export function AdminEmployeesPage() {
 
   const createMutation = useMutation({
     mutationFn: (payload: typeof newForm) => adminService.createEmployee(payload),
-    onSuccess: (res) => {
+    onSuccess: (res, variables) => {
       toast.success(res.message || L("تم إضافة الموظف بنجاح", "Employee added successfully"))
       queryClient.invalidateQueries({ queryKey: ["admin", "employees"] })
       setIsAddOpen(false)
+      setCreatedAccount({
+        username: variables.username,
+        email: variables.email,
+        password: variables.password,
+        role: variables.role,
+      })
+      setShowCreatedPassword(true)
+      setCopiedCreds(false)
       setNewForm({ username: "", email: "", password: "", role: "marketing_admin" })
+      setShowPassword(false)
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || L("تعذر إنشاء الموظف", "Failed to add employee"))
@@ -353,13 +375,23 @@ export function AdminEmployeesPage() {
               </div>
               <div>
                 <label className="block text-slate-300 font-bold mb-1">{L("كلمة المرور", "Password")}</label>
-                <input
-                  type="password"
-                  required
-                  value={newForm.password}
-                  onChange={(e) => setNewForm({ ...newForm, password: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={newForm.password}
+                    onChange={(e) => setNewForm({ ...newForm, password: e.target.value })}
+                    className="w-full px-3.5 py-2.5 pe-10 rounded-xl bg-slate-900 border border-white/10 text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute inset-y-0 end-0 px-3 flex items-center text-slate-400 hover:text-white cursor-pointer"
+                    aria-label={showPassword ? L("إخفاء كلمة المرور", "Hide password") : L("إظهار كلمة المرور", "Show password")}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-slate-300 font-bold mb-1">{L("الدور في الهيكل الإداري", "Department Role")}</label>
@@ -381,6 +413,89 @@ export function AdminEmployeesPage() {
                 {createMutation.isPending ? L("جاري الحفظ...", "Saving...") : L("إنشاء الحساب ومنح الصلاحيات", "Create Employee")}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Account Created Confirmation Modal */}
+      {createdAccount && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl border border-emerald-500/40 bg-[#08162a] p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-white">
+                    {L("تم إنشاء الحساب بنجاح", "Account Created Successfully")}
+                  </h3>
+                  <p className="text-xs text-emerald-300">
+                    {L("احتفظ ببيانات الدخول وأرسلها للموظف الآن", "Save and share these credentials now")}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreatedAccount(null)}
+                className="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-900/90 border border-white/10 space-y-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{L("اسم المستخدم:", "Username:")}</span>
+                <span className="font-bold text-white">{createdAccount.username}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{L("البريد الإلكتروني:", "Email:")}</span>
+                <span className="font-bold text-sky-300">{createdAccount.email}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{L("الدور:", "Role:")}</span>
+                <span className="font-bold text-amber-300">{createdAccount.role}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <span className="text-slate-400">{L("كلمة المرور:", "Password:")}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-bold text-emerald-300 select-all">
+                    {showCreatedPassword ? createdAccount.password : "••••••••"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreatedPassword((p) => !p)}
+                    className="p-1 rounded-md hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    {showCreatedPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const text = `Email: ${createdAccount.email}\nUsername: ${createdAccount.username}\nRole: ${createdAccount.role}\nPassword: ${createdAccount.password}`
+                  navigator.clipboard?.writeText(text)
+                  setCopiedCreds(true)
+                  toast.success(L("تم نسخ بيانات الدخول", "Credentials copied"))
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                {copiedCreds ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedCreds ? L("تم النسخ", "Copied") : L("نسخ بيانات الدخول", "Copy Credentials")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCreatedAccount(null)}
+                className="py-2.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs cursor-pointer"
+              >
+                {L("تم", "Done")}
+              </button>
+            </div>
           </div>
         </div>
       )}
