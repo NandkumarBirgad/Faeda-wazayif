@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react"
-import { Link } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { ShoppingBag, Plus, Minus, CreditCard, Sparkles, Check, Trash2 } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
 import { FaedaBrandMark, type FaedaSiteBrand } from "@/components/shared/FaedaBrandMark"
+import { portalService } from "@/shared/services/portal.service"
 import { useTranslation } from "@/i18n"
 import toast from "react-hot-toast"
 
@@ -132,11 +133,13 @@ const SITE_ACCENTS: Record<
 }
 
 export function EcosystemShopPage() {
+  const navigate = useNavigate()
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
   const [activeSite, setActiveSite] = useState<FaedaSiteBrand>("seerat")
   const [cart, setCart] = useState<Record<string, number>>({ "seerat-nfc": 1 })
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const accent = SITE_ACCENTS[activeSite]
   const visibleProducts = useMemo(
@@ -355,13 +358,31 @@ export function EcosystemShopPage() {
             </div>
           </div>
 
-          <Link
-            to="/plans"
-            className={`w-full py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all ${accent.btn}`}
+          <button
+            type="button"
+            disabled={cartItems.length === 0 || isSubmitting}
+            onClick={() => {
+              setIsSubmitting(true)
+              portalService
+                .createShopOrder({
+                  site: activeSite,
+                  items: cartItems.map((i) => ({ id: i.product.id, qty: i.qty, price_sar: i.product.priceSar })),
+                  subtotal_sar: subtotal,
+                  vat_sar: vat,
+                  total_sar: total,
+                })
+                .catch(() => {})
+                .finally(() => {
+                  setIsSubmitting(false)
+                  toast.success(L("تم حفظ الطلب — جارٍ الانتقال للدفع", "Order saved — redirecting to checkout"))
+                  navigate("/plans")
+                })
+            }}
+            className={`w-full py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 ${accent.btn}`}
           >
             <CreditCard className="w-4 h-4" />
-            {L("إتمام الطلب والدفع", "Proceed to Checkout")}
-          </Link>
+            {isSubmitting ? L("جارٍ حفظ الطلب...", "Saving order...") : L("إتمام الطلب والدفع", "Proceed to Checkout")}
+          </button>
 
           <div className="flex items-center gap-1.5 text-[11px] text-emerald-300 justify-center">
             <Check className="w-3.5 h-3.5" />

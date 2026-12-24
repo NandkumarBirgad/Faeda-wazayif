@@ -21,6 +21,12 @@ export const portalService = {
     return res.data
   },
 
+  // Unified Ecosystem Shop Orders (/shop)
+  async createShopOrder(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/shop/orders", payload)
+    return res.data
+  },
+
   // #6 Team Recruit
   async recruitTeam(teamId: string, payload: Record<string, unknown>) {
     const res = await apiClient.post(`/api/v1/portal/teams/${teamId}/recruit`, payload)

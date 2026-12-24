@@ -110,6 +110,35 @@ def portal_plan_checkout():
     return jsonify({"success": True, "order": order}), 201
 
 
+# ── Unified Ecosystem Shop Orders (/shop) ────────────────────────────────────
+@portal_v1_bp.route("/portal/shop/orders", methods=["GET"])
+def list_portal_shop_orders():
+    orders = get_portal_data("shop_orders", "all", [])
+    return jsonify({"success": True, "orders": orders})
+
+
+@portal_v1_bp.route("/portal/shop/orders", methods=["POST"])
+def create_portal_shop_order():
+    body = request.get_json(silent=True) or {}
+    items = body.get("items", [])
+    if not isinstance(items, list) or len(items) == 0:
+        return jsonify({"success": False, "error": "Cart items are required"}), 400
+    orders = get_portal_data("shop_orders", "all", [])
+    order = {
+        "id": f"shop-{int(datetime.utcnow().timestamp() * 1000)}",
+        "site": str(body.get("site", "seerat")),
+        "items": items,
+        "subtotal_sar": body.get("subtotal_sar", 0),
+        "vat_sar": body.get("vat_sar", 0),
+        "total_sar": body.get("total_sar", 0),
+        "status": "pending_payment",
+        "created_at": datetime.utcnow().isoformat(),
+    }
+    orders.insert(0, order)
+    save_portal_data("shop_orders", orders, "all")
+    return jsonify({"success": True, "order": order}), 201
+
+
 # ── #6 Team Recruitment Offer ────────────────────────────────────────────────
 @portal_v1_bp.route("/portal/teams/<team_id>/recruit", methods=["POST"])
 def portal_recruit_team(team_id):

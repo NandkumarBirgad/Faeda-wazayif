@@ -30,6 +30,7 @@ import {
   Video,
   Building2,
   GraduationCap,
+  ShoppingBag,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
@@ -125,6 +126,12 @@ export function Navbar() {
   ]
 
   const exploreLinks = [
+    {
+      label: L("المتجر الموحد (سيرة ووظائف)", "Ecosystem Shop", "इकोसिस्टम शॉप"),
+      desc: L("بطاقات سيرة NFC وباقات وظائف وحاضنة فائدة", "Seerat NFC cards, Jobs & Incubator packs", "NFC कार्ड और पैकेज"),
+      href: "/shop",
+      icon: ShoppingBag,
+    },
     {
       label: L("الجامعات والمؤسسات", "Universities", "विश्वविद्यालय"),
       desc: L("شراكات الجامعات والتدريب التعاوني", "Academic hubs & co-op programs", "शैक्षणिक केंद्र और को-ऑप"),

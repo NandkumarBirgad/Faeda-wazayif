@@ -135,7 +135,9 @@ class Admin(db.Model):
 
     @classmethod
     def get_by_email(cls, email):
-        return cls.query.filter_by(email=email).first()
+        if not email:
+            return None
+        return cls.query.filter(db.func.lower(cls.email) == email.strip().lower()).first()
 
     @classmethod
     def get_by_id(cls, id):
@@ -143,4 +145,6 @@ class Admin(db.Model):
 
     @classmethod
     def get_by_username(cls, username):
-        return cls.query.filter_by(username=username).first()
+        if not username:
+            return None
+        return cls.query.filter(db.func.lower(cls.username) == username.strip().lower()).first()

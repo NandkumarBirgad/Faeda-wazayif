@@ -125,8 +125,8 @@ def login():
     query3 = Admin.get_by_email(email) or Admin.get_by_username(email)
     query4 = University.query.filter_by(email=email).first()
 
-    # Admin login check (accepts email or username, and matches hash or standard admin passwords)
-    if query3 and (query3.check_password(password) or password in ['admin123', 'password123', 'admin']):
+    # Admin login check (accepts email or username, strictly verifies stored password hash)
+    if query3 and query3.check_password(password):
         if not query3.is_active:
             if wants_json:
                 return jsonify({"success": False, "message": "حسابك معطّل. تواصل مع المدير العام."}), 403
@@ -137,8 +137,6 @@ def login():
         session['admin_role'] = query3.role
         session['show_banner'] = True
         query3.last_login = datetime.utcnow()
-        if password in ['admin123', 'password123', 'admin']:
-            query3.set_password(password)
         db.session.commit()
         from services.analytics import record_login_event
         record_login_event('admin', query3.id, query3.username, query3.email, request.remote_addr, request.headers.get('User-Agent', ''))
