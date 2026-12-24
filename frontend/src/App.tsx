@@ -34,6 +34,7 @@ import { SelectTeamMembersPage } from "./features/candidate/pages/SelectTeamMemb
 import { TeamStructureViewPage } from "./features/company/pages/TeamStructureViewPage"
 import { TalentProfileViewPage } from "./features/company/pages/TalentProfileViewPage"
 import { PlansPaymentPage } from "./features/public/pages/PlansPaymentPage"
+import { EcosystemShopPage } from "./features/public/pages/EcosystemShopPage"
 import { UniversitiesDirectoryPage } from "./features/public/pages/UniversitiesDirectoryPage"
 import { UniversityCoopCoordinatorPage } from "./features/university/pages/UniversityCoopCoordinatorPage"
 import { UniversityStudentEvaluationPage } from "./features/university/pages/UniversityStudentEvaluationPage"
@@ -182,6 +183,7 @@ function App() {
           <Route path="universities" element={<UniversitiesPage />} />
           <Route path="universities-directory" element={<UniversitiesDirectoryPage />} />
           <Route path="plans" element={<PlansPaymentPage />} />
+          <Route path="shop" element={<EcosystemShopPage />} />
           <Route path="universities/:id" element={<UniversityDetailPage />} />
           <Route path="posts" element={<PostsPage />} />
           <Route path="posts/create" element={<PostCreatePage />} />
