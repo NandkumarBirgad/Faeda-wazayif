@@ -37,6 +37,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { useAuthStore } from "@/store/auth.store"
+import { portalService } from "@/shared/services/portal.service"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
 import { FancyFontSwitcherModal } from "@/shared/components/FancyFontSwitcherModal"
@@ -47,6 +48,14 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [isFontModalOpen, setIsFontModalOpen] = useState(false)
+  const [connectedSites, setConnectedSites] = useState<Array<{
+    id: string
+    brand_key: "wazayif" | "seerat" | "incubator"
+    name_ar: string
+    name_en: string
+    url: string
+    is_active: boolean
+  }>>([])
   const moreRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const { t, language, setLanguage } = useTranslation()
@@ -78,6 +87,13 @@ export function Navbar() {
     setIsMoreOpen(false)
     setIsOpen(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    portalService
+      .getConnectedSites()
+      .then((sites) => setConnectedSites(sites.filter((s) => s.is_active)))
+      .catch(() => {})
+  }, [])
 
   const dashboardHref =
     user?.role === "company"
@@ -283,6 +299,38 @@ export function Navbar() {
                       <span>{t("common.nav.companies")}</span>
                     </Link>
                   </div>
+
+                  {connectedSites.length > 0 && (
+                    <div className="border-t border-[#1E3B75] pt-1.5 space-y-1">
+                      <div className="px-3 py-1 text-[10px] font-bold text-[#7C95BC]">
+                        {L("مواقع منظومة فائدة", "Faeda Ecosystem Sites", "फ़ायदा साइटें")}
+                      </div>
+                      {connectedSites.map((site) => {
+                        const dotColor =
+                          site.brand_key === "seerat"
+                            ? "bg-emerald-400"
+                            : site.brand_key === "incubator"
+                            ? "bg-sky-400"
+                            : "bg-[#2F6BF0]"
+                        return (
+                          <a
+                            key={site.id}
+                            href={site.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setIsMoreOpen(false)}
+                            className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#D7E3F8] hover:bg-[#091936] hover:text-white transition-colors"
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
+                              <span className="truncate">{language === "ar" ? site.name_ar : site.name_en}</span>
+                            </span>
+                            <ExternalLink className="w-3 h-3 text-[#7C95BC] shrink-0" />
+                          </a>
+                        )
+                      })}
+                    </div>
+                  )}
 
                   <div className="border-t border-[#1E3B75] pt-2 px-1 flex items-center justify-between gap-2">
                     <LanguageSelector variant="compact" dropdownAlign="end" />

@@ -100,6 +100,7 @@ import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
 import { AdminScientificResearchPage } from "./features/admin/pages/AdminScientificResearchPage"
 import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
 import { AdminEmployeesPage } from "./features/admin/pages/AdminEmployeesPage"
+import { AdminConnectedSitesPage } from "./features/admin/pages/AdminConnectedSitesPage"
 import { AdminInterviewsPage } from "./features/admin/pages/AdminInterviewsPage"
 import { AdminMailPage } from "./features/admin/pages/AdminMailPage"
 import { PageTimeTracker } from "./shared/components/PageTimeTracker"
@@ -337,6 +338,7 @@ function App() {
               <Route path="tasks" element={<AdminTasksPage />} />
               <Route path="departments" element={<AdminTasksPage />} />
               <Route path="employees" element={<AdminEmployeesPage />} />
+              <Route path="sites" element={<AdminConnectedSitesPage />} />
               <Route path="interviews" element={<AdminInterviewsPage />} />
               <Route path="mail" element={<AdminMailPage />} />
               <Route path="chat" element={<ChatPage />} />

@@ -40,6 +40,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  Globe,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
@@ -134,6 +135,7 @@ export function AdminLayout() {
         { to: ROUTES.ADMIN.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), badge: pendingJobsCount > 0 ? pendingJobsCount : null, match: "/admin/jobs" },
         { to: ROUTES.ADMIN.USERS, icon: Users, label: L("المستخدمون", "Users", "उपयोगकर्ता"), perm: "users", match: "/admin/users" },
         { to: ROUTES.ADMIN.SETTINGS, icon: Settings, label: L("الإعدادات", "Settings", "सेटिंग्स"), match: "/admin/settings" },
+        { to: "/admin/sites", icon: Globe, label: L("المواقع المرتبطة", "Connected Sites", "जुड़ी साइटें"), perm: "settings.admins", match: "/admin/sites" },
       ],
     },
   ]

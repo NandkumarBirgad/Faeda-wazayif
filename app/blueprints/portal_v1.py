@@ -320,3 +320,98 @@ def update_access_security():
     body = request.get_json(silent=True) or {}
     save_portal_data("uni_access_security", body, "default")
     return jsonify({"success": True, "security": body})
+
+
+# ── Connected Ecosystem Sites Manager (/admin/sites) ─────────────────────────
+DEFAULT_CONNECTED_SITES = [
+    {
+        "id": "site-wazayif",
+        "brand_key": "wazayif",
+        "name_ar": "وظائف فائدة",
+        "name_en": "Faeda Jobs (Wazaif)",
+        "url": "https://faeda-wazayif-1-ndtk.onrender.com",
+        "is_active": True,
+    },
+    {
+        "id": "site-seerat",
+        "brand_key": "seerat",
+        "name_ar": "سيرة فائدة",
+        "name_en": "Seerat Faeda",
+        "url": "https://faeda.vercel.app",
+        "is_active": True,
+    },
+    {
+        "id": "site-incubator",
+        "brand_key": "incubator",
+        "name_ar": "حاضنة فائدة الرقمية",
+        "name_en": "Faeda Digital Incubator",
+        "url": "https://faeda-wazayif-1-ndtk.onrender.com/university/incubator",
+        "is_active": True,
+    },
+]
+
+
+@portal_v1_bp.route("/portal/sites", methods=["GET"])
+def list_connected_sites():
+    sites = get_portal_data("connected_sites", "all", DEFAULT_CONNECTED_SITES)
+    return jsonify({"success": True, "sites": sites})
+
+
+@portal_v1_bp.route("/portal/sites", methods=["POST"])
+def create_connected_site():
+    body = request.get_json(silent=True) or {}
+    name_ar = str(body.get("name_ar", "")).strip()
+    name_en = str(body.get("name_en", "")).strip()
+    url = str(body.get("url", "")).strip()
+    if not (name_ar or name_en) or not url:
+        return jsonify({"success": False, "error": "Site name and URL are required"}), 400
+    if not (url.startswith("http://") or url.startswith("https://") or url.startswith("/")):
+        return jsonify({"success": False, "error": "URL must start with https://, http://, or /"}), 400
+    sites = get_portal_data("connected_sites", "all", list(DEFAULT_CONNECTED_SITES))
+    site = {
+        "id": f"site-{int(datetime.utcnow().timestamp() * 1000)}",
+        "brand_key": str(body.get("brand_key", "wazayif")),
+        "name_ar": name_ar or name_en,
+        "name_en": name_en or name_ar,
+        "url": url,
+        "is_active": bool(body.get("is_active", True)),
+    }
+    sites.append(site)
+    save_portal_data("connected_sites", sites, "all")
+    return jsonify({"success": True, "site": site, "sites": sites}), 201
+
+
+@portal_v1_bp.route("/portal/sites/<site_id>", methods=["PUT"])
+def update_connected_site(site_id):
+    body = request.get_json(silent=True) or {}
+    sites = get_portal_data("connected_sites", "all", list(DEFAULT_CONNECTED_SITES))
+    updated = None
+    for s in sites:
+        if s.get("id") == site_id:
+            if "name_ar" in body:
+                s["name_ar"] = str(body["name_ar"]).strip()
+            if "name_en" in body:
+                s["name_en"] = str(body["name_en"]).strip()
+            if "url" in body:
+                new_url = str(body["url"]).strip()
+                if not (new_url.startswith("http://") or new_url.startswith("https://") or new_url.startswith("/")):
+                    return jsonify({"success": False, "error": "Invalid URL format"}), 400
+                s["url"] = new_url
+            if "brand_key" in body:
+                s["brand_key"] = str(body["brand_key"])
+            if "is_active" in body:
+                s["is_active"] = bool(body["is_active"])
+            updated = s
+            break
+    if not updated:
+        return jsonify({"success": False, "error": "Site not found"}), 404
+    save_portal_data("connected_sites", sites, "all")
+    return jsonify({"success": True, "site": updated, "sites": sites})
+
+
+@portal_v1_bp.route("/portal/sites/<site_id>", methods=["DELETE"])
+def delete_connected_site(site_id):
+    sites = get_portal_data("connected_sites", "all", list(DEFAULT_CONNECTED_SITES))
+    new_sites = [s for s in sites if s.get("id") != site_id]
+    save_portal_data("connected_sites", new_sites, "all")
+    return jsonify({"success": True, "sites": new_sites})

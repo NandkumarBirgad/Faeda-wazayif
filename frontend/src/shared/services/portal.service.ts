@@ -86,4 +86,44 @@ export const portalService = {
     const res = await apiClient.put("/api/v1/university/access/security", security)
     return res.data
   },
+
+  // Connected Ecosystem Sites Manager (/admin/sites)
+  async getConnectedSites(): Promise<Array<{
+    id: string
+    brand_key: "wazayif" | "seerat" | "incubator"
+    name_ar: string
+    name_en: string
+    url: string
+    is_active: boolean
+  }>> {
+    const res = await apiClient.get("/api/v1/portal/sites")
+    return res.data?.sites || []
+  },
+  async createConnectedSite(payload: {
+    brand_key: "wazayif" | "seerat" | "incubator"
+    name_ar: string
+    name_en: string
+    url: string
+    is_active?: boolean
+  }) {
+    const res = await apiClient.post("/api/v1/portal/sites", payload)
+    return res.data
+  },
+  async updateConnectedSite(
+    id: string,
+    payload: Partial<{
+      brand_key: "wazayif" | "seerat" | "incubator"
+      name_ar: string
+      name_en: string
+      url: string
+      is_active: boolean
+    }>
+  ) {
+    const res = await apiClient.put(`/api/v1/portal/sites/${id}`, payload)
+    return res.data
+  },
+  async deleteConnectedSite(id: string) {
+    const res = await apiClient.delete(`/api/v1/portal/sites/${id}`)
+    return res.data
+  },
 }
