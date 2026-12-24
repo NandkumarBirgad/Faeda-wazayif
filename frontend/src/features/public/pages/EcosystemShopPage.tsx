@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { ShoppingBag, Plus, Minus, CreditCard, Sparkles, Check, Trash2 } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
@@ -140,11 +140,36 @@ export function EcosystemShopPage() {
   const [activeSite, setActiveSite] = useState<FaedaSiteBrand>("seerat")
   const [cart, setCart] = useState<Record<string, number>>({ "seerat-nfc": 1 })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [products, setProducts] = useState<ShopProduct[]>(SHOP_PRODUCTS)
+
+  useEffect(() => {
+    portalService
+      .getProducts({ active_only: true })
+      .then((live) => {
+        if (Array.isArray(live) && live.length > 0) {
+          setProducts(
+            live.map((p) => ({
+              id: p.id,
+              site: p.site,
+              nameAr: p.name_ar,
+              nameEn: p.name_en,
+              descAr: p.desc_ar,
+              descEn: p.desc_en,
+              priceSar: p.price_sar,
+              oldPriceSar: p.old_price_sar ?? undefined,
+              badgeAr: p.badge_ar,
+              badgeEn: p.badge_en,
+            }))
+          )
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const accent = SITE_ACCENTS[activeSite]
   const visibleProducts = useMemo(
-    () => SHOP_PRODUCTS.filter((p) => p.site === activeSite),
-    [activeSite]
+    () => products.filter((p) => p.site === activeSite),
+    [products, activeSite]
   )
 
   const cartItems = useMemo(
@@ -152,11 +177,11 @@ export function EcosystemShopPage() {
       Object.entries(cart)
         .filter(([, qty]) => qty > 0)
         .map(([id, qty]) => ({
-          product: SHOP_PRODUCTS.find((p) => p.id === id)!,
+          product: products.find((p) => p.id === id)!,
           qty,
         }))
         .filter((x) => Boolean(x.product)),
-    [cart]
+    [cart, products]
   )
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.product.priceSar * item.qty, 0)

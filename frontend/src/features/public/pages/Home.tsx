@@ -30,6 +30,7 @@ import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { EditableRegion } from "@/components/shared/EditableRegion"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
 import { useEcosystemStore } from "@/store/ecosystem.store"
+import { portalService } from "@/shared/services/portal.service"
 import {
   FaedaCard,
   FaedaStatusBadge,
@@ -80,6 +81,12 @@ export function Home() {
   const [estDomainId, setEstDomainId] = useState("software")
   const [estYears, setEstYears] = useState(4)
   const [estCerts, setEstCerts] = useState(true)
+  const [serverEstimate, setServerEstimate] = useState<{
+    low: number
+    high: number
+    annualK: number
+    percentile: number
+  } | null>(null)
   const getCopy = useSitePreviewStore((s) => s.getCopy)
   const setManualPillar = useEcosystemStore((s) => s.setManualPillar)
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
@@ -93,7 +100,26 @@ export function Home() {
     const low = Math.round(mid * 0.88 / 500) * 500
     const high = Math.round(mid * 1.12 / 500) * 500
     const percentile = Math.min(96, Math.round(40 + estYears * 3.2 + (estCerts ? 12 : 0)))
-    return { low, high, annualK: Math.round((mid * 12) / 1000), percentile }
+    return serverEstimate || { low, high, annualK: Math.round((mid * 12) / 1000), percentile }
+  }, [estDomainId, estYears, estCerts, serverEstimate])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      portalService
+        .estimateMarketValue({ domain: estDomainId, years_exp: estYears, has_certs: estCerts })
+        .then((est) => {
+          if (est) {
+            setServerEstimate({
+              low: est.monthly_low,
+              high: est.monthly_high,
+              annualK: est.annual_k,
+              percentile: est.percentile,
+            })
+          }
+        })
+        .catch(() => setServerEstimate(null))
+    }, 180)
+    return () => window.clearTimeout(timer)
   }, [estDomainId, estYears, estCerts])
 
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)

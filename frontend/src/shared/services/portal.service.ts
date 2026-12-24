@@ -126,4 +126,46 @@ export const portalService = {
     const res = await apiClient.delete(`/api/v1/portal/sites/${id}`)
     return res.data
   },
+
+  // Part 2: Unified Products Catalog (/admin/products ↔ /shop)
+  async getProducts(params?: { site?: string; active_only?: boolean }): Promise<Array<{
+    id: string
+    site: "wazayif" | "seerat" | "incubator"
+    name_ar: string
+    name_en: string
+    desc_ar: string
+    desc_en: string
+    price_sar: number
+    old_price_sar: number | null
+    badge_ar: string
+    badge_en: string
+    is_active: boolean
+  }>> {
+    const res = await apiClient.get("/api/v1/portal/products", { params })
+    return res.data?.products || []
+  },
+  async createProduct(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/products", payload)
+    return res.data
+  },
+  async updateProduct(id: string, payload: Record<string, unknown>) {
+    const res = await apiClient.put(`/api/v1/portal/products/${id}`, payload)
+    return res.data
+  },
+  async deleteProduct(id: string) {
+    const res = await apiClient.delete(`/api/v1/portal/products/${id}`)
+    return res.data
+  },
+
+  // Part 4: Live Market Value Estimation Engine
+  async estimateMarketValue(payload: {
+    domain: string
+    years_exp: number
+    has_certs: boolean
+    city?: string
+    education?: string
+  }) {
+    const res = await apiClient.post("/api/v1/portal/market-value/estimate", payload)
+    return res.data?.estimate
+  },
 }
