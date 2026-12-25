@@ -168,4 +168,104 @@ export const portalService = {
     const res = await apiClient.post("/api/v1/portal/market-value/estimate", payload)
     return res.data?.estimate
   },
+
+  // Smart Card & Stand (#24–#28)
+  async getMySmartCard() {
+    const res = await apiClient.get("/api/v1/portal/smart-card/me")
+    return res.data
+  },
+  async linkSmartCard(crn: string) {
+    const res = await apiClient.post("/api/v1/portal/smart-card/link", { crn })
+    return res.data
+  },
+  async attachCvToCard(payload: {
+    crn?: string
+    cv_id?: string
+    cv_title?: string
+    cv_source?: string
+    file_name?: string
+    full_name?: string
+    email?: string
+  }) {
+    const res = await apiClient.post("/api/v1/portal/smart-card/attach-cv", payload)
+    return res.data
+  },
+  async updateSmartCardSettings(payload: {
+    is_active?: boolean
+    is_locked?: boolean
+    privacy?: { show_phone?: boolean; show_email?: boolean; allow_pdf?: boolean }
+  }) {
+    const res = await apiClient.put("/api/v1/portal/smart-card/settings", payload)
+    return res.data
+  },
+  async getPublicSmartCard(crn: string) {
+    const res = await apiClient.get(`/api/v1/portal/smart-card/public/${encodeURIComponent(crn)}`)
+    return res.data?.card
+  },
+  async getCompanyStand() {
+    const res = await apiClient.get("/api/v1/portal/company-stand")
+    return res.data
+  },
+  async addCompanyStand(payload: { name: string; location: string }) {
+    const res = await apiClient.post("/api/v1/portal/company-stand/stands", payload)
+    return res.data
+  },
+  async toggleCompanyStandSubscription(status?: "active" | "expired") {
+    const res = await apiClient.post("/api/v1/portal/company-stand/subscription", { status })
+    return res.data
+  },
+  async updateIncomingCvStatus(tapId: string, status: "new" | "saved" | "contacted") {
+    const res = await apiClient.patch(`/api/v1/portal/company-stand/cvs/${tapId}`, { status })
+    return res.data
+  },
+  async processStandTap(payload: { mode: "valid" | "unlinked" | "no_cv" | "expired" | "auto"; stand_id?: string; crn?: string }) {
+    const res = await apiClient.post("/api/v1/portal/company-stand/tap", payload)
+    return res.data
+  },
+
+  // Group 2: Colleges, Departments & Research (#45–#49)
+  async getInnovations() {
+    const res = await apiClient.get("/api/v1/portal/innovations")
+    return res.data?.innovations || []
+  },
+  async createInnovation(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/innovations", payload)
+    return res.data
+  },
+  async getResearch() {
+    const res = await apiClient.get("/api/v1/portal/research")
+    return res.data?.research || []
+  },
+  async createResearch(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/research", payload)
+    return res.data
+  },
+  async updateResearchStatus(id: string, status: "draft" | "review" | "published") {
+    const res = await apiClient.patch(`/api/v1/portal/research/${id}`, { status })
+    return res.data
+  },
+  async deleteResearch(id: string) {
+    const res = await apiClient.delete(`/api/v1/portal/research/${id}`)
+    return res.data
+  },
+  async sendDepartmentOutputToViceDean(payload: { dept_id?: string; sections?: Record<string, boolean>; note?: string }) {
+    const res = await apiClient.post("/api/v1/portal/department-outputs/send", payload)
+    return res.data
+  },
+  async getViceDeanOutputs() {
+    const res = await apiClient.get("/api/v1/portal/vice-dean/outputs")
+    return res.data?.departments || []
+  },
+  async updateViceDeanOutput(deptId: string, status: "approved" | "returned" | "pending") {
+    const res = await apiClient.patch(`/api/v1/portal/vice-dean/outputs/${deptId}`, { status })
+    return res.data
+  },
+  async getUniversityOutputs() {
+    const res = await apiClient.get("/api/v1/portal/university-outputs")
+    return res.data?.colleges || []
+  },
+  async updateUniversityOutput(colId: string, status: "accepted" | "returned" | "pending") {
+    const res = await apiClient.patch(`/api/v1/portal/university-outputs/${colId}`, { status })
+    return res.data
+  },
 }

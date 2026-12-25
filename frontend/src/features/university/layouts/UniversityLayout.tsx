@@ -26,6 +26,10 @@ import {
   ClipboardCheck,
   ShieldCheck,
   BarChart3,
+  BookOpen,
+  Building2,
+  Landmark,
+  ChevronDown,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
@@ -35,6 +39,7 @@ import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 
 export function UniversityLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const { user, logout } = useAuthStore()
   const { isRTL, language } = useTranslation()
   const navigate = useNavigate()
@@ -62,6 +67,13 @@ export function UniversityLayout() {
     { to: "/university/chat", icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), match: "/university/chat" },
   ]
 
+  const moreItems = [
+    { to: "/university/department-head", icon: Building2, label: L("رئيس القسم — المخرجات", "Dept Head", "विभागाध्यक्ष") },
+    { to: "/university/research", icon: BookOpen, label: L("الأبحاث العلمية", "Research", "अनुसंधान") },
+    { to: "/university/vice-dean", icon: ShieldCheck, label: L("وكيل الكلية", "Vice Dean", "उपाधिष्ठाता") },
+    { to: "/university/outputs", icon: Landmark, label: L("رئاسة الجامعة — المخرجات", "Univ Outputs", "आउटपुट") },
+  ]
+
   const isNavItemActive = (to: string, match: string) => {
     if (match === "/university/dashboard") {
       return location.pathname === "/university" || location.pathname === "/university/dashboard"
@@ -78,8 +90,8 @@ export function UniversityLayout() {
 
       {/* ── Single-Row Horizontal Topbar matching all 27 Reference Screenshots ── */}
       <header className="sticky top-0 z-40 border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-[68px] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 shrink-0">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 h-[68px] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -89,12 +101,12 @@ export function UniversityLayout() {
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
 
-            <Link to={ROUTES.PUBLIC.HOME} className="focus:outline-none">
+            <Link to={ROUTES.PUBLIC.HOME} className="focus:outline-none shrink-0">
               <FaedaBrandMark compact />
             </Link>
           </div>
 
-          <nav className="hidden lg:flex items-center justify-center gap-0.5 overflow-x-auto scrollbar-none">
+          <nav className="hidden lg:flex flex-1 min-w-0 mx-2 items-center justify-start 2xl:justify-center gap-0.5 overflow-x-auto scrollbar-none">
             {navItems.map((item) => {
               const Icon = item.icon
               const active = isNavItemActive(item.to, item.match)
@@ -102,20 +114,61 @@ export function UniversityLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`relative flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[64px] transition-all border-b-2 ${
+                  className={`relative shrink-0 flex flex-col items-center justify-center px-2 py-1.5 transition-all border-b-2 ${
                     active
                       ? "border-[#2F6BF0] text-white font-bold"
                       : "border-transparent text-[#A9BCDC] hover:text-white font-medium"
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${active ? "text-[#8FB4FF]" : ""}`} />
-                  <span className="text-[11px] whitespace-nowrap mt-1">{item.label}</span>
+                  <span className="text-[10.5px] whitespace-nowrap mt-1 leading-none">{item.label}</span>
                 </Link>
               )
             })}
+
+            {/* Academic Hierarchy Outputs Dropdown */}
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                className={`flex flex-col items-center justify-center px-2 py-1.5 transition-all border-b-2 cursor-pointer ${
+                  moreItems.some((m) => location.pathname.startsWith(m.to))
+                    ? "border-[#2F6BF0] text-white font-bold"
+                    : "border-transparent text-[#A9BCDC] hover:text-white font-medium"
+                }`}
+              >
+                <ChevronDown className={`w-4 h-4 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
+                <span className="text-[10.5px] whitespace-nowrap mt-1 leading-none">{L("المزيد", "Outputs", "अधिक")}</span>
+              </button>
+              {moreOpen && (
+                <div
+                  className="fixed top-[68px] z-50 w-52 rounded-2xl border border-[#1E3B75] bg-[#07152E] p-1.5 shadow-2xl"
+                  style={isRTL ? { left: "16px" } : { right: "16px" }}
+                  onMouseLeave={() => setMoreOpen(false)}
+                >
+                  {moreItems.map((m) => {
+                    const Icon = m.icon
+                    const active = location.pathname.startsWith(m.to)
+                    return (
+                      <Link
+                        key={m.to}
+                        to={m.to}
+                        onClick={() => setMoreOpen(false)}
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                          active ? "bg-[#2F6BF0] text-white" : "text-[#D7E3F8] hover:bg-[#0D234A]"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span>{m.label}</span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <NotificationsPopover />
             <LanguageSelector variant="compact" dropdownAlign="end" />
 
@@ -173,7 +226,7 @@ export function UniversityLayout() {
                 </button>
               </div>
               <nav className="space-y-1">
-                {navItems.map((item) => {
+                {[...navItems, ...moreItems.map((m) => ({ ...m, match: m.to }))].map((item) => {
                   const Icon = item.icon
                   const active = isNavItemActive(item.to, item.match)
                   return (

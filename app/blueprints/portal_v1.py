@@ -13,6 +13,7 @@ Persistent REST API endpoints backing the expanded 66-screen Faeda portal UI:
 """
 from datetime import datetime
 from flask import Blueprint, jsonify, request
+from app import db
 from services.portal_records import get_portal_data, save_portal_data
 
 portal_v1_bp = Blueprint("portal_v1", __name__, url_prefix="/api/v1")
@@ -656,3 +657,565 @@ def estimate_market_value():
             },
         },
     })
+
+
+# ── Smart Card & Stand (#24–#28) End-to-End APIs ─────────────────────────────
+DEFAULT_PLATFORM_CVS = [
+    {"id": "cv-main", "title": "السيرة العامة", "subtitle": "خريج هندسة برمجيات · مطوّر ويب", "updated_at": "آخر تحديث قبل 3 أيام", "lang": "ar"},
+    {"id": "cv-tech", "title": "سيرة التقنية والدعم", "subtitle": "متدرب تقنية معلومات", "updated_at": "آخر تحديث قبل شهر", "lang": "ar"},
+    {"id": "cv-en", "title": "English CV", "subtitle": "Software Engineering Graduate", "updated_at": "آخر تحديث قبل 3 أشهر", "lang": "en"},
+]
+
+DEFAULT_SMART_CARD_STATE = {
+    "crn": "",
+    "is_linked": False,
+    "attached_cv_id": "",
+    "attached_cv_title": "",
+    "attached_cv_source": "platform",
+    "attached_file_name": "",
+    "full_name": "سلطان العتيبي",
+    "headline": "خريج هندسة برمجيات · مطوّر ويب",
+    "email": "sultan.dev@faeda.jobs",
+    "phone": "+966 55 123 4567",
+    "location": "الأحساء، المملكة العربية السعودية",
+    "university": "جامعة الملك فيصل",
+    "is_active": False,
+    "is_locked": False,
+    "privacy": {
+        "show_phone": False,
+        "show_email": True,
+        "allow_pdf": True,
+    },
+    "activity_log": [
+        {"id": "act-1", "entity": "شركة تقنية المستقبل", "action": "اطلعت على السيرة", "location": "ستاند الاستقبال", "time": "اليوم · 09:41"},
+        {"id": "act-2", "entity": "مجموعة الواحة الرقمية", "action": "حفظت الملف", "location": "ستاند معرض التوظيف", "time": "أمس · 16:05"},
+        {"id": "act-3", "entity": "جامعة الملك فيصل", "action": "اطلعت على السيرة", "location": "معرض التوظيف الجامعي", "time": "قبل 3 أيام"},
+    ],
+    "profile": {
+        "bio": "خريج هندسة برمجيات يركز على بناء حلول عملية تخدم المستخدم بكفاءة عالية. أنجزت مشروع التخرج ضمن فريق متكامل وعملت على تطوير واجهات ويب وخدمات خلفية سحابية. أبحث عن بيئة تقنية تتيح لي التعلم السريع والمساهمة الفعلية منذ الأسبوع الأول.",
+        "completion": 85,
+        "experiences": [
+            {"title": "مطور برمجيات متدرب", "org": "شركة تقنية المستقبل", "period": "أكتوبر 2026 - الآن", "desc": "بناء واجهات ويب وربطها بخدمات خلفية والمشاركة في مراجعة الشفرة واختبار الإصدارات ضمن فريق من خمسة أعضاء."},
+            {"title": "مساعد باحث", "org": "جامعة الملك فيصل", "period": "يناير 2025 - أغسطس 2025", "desc": "جمع بيانات وتحليلها وتطوير نموذج بحثي أولي في تعلم الآلة وكتابة ملخص النتائج."},
+            {"title": "متطوع في نادي التقنية", "org": "جامعة الملك فيصل", "period": "2024 - 2025", "desc": "تنظيم ورش تعريفية للطلاب الجدد وتقديم جلسات عملية في أساسيات البرمجة."},
+        ],
+        "education": [
+            {"title": "بكالوريوس هندسة البرمجيات", "org": "جامعة الملك فيصل", "period": "2022 - 2026", "meta": "المعدل التراكمي 4.73 من 5 · مرتبة الشرف الأولى"},
+            {"title": "الشهادة الثانوية — المسار العلمي", "org": "مدرسة نموذجية", "period": "2022", "meta": "نسبة 98%"},
+        ],
+        "projects": [
+            {"title": "نظام حجز المواعيد الذكي", "desc": "تطبيق ويب يقلل تعارض المواعيد بتوزيع المواعيد تلقائياً حسب الاحتياج.", "stack": "React · Node.js · PostgreSQL"},
+            {"title": "منصة متابعة التدريب التعاوني", "desc": "لوحة تتابع ساعات التدريب وتقييمات المشرفين للطلاب في مكان واحد.", "stack": "مشروع التخرج · فريق من أربعة"},
+        ],
+        "certificates": [
+            {"title": "أساسيات الحوسبة السحابية", "issuer": "AWS Academy", "year": "2026"},
+            {"title": "تحليل البيانات بلغة بايثون", "issuer": "منصة مهارات المستقبل", "year": "2025"},
+            {"title": "مهارات التواصل المهني", "issuer": "منصة فائدة الرقمية", "year": "2025"},
+        ],
+        "skills": [
+            {"name": "JavaScript", "level": "متقدم", "type": "tech"},
+            {"name": "React", "level": "متقدم", "type": "tech"},
+            {"name": "Node.js", "level": "جيد جداً", "type": "tech"},
+            {"name": "SQL وقواعد البيانات", "level": "جيد جداً", "type": "tech"},
+            {"name": "بايثون لتحليل البيانات", "level": "متوسط", "type": "tech"},
+            {"name": "العمل ضمن فريق", "level": "متقدم", "type": "soft"},
+            {"name": "التواصل والعرض", "level": "جيد جداً", "type": "soft"},
+            {"name": "حل المشكلات", "level": "متقدم", "type": "soft"},
+        ],
+        "languages": [
+            {"name": "العربية", "level": "اللغة الأم"},
+            {"name": "الإنجليزية", "level": "جيد جداً — كتابة ومحادثة"},
+        ],
+        "interests": ["تطوير الويب", "الحوسبة السحابية", "تحليل البيانات", "الذكاء الاصطناعي", "العمل التعاوني"],
+    },
+}
+
+DEFAULT_STANDS = [
+    {"stand_id": "STD-0001", "name": "ستاند الاستقبال", "location": "المقر الرئيسي · بوابة التوظيف", "status": "active", "last_read": "قبل 5 دقائق", "total_cvs": 29},
+    {"stand_id": "STD-0002", "name": "ستاند معرض التوظيف", "location": "مركز المعارض · جناح فائدة", "status": "active", "last_read": "قبل ساعة", "total_cvs": 14},
+]
+
+DEFAULT_INCOMING_CVS = [
+    {"id": "tap-1", "crn": "CRN-00048291", "name": "سلطان العتيبي", "headline": "خريج هندسة برمجيات · مطوّر ويب", "city": "الأحساء", "meta": "خبرة تدريب 6 أشهر · جامعة الملك فيصل", "skills": ["JavaScript", "React", "Node.js"], "status": "new", "time": "قبل 5 دقائق", "stand_id": "STD-0001"},
+    {"id": "tap-2", "crn": "CRN-00031904", "name": "نورة الشمري", "headline": "متدربة تقنية معلومات", "city": "الدمام", "meta": "خريجة دبلوم · جامعة الإمام", "skills": ["الشبكات", "SQL", "الدعم الفني"], "status": "saved", "time": "قبل ساعة", "stand_id": "STD-0001"},
+    {"id": "tap-3", "crn": "CRN-00027512", "name": "فيصل القحطاني", "headline": "محاسب حديث التخرج", "city": "الرياض", "meta": "بكالوريوس محاسبة · جامعة الملك سعود", "skills": ["Excel", "التقارير المالية", "التحليل"], "status": "contacted", "time": "اليوم · 08:30", "stand_id": "STD-0002"},
+    {"id": "tap-4", "crn": "CRN-00019483", "name": "رهف الحربي", "headline": "مصممة تجربة مستخدم", "city": "جدة", "meta": "خبرة سنتان · جامعة الملك عبدالعزيز", "skills": ["Figma", "تجربة المستخدم", "النماذج الأولية"], "status": "new", "time": "أمس", "stand_id": "STD-0002"},
+    {"id": "tap-5", "crn": "CRN-00051208", "name": "عبدالله الدوسري", "headline": "مسؤول موارد بشرية", "city": "الأحساء", "meta": "خبرة 3 سنوات · جامعة الملك فيصل", "skills": ["التوظيف", "العقود", "التقارير"], "status": "saved", "time": "أمس", "stand_id": "STD-0001"},
+    {"id": "tap-6", "crn": "CRN-00060417", "name": "مهند الزهراني", "headline": "مهندس كهرباء حديث التخرج", "city": "الجبيل", "meta": "بكالوريوس كهرباء · جامعة الملك فهد", "skills": ["AutoCAD", "الأنظمة الكهربائية", "السلامة"], "status": "new", "time": "قبل 3 أيام", "stand_id": "STD-0002"},
+]
+
+
+def _get_card_state(owner_key="default"):
+    import copy
+    raw = get_portal_data("smart_card_state", owner_key, None)
+    if not raw:
+        return copy.deepcopy(DEFAULT_SMART_CARD_STATE)
+    merged = copy.deepcopy(DEFAULT_SMART_CARD_STATE)
+    merged.update(raw)
+    return merged
+
+
+@portal_v1_bp.route("/portal/smart-card/me", methods=["GET"])
+def get_my_smart_card():
+    state = _get_card_state("default")
+    return jsonify({
+        "success": True,
+        "card": state,
+        "platform_cvs": DEFAULT_PLATFORM_CVS,
+    })
+
+
+@portal_v1_bp.route("/portal/smart-card/link", methods=["POST"])
+def link_smart_card():
+    body = request.get_json(silent=True) or {}
+    crn = str(body.get("crn", "")).strip().upper()
+    if not crn or len(crn) < 5:
+        return jsonify({"success": False, "error": "أدخل رقم تعريف بطاقة CRN صالح"}), 400
+    if not crn.startswith("CRN-"):
+        crn = f"CRN-{crn}"
+
+    state = _get_card_state("default")
+    state["crn"] = crn
+    state["is_linked"] = True
+    save_portal_data("smart_card_state", state, "default")
+
+    # Sync into physical SeeratCard table safely if available
+    try:
+        from services.smart_hardware import SeeratCard
+        existing = SeeratCard.query.filter_by(card_uid=crn).first()
+        if not existing:
+            db.session.add(SeeratCard(
+                card_uid=crn,
+                candidate_name=state["full_name"],
+                candidate_email=state["email"],
+                candidate_headline=state["headline"],
+                status="active" if state["is_active"] else "unassigned",
+            ))
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return jsonify({"success": True, "card": state})
+
+
+@portal_v1_bp.route("/portal/smart-card/attach-cv", methods=["POST"])
+def attach_cv_to_card():
+    body = request.get_json(silent=True) or {}
+    crn = str(body.get("crn", "")).strip().upper()
+    cv_id = str(body.get("cv_id", "")).strip()
+    cv_title = str(body.get("cv_title", "")).strip()
+    cv_source = str(body.get("cv_source", "platform")).strip()
+    file_name = str(body.get("file_name", "")).strip()
+    full_name = str(body.get("full_name", "")).strip()
+    email = str(body.get("email", "")).strip()
+
+    state = _get_card_state("default")
+    if crn:
+        state["crn"] = crn if crn.startswith("CRN-") else f"CRN-{crn}"
+        state["is_linked"] = True
+    if not state.get("crn"):
+        return jsonify({"success": False, "error": "يرجى ربط رقم البطاقة CRN أولاً"}), 400
+
+    if cv_id:
+        match = next((c for c in DEFAULT_PLATFORM_CVS if c["id"] == cv_id), None)
+        state["attached_cv_id"] = cv_id
+        state["attached_cv_title"] = match["title"] if match else (cv_title or "السيرة العامة")
+        state["attached_cv_source"] = "platform"
+        state["attached_file_name"] = ""
+    elif file_name or cv_title:
+        state["attached_cv_id"] = "uploaded-cv"
+        state["attached_cv_title"] = cv_title or file_name
+        state["attached_cv_source"] = cv_source or "upload"
+        state["attached_file_name"] = file_name or cv_title
+    else:
+        return jsonify({"success": False, "error": "اختر سيرة من المنصة أو أرفق ملف PDF/Word"}), 400
+
+    if full_name:
+        state["full_name"] = full_name
+    if email:
+        state["email"] = email
+
+    # Also save by CRN so public lookup (#24) reflects latest attached CV
+    save_portal_data("smart_card_state", state, "default")
+    save_portal_data("smart_card_by_crn", state, state["crn"])
+    return jsonify({"success": True, "card": state})
+
+
+@portal_v1_bp.route("/portal/smart-card/settings", methods=["PUT"])
+def update_smart_card_settings():
+    body = request.get_json(silent=True) or {}
+    state = _get_card_state("default")
+
+    if "is_active" in body:
+        if body["is_active"] and (not state.get("is_linked") or not state.get("attached_cv_id")):
+            return jsonify({"success": False, "error": "اربط البطاقة وأرفق سيرتك الذاتية قبل التفعيل"}), 400
+        state["is_active"] = bool(body["is_active"])
+    if "is_locked" in body:
+        state["is_locked"] = bool(body["is_locked"])
+        if state["is_locked"]:
+            state["is_active"] = False
+    if "privacy" in body and isinstance(body["privacy"], dict):
+        for k in ["show_phone", "show_email", "allow_pdf"]:
+            if k in body["privacy"]:
+                state["privacy"][k] = bool(body["privacy"][k])
+
+    save_portal_data("smart_card_state", state, "default")
+    if state.get("crn"):
+        save_portal_data("smart_card_by_crn", state, state["crn"])
+    return jsonify({"success": True, "card": state})
+
+
+@portal_v1_bp.route("/portal/smart-card/public/<crn>", methods=["GET"])
+def get_public_smart_card(crn):
+    clean = str(crn or "").strip().upper()
+    saved = get_portal_data("smart_card_by_crn", clean, None)
+    state = saved if saved else _get_card_state("default")
+    if clean and not state.get("crn"):
+        state["crn"] = clean
+    return jsonify({"success": True, "card": state})
+
+
+@portal_v1_bp.route("/portal/company-stand", methods=["GET"])
+def get_company_stand_data():
+    import copy
+    sub = get_portal_data("company_stand_sub", "default", {
+        "plan_name": "احترافي · سنوي",
+        "status": "active",
+        "expires_at": "24 ديسمبر 2027",
+        "used_stands": 2,
+        "max_stands": 3,
+        "company_name": "شركة تقنية المستقبل",
+    })
+    stands = get_portal_data("company_stands", "default", copy.deepcopy(DEFAULT_STANDS))
+    incoming = get_portal_data("company_stand_cvs", "default", copy.deepcopy(DEFAULT_INCOMING_CVS))
+    sub["used_stands"] = len(stands)
+
+    kpis = {
+        "today": sum(1 for c in incoming if "دقائق" in c.get("time", "") or "اليوم" in c.get("time", "") or "ساعة" in c.get("time", "")),
+        "this_month": len(incoming) + 37,
+        "pending": sum(1 for c in incoming if c.get("status") == "new"),
+        "contacted": sum(1 for c in incoming if c.get("status") == "contacted"),
+    }
+    return jsonify({
+        "success": True,
+        "subscription": sub,
+        "stands": stands,
+        "incoming_cvs": incoming,
+        "kpis": kpis,
+    })
+
+
+@portal_v1_bp.route("/portal/company-stand/stands", methods=["POST"])
+def add_company_stand():
+    import copy
+    body = request.get_json(silent=True) or {}
+    name = str(body.get("name", "")).strip() or "ستاند فرعي جديد"
+    location = str(body.get("location", "")).strip() or "المقر الرئيسي"
+    stands = get_portal_data("company_stands", "default", copy.deepcopy(DEFAULT_STANDS))
+    new_id = f"STD-{len(stands) + 1:04d}"
+    stand = {
+        "stand_id": new_id,
+        "name": name,
+        "location": location,
+        "status": "active",
+        "last_read": "جاهز للقراءة",
+        "total_cvs": 0,
+    }
+    stands.append(stand)
+    save_portal_data("company_stands", stands, "default")
+    return jsonify({"success": True, "stand": stand, "stands": stands}), 201
+
+
+@portal_v1_bp.route("/portal/company-stand/subscription", methods=["POST"])
+def toggle_company_stand_subscription():
+    body = request.get_json(silent=True) or {}
+    sub = get_portal_data("company_stand_sub", "default", {
+        "plan_name": "احترافي · سنوي",
+        "status": "active",
+        "expires_at": "24 ديسمبر 2027",
+        "used_stands": 2,
+        "max_stands": 3,
+        "company_name": "شركة تقنية المستقبل",
+    })
+    new_status = str(body.get("status", "expired" if sub.get("status") == "active" else "active"))
+    sub["status"] = new_status
+    save_portal_data("company_stand_sub", sub, "default")
+    return jsonify({"success": True, "subscription": sub})
+
+
+@portal_v1_bp.route("/portal/company-stand/cvs/<tap_id>", methods=["PATCH"])
+def update_incoming_cv_status(tap_id):
+    import copy
+    body = request.get_json(silent=True) or {}
+    status = str(body.get("status", "saved")).strip()
+    incoming = get_portal_data("company_stand_cvs", "default", copy.deepcopy(DEFAULT_INCOMING_CVS))
+    updated = None
+    for item in incoming:
+        if item.get("id") == tap_id:
+            item["status"] = status
+            updated = item
+            break
+    if not updated:
+        return jsonify({"success": False, "error": "Record not found"}), 404
+    save_portal_data("company_stand_cvs", incoming, "default")
+    return jsonify({"success": True, "item": updated, "incoming_cvs": incoming})
+
+
+@portal_v1_bp.route("/portal/company-stand/tap", methods=["POST"])
+def simulate_or_process_stand_tap():
+    """Processes a live or simulated NFC card tap for both #27 Company Stand & #28 Stand Screen."""
+    import copy
+    body = request.get_json(silent=True) or {}
+    mode = str(body.get("mode", "valid")).strip().lower()
+    stand_id = str(body.get("stand_id", "STD-0001")).strip().upper()
+    crn = str(body.get("crn", "")).strip().upper()
+
+    sub = get_portal_data("company_stand_sub", "default", {"status": "active", "company_name": "شركة تقنية المستقبل"})
+    if mode == "expired" or (mode == "auto" and sub.get("status") != "active"):
+        return jsonify({
+            "success": True,
+            "state": "expired",
+            "title": "اشتراك الشركة منتهي",
+            "message": "لا يمكن استقبال السير الذاتية حالياً. يرجى تجديد اشتراك الستاند من لوحة الشركة.",
+        })
+    if mode == "unlinked":
+        return jsonify({
+            "success": True,
+            "state": "unlinked",
+            "title": "بطاقة غير مربوطة",
+            "message": "هذه البطاقة غير مرتبطة بحساب باحث عن عمل. اربطها أولاً من صفحة «بطاقتي» أو موقع سيرة فائدة.",
+        })
+    if mode == "no_cv":
+        return jsonify({
+            "success": True,
+            "state": "no_cv",
+            "title": "بطاقة بلا سيرة ذاتية",
+            "message": "البطاقة مربوطة لكن لا توجد سيرة ذاتية مرفقة بها حالياً. أرفق سيرتك خلال ثوانٍ.",
+        })
+
+    # Valid tap: add to incoming CVs + update activity log
+    card_state = _get_card_state("default")
+    tap_crn = crn or card_state.get("crn") or "CRN-00048291"
+    incoming = get_portal_data("company_stand_cvs", "default", copy.deepcopy(DEFAULT_INCOMING_CVS))
+    new_tap = {
+        "id": f"tap-{int(datetime.utcnow().timestamp() * 1000)}",
+        "crn": tap_crn,
+        "name": card_state.get("full_name", "سلطان العتيبي"),
+        "headline": card_state.get("headline", "خريج هندسة برمجيات · مطوّر ويب"),
+        "city": "الأحساء",
+        "meta": card_state.get("university", "جامعة الملك فيصل"),
+        "skills": ["JavaScript", "React", "Node.js"],
+        "status": "new",
+        "time": "الآن · لحظياً",
+        "stand_id": stand_id,
+    }
+    incoming.insert(0, new_tap)
+    save_portal_data("company_stand_cvs", incoming, "default")
+
+    # Log to seeker card activity
+    card_state.setdefault("activity_log", []).insert(0, {
+        "id": f"act-{int(datetime.utcnow().timestamp() * 1000)}",
+        "entity": sub.get("company_name", "شركة تقنية المستقبل"),
+        "action": "استلمت سيرتك عبر الستاند",
+        "location": stand_id,
+        "time": "الآن",
+    })
+    save_portal_data("smart_card_state", card_state, "default")
+
+    # Record in StandTapEvent SQL table when available
+    try:
+        from services.smart_hardware import StandTapEvent
+        db.session.add(StandTapEvent(
+            stand_id=stand_id,
+            card_uid=tap_crn,
+            candidate_name=new_tap["name"],
+            candidate_email=card_state.get("email", ""),
+            candidate_headline=new_tap["headline"],
+            source="nfc_card",
+            status="new",
+        ))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return jsonify({
+        "success": True,
+        "state": "valid",
+        "title": "تم إرسال سيرتك بنجاح",
+        "message": f"وصلت سيرتك إلى {sub.get('company_name', 'شركة تقنية المستقبل')} وهي جاهزة للمراجعة.",
+        "tap": new_tap,
+        "incoming_cvs": incoming,
+    })
+
+
+# ── Group 2: Colleges, Departments & Research (#45–#49) APIs ─────────────────
+DEFAULT_STUDENT_INNOVATIONS = [
+    {"id": "inn-1", "title": "منصة «مواعيد» لحجز العيادات", "domain": "الصحة", "problem": "ازدحام العيادات وتعارض المواعيد.", "solution": "نظام حجز ذكي يوزّع الحالات تلقائياً.", "impact": "تقليل وقت الانتظار بنسبة 40%.", "beneficiaries": "مرضى العيادات", "stage": "university", "stage_label": "وصل للجامعة"},
+    {"id": "inn-2", "title": "تطبيق «تيسير» للتواصل بالإشارة", "domain": "التعليم", "problem": "صعوبة تواصل الصم في الفصول.", "solution": "ترجمة فورية للغة الإشارة إلى نص.", "impact": "دمج الطلاب في بيئة تعليمية متكافئة.", "beneficiaries": "الطلاب من ذوي الإعاقة السمعية", "stage": "vice_dean", "stage_label": "عند وكيل الكلية"},
+    {"id": "inn-3", "title": "أداة تلخيص المحاضرات بالعربية", "domain": "التقنية", "problem": "طول المحاضرات وصعوبة المراجعة السريعة.", "solution": "محرك تلخيص واستخراج النقاط الأساسية.", "impact": "توفير 60% من وقت المراجعة.", "beneficiaries": "طلبة الجامعات", "stage": "dept_head", "stage_label": "عند رئيس القسم"},
+]
+
+DEFAULT_FACULTY_RESEARCH = [
+    {"id": "res-1", "title": "تقنيات تعلم الآلة في التنبؤ بالطلب", "type": "بحث محكّم", "venue": "مجلة عالمية مرموقة", "authors": "د. محمد العلي وآخرون", "summary": "دراسة تقارن خوارزميات التنبؤ على بيانات تجارية واقعية.", "impact": "يرفع دقة التنبؤ ويخفض فاقد المخزون في الشركات الصغيرة.", "citations": 14, "status": "published", "stage_label": "وصل للجامعة"},
+    {"id": "res-2", "title": "منهجية آمنة لتخزين بيانات الطلاب", "type": "ورقة مؤتمر", "venue": "مؤتمر الأمن السيبراني", "authors": "د. سارة الحربي", "summary": "إطار تشفير يحمي السجلات الأكاديمية.", "impact": "يعزز خصوصية بيانات الطلاب في الجامعات.", "citations": 0, "status": "review", "stage_label": "عند رئيس القسم"},
+    {"id": "res-3", "title": "نظام استشعار مبكر لجودة المياه", "type": "براءة اختراع", "venue": "جهة تسجيل محلية", "authors": "د. عبدالله السالم", "summary": "حساسات منخفضة التكلفة مع تنبيه آلي.", "impact": "يحمي صحة الأسر في الأحياء الأقل خدمة.", "citations": 3, "status": "published", "stage_label": "وصل للجامعة"},
+    {"id": "res-4", "title": "إطار لتقييم جودة التدريب التعاوني", "type": "كتاب أو فصل", "venue": "دار نشر جامعية", "authors": "د. منى القحطاني", "summary": "معايير لقياس أثر التدريب على التوظيف.", "impact": "يساعد الجامعات على تحسين برامج التدريب.", "citations": 0, "status": "draft", "stage_label": "مسودة"},
+]
+
+DEFAULT_DEPARTMENTS_OUTPUTS = [
+    {"id": "dept-cs", "name": "علوم الحاسب", "alignment": 82, "jobs_created": 3, "hired_ratio": "8 / 5", "faculty_rating": 4.3, "papers": 13, "accreditations": "1/1", "status": "pending"},
+    {"id": "dept-is", "name": "نظم المعلومات", "alignment": 79, "jobs_created": 1, "hired_ratio": "2 / 1", "faculty_rating": 4.1, "papers": 5, "accreditations": "0/1", "status": "pending"},
+    {"id": "dept-cyber", "name": "الأمن السيبراني", "alignment": 84, "jobs_created": 2, "hired_ratio": "3 / 4", "faculty_rating": 4.3, "papers": 8, "accreditations": "0/1", "status": "approved"},
+    {"id": "dept-ai", "name": "الذكاء الاصطناعي", "alignment": 79, "jobs_created": 2, "hired_ratio": "4 / 3", "faculty_rating": 4.5, "papers": 13, "accreditations": "1/2", "status": "not_sent"},
+]
+
+DEFAULT_COLLEGES_OUTPUTS = [
+    {"id": "col-cs", "name": "كلية الحاسب والمعلومات", "departments": 2, "alignment": 81, "jobs_created": 4, "hired": 10, "faculty_rating": 4.2, "accreditations": "1/2", "status": "pending"},
+    {"id": "col-eng", "name": "كلية الهندسة", "departments": 1, "alignment": 84, "jobs_created": 2, "hired": 3, "faculty_rating": 4.3, "accreditations": "0/1", "status": "pending"},
+    {"id": "col-biz", "name": "كلية إدارة الأعمال", "departments": 1, "alignment": 79, "jobs_created": 2, "hired": 4, "faculty_rating": 4.5, "accreditations": "1/2", "status": "not_sent"},
+]
+
+
+@portal_v1_bp.route("/portal/innovations", methods=["GET"])
+def list_student_innovations():
+    import copy
+    items = get_portal_data("student_innovations", "default", copy.deepcopy(DEFAULT_STUDENT_INNOVATIONS))
+    return jsonify({"success": True, "innovations": items})
+
+
+@portal_v1_bp.route("/portal/innovations", methods=["POST"])
+def create_student_innovation():
+    import copy
+    body = request.get_json(silent=True) or {}
+    title = str(body.get("title", "")).strip()
+    if not title:
+        return jsonify({"success": False, "error": "اسم الابتكار مطلوب"}), 400
+    items = get_portal_data("student_innovations", "default", copy.deepcopy(DEFAULT_STUDENT_INNOVATIONS))
+    item = {
+        "id": f"inn-{int(datetime.utcnow().timestamp() * 1000)}",
+        "title": title,
+        "domain": str(body.get("domain", "التقنية")).strip(),
+        "problem": str(body.get("problem", "")).strip(),
+        "solution": str(body.get("solution", "")).strip(),
+        "impact": str(body.get("impact", "")).strip(),
+        "beneficiaries": str(body.get("beneficiaries", "")).strip(),
+        "stage": "dept_head",
+        "stage_label": "عند رئيس القسم",
+    }
+    items.insert(0, item)
+    save_portal_data("student_innovations", items, "default")
+    return jsonify({"success": True, "innovation": item, "innovations": items}), 201
+
+
+@portal_v1_bp.route("/portal/research", methods=["GET"])
+def list_faculty_research():
+    import copy
+    items = get_portal_data("faculty_research", "default", copy.deepcopy(DEFAULT_FACULTY_RESEARCH))
+    return jsonify({"success": True, "research": items})
+
+
+@portal_v1_bp.route("/portal/research", methods=["POST"])
+def create_faculty_research():
+    import copy
+    body = request.get_json(silent=True) or {}
+    title = str(body.get("title", "")).strip()
+    if not title:
+        return jsonify({"success": False, "error": "عنوان البحث مطلوب"}), 400
+    items = get_portal_data("faculty_research", "default", copy.deepcopy(DEFAULT_FACULTY_RESEARCH))
+    item = {
+        "id": f"res-{int(datetime.utcnow().timestamp() * 1000)}",
+        "title": title,
+        "type": str(body.get("type", "بحث محكّم")).strip(),
+        "venue": str(body.get("venue", "")).strip(),
+        "authors": str(body.get("authors", "")).strip(),
+        "summary": str(body.get("summary", "")).strip(),
+        "impact": str(body.get("impact", "")).strip(),
+        "citations": 0,
+        "status": "review",
+        "stage_label": "عند رئيس القسم",
+    }
+    items.insert(0, item)
+    save_portal_data("faculty_research", items, "default")
+    return jsonify({"success": True, "item": item, "research": items}), 201
+
+
+@portal_v1_bp.route("/portal/research/<item_id>", methods=["PATCH"])
+def update_faculty_research(item_id):
+    import copy
+    body = request.get_json(silent=True) or {}
+    new_status = str(body.get("status", "published")).strip()
+    items = get_portal_data("faculty_research", "default", copy.deepcopy(DEFAULT_FACULTY_RESEARCH))
+    stage_map = {"draft": "مسودة", "review": "عند رئيس القسم", "published": "وصل للجامعة"}
+    for it in items:
+        if it.get("id") == item_id:
+            it["status"] = new_status
+            it["stage_label"] = stage_map.get(new_status, "قيد المتابعة")
+            break
+    save_portal_data("faculty_research", items, "default")
+    return jsonify({"success": True, "research": items})
+
+
+@portal_v1_bp.route("/portal/research/<item_id>", methods=["DELETE"])
+def delete_faculty_research(item_id):
+    import copy
+    items = get_portal_data("faculty_research", "default", copy.deepcopy(DEFAULT_FACULTY_RESEARCH))
+    items = [it for it in items if it.get("id") != item_id]
+    save_portal_data("faculty_research", items, "default")
+    return jsonify({"success": True, "research": items})
+
+
+@portal_v1_bp.route("/portal/department-outputs/send", methods=["POST"])
+def send_department_output_to_vice_dean():
+    import copy
+    body = request.get_json(silent=True) or {}
+    dept_id = str(body.get("dept_id", "dept-cs")).strip()
+    depts = get_portal_data("vice_dean_departments", "default", copy.deepcopy(DEFAULT_DEPARTMENTS_OUTPUTS))
+    for d in depts:
+        if d.get("id") == dept_id:
+            d["status"] = "pending"
+            d["note"] = str(body.get("note", "")).strip()
+            break
+    save_portal_data("vice_dean_departments", depts, "default")
+    return jsonify({"success": True, "message": "تم رفع مخرجات القسم إلى وكيل الكلية", "departments": depts})
+
+
+@portal_v1_bp.route("/portal/vice-dean/outputs", methods=["GET"])
+def get_vice_dean_outputs():
+    import copy
+    depts = get_portal_data("vice_dean_departments", "default", copy.deepcopy(DEFAULT_DEPARTMENTS_OUTPUTS))
+    return jsonify({"success": True, "departments": depts})
+
+
+@portal_v1_bp.route("/portal/vice-dean/outputs/<dept_id>", methods=["PATCH"])
+def update_vice_dean_output(dept_id):
+    import copy
+    body = request.get_json(silent=True) or {}
+    status = str(body.get("status", "approved")).strip()
+    depts = get_portal_data("vice_dean_departments", "default", copy.deepcopy(DEFAULT_DEPARTMENTS_OUTPUTS))
+    for d in depts:
+        if d.get("id") == dept_id:
+            d["status"] = status
+            break
+    save_portal_data("vice_dean_departments", depts, "default")
+    return jsonify({"success": True, "departments": depts})
+
+
+@portal_v1_bp.route("/portal/university-outputs", methods=["GET"])
+def get_university_outputs():
+    import copy
+    colleges = get_portal_data("university_outputs_colleges", "default", copy.deepcopy(DEFAULT_COLLEGES_OUTPUTS))
+    return jsonify({"success": True, "colleges": colleges})
+
+
+@portal_v1_bp.route("/portal/university-outputs/<col_id>", methods=["PATCH"])
+def update_university_output(col_id):
+    import copy
+    body = request.get_json(silent=True) or {}
+    status = str(body.get("status", "accepted")).strip()
+    colleges = get_portal_data("university_outputs_colleges", "default", copy.deepcopy(DEFAULT_COLLEGES_OUTPUTS))
+    for c in colleges:
+        if c.get("id") == col_id:
+            c["status"] = status
+            break
+    save_portal_data("university_outputs_colleges", colleges, "default")
+    return jsonify({"success": True, "colleges": colleges})

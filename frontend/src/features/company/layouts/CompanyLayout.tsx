@@ -19,6 +19,7 @@ import {
   MessageSquare,
   Building2,
   CreditCard,
+  Radio,
   Menu,
   X,
   LogOut,
@@ -54,6 +55,7 @@ export function CompanyLayout() {
     { to: ROUTES.COMPANY.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), match: "/company/jobs" },
     { to: ROUTES.COMPANY.CAMPAIGNS, icon: Megaphone, label: L("الحملات", "Campaigns", "अभियान"), match: "/company/campaigns" },
     { to: "/company/interviews", icon: Video, label: L("المقابلات", "Interviews", "साक्षात्कार"), match: "/company/interviews" },
+    { to: "/company/stand", icon: Radio, label: L("ستاند فائدة", "Stand", "स्टैंड"), match: "/company/stand" },
     { to: "/company/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/company/mail" },
     { to: ROUTES.COMPANY.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/company/chat" },
     { to: ROUTES.COMPANY.PROFILE, icon: Building2, label: L("المنشأة", "Company", "कंपनी"), match: "/company/profile" },
@@ -79,7 +81,7 @@ export function CompanyLayout() {
 
       {/* ── Single-Row Horizontal Topbar ── */}
       <header className="sticky top-0 z-40 border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-[68px] flex items-center justify-between gap-2">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 h-[68px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
@@ -95,7 +97,7 @@ export function CompanyLayout() {
             </Link>
           </div>
 
-          <nav className="hidden lg:flex items-center justify-center gap-0.5 overflow-x-auto scrollbar-none">
+          <nav className="hidden lg:flex flex-1 min-w-0 mx-2 items-center justify-start 2xl:justify-center gap-0.5 overflow-x-auto scrollbar-none">
             {navItems.map((item) => {
               const Icon = item.icon
               const active = isNavItemActive(item.to, item.match)
@@ -103,7 +105,7 @@ export function CompanyLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`relative flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[64px] transition-all border-b-2 ${
+                  className={`relative shrink-0 flex flex-col items-center justify-center px-2 py-1.5 transition-all border-b-2 ${
                     active
                       ? "border-[#2F6BF0] text-white font-bold"
                       : "border-transparent text-[#A9BCDC] hover:text-white font-medium"

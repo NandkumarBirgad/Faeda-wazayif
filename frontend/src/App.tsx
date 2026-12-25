@@ -132,6 +132,15 @@ import { StandRedirectPage } from "./features/public/pages/StandRedirectPage"
 import { CandidateVideoInterviewPage } from "./features/video-interview/pages/CandidateVideoInterviewPage"
 import { OnSiteMeetingRoomPage } from "./features/interviews/pages/OnSiteMeetingRoomPage"
 import { StandardizedInterviewHub } from "./features/interviews/components/StandardizedInterviewHub"
+import { SeeratCardPublicPage } from "./features/smart-card/pages/SeeratCardPublicPage"
+import { CandidateMyCardPage } from "./features/smart-card/pages/CandidateMyCardPage"
+import { SeeratAttachCvPage } from "./features/smart-card/pages/SeeratAttachCvPage"
+import { CompanyStandPage } from "./features/smart-card/pages/CompanyStandPage"
+import { StandScreenKioskPage } from "./features/smart-card/pages/StandScreenKioskPage"
+import { StudentInnovationPage } from "./features/university/pages/StudentInnovationPage"
+import { FacultyResearchPage } from "./features/university/pages/FacultyResearchPage"
+import { ViceDeanPage } from "./features/university/pages/ViceDeanPage"
+import { UniversityOutputsPage } from "./features/university/pages/UniversityOutputsPage"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -203,6 +212,12 @@ function App() {
         <Route path="/meeting" element={<OnSiteMeetingRoomPage />} />
         <Route path="/meeting/:roomId" element={<OnSiteMeetingRoomPage />} />
 
+        {/* ── Smart Card & Stand Standalone Pages (#24, #26, #28) ─ */}
+        <Route path="/seerat/card/:crn" element={<SeeratCardPublicPage />} />
+        <Route path="/seerat/attach-cv" element={<SeeratAttachCvPage />} />
+        <Route path="/stand-screen" element={<StandScreenKioskPage />} />
+        <Route path="/stand-screen/:standId" element={<StandScreenKioskPage />} />
+
         {/* ── Auth Routes (standalone — no Navbar/Footer) ───── */}
         <Route path={ROUTES.AUTH.LOGIN} element={<Login />} />
         <Route path={ROUTES.AUTH.REGISTER} element={<Register />} />
@@ -235,6 +250,8 @@ function App() {
               <Route path="teams/create" element={<TeamCreateStudioPage />} />
               <Route path="teams/select-members" element={<SelectTeamMembersPage />} />
               <Route path="experience" element={<CandidateExperiencePage />} />
+              <Route path="my-card" element={<CandidateMyCardPage />} />
+              <Route path="innovation" element={<StudentInnovationPage />} />
               <Route path="teams/:id" element={<CandidateTeamDetailPage />} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />
@@ -267,6 +284,7 @@ function App() {
               <Route path="talent/:id" element={<TalentProfileViewPage />} />
               <Route path="teams" element={<CompanyTeamsPage />} />
               <Route path="teams/:id/structure" element={<TeamStructureViewPage />} />
+              <Route path="stand" element={<CompanyStandPage />} />
               <Route path="interviews" element={<div className="py-2"><StandardizedInterviewHub userRole="company" allowScheduling={true} /></div>} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />
@@ -303,6 +321,9 @@ function App() {
               <Route path="structure" element={<UniversityStructurePage />} />
               <Route path="access" element={<UniversityAccessPage />} />
               <Route path="department-head" element={<UniversityDepartmentHeadPage />} />
+              <Route path="research" element={<FacultyResearchPage />} />
+              <Route path="vice-dean" element={<ViceDeanPage />} />
+              <Route path="outputs" element={<UniversityOutputsPage />} />
               <Route path="kpis" element={<UniversityKpisPage />} />
               <Route path="coop/report/:id" element={<UniversityStudentReportReviewPage />} />
               <Route path="mail" element={<UserMailPage />} />

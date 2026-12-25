@@ -25,6 +25,7 @@ import {
   X,
   LogOut,
   User,
+  CreditCard,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
@@ -61,6 +62,7 @@ export function CandidateLayout() {
     { to: ROUTES.CANDIDATE.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/candidate/chat" },
     { to: ROUTES.CANDIDATE.MARKET_VALUE, icon: TrendingUp, label: L("القيمة السوقية", "Market Value", "बाजार मूल्य"), match: "/candidate/market-value" },
     { to: "/candidate/experience", icon: Briefcase, label: L("الخبرات", "Experience", "अनुभव"), match: "/candidate/experience" },
+    { to: "/candidate/my-card", icon: CreditCard, label: L("بطاقتي", "My Card", "मेरा कार्ड"), match: "/candidate/my-card" },
     { to: "/candidate/reports", icon: BarChart3, label: L("تقاريري", "My Reports", "मेरी रिपोर्ट"), match: "/candidate/reports" },
   ]
 
@@ -85,7 +87,7 @@ export function CandidateLayout() {
 
       {/* ── Single-Row Horizontal Topbar matching the 27 Reference Screenshots ── */}
       <header className="sticky top-0 z-40 border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-[68px] flex items-center justify-between gap-2">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 h-[68px] flex items-center justify-between gap-2">
           {/* Start: Brand Logo + Mobile Menu Trigger */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
@@ -103,7 +105,7 @@ export function CandidateLayout() {
           </div>
 
           {/* Center: Clean Horizontal Icon-Above-Label Nav Items */}
-          <nav className="hidden lg:flex items-center justify-center gap-0.5 overflow-x-auto scrollbar-none">
+          <nav className="hidden lg:flex flex-1 min-w-0 mx-2 items-center justify-start 2xl:justify-center gap-0.5 overflow-x-auto scrollbar-none">
             {navItems.map((item) => {
               const Icon = item.icon
               const active = isNavItemActive(item.to, item.match)
@@ -111,7 +113,7 @@ export function CandidateLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`relative flex flex-col items-center justify-center px-2.5 py-1.5 min-w-[64px] transition-all border-b-2 ${
+                  className={`relative shrink-0 flex flex-col items-center justify-center px-2 py-1.5 transition-all border-b-2 ${
                     active
                       ? "border-[#2F6BF0] text-white font-bold"
                       : "border-transparent text-[#A9BCDC] hover:text-white font-medium"
