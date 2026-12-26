@@ -232,8 +232,54 @@ export function AdminUsersPage() {
             </p>
           </div>
         ) : isError ? (
-          <div className="p-8 text-center text-red-400 text-xs">
-            {error instanceof Error ? error.message : "حدث خطأ أثناء تحميل المستخدمين."}
+          <div className="p-12 flex flex-col items-center justify-center gap-4 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            {String(error instanceof Error ? error.message : "").includes("401") ? (
+              <>
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-white">
+                    {language === "ar"
+                      ? "انتهت صلاحية جلسة المسؤول أو يتطلب تسجيل دخول حقيقي"
+                      : "Admin session expired — please sign in again"}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    {language === "ar"
+                      ? "لعرض قائمة المستخدمين من قاعدة البيانات، سجّل الدخول بحساب مسؤول معتمد."
+                      : "Sign in with an authorized admin account to load live user records."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <a
+                    href="/auth/login"
+                    className="rounded-xl bg-[#2F6BF0] px-5 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+                  >
+                    {language === "ar" ? "إعادة تسجيل الدخول" : "Sign In Again"}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => queryClient.invalidateQueries({ queryKey: ["admin", "users"] })}
+                    className="rounded-xl border border-[#1E3B75] bg-[#07152E] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-[#0C1F44]"
+                  >
+                    {language === "ar" ? "إعادة المحاولة" : "Retry"}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-rose-400">
+                  {error instanceof Error ? error.message : "حدث خطأ أثناء تحميل المستخدمين."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => queryClient.invalidateQueries({ queryKey: ["admin", "users"] })}
+                  className="rounded-xl border border-[#1E3B75] bg-[#07152E] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-[#0C1F44]"
+                >
+                  {language === "ar" ? "إعادة المحاولة" : "Retry"}
+                </button>
+              </div>
+            )}
           </div>
         ) : !data?.users || data.users.length === 0 ? (
           <div className="p-16 text-center text-muted-foreground text-sm space-y-2">

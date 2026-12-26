@@ -482,7 +482,7 @@ export function AdminFinancePage() {
                   </div>
 
                   {/* Price Box */}
-                  <div className="p-5 rounded-3xl bg-black/40 border border-white/5 space-y-2">
+                  <div className="p-5 rounded-3xl bg-[#07152E] border border-[#1E3B75] space-y-2">
                     <span className="text-[11px] text-slate-400 font-semibold">{L("قيمة الاشتراك الشهري:", "Monthly Billing:", "मासिक मूल्य:")}</span>
                     <div className="flex items-baseline gap-2">
                       <span className="text-4xl font-black text-white font-mono tracking-tight">
@@ -713,7 +713,7 @@ export function AdminFinancePage() {
 
             <form onSubmit={handleSubmitProposal} className="space-y-4">
               {/* Plan Summary */}
-              <div className="p-4 rounded-2xl bg-slate-950 border border-white/5 space-y-1.5">
+              <div className="p-4 rounded-2xl bg-[#091936] border border-[#1E3B75] space-y-1.5">
                 <div className="text-[11px] text-slate-400 font-semibold">{L("الباقة المستهدفة:", "Target Plan:", "चयनित प्लान:")}</div>
                 <div className="text-base font-black text-white">{selectedPlan.name_ar}</div>
                 <div className="flex items-center justify-between text-xs pt-1">
@@ -747,7 +747,7 @@ export function AdminFinancePage() {
                     min={1}
                     value={proposedPrice}
                     onChange={(e) => setProposedPrice(Number(e.target.value))}
-                    className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:outline-none focus:border-amber-500 transition-all"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-sm font-mono text-white focus:outline-none focus:border-amber-500 transition-all"
                   />
                   <span className="absolute left-4 top-3.5 text-xs text-slate-500 font-mono">SAR</span>
                 </div>
@@ -761,7 +761,7 @@ export function AdminFinancePage() {
                 <select
                   value={proposerDepartment}
                   onChange={(e) => setProposerDepartment(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-amber-500 transition-all"
                 >
                   <option value="المحاسبة والمالية">{L("المحاسبة والمالية (Finance & Accounting)", "Finance & Accounting", "वित्त एवं लेखा")}</option>
                   <option value="التسويق وتطوير الأعمال">{L("التسويق وتطوير الأعمال (Marketing & Growth)", "Marketing & BD", "मार्केटिंग")}</option>

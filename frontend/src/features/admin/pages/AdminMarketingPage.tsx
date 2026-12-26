@@ -945,13 +945,13 @@ export function AdminMarketingPage() {
                 )}
               </div>
 
-              <div className="pt-4 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-white">{art.author}</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-[11px] font-mono text-slate-500">{art.read_time}</span>
+              <div className="pt-4 border-t border-white/5 flex items-center justify-between gap-2 text-xs text-slate-400">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="font-semibold text-white truncate">{art.author}</span>
+                  <span className="text-slate-600 shrink-0">•</span>
+                  <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap shrink-0">{art.read_time}</span>
                 </div>
-                <div className="flex items-center gap-1 text-slate-300 font-mono">
+                <div className="flex items-center gap-1 text-slate-300 font-mono whitespace-nowrap shrink-0">
                   <Eye className="w-3.5 h-3.5 text-indigo-400" />
                   <span>{art.views}</span>
                 </div>
@@ -1044,18 +1044,18 @@ export function AdminMarketingPage() {
       {/* ── TAB 3: AD CAMPAIGNS ── */}
       {activeTab === "ads" && (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-[2rem] border border-white/10 bg-slate-900/80 shadow-2xl backdrop-blur-2xl">
-            <table className="w-full text-start text-xs border-collapse">
+          <div className="overflow-x-auto rounded-[2rem] border border-[#1E3B75] bg-[#0A1D3D]/85 shadow-2xl backdrop-blur-2xl">
+            <table className="w-full min-w-[900px] text-start text-xs border-collapse">
               <thead>
-                <tr className="border-b border-white/10 bg-black/40 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
-                  <th className="px-5 py-4 text-start">{L("اسم الحملة التسويقية", "Campaign Name", "अभियान")}</th>
-                  <th className="px-5 py-4 text-start">{L("المنصة الإعلانية", "Platform", "मंच")}</th>
-                  <th className="px-5 py-4 text-center">{L("الميزانية المعتمدة", "Allocated Budget", "बजट")}</th>
-                  <th className="px-5 py-4 text-center">{L("المصروف الفعلي", "Spent Amount", "खर्च")}</th>
-                  <th className="px-5 py-4 text-center">{L("الوصول (Impressions)", "Impressions", "दिखाया गया")}</th>
-                  <th className="px-5 py-4 text-center">{L("النقرات وCTR", "Clicks & CTR", "क्लिक")}</th>
-                  <th className="px-5 py-4 text-center">{L("العائد الاستثماري ROI", "ROI Multiplier", "आरओआई")}</th>
-                  <th className="px-5 py-4 text-end">{L("الحالة", "Status", "स्थिति")}</th>
+                <tr className="border-b border-[#1E3B75] bg-[#07152E] text-slate-300 text-[11px] font-bold uppercase tracking-wider">
+                  <th className="px-5 py-4 text-start whitespace-nowrap">{L("اسم الحملة التسويقية", "Campaign Name", "अभियान")}</th>
+                  <th className="px-5 py-4 text-start whitespace-nowrap">{L("المنصة الإعلانية", "Platform", "मंच")}</th>
+                  <th className="px-5 py-4 text-center whitespace-nowrap">{L("الميزانية المعتمدة", "Allocated Budget", "बजट")}</th>
+                  <th className="px-5 py-4 text-center whitespace-nowrap">{L("المصروف الفعلي", "Spent Amount", "खर्च")}</th>
+                  <th className="px-5 py-4 text-center whitespace-nowrap">{L("الوصول (Impressions)", "Impressions", "दिखाया गया")}</th>
+                  <th className="px-5 py-4 text-center whitespace-nowrap">{L("النقرات و CTR", "Clicks & CTR", "क्लिक")}</th>
+                  <th className="px-5 py-4 text-center whitespace-nowrap">{L("العائد الاستثماري ROI", "ROI Multiplier", "आरओआई")}</th>
+                  <th className="px-5 py-4 text-end whitespace-nowrap">{L("الحالة", "Status", "स्थिति")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -1072,14 +1072,14 @@ export function AdminMarketingPage() {
                         </div>
                       </td>
                       <td className="px-5 py-4">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#07152E] text-slate-200 border border-[#1E3B75] font-semibold whitespace-nowrap text-[11px]">
                           {camp.platform}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-center font-mono font-bold text-white">
+                      <td className="px-5 py-4 text-center font-mono font-bold text-white whitespace-nowrap">
                         {camp.budget_sar.toLocaleString()} SAR
                       </td>
-                      <td className="px-5 py-4 text-center">
+                      <td className="px-5 py-4 text-center whitespace-nowrap">
                         <div className="font-mono text-slate-300 font-semibold">
                           {camp.spent_sar.toLocaleString()} SAR
                         </div>
@@ -1089,22 +1089,22 @@ export function AdminMarketingPage() {
                             style={{ width: `${percentSpent}%` }}
                           />
                         </div>
-                        <span className="text-[10px] text-slate-500 font-mono">{percentSpent}% مستهلك</span>
+                        <span className="text-[10px] text-slate-400 font-mono">{percentSpent}% مستهلك</span>
                       </td>
-                      <td className="px-5 py-4 text-center font-mono text-slate-300">
+                      <td className="px-5 py-4 text-center font-mono text-slate-300 whitespace-nowrap">
                         {camp.impressions.toLocaleString()}
                       </td>
-                      <td className="px-5 py-4 text-center">
+                      <td className="px-5 py-4 text-center whitespace-nowrap">
                         <span className="font-mono font-bold text-emerald-400 block">{camp.clicks.toLocaleString()}</span>
-                        <span className="text-[10px] font-mono text-slate-500">CTR {camp.ctr}</span>
+                        <span className="text-[10px] font-mono text-slate-400">CTR {camp.ctr}</span>
                       </td>
-                      <td className="px-5 py-4 text-center">
-                        <span className="inline-block px-3 py-1 rounded-full text-xs font-black font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm">
+                      <td className="px-5 py-4 text-center whitespace-nowrap">
+                        <span className="inline-block px-3 py-1 rounded-full text-xs font-black font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm whitespace-nowrap">
                           {camp.roi}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-end">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      <td className="px-5 py-4 text-end whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                           <span>{L("نشطة", "Active", "सक्रिय")}</span>
                         </span>

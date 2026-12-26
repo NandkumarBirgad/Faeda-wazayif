@@ -205,16 +205,16 @@ export function StandardizedInterviewCard({
                 ? interview.meeting_link
                 : `/meeting/fae-${interview.id}`
             }
-            className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/20 transition-all hover:scale-[1.02] active:scale-95"
+            className="flex-1 min-w-[165px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs whitespace-nowrap shadow-lg shadow-sky-500/20 transition-all hover:scale-[1.01] active:scale-95"
           >
-            <Video className="w-3.5 h-3.5" />
-            <span>{L("دخول غرفة الاجتماع بالموقع", "Join On-Site Meeting")}</span>
+            <Video className="w-3.5 h-3.5 shrink-0" />
+            <span>{L("دخول غرفة الاجتماع", "Join Meeting")}</span>
           </Link>
         )}
 
         <button
           onClick={() => onOpenDetails(interview)}
-          className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-medium transition-colors"
+          className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-medium whitespace-nowrap transition-colors shrink-0"
         >
           {L("تفاصيل المقابلة", "Details")}
         </button>
@@ -222,9 +222,9 @@ export function StandardizedInterviewCard({
         {userRole !== "candidate" && interview.status === "scheduled" && onOpenFeedback && (
           <button
             onClick={() => onOpenFeedback(interview)}
-            className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-colors flex items-center gap-1.5"
+            className="px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold whitespace-nowrap transition-colors inline-flex items-center gap-1.5 shrink-0"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
+            <MessageSquare className="w-3.5 h-3.5 shrink-0" />
             <span>{L("تقييم ونتيجة", "Evaluate")}</span>
           </button>
         )}
@@ -232,7 +232,7 @@ export function StandardizedInterviewCard({
         {interview.status === "scheduled" && onReschedule && (
           <button
             onClick={() => onReschedule(interview)}
-            className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-slate-200 text-xs transition-colors"
+            className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs whitespace-nowrap transition-colors shrink-0"
           >
             {L("تعديل الموعد", "Reschedule")}
           </button>

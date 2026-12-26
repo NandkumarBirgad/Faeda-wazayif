@@ -143,24 +143,24 @@ export function MarketValueInsightsBand({
 
           {/* Semicircle Gauge Meter matching Screenshot #1 */}
           <div className="flex flex-col items-center shrink-0">
-            <svg viewBox="0 0 180 105" className="w-44 h-28">
+            <svg viewBox="0 0 180 124" className="w-48 h-32">
               <path
-                d="M 20 90 A 70 70 0 0 1 160 90"
+                d="M 20 88 A 70 70 0 0 1 160 88"
                 fill="none"
                 stroke="#1E3B75"
                 strokeWidth="12"
                 strokeLinecap="round"
               />
               <path
-                d="M 20 90 A 70 70 0 0 1 135 38"
+                d="M 20 88 A 70 70 0 0 1 135 36"
                 fill="none"
                 stroke="#2F6BF0"
                 strokeWidth="12"
                 strokeLinecap="round"
               />
-              <circle cx="135" cy="38" r="7" fill="#FFFFFF" stroke="#2F6BF0" strokeWidth="3" />
-              <text x="20" y="102" fill="#A9BCDC" fontSize="9" textAnchor="middle">{isAr ? "أدنى" : "Min"}</text>
-              <text x="160" y="102" fill="#A9BCDC" fontSize="9" textAnchor="middle">{isAr ? "أعلى" : "Max"}</text>
+              <circle cx="135" cy="36" r="7" fill="#FFFFFF" stroke="#2F6BF0" strokeWidth="3" />
+              <text x="20" y="116" fill="#A9BCDC" fontSize="10.5" fontWeight="600" textAnchor="middle">{isAr ? "أدنى" : "Min"}</text>
+              <text x="160" y="116" fill="#A9BCDC" fontSize="10.5" fontWeight="600" textAnchor="middle">{isAr ? "أعلى" : "Max"}</text>
             </svg>
           </div>
         </div>

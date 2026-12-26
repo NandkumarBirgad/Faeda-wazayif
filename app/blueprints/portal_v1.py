@@ -1219,3 +1219,170 @@ def update_university_output(col_id):
             break
     save_portal_data("university_outputs_colleges", colleges, "default")
     return jsonify({"success": True, "colleges": colleges})
+
+
+# ── Interactive Org Chart APIs (Video Reference: Structure Page) ─────────────
+DEFAULT_ORG_CHART = [
+    {
+        "id": "node-ceo",
+        "name": "Eng. Layan Al-Ghamdi",
+        "title": "CEO",
+        "department": "Executive Leadership",
+        "role_level": "executive",
+        "color": "rose",
+        "parent_id": None,
+        "duties": [
+            "Lead company vision, strategy, and investor relations",
+            "Approve quarterly goals and departmental budgets",
+            "Oversee executive leadership and product growth",
+        ],
+    },
+    {
+        "id": "node-cto",
+        "name": "Yousef Al-Khalidi",
+        "title": "CTO",
+        "department": "Technology & Engineering",
+        "role_level": "department_head",
+        "color": "blue",
+        "parent_id": "node-ceo",
+        "duties": [
+            "تنفيذ خطة القسم وإدارة الفريق",
+            "رفع تقرير دوري للرئيس التنفيذي",
+            "Lead platform architecture, cloud security, and AI roadmap",
+        ],
+    },
+    {
+        "id": "node-ops",
+        "name": "Hind Al-Shammari",
+        "title": "Head of operations",
+        "department": "Operations",
+        "role_level": "department_head",
+        "color": "fuchsia",
+        "parent_id": "node-ceo",
+        "duties": [
+            "تنفيذ خطة القسم وإدارة الفريق",
+            "رفع تقرير دوري للرئيس التنفيذي",
+            "ضمان جودة التسليم",
+        ],
+    },
+]
+
+
+def _would_create_cycle(nodes, node_id, new_parent_id):
+    if not new_parent_id:
+        return False
+    if new_parent_id == node_id:
+        return True
+    parent_map = {n["id"]: n.get("parent_id") for n in nodes}
+    current = new_parent_id
+    visited = set()
+    while current:
+        if current == node_id:
+            return True
+        if current in visited:
+            break
+        visited.add(current)
+        current = parent_map.get(current)
+    return False
+
+
+@portal_v1_bp.route("/portal/org-chart", methods=["GET"])
+def get_org_chart():
+    import copy
+    scope = request.args.get("scope", "default").strip() or "default"
+    nodes = get_portal_data("org_chart_nodes", scope, copy.deepcopy(DEFAULT_ORG_CHART))
+    return jsonify({"success": True, "nodes": nodes, "max_capacity": 25})
+
+
+@portal_v1_bp.route("/portal/org-chart", methods=["POST"])
+def create_org_node():
+    import copy
+    body = request.get_json(silent=True) or {}
+    scope = str(body.get("scope", "default")).strip() or "default"
+    name = str(body.get("name", "")).strip()
+    title = str(body.get("title", "")).strip()
+    if not name or not title:
+        return jsonify({"success": False, "error": "Name and title are required"}), 400
+
+    nodes = get_portal_data("org_chart_nodes", scope, copy.deepcopy(DEFAULT_ORG_CHART))
+    parent_id = body.get("parent_id") or None
+    if parent_id and not any(n["id"] == parent_id for n in nodes):
+        parent_id = nodes[0]["id"] if nodes else None
+
+    duties_raw = body.get("duties", [])
+    if isinstance(duties_raw, str):
+        duties = [line.strip() for line in duties_raw.splitlines() if line.strip()]
+    elif isinstance(duties_raw, list):
+        duties = [str(d).strip() for d in duties_raw if str(d).strip()]
+    else:
+        duties = []
+
+    new_node = {
+        "id": f"node-{int(datetime.utcnow().timestamp() * 1000)}",
+        "name": name,
+        "title": title,
+        "department": str(body.get("department", "General")).strip() or "General",
+        "role_level": str(body.get("role_level", "member")).strip() or "member",
+        "color": str(body.get("color", "blue")).strip() or "blue",
+        "parent_id": parent_id,
+        "duties": duties or ["Execute assigned deliverables and report progress"],
+    }
+    nodes.append(new_node)
+    save_portal_data("org_chart_nodes", nodes, scope)
+    return jsonify({"success": True, "node": new_node, "nodes": nodes}), 201
+
+
+@portal_v1_bp.route("/portal/org-chart/<node_id>", methods=["PUT"])
+def update_org_node(node_id):
+    import copy
+    body = request.get_json(silent=True) or {}
+    scope = str(body.get("scope", "default")).strip() or "default"
+    nodes = get_portal_data("org_chart_nodes", scope, copy.deepcopy(DEFAULT_ORG_CHART))
+
+    target = next((n for n in nodes if n["id"] == node_id), None)
+    if not target:
+        return jsonify({"success": False, "error": "Node not found"}), 404
+
+    if "parent_id" in body:
+        new_parent = body.get("parent_id") or None
+        if _would_create_cycle(nodes, node_id, new_parent):
+            return jsonify({"success": False, "error": "Cannot move a person under themselves or their own report"}), 400
+        target["parent_id"] = new_parent
+
+    for field in ["name", "title", "department", "role_level", "color"]:
+        if field in body and str(body[field]).strip():
+            target[field] = str(body[field]).strip()
+
+    if "duties" in body:
+        raw = body["duties"]
+        if isinstance(raw, str):
+            target["duties"] = [line.strip() for line in raw.splitlines() if line.strip()]
+        elif isinstance(raw, list):
+            target["duties"] = [str(d).strip() for d in raw if str(d).strip()]
+
+    save_portal_data("org_chart_nodes", nodes, scope)
+    return jsonify({"success": True, "node": target, "nodes": nodes})
+
+
+@portal_v1_bp.route("/portal/org-chart/<node_id>", methods=["DELETE"])
+def delete_org_node(node_id):
+    import copy
+    scope = request.args.get("scope", "default").strip() or "default"
+    nodes = get_portal_data("org_chart_nodes", scope, copy.deepcopy(DEFAULT_ORG_CHART))
+
+    target = next((n for n in nodes if n["id"] == node_id), None)
+    if not target:
+        return jsonify({"success": False, "error": "Node not found"}), 404
+
+    # Re-parent direct reports safely to target's parent
+    fallback_parent = target.get("parent_id")
+    remaining = []
+    for n in nodes:
+        if n["id"] == node_id:
+            continue
+        if n.get("parent_id") == node_id:
+            n["parent_id"] = fallback_parent
+        remaining.append(n)
+
+    save_portal_data("org_chart_nodes", remaining, scope)
+    return jsonify({"success": True, "nodes": remaining})

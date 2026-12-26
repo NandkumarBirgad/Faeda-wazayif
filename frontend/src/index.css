@@ -281,3 +281,27 @@
   border-radius: 9999px;
   background-color: var(--faeda-brand);
 }
+
+/* Unified Dark Midnight Navy Scrollbars (no harsh white bars) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(47, 107, 240, 0.35) #061329;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #061329;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(47, 107, 240, 0.38);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(47, 107, 240, 0.65);
+}

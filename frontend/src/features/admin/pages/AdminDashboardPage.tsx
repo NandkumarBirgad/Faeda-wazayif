@@ -226,10 +226,10 @@ export function AdminDashboardPage() {
         {/* Page 9 4-KPI Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { title: L("مهام تتطلب إجراء", "Open Tasks"), val: "٣٨", sub: L("في ٤ أقسام", "Across 4 depts") },
-            { title: L("رسائل واردة اليوم", "Inbox Today"), val: "١٤", sub: L("داخلية ومن العملاء", "Internal & clients") },
-            { title: L("عملاء نشطون", "Active Clients"), val: "٢٧", sub: L("٣ فئات", "3 segments") },
-            { title: L("قيود بانتظار الاعتماد", "Pending Entries"), val: "٦", sub: L("المحاسبة", "Finance") },
+            { title: L("مهام تتطلب إجراء", "Open Tasks"), val: "38", sub: L("في 4 أقسام", "Across 4 depts") },
+            { title: L("رسائل واردة اليوم", "Inbox Today"), val: "14", sub: L("داخلية ومن العملاء", "Internal & clients") },
+            { title: L("عملاء نشطون", "Active Clients"), val: "27", sub: L("3 فئات", "3 segments") },
+            { title: L("قيود بانتظار الاعتماد", "Pending Entries"), val: "6", sub: L("المحاسبة", "Finance") },
           ].map((k) => (
             <div key={k.title} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-1">
               <div className="text-xs font-bold text-[#A9BCDC]">{k.title}</div>
@@ -262,7 +262,7 @@ export function AdminDashboardPage() {
                     ["تحديث صفحة الخدمات في الموقع الإلكتروني", "التسويق", "مصممة واجهات", "اليوم", "عالية"],
                     ["مراجعة صلاحيات الأعضاء الجدد", "تقنية المعلومات", "مسؤول الصلاحيات", "غداً", "عالية"],
                     ["اعتماد قيد رواتب الموظفين", "المالية والمحاسبة", "المحاسب", "غداً", "عالية"],
-                    ["فتح وظيفة مصمم تجربة مستخدم", "الموارد البشرية", "أخصائي توظيف", "خلال ٥ أيام", "منخفضة"],
+                    ["فتح وظيفة مصمم تجربة مستخدم", "الموارد البشرية", "أخصائي توظيف", "خلال 5 أيام", "منخفضة"],
                   ].map(([t, d, r, due, p]) => (
                     <tr key={t}>
                       <td className="py-2.5 px-2 font-bold text-white">{t}</td>
@@ -280,10 +280,10 @@ export function AdminDashboardPage() {
           <div className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3.5">
             <h2 className="text-sm font-extrabold text-white">{L("تقدم الأقسام", "Department Progress")}</h2>
             {[
-              { name: "التسويق", sub: "٩ من ١٣ مهمة", pct: 68 },
-              { name: "تقنية المعلومات", sub: "٦ من ١١ مهمة", pct: 52 },
-              { name: "الموارد البشرية", sub: "٤ من ١٠ مهام", pct: 40 },
-              { name: "المالية والمحاسبة", sub: "١٤ من ١٩ مهمة", pct: 74 },
+              { name: "التسويق", sub: "9 من 13 مهمة", pct: 68 },
+              { name: "تقنية المعلومات", sub: "6 من 11 مهمة", pct: 52 },
+              { name: "الموارد البشرية", sub: "4 من 10 مهام", pct: 40 },
+              { name: "المالية والمحاسبة", sub: "14 من 19 مهمة", pct: 74 },
             ].map((dp) => (
               <div key={dp.name} className="space-y-1">
                 <div className="flex justify-between text-xs">
@@ -303,9 +303,9 @@ export function AdminDashboardPage() {
           <h2 className="text-sm font-extrabold text-white">{L("العملاء حسب الفئة", "Clients by Category")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              { title: "الجهات التعليمية", n: "٩" },
-              { title: "الشركات", n: "١٢" },
-              { title: "الباحثون عن عمل", n: "٦" },
+              { title: "الجهات التعليمية", n: "9" },
+              { title: "الشركات", n: "12" },
+              { title: "الباحثون عن عمل", n: "6" },
             ].map((c) => (
               <div key={c.title} className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 flex items-center justify-between">
                 <span className="text-xs font-bold text-[#A9BCDC]">{c.title}</span>
@@ -321,9 +321,9 @@ export function AdminDashboardPage() {
             <Link to={ROUTES.ADMIN.FINANCE} className="text-xs font-bold text-[#8FB4FF] hover:underline">{L("فتح المحاسبة", "Open Finance")}</Link>
           </div>
           {[
-            { code: "ق-١٠٠١", title: "تحصيل اشتراك جهة تعليمية", status: "مرحّل" },
-            { code: "ق-١٠٠٣", title: "رواتب الموظفين", status: "بانتظار الاعتماد" },
-            { code: "ق-١٠٠٥", title: "حملة تسويقية", status: "بانتظار الاعتماد" },
+            { code: "ق-1001", title: "تحصيل اشتراك جهة تعليمية", status: "مرحّل" },
+            { code: "ق-1003", title: "رواتب الموظفين", status: "بانتظار الاعتماد" },
+            { code: "ق-1005", title: "حملة تسويقية", status: "بانتظار الاعتماد" },
           ].map((e) => (
             <div key={e.code} className="rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-2.5 flex items-center justify-between text-xs">
               <div className="flex items-center gap-3">

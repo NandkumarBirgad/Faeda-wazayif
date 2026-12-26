@@ -268,4 +268,43 @@ export const portalService = {
     const res = await apiClient.patch(`/api/v1/portal/university-outputs/${colId}`, { status })
     return res.data
   },
+
+  // Interactive Org Chart (Video Reference: Structure Page)
+  async getOrgChart(scope = "default") {
+    const res = await apiClient.get("/api/v1/portal/org-chart", { params: { scope } })
+    return res.data
+  },
+  async createOrgNode(payload: {
+    scope?: string
+    name: string
+    title: string
+    department?: string
+    role_level?: string
+    color?: string
+    parent_id?: string | null
+    duties?: string[] | string
+  }) {
+    const res = await apiClient.post("/api/v1/portal/org-chart", payload)
+    return res.data
+  },
+  async updateOrgNode(
+    nodeId: string,
+    payload: Partial<{
+      scope: string
+      name: string
+      title: string
+      department: string
+      role_level: string
+      color: string
+      parent_id: string | null
+      duties: string[] | string
+    }>
+  ) {
+    const res = await apiClient.put(`/api/v1/portal/org-chart/${nodeId}`, payload)
+    return res.data
+  },
+  async deleteOrgNode(nodeId: string, scope = "default") {
+    const res = await apiClient.delete(`/api/v1/portal/org-chart/${nodeId}`, { params: { scope } })
+    return res.data
+  },
 }

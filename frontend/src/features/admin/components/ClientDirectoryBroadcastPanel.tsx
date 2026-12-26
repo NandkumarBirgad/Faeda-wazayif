@@ -359,8 +359,8 @@ export function ClientDirectoryBroadcastPanel({
                   >
                     <td className="py-3.5 px-3 font-bold text-white">{c.name}</td>
                     <td className="py-3.5 px-3 text-[#A9BCDC]">{c.categoryLabel}</td>
-                    <td className="py-3.5 px-3">
-                      <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold ${c.lastDirection === "inbound" ? "bg-[#2F6BF0] text-white" : "bg-[#091936] border border-[#1E3B75] text-[#8FB4FF]"}`}>
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      <span className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-lg text-[10px] font-bold ${c.lastDirection === "inbound" ? "bg-[#2F6BF0] text-white" : "bg-[#091936] border border-[#1E3B75] text-[#8FB4FF]"}`}>
                         {c.lastDirection === "inbound" ? L("← وارد", "In") : L("→ صادر", "Out")}
                       </span>
                     </td>

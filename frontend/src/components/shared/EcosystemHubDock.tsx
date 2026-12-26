@@ -71,7 +71,7 @@ export function EcosystemHubDock() {
   }
 
   return (
-    <div className="fixed bottom-4 start-4 z-40 hidden lg:block" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="fixed bottom-4 start-4 z-30 hidden lg:block opacity-85 hover:opacity-100 transition-opacity" dir={isRTL ? "rtl" : "ltr"}>
       {open && (
         <div className="mb-2.5 w-80 rounded-2xl border border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-2xl p-4 shadow-[0_16px_48px_rgba(0,0,0,0.65)] space-y-3">
           <div className="flex items-center justify-between border-b border-[#1E3B75] pb-2.5">

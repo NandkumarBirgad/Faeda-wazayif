@@ -141,6 +141,7 @@ import { StudentInnovationPage } from "./features/university/pages/StudentInnova
 import { FacultyResearchPage } from "./features/university/pages/FacultyResearchPage"
 import { ViceDeanPage } from "./features/university/pages/ViceDeanPage"
 import { UniversityOutputsPage } from "./features/university/pages/UniversityOutputsPage"
+import { OrgChartPage } from "./features/company/pages/OrgChartPage"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -206,6 +207,7 @@ function App() {
           <Route path="s/:standId" element={<StandRedirectPage />} />
           <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="candidate/video-interview" element={<CandidateVideoInterviewPage />} />
+          <Route path="org-chart" element={<OrgChartPage />} />
         </Route>
 
         {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}
@@ -285,6 +287,7 @@ function App() {
               <Route path="teams" element={<CompanyTeamsPage />} />
               <Route path="teams/:id/structure" element={<TeamStructureViewPage />} />
               <Route path="stand" element={<CompanyStandPage />} />
+              <Route path="org-chart" element={<OrgChartPage />} />
               <Route path="interviews" element={<div className="py-2"><StandardizedInterviewHub userRole="company" allowScheduling={true} /></div>} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />

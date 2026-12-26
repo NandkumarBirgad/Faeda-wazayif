@@ -385,7 +385,7 @@ export function AdminCardsPage() {
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-lg">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-slate-300">
-              <thead className="bg-slate-950/80 text-slate-400 font-mono uppercase border-b border-slate-800">
+              <thead className="bg-[#07152E] text-slate-300 font-mono uppercase border-b border-[#1E3B75]">
                 <tr>
                   <th className="py-3.5 px-4 text-start">{L("معرف البطاقة (UID)", "Card UID")}</th>
                   <th className="py-3.5 px-4 text-start">{L("حامل البطاقة المرتبط", "Bound Candidate")}</th>
@@ -465,7 +465,7 @@ export function AdminCardsPage() {
                 <p className="text-[11px] text-slate-400 mt-1">{stand.location}</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs space-y-1">
                 <div className="text-slate-400 text-[10px]">{L("الوظيفة النشطة لاستقبال السير:", "Active Vacancy:")}</div>
                 <div className="font-semibold text-white truncate">{stand.active_job_title}</div>
               </div>
@@ -531,7 +531,7 @@ export function AdminCardsPage() {
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2">
+                <div className="p-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-[11px] text-slate-300 flex items-center gap-2">
                   <span className="text-slate-500 font-medium">{L("المحتوى:", "Items:")}</span>
                   <span className="font-semibold text-emerald-300 truncate">{shipment.items_summary}</span>
                 </div>
@@ -600,7 +600,7 @@ export function AdminCardsPage() {
                   value={cardUidInput}
                   onChange={(e) => setCardUidInput(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:border-emerald-500 focus:outline-none uppercase"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#061329] border border-[#1E3B75] text-white text-xs font-mono focus:border-emerald-500 focus:outline-none uppercase"
                 />
               </div>
 
@@ -614,7 +614,7 @@ export function AdminCardsPage() {
                   value={candidateNameInput}
                   onChange={(e) => setCandidateNameInput(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#061329] border border-[#1E3B75] text-white text-xs focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
@@ -627,7 +627,7 @@ export function AdminCardsPage() {
                   placeholder="candidate@faeda.sa"
                   value={candidateEmailInput}
                   onChange={(e) => setCandidateEmailInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#061329] border border-[#1E3B75] text-white text-xs focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
@@ -638,7 +638,7 @@ export function AdminCardsPage() {
                 <select
                   value={cardTypeInput}
                   onChange={(e) => setCardTypeInput(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#061329] border border-[#1E3B75] text-white text-xs focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="candidate_standard">بطاقة سيرة فائدة القياسية (Candidate Standard)</option>
                   <option value="vip_gold">بطاقة الكفاءات المميزة (VIP Gold Candidate)</option>

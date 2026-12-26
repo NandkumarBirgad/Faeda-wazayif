@@ -151,7 +151,7 @@ export function AiChatbotWidget() {
       className={`fixed z-50 flex flex-col items-end ${
         isOpen
           ? `bottom-4 ${isRTL ? "left-4" : "right-4"}`
-          : `top-[58%] -translate-y-1/2 ${isRTL ? "left-0" : "right-0"}`
+          : `bottom-4 ${isRTL ? "left-4" : "right-4"} opacity-90 hover:opacity-100 transition-opacity`
       }`}
     >
       {/* ── 1. The Chatbot Window ── */}
