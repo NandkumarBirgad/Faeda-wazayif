@@ -61,24 +61,24 @@ export function CandidateLayout() {
     { to: ROUTES.POSTS.LIST, icon: Newspaper, label: L("الشبكة المهنية", "Network", "नेटवर्क"), match: "/posts" },
     { to: ROUTES.CANDIDATE.TEAMS, icon: Users, label: L("الفرق", "Teams", "टीमें"), match: "/candidate/teams" },
     { to: ROUTES.CANDIDATE.JOBS, icon: Briefcase, label: L("الوظائف", "Jobs", "नौकरियां"), match: "/candidate/opportunities" },
+    { to: "/global-jobs", icon: Globe2, label: L("وظائف عالمية", "Global Jobs", "वैश्विक नौकरियां"), match: "/global-jobs" },
+    { to: "/global-universities", icon: Users, label: L("جامعات عالمية", "Global Universities", "वैश्विक विश्वविद्यालय"), match: "/global-universities" },
     { to: ROUTES.CANDIDATE.CAMPAIGNS, icon: Megaphone, label: L("الحملات", "Campaigns", "अभियान"), match: "/candidate/campaigns" },
     { to: ROUTES.CANDIDATE.INTERVIEWS, icon: Video, label: L("المقابلات", "Interviews", "साक्षात्कार"), match: "/candidate/interviews" },
     { to: "/candidate/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/candidate/mail" },
     { to: ROUTES.CANDIDATE.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/candidate/chat" },
     { to: ROUTES.CANDIDATE.MARKET_VALUE, icon: TrendingUp, label: L("القيمة السوقية", "Market Value", "बाजार मूल्य"), match: "/candidate/market-value" },
-    { to: "/candidate/experience", icon: Briefcase, label: L("مساري المهني", "Career Path", "करियर"), match: "/candidate/experience" },
-    { to: "/candidate/innovation", icon: Lightbulb, label: L("ابتكاري", "Innovation", "नवाचार"), match: "/candidate/innovation" },
-    { to: "/candidate/my-card", icon: CreditCard, label: L("بطاقتي", "My Card", "मेरा कार्ड"), match: "/candidate/my-card" },
-    { to: "/candidate/verification", icon: ShieldCheck, label: L("التوثيق", "Verification", "सत्यापन"), match: "/candidate/verification" },
     { to: "/candidate/reports", icon: BarChart3, label: L("تقاريري", "My Reports", "मेरी रिपोर्ट"), match: "/candidate/reports" },
   ]
 
   const accountItems = [
-    { to: "/global-jobs", icon: Globe2, label: L("وظائف عالمية", "Global Jobs", "वैश्विक नौकरियां") },
-    { to: "/global-universities", icon: Users, label: L("جامعات عالمية", "Global Universities", "वैश्विक विश्वविद्यालय") },
     { to: "/candidate/switch-accounts", icon: ArrowLeftRight, label: L("تحويل الحسابات", "Switch Accounts", "खाता बदलें") },
     { to: "/candidate/account", icon: Settings, label: L("لوحة تحكم حسابي", "Account Control", "खाता सेटिंग्स") },
     { to: "/language-region", icon: Globe2, label: L("اللغة والمنطقة", "Language & Region", "भाषा और क्षेत्र") },
+    { to: "/candidate/experience", icon: Briefcase, label: L("مساري المهني", "Career Path", "करियर") },
+    { to: "/candidate/my-card", icon: CreditCard, label: L("بطاقتي", "My Card", "मेरा कार्ड") },
+    { to: "/candidate/verification", icon: ShieldCheck, label: L("التوثيق", "Verification", "सत्यापन") },
+    { to: "/candidate/innovation", icon: Lightbulb, label: L("ابتكاري", "Innovation", "नवाचार") },
   ]
 
   const isNavItemActive = (to: string, match: string) => {
@@ -180,21 +180,15 @@ export function CandidateLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <NotificationsPopover />
-            <LanguageSelector variant="compact" dropdownAlign="end" />
             <Link
               to={ROUTES.CANDIDATE.PROFILE}
-              className="flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors"
               title={user?.name || L("الملف الشخصي", "Profile")}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2F6BF0] text-xs font-extrabold text-white">
-                {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-3.5 h-3.5" />}
-              </span>
-              <span className="hidden sm:block text-start leading-tight max-w-[130px]">
-                <span className="block text-[11px] font-bold text-white truncate">{user?.name || L("باحث عن عمل", "Candidate")}</span>
-                <span className="block text-[9px] text-[#A9BCDC] truncate">{L("حساب شخصي", "Personal Account")}</span>
-              </span>
+              {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-4 h-4" />}
             </Link>
+            <NotificationsPopover />
+            <LanguageSelector variant="compact" dropdownAlign="end" />
           </div>
         </header>
 
