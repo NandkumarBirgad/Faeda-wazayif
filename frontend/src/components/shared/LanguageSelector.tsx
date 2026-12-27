@@ -10,6 +10,7 @@ import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Globe, ChevronDown, Check } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
 import type { Language } from "@/store/language.store"
 import { cn } from "@/lib/utils"
 
@@ -49,16 +50,54 @@ interface LanguageSelectorProps {
   variant?: "default" | "compact" | "pill"
   className?: string
   dropdownAlign?: "start" | "end"
+  showCurrency?: boolean
 }
 
 export function LanguageSelector({
   variant = "default",
   className,
   dropdownAlign = "end",
+  showCurrency = false,
 }: LanguageSelectorProps) {
   const { language, setLanguage } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
+  const [currency, setCurrency] = useState<string>(() => {
+    try {
+      return localStorage.getItem("faeda_currency") || "SAR"
+    } catch {
+      return "SAR"
+    }
+  })
   const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showCurrency) return
+    const sync = () => {
+      try {
+        setCurrency(localStorage.getItem("faeda_currency") || "SAR")
+      } catch {
+        setCurrency("SAR")
+      }
+    }
+    portalService
+      .getRegionSettings()
+      .then((res) => {
+        const cur = res?.settings?.currency
+        if (cur && typeof cur === "string") {
+          setCurrency(cur.toUpperCase())
+          try {
+            localStorage.setItem("faeda_currency", cur.toUpperCase())
+          } catch {}
+        }
+      })
+      .catch(() => {})
+    window.addEventListener("storage", sync)
+    window.addEventListener("faeda:currency-change", sync)
+    return () => {
+      window.removeEventListener("storage", sync)
+      window.removeEventListener("faeda:currency-change", sync)
+    }
+  }, [showCurrency])
 
   const currentOption =
     LANGUAGES.find((opt) => opt.code === language) || LANGUAGES[0]
@@ -104,31 +143,35 @@ export function LanguageSelector({
         aria-expanded={isOpen}
         aria-label={`Select language. Current language: ${currentOption.nativeLabel}`}
         className={cn(
-          "group flex items-center gap-2 rounded-xl border font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50",
+          "group flex items-center gap-2 rounded-full border font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer",
           variant === "pill" &&
             "px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border-white/10 text-xs text-white shadow-sm",
           variant === "compact" &&
-            "px-2.5 py-1.5 bg-card/80 hover:bg-card border-border hover:border-primary/40 text-xs text-slate-200 hover:text-white shadow-sm",
+            "px-3.5 py-1.5 bg-[#0C1F44] hover:bg-[#102652] border-[#1E3B75] hover:border-[#2F6BF0] text-xs text-[#D7E3F8] hover:text-white",
           variant === "default" &&
             "px-3 py-2 bg-card/80 hover:bg-card border-border hover:border-primary/40 text-xs text-slate-200 hover:text-white shadow-sm"
         )}
       >
-        <span className="text-sm leading-none shrink-0" aria-hidden="true">
-          {currentOption.flag}
-        </span>
-        <Globe className="w-3.5 h-3.5 text-secondary shrink-0 transition-transform group-hover:rotate-12 duration-300" />
-        
-        {/* Active Language Label */}
+        {!showCurrency && (
+          <span className="text-sm leading-none shrink-0" aria-hidden="true">
+            {currentOption.flag}
+          </span>
+        )}
+        <Globe className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+
+        {/* Active Language Label (+ optional dynamic currency matching PDF) */}
         <span className="font-bold tracking-tight text-white whitespace-nowrap">
-          {currentOption.nativeLabel}
+          {showCurrency ? `${currentOption.nativeLabel} · ${currency}` : currentOption.nativeLabel}
         </span>
 
-        <ChevronDown
-          className={cn(
-            "w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 shrink-0",
-            isOpen && "rotate-180 text-white"
-          )}
-        />
+        {!showCurrency && (
+          <ChevronDown
+            className={cn(
+              "w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 shrink-0",
+              isOpen && "rotate-180 text-white"
+            )}
+          />
+        )}
       </button>
 
       {/* Dropdown Menu */}

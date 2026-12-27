@@ -5,7 +5,7 @@
  * Fixed RTL Sidebar (matching PDF Screens #08, #10, #11, #19, #20, #31)
  * + slim sticky utility header + Midnight Navy #061329 canvas.
  */
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
@@ -35,18 +35,29 @@ import {
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
-import { EcosystemHubDock } from "@/components/shared/EcosystemHubDock"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { useUnreadCount } from "@/features/chat/hooks/useChat"
 import { UnreadBadge } from "@/features/chat/components/UnreadBadge"
 
 export function CandidateLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false)
+  const avatarMenuRef = useRef<HTMLDivElement>(null)
   const { user, logout } = useAuthStore()
   const { isRTL, language } = useTranslation()
   const { data: unreadCount = 0 } = useUnreadCount()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (avatarMenuRef.current && !avatarMenuRef.current.contains(e.target as Node)) {
+        setAvatarMenuOpen(false)
+      }
+    }
+    if (avatarMenuOpen) document.addEventListener("mousedown", onOutside)
+    return () => document.removeEventListener("mousedown", onOutside)
+  }, [avatarMenuOpen])
 
   const handleLogout = async () => {
     await logout()
@@ -75,6 +86,10 @@ export function CandidateLayout() {
     { to: "/candidate/switch-accounts", icon: ArrowLeftRight, label: L("تحويل الحسابات", "Switch Accounts", "खाता बदलें") },
     { to: "/candidate/account", icon: Settings, label: L("لوحة تحكم حسابي", "Account Control", "खाता सेटिंग्स") },
     { to: "/language-region", icon: Globe2, label: L("اللغة والمنطقة", "Language & Region", "भाषा और क्षेत्र") },
+  ]
+
+  const avatarMenuItems = [
+    { to: ROUTES.CANDIDATE.PROFILE, icon: User, label: L("الملف الشخصي", "My Profile", "मेरी प्रोफाइल") },
     { to: "/candidate/experience", icon: Briefcase, label: L("مساري المهني", "Career Path", "करियर") },
     { to: "/candidate/my-card", icon: CreditCard, label: L("بطاقتي", "My Card", "मेरा कार्ड") },
     { to: "/candidate/verification", icon: ShieldCheck, label: L("التوثيق", "Verification", "सत्यापन") },
@@ -151,14 +166,6 @@ export function CandidateLayout() {
               </Link>
             )
           })}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
-          </button>
         </div>
       </aside>
 
@@ -180,15 +187,60 @@ export function CandidateLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              to={ROUTES.CANDIDATE.PROFILE}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors"
-              title={user?.name || L("الملف الشخصي", "Profile")}
-            >
-              {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-4 h-4" />}
-            </Link>
+            <div className="relative" ref={avatarMenuRef}>
+              <button
+                type="button"
+                onClick={() => setAvatarMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={avatarMenuOpen}
+                aria-label={L("قائمة الحساب", "Account Menu")}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#244482] bg-[#E2ECFF] text-xs font-black text-[#07152E] hover:border-[#2F6BF0] transition-colors cursor-pointer"
+                title={user?.name || L("الملف الشخصي", "Profile")}
+              >
+                {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-4 h-4" />}
+              </button>
+
+              {avatarMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute start-0 mt-2 w-56 rounded-2xl border border-[#1E3B75] bg-[#07152E]/98 backdrop-blur-2xl p-2 shadow-2xl z-50 space-y-1"
+                >
+                  <div className="px-3 py-2 border-b border-[#1E3B75]/70 mb-1 text-start">
+                    <p className="text-xs font-extrabold text-white truncate">{user?.name || L("باحث عن عمل", "Candidate")}</p>
+                    <p className="text-[10px] text-[#A9BCDC] truncate">{user?.email || L("حساب شخصي", "Personal Account")}</p>
+                  </div>
+                  {avatarMenuItems.map((item) => {
+                    const Icon = item.icon
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setAvatarMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#D7E3F8] hover:bg-[#0C1F44] hover:text-white transition-colors"
+                      >
+                        <Icon className="w-4 h-4 text-[#8FB4FF] shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    )
+                  })}
+                  <div className="pt-1 mt-1 border-t border-[#1E3B75]/70">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarMenuOpen(false)
+                        handleLogout()
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
             <NotificationsPopover />
-            <LanguageSelector variant="compact" dropdownAlign="end" />
+            <LanguageSelector variant="compact" dropdownAlign="end" showCurrency />
           </div>
         </header>
 
@@ -215,7 +267,7 @@ export function CandidateLayout() {
                 </button>
               </div>
               <nav className="space-y-1">
-                {[...navItems, ...accountItems.map((a) => ({ ...a, match: a.to, badgeCount: 0 }))].map((item) => {
+                {[...navItems, ...accountItems.map((a) => ({ ...a, match: a.to, badgeCount: 0 })), ...avatarMenuItems.slice(1).map((a) => ({ ...a, match: a.to, badgeCount: 0 }))].map((item) => {
                   const Icon = item.icon
                   const active = isNavItemActive(item.to, item.match)
                   return (
@@ -251,7 +303,6 @@ export function CandidateLayout() {
         </div>
       )}
 
-      <EcosystemHubDock />
     </div>
   )
 }

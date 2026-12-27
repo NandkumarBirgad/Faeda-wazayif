@@ -64,6 +64,10 @@ export function LanguageRegionPage() {
     if (settings.language === "ar" || settings.language === "en") {
       setGlobalLanguage(settings.language)
     }
+    try {
+      localStorage.setItem("faeda_currency", (settings.currency || "SAR").toUpperCase())
+      window.dispatchEvent(new Event("faeda:currency-change"))
+    } catch {}
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
   }

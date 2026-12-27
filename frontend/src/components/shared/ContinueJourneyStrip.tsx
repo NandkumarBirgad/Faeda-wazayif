@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { ArrowLeft, ArrowRight, LayoutGrid } from "lucide-react"
+import { ArrowLeft, ArrowRight, Users } from "lucide-react"
 import { useTranslation } from "@/i18n"
 
 export interface JourneyLink {
@@ -45,34 +45,21 @@ export function ContinueJourneyStrip({
 
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
         {items.map((item) => {
-          const hoverBorder =
-            item.accent === "emerald"
-              ? "hover:border-emerald-400/60"
-              : item.accent === "sky"
-                ? "hover:border-sky-400/60"
-                : "hover:border-[#2F6BF0]"
-          const iconTint =
-            item.accent === "emerald"
-              ? "text-emerald-300"
-              : item.accent === "sky"
-                ? "text-sky-300"
-                : "text-[#8FB4FF]"
-
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`group flex items-center justify-between gap-3 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] hover:bg-[#0F2652] px-4 py-3.5 transition-all duration-200 ${hoverBorder}`}
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 hover:bg-[#0F2652] hover:border-[#2F6BF0] px-4 py-3.5 transition-all duration-200"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#1E3B75] bg-[#091936] text-[#8FB4FF] group-hover:border-[#2F6BF0]/70 transition-colors">
-                  <LayoutGrid className={`h-4 w-4 ${iconTint}`} />
+                  <Users className="h-4 w-4 text-[#8FB4FF]" />
                 </div>
                 <div className="min-w-0 text-start">
                   <div className="text-sm font-extrabold text-white group-hover:text-[#D7E3F8] truncate">
                     {item.title}
                   </div>
-                  <p className="text-[11px] text-[#A9BCDC] truncate mt-0.5">
+                  <p className="text-[11px] text-[#A9BCDC] line-clamp-2 mt-0.5 leading-snug">
                     {item.description}
                   </p>
                   {item.badge && (
@@ -83,9 +70,9 @@ export function ContinueJourneyStrip({
                 </div>
               </div>
               <ArrowIcon
-                className={`h-4 w-4 shrink-0 transition-transform ${
+                className={`h-4 w-4 shrink-0 text-[#8FB4FF] transition-transform ${
                   isRTL ? "group-hover:-translate-x-1" : "group-hover:translate-x-1"
-                } ${iconTint}`}
+                }`}
               />
             </Link>
           )
