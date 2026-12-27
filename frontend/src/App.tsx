@@ -142,6 +142,9 @@ import { FacultyResearchPage } from "./features/university/pages/FacultyResearch
 import { ViceDeanPage } from "./features/university/pages/ViceDeanPage"
 import { UniversityOutputsPage } from "./features/university/pages/UniversityOutputsPage"
 import { OrgChartPage } from "./features/company/pages/OrgChartPage"
+import { SwitchAccountsPage } from "./features/account/pages/SwitchAccountsPage"
+import { AccountControlPanelPage } from "./features/account/pages/AccountControlPanelPage"
+import { VerificationCenterPage } from "./features/account/pages/VerificationCenterPage"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -208,6 +211,9 @@ function App() {
           <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="candidate/video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="org-chart" element={<OrgChartPage />} />
+          <Route path="switch-accounts" element={<SwitchAccountsPage />} />
+          <Route path="account-control" element={<AccountControlPanelPage />} />
+          <Route path="verification" element={<VerificationCenterPage />} />
         </Route>
 
         {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}
@@ -254,6 +260,9 @@ function App() {
               <Route path="experience" element={<CandidateExperiencePage />} />
               <Route path="my-card" element={<CandidateMyCardPage />} />
               <Route path="innovation" element={<StudentInnovationPage />} />
+              <Route path="switch-accounts" element={<SwitchAccountsPage />} />
+              <Route path="account" element={<AccountControlPanelPage />} />
+              <Route path="verification" element={<VerificationCenterPage />} />
               <Route path="teams/:id" element={<CandidateTeamDetailPage />} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />

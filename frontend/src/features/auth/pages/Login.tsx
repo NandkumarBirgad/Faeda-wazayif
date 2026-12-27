@@ -204,6 +204,30 @@ export function Login() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* PDF Screen #01: 4-Role Unified Selector */}
+            <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-[#1E3B75] bg-[#07152E] p-1 text-[11px]">
+              {[
+                { key: "candidate" as const, label: language === "ar" ? "باحث" : "Seeker" },
+                { key: "company" as const, label: language === "ar" ? "شركة" : "Company" },
+                { key: "university" as const, label: language === "ar" ? "جامعة" : "University" },
+                { key: "professor" as const, label: language === "ar" ? "فريق" : "Team" },
+              ].map((r) => (
+                <button
+                  key={r.key}
+                  type="button"
+                  onClick={() => {
+                    if (r.key === "candidate") setEmail("ahmed.almansour@example.com")
+                    else if (r.key === "company") setEmail("hr@aramco-digital.sa")
+                    else if (r.key === "university") setEmail("careers@kfu.edu.sa")
+                    else setEmail("team@faeda.jobs")
+                  }}
+                  className="cursor-pointer rounded-lg px-2 py-1.5 font-bold text-[#A9BCDC] transition hover:bg-[#2F6BF0] hover:text-white focus:bg-[#2F6BF0] focus:text-white"
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+
             {/* Email */}
             <div className="space-y-1.5">
               <label htmlFor="login-email" className="text-xs font-bold text-white block">
@@ -258,6 +282,15 @@ export function Login() {
                 </button>
               </div>
             </div>
+
+            {/* PDF Screen #01: National Single Sign-On (Nafath) */}
+            <button
+              type="button"
+              onClick={() => handleQuickDemoLogin("candidate")}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-2.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
+            >
+              <span>{language === "ar" ? "الدخول عبر النفاذ الوطني الموحد" : "Sign in via National Single Sign-On (Nafath)"}</span>
+            </button>
 
             {/* Remember Me */}
             <div className="flex items-center gap-2 pt-1">

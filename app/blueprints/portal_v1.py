@@ -1386,3 +1386,189 @@ def delete_org_node(node_id):
 
     save_portal_data("org_chart_nodes", remaining, scope)
     return jsonify({"success": True, "nodes": remaining})
+
+
+# ── Account, Switch & Verification Center (#04–#06) APIs ─────────────────────
+DEFAULT_SWITCH_ACCOUNTS = {
+    "current_id": "acc-personal",
+    "default_id": "acc-personal",
+    "accounts": [
+        {"id": "acc-personal", "role": "candidate", "label": "حساب شخصي — باحث عن عمل", "subtitle": "ملفي وخبراتي وبطاقتي", "status": "linked"},
+        {"id": "acc-team", "role": "team", "label": "فريق فائدة — عضو فريق", "subtitle": "عضو في فريق تقدم للوظائف", "status": "linked"},
+        {"id": "acc-company", "role": "company", "label": "شركة تقنية المستقبل", "subtitle": "مدير توظيف · إعلانات وستاند ومقابلات", "status": "linked"},
+        {"id": "acc-university", "role": "university", "label": "جامعة الملك فيصل", "subtitle": "وكيل كلية · مخرجات الأقسام", "status": "linked"},
+    ],
+    "pending_invites": 0,
+    "history": [],
+}
+
+DEFAULT_ACCOUNT_CONTROL = {
+    "profile": {
+        "name": "سلطان العتيبي",
+        "title": "مطور برمجيات · مهندس سحابي",
+        "city": "الرياض",
+        "phone": "+966 55 123 4567",
+        "bio": "مهندس برمجيات مهتم ببناء أنظمة سحابية عالية الكفاءة وتطبيقات ويب حديثة.",
+    },
+    "privacy": {
+        "visibility": "verified_companies",
+        "show_phone": False,
+        "show_email": True,
+        "allow_recruiter_dm": True,
+    },
+    "security": {
+        "two_factor": True,
+        "login_alerts": True,
+        "active_sessions": 3,
+    },
+    "notifications": {
+        "job_matches": True,
+        "interview_reminders": True,
+        "messages_email": False,
+        "weekly_digest": True,
+    },
+}
+
+DEFAULT_VERIFICATIONS = [
+    {"id": "identity", "title": "التحقق من الهوية", "desc": "ربط حسابك بالنفاذ الوطني لتأكيد هويتك.", "source": "النفاذ الوطني الموحد", "status": "not_started", "badge": "هوية موثقة"},
+    {"id": "contact", "title": "الجوال والبريد", "desc": "رمز تحقق يصل إلى جوالك وبريدك.", "source": "رمز التحقق", "status": "not_started", "badge": "تواصل موثق"},
+    {"id": "education", "title": "المؤهل الدراسي", "desc": "تأكيد التخرج من جامعتك على المنصة.", "source": "سجل الجامعة", "status": "in_review", "badge": "مؤهل موثق"},
+    {"id": "experience", "title": "الخبرات العملية", "desc": "مطابقة خبراتك مع جهة العمل أو التأمينات.", "source": "جهة العمل · التأمينات الاجتماعية", "status": "not_started", "badge": "خبرة موثقة"},
+    {"id": "certificates", "title": "الشهادات المهنية", "desc": "رفع الشهادة والتحقق من الجهة المانحة.", "source": "الجهة المانحة", "status": "not_started", "badge": "شهادة موثقة"},
+]
+
+
+@portal_v1_bp.route("/portal/accounts/switch", methods=["GET"])
+def get_switch_accounts():
+    import copy
+    data = get_portal_data("switch_accounts", "default", copy.deepcopy(DEFAULT_SWITCH_ACCOUNTS))
+    return jsonify({"success": True, "data": data})
+
+
+@portal_v1_bp.route("/portal/accounts/switch", methods=["POST"])
+def perform_account_switch():
+    import copy
+    body = request.get_json(silent=True) or {}
+    account_id = str(body.get("account_id", "")).strip()
+    set_default = bool(body.get("set_default", False))
+    data = get_portal_data("switch_accounts", "default", copy.deepcopy(DEFAULT_SWITCH_ACCOUNTS))
+    target = next((a for a in data["accounts"] if a["id"] == account_id), None)
+    if not target:
+        return jsonify({"success": False, "error": "Account not found"}), 404
+    if set_default:
+        data["default_id"] = account_id
+    else:
+        data["current_id"] = account_id
+        data.setdefault("history", []).insert(0, {
+            "account_label": target["label"],
+            "role": target["role"],
+            "time": datetime.utcnow().strftime("%Y-%m-%d %H:%M"),
+        })
+        data["history"] = data["history"][:10]
+    save_portal_data("switch_accounts", data, "default")
+    return jsonify({"success": True, "data": data})
+
+
+@portal_v1_bp.route("/portal/accounts/link-invite", methods=["POST"])
+def link_account_by_invite():
+    import copy
+    body = request.get_json(silent=True) or {}
+    code = str(body.get("code", "")).strip().upper()
+    role = str(body.get("role", "company")).strip()
+    if not code or len(code) < 4:
+        return jsonify({"success": False, "error": "أدخل رمز دعوة صالح مثل INV-4821"}), 400
+    data = get_portal_data("switch_accounts", "default", copy.deepcopy(DEFAULT_SWITCH_ACCOUNTS))
+    new_acc = {
+        "id": f"acc-{int(datetime.utcnow().timestamp() * 1000)}",
+        "role": role,
+        "label": f"حساب مرتبط ({code})",
+        "subtitle": f"تم الربط عبر رمز الدعوة · {role}",
+        "status": "linked",
+    }
+    data["accounts"].append(new_acc)
+    save_portal_data("switch_accounts", data, "default")
+    return jsonify({"success": True, "account": new_acc, "data": data}), 201
+
+
+@portal_v1_bp.route("/portal/account/control", methods=["GET"])
+def get_account_control():
+    import copy
+    data = get_portal_data("account_control", "default", copy.deepcopy(DEFAULT_ACCOUNT_CONTROL))
+    return jsonify({"success": True, "data": data})
+
+
+@portal_v1_bp.route("/portal/account/control", methods=["PUT"])
+def update_account_control():
+    import copy
+    body = request.get_json(silent=True) or {}
+    data = get_portal_data("account_control", "default", copy.deepcopy(DEFAULT_ACCOUNT_CONTROL))
+    for section in ["profile", "privacy", "security", "notifications"]:
+        if section in body and isinstance(body[section], dict):
+            data.setdefault(section, {}).update(body[section])
+    save_portal_data("account_control", data, "default")
+    return jsonify({"success": True, "data": data})
+
+
+@portal_v1_bp.route("/portal/verification", methods=["GET"])
+def get_verification_center():
+    import copy
+    items = get_portal_data("verification_items", "default", copy.deepcopy(DEFAULT_VERIFICATIONS))
+    verified_count = sum(1 for i in items if i.get("status") == "verified")
+    review_count = sum(1 for i in items if i.get("status") == "in_review")
+    remaining_count = sum(1 for i in items if i.get("status") == "not_started")
+    trust_level = (
+        "موثق كامل" if verified_count == 5
+        else "موثق متقدم" if verified_count >= 3
+        else "موثق" if verified_count >= 1
+        else "أساسي"
+    )
+    return jsonify({
+        "success": True,
+        "items": items,
+        "summary": {
+            "trust_level": trust_level,
+            "verified_count": verified_count,
+            "review_count": review_count,
+            "remaining_count": remaining_count,
+            "total": len(items),
+        },
+    })
+
+
+@portal_v1_bp.route("/portal/verification/<item_id>", methods=["PATCH"])
+def update_verification_item(item_id):
+    import copy
+    body = request.get_json(silent=True) or {}
+    status = str(body.get("status", "in_review")).strip()
+    if status not in ("not_started", "in_review", "verified"):
+        return jsonify({"success": False, "error": "Invalid verification status"}), 400
+    items = get_portal_data("verification_items", "default", copy.deepcopy(DEFAULT_VERIFICATIONS))
+    found = False
+    for it in items:
+        if it.get("id") == item_id:
+            it["status"] = status
+            found = True
+            break
+    if not found:
+        return jsonify({"success": False, "error": "Item not found"}), 404
+    save_portal_data("verification_items", items, "default")
+    verified_count = sum(1 for i in items if i.get("status") == "verified")
+    review_count = sum(1 for i in items if i.get("status") == "in_review")
+    remaining_count = sum(1 for i in items if i.get("status") == "not_started")
+    trust_level = (
+        "موثق كامل" if verified_count == 5
+        else "موثق متقدم" if verified_count >= 3
+        else "موثق" if verified_count >= 1
+        else "أساسي"
+    )
+    return jsonify({
+        "success": True,
+        "items": items,
+        "summary": {
+            "trust_level": trust_level,
+            "verified_count": verified_count,
+            "review_count": review_count,
+            "remaining_count": remaining_count,
+            "total": len(items),
+        },
+    })

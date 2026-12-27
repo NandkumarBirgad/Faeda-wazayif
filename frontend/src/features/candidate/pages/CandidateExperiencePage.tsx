@@ -218,6 +218,78 @@ export function CandidateExperiencePage() {
         ))}
       </div>
 
+      {/* PDF Screen #20: Career Progression Chain & Next-Step Readiness */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="faeda-card p-5 space-y-4 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-extrabold text-white">
+                {L("تسلسل مساري المهني", "Career Progression Sequence")}
+              </h2>
+              <p className="text-xs text-[#A9BCDC]">
+                {L("كل خطوة تقود إلى التالية مع حالة التوثيق.", "Every role builds toward the next verified step.")}
+              </p>
+            </div>
+            <Link
+              to="/candidate/verification"
+              className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20"
+            >
+              {L("طلب توثيق خبرة", "Request Verification")}
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { year: "2020", role: L("متدرب تعاوني", "Co-op Trainee"), status: L("موثّق", "Verified"), ok: true },
+              { year: "2021", role: L("مطور برمجيات", "Software Dev"), status: L("موثّق", "Verified"), ok: true },
+              { year: "2023", role: L("مطور برمجيات أول", "Senior Dev"), status: L("ترقية · موثّق", "Promoted"), ok: true },
+              { year: L("التالي", "Next"), role: L("مدير هندسة", "Eng. Manager"), status: L("الخطوة التالية", "Target Role"), ok: false },
+            ].map((s, i) => (
+              <div
+                key={i}
+                className={`rounded-xl border p-3.5 text-xs ${
+                  s.ok
+                    ? "border-[#1E3B75] bg-[#091936]"
+                    : "border-[#2F6BF0]/50 bg-[#2F6BF0]/10"
+                }`}
+              >
+                <p className="font-mono text-[10px] text-[#8FB4FF]">{s.year}</p>
+                <p className="mt-1 font-extrabold text-white">{s.role}</p>
+                <span
+                  className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    s.ok ? "bg-emerald-500/15 text-emerald-300" : "bg-blue-500/20 text-blue-300"
+                  }`}
+                >
+                  {s.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="faeda-card p-5 space-y-3 lg:col-span-4">
+          <h2 className="text-base font-extrabold text-white">
+            {L("الدور التالي في مسارك", "Next Role Readiness")}
+          </h2>
+          <p className="text-xs text-[#A9BCDC]">
+            {L("جاهزيتك لدور «مدير هندسة» بناءً على السوق:", "Readiness for Engineering Manager:")}
+          </p>
+          <div className="space-y-2 text-xs">
+            {[
+              { skill: L("قيادة الفريق", "Team Leadership"), ready: true, meta: L("متوفرة", "Met") },
+              { skill: L("البنية السحابية", "Cloud Architecture"), ready: true, meta: L("متوفرة", "Met") },
+              { skill: L("إدارة الميزانيات", "Budget Management"), ready: false, meta: L("مطلوبة في 68%", "In 68% of ads") },
+            ].map((r) => (
+              <div key={r.skill} className="flex items-center justify-between rounded-xl bg-[#091936] px-3 py-2.5 border border-[#1E3B75]">
+                <span className="font-bold text-white">{r.skill}</span>
+                <span className={r.ready ? "text-emerald-300 font-bold text-[10px]" : "text-amber-300 font-bold text-[10px]"}>
+                  {r.meta}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Form + Timeline */}

@@ -307,4 +307,34 @@ export const portalService = {
     const res = await apiClient.delete(`/api/v1/portal/org-chart/${nodeId}`, { params: { scope } })
     return res.data
   },
+
+  // Account, Switch & Verification Center (#04–#06)
+  async getSwitchAccounts() {
+    const res = await apiClient.get("/api/v1/portal/accounts/switch")
+    return res.data?.data
+  },
+  async switchAccount(accountId: string, setDefault = false) {
+    const res = await apiClient.post("/api/v1/portal/accounts/switch", { account_id: accountId, set_default: setDefault })
+    return res.data?.data
+  },
+  async linkAccountByInvite(payload: { role: string; code: string }) {
+    const res = await apiClient.post("/api/v1/portal/accounts/link-invite", payload)
+    return res.data
+  },
+  async getAccountControl() {
+    const res = await apiClient.get("/api/v1/portal/account/control")
+    return res.data?.data
+  },
+  async updateAccountControl(payload: Record<string, unknown>) {
+    const res = await apiClient.put("/api/v1/portal/account/control", payload)
+    return res.data?.data
+  },
+  async getVerificationCenter() {
+    const res = await apiClient.get("/api/v1/portal/verification")
+    return res.data
+  },
+  async updateVerificationItem(itemId: string, status: "not_started" | "in_review" | "verified") {
+    const res = await apiClient.patch(`/api/v1/portal/verification/${itemId}`, { status })
+    return res.data
+  },
 }

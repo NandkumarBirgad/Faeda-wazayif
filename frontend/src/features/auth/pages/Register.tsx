@@ -250,6 +250,33 @@ export function Register() {
           ) : (
             /* STEP 2: Input Details */
             <form onSubmit={handleSubmitStep2} className="space-y-4">
+              {/* PDF Screens #02 / #03: 4-Step Registration Roadmap */}
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-[#1E3B75] bg-[#07152E] p-1.5 text-[10px]">
+                {(selectedRole === "company"
+                  ? [
+                      language === "ar" ? "1 بيانات الشركة" : "1 Company",
+                      language === "ar" ? "2 المسؤول" : "2 Contact",
+                      language === "ar" ? "3 التوثيق" : "3 Verify",
+                      language === "ar" ? "4 الباقة" : "4 Plan",
+                    ]
+                  : [
+                      language === "ar" ? "1 بياناتك" : "1 Details",
+                      language === "ar" ? "2 التحقق" : "2 Verify",
+                      language === "ar" ? "3 مسارك" : "3 Path",
+                      language === "ar" ? "4 الموافقة" : "4 Consent",
+                    ]
+                ).map((label, idx) => (
+                  <div
+                    key={label}
+                    className={`rounded-lg px-1.5 py-1.5 text-center font-bold ${
+                      idx === 0 ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC]"
+                    }`}
+                  >
+                    {label}
+                  </div>
+                ))}
+              </div>
+
               <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-4">
                 <div>
                   <h2 className="text-sm font-bold text-white">{t("auth.register.step2Title")}</h2>
