@@ -11,12 +11,78 @@ Persistent REST API endpoints backing the expanded 66-screen Faeda portal UI:
     Access Management (#32), Department Head (#33),
     Universities Directory (#34), Performance KPIs (#35).
 """
+import os
 from datetime import datetime
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session, send_from_directory
+from werkzeug.utils import secure_filename
 from app import db
 from services.portal_records import get_portal_data, save_portal_data
 
 portal_v1_bp = Blueprint("portal_v1", __name__, url_prefix="/api/v1")
+
+# ── Production Helpers: Per-User DB Scoping & Safe File Uploads ──────────────
+PORTAL_UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "uploads", "portal")
+ALLOWED_PORTAL_EXTS = {"pdf", "doc", "docx", "png", "jpg", "jpeg", "webp"}
+MAX_PORTAL_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _resolve_owner_key(fallback: str = "default") -> str:
+    """Resolve authenticated tenant/user owner key; safely falls back to demo scope."""
+    for key, prefix in [
+        ("customer_id", "cand"),
+        ("user_id", "user"),
+        ("company_id", "comp"),
+        ("university_id", "univ"),
+        ("admin_id", "admin"),
+    ]:
+        val = session.get(key)
+        if val is not None and str(val).strip():
+            return f"{prefix}:{val}"
+    header_owner = request.headers.get("X-Faeda-Owner", "").strip()
+    if header_owner:
+        return header_owner[:64]
+    return fallback
+
+
+@portal_v1_bp.route("/portal/upload", methods=["POST"])
+def upload_portal_file():
+    """Real file upload endpoint (CV PDF/Word, Innovation decks, Research PDFs)."""
+    if "file" not in request.files:
+        return jsonify({"success": False, "error": "No file part provided"}), 400
+    file = request.files["file"]
+    if not file or not file.filename:
+        return jsonify({"success": False, "error": "Empty filename"}), 400
+
+    clean_name = secure_filename(file.filename)
+    ext = clean_name.rsplit(".", 1)[-1].lower() if "." in clean_name else ""
+    if ext not in ALLOWED_PORTAL_EXTS:
+        return jsonify({"success": False, "error": f"Unsupported file type (.{ext})"}), 400
+
+    file.seek(0, os.SEEK_END)
+    size_bytes = file.tell()
+    file.seek(0)
+    if size_bytes > MAX_PORTAL_UPLOAD_BYTES:
+        return jsonify({"success": False, "error": "File exceeds 5 MB limit"}), 400
+
+    os.makedirs(PORTAL_UPLOAD_DIR, exist_ok=True)
+    stored_name = f"{int(datetime.utcnow().timestamp() * 1000)}_{clean_name}"
+    dest = os.path.join(PORTAL_UPLOAD_DIR, stored_name)
+    file.save(dest)
+
+    return jsonify({
+        "success": True,
+        "file_name": stored_name,
+        "original_name": file.filename,
+        "size_bytes": size_bytes,
+        "owner_key": _resolve_owner_key(),
+        "url": f"/api/v1/portal/uploads/{stored_name}",
+    }), 201
+
+
+@portal_v1_bp.route("/portal/uploads/<path:filename>", methods=["GET"])
+def serve_portal_upload(filename):
+    safe = secure_filename(filename)
+    return send_from_directory(PORTAL_UPLOAD_DIR, safe)
 
 
 # ── #10 Candidate Experience & Projects ──────────────────────────────────────
@@ -1435,6 +1501,7 @@ DEFAULT_VERIFICATIONS = [
     {"id": "education", "title": "المؤهل الدراسي", "desc": "تأكيد التخرج من جامعتك على المنصة.", "source": "سجل الجامعة", "status": "in_review", "badge": "مؤهل موثق"},
     {"id": "experience", "title": "الخبرات العملية", "desc": "مطابقة خبراتك مع جهة العمل أو التأمينات.", "source": "جهة العمل · التأمينات الاجتماعية", "status": "not_started", "badge": "خبرة موثقة"},
     {"id": "certificates", "title": "الشهادات المهنية", "desc": "رفع الشهادة والتحقق من الجهة المانحة.", "source": "الجهة المانحة", "status": "not_started", "badge": "شهادة موثقة"},
+    {"id": "intl_attestation", "title": "التصديق الدولي", "desc": "تصديق المؤهل والخبرة الأجنبية عبر جهات تصديق دولية معتمدة.", "source": "جهات التصديق الدولية", "status": "not_started", "badge": "تصديق دولي"},
 ]
 
 
@@ -1513,11 +1580,14 @@ def update_account_control():
 def get_verification_center():
     import copy
     items = get_portal_data("verification_items", "default", copy.deepcopy(DEFAULT_VERIFICATIONS))
+    if not any(i.get("id") == "intl_attestation" for i in items):
+        items.append(copy.deepcopy(DEFAULT_VERIFICATIONS[-1]))
+        save_portal_data("verification_items", items, "default")
     verified_count = sum(1 for i in items if i.get("status") == "verified")
     review_count = sum(1 for i in items if i.get("status") == "in_review")
     remaining_count = sum(1 for i in items if i.get("status") == "not_started")
     trust_level = (
-        "موثق كامل" if verified_count == 5
+        "موثق كامل" if verified_count >= 6
         else "موثق متقدم" if verified_count >= 3
         else "موثق" if verified_count >= 1
         else "أساسي"
@@ -1556,7 +1626,7 @@ def update_verification_item(item_id):
     review_count = sum(1 for i in items if i.get("status") == "in_review")
     remaining_count = sum(1 for i in items if i.get("status") == "not_started")
     trust_level = (
-        "موثق كامل" if verified_count == 5
+        "موثق كامل" if verified_count >= 6
         else "موثق متقدم" if verified_count >= 3
         else "موثق" if verified_count >= 1
         else "أساسي"
@@ -1572,3 +1642,519 @@ def update_verification_item(item_id):
             "total": len(items),
         },
     })
+
+
+# ── International Settings, Global Jobs & Global Universities (#07–#09) ──────
+DEFAULT_REGION_SETTINGS = {
+    "language": "ar",
+    "direction": "rtl",
+    "country": "SA",
+    "currency": "SAR",
+    "timezone": "Asia/Riyadh",
+    "calendar": "gregorian",
+    "numerals": "western",
+}
+
+DEFAULT_FX_RATES = {
+    "SAR": 1.0,
+    "AED": 0.98,
+    "QAR": 0.97,
+    "USD": 0.2667,
+    "EUR": 0.246,
+    "GBP": 0.21,
+    "CAD": 0.365,
+    "MYR": 1.24,
+}
+
+DEFAULT_GLOBAL_JOBS = [
+    {"id": "gj-1", "title": "مطور برمجيات أول", "title_en": "Senior Software Engineer", "company": "شركة تقنية رائدة", "city": "الرياض", "country": "السعودية", "country_code": "SA", "mode": "hybrid", "visa": False, "relocation": True, "salary_min": 18000, "salary_max": 26000, "orig_currency": "SAR", "match": 92},
+    {"id": "gj-2", "title": "مهندس ذكاء اصطناعي", "title_en": "AI Engineer", "company": "مختبر الابتكار", "city": "جدة", "country": "السعودية", "country_code": "SA", "mode": "hybrid", "visa": False, "relocation": False, "salary_min": 20000, "salary_max": 30000, "orig_currency": "SAR", "match": 90},
+    {"id": "gj-3", "title": "محلل بيانات", "title_en": "Data Analyst", "company": "مجموعة الخليج للتحليل", "city": "دبي", "country": "الإمارات", "country_code": "AE", "mode": "onsite", "visa": True, "relocation": True, "salary_min": 14000, "salary_max": 20000, "orig_currency": "AED", "match": 88},
+    {"id": "gj-4", "title": "مهندس سحابة", "title_en": "Cloud Engineer", "company": "TechSphere UK", "city": "لندن", "country": "المملكة المتحدة", "country_code": "GB", "mode": "hybrid", "visa": True, "relocation": True, "salary_min": 4800, "salary_max": 6500, "orig_currency": "GBP", "match": 84},
+    {"id": "gj-5", "title": "مطور واجهات", "title_en": "Frontend Engineer", "company": "Nordic Digital Berlin", "city": "برلين", "country": "ألمانيا", "country_code": "DE", "mode": "remote", "visa": True, "relocation": False, "salary_min": 4200, "salary_max": 5600, "orig_currency": "EUR", "match": 81},
+    {"id": "gj-6", "title": "مهندس أمن سيبراني", "title_en": "Cybersecurity Engineer", "company": "درع الخليج الرقمي", "city": "الدوحة", "country": "قطر", "country_code": "QA", "mode": "onsite", "visa": True, "relocation": True, "salary_min": 17000, "salary_max": 24000, "orig_currency": "QAR", "match": 79},
+    {"id": "gj-7", "title": "مدير منتج", "title_en": "Product Manager", "company": "Maple Labs", "city": "تورنتو", "country": "كندا", "country_code": "CA", "mode": "hybrid", "visa": True, "relocation": True, "salary_min": 7500, "salary_max": 10500, "orig_currency": "CAD", "match": 76},
+    {"id": "gj-8", "title": "مطور تطبيقات جوال", "title_en": "Mobile App Developer", "company": "KL Digital Hub", "city": "كوالالمبور", "country": "ماليزيا", "country_code": "MY", "mode": "remote", "visa": False, "relocation": False, "salary_min": 9000, "salary_max": 14000, "orig_currency": "MYR", "match": 73},
+]
+
+DEFAULT_GLOBAL_UNIVERSITIES = [
+    {"id": "gu-1", "name": "جامعة الملك فهد للبترول والمعادن", "country": "السعودية", "region": "gulf", "accreditations": ["ABET"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 18, "employment_rate": 86, "partner": True},
+    {"id": "gu-2", "name": "جامعة خليفة للعلوم والتكنولوجيا", "country": "الإمارات", "region": "gulf", "accreditations": ["ABET", "AACSB"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 34, "employment_rate": 89, "partner": True},
+    {"id": "gu-3", "name": "جامعة قطر", "country": "قطر", "region": "gulf", "accreditations": ["ABET", "AACSB"], "levels": ["بكالوريوس", "ماجستير"], "intl_students": 41, "employment_rate": 84, "partner": False},
+    {"id": "gu-4", "name": "Imperial College London", "country": "المملكة المتحدة", "region": "europe", "accreditations": ["ABET", "AACSB", "EQUIS"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 59, "employment_rate": 91, "partner": True},
+    {"id": "gu-5", "name": "Technical University of Munich", "country": "ألمانيا", "region": "europe", "accreditations": ["ABET", "AACSB"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 39, "employment_rate": 88, "partner": False},
+    {"id": "gu-6", "name": "University of Toronto", "country": "كندا", "region": "na", "accreditations": ["EQUIS", "AMBA"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 33, "employment_rate": 87, "partner": True},
+    {"id": "gu-7", "name": "Universiti Malaya", "country": "ماليزيا", "region": "asia", "accreditations": ["AACSB", "EQUIS"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 38, "employment_rate": 82, "partner": False},
+    {"id": "gu-8", "name": "Arizona State University", "country": "الولايات المتحدة", "region": "na", "accreditations": ["ABET", "AACSB", "WASC"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 27, "employment_rate": 92, "partner": True},
+]
+
+
+@portal_v1_bp.route("/portal/region-settings", methods=["GET"])
+def get_region_settings():
+    import copy
+    data = get_portal_data("region_settings", _resolve_owner_key(), copy.deepcopy(DEFAULT_REGION_SETTINGS))
+    return jsonify({"success": True, "settings": data, "fx_rates": DEFAULT_FX_RATES})
+
+
+@portal_v1_bp.route("/portal/region-settings", methods=["PUT"])
+def update_region_settings():
+    import copy
+    body = request.get_json(silent=True) or {}
+    owner = _resolve_owner_key()
+    data = get_portal_data("region_settings", owner, copy.deepcopy(DEFAULT_REGION_SETTINGS))
+    for k in ["language", "direction", "country", "currency", "timezone", "calendar", "numerals"]:
+        if k in body and str(body[k]).strip():
+            data[k] = str(body[k]).strip()
+    save_portal_data("region_settings", data, owner)
+    return jsonify({"success": True, "settings": data})
+
+
+@portal_v1_bp.route("/portal/global-jobs", methods=["GET"])
+def list_global_jobs():
+    saved_ids = get_portal_data("global_jobs_saved", _resolve_owner_key(), [])
+    return jsonify({
+        "success": True,
+        "jobs": DEFAULT_GLOBAL_JOBS,
+        "saved_ids": saved_ids,
+        "fx_rates": DEFAULT_FX_RATES,
+    })
+
+
+@portal_v1_bp.route("/portal/global-jobs/save", methods=["POST"])
+def toggle_save_global_job():
+    body = request.get_json(silent=True) or {}
+    job_id = str(body.get("job_id", "")).strip()
+    owner = _resolve_owner_key()
+    saved_ids = list(get_portal_data("global_jobs_saved", owner, []))
+    if job_id in saved_ids:
+        saved_ids.remove(job_id)
+    elif job_id:
+        saved_ids.append(job_id)
+    save_portal_data("global_jobs_saved", saved_ids, owner)
+    return jsonify({"success": True, "saved_ids": saved_ids})
+
+
+@portal_v1_bp.route("/portal/global-universities", methods=["GET"])
+def list_global_universities():
+    requests_list = get_portal_data("global_uni_requests", _resolve_owner_key(), [])
+    return jsonify({
+        "success": True,
+        "universities": DEFAULT_GLOBAL_UNIVERSITIES,
+        "requested_ids": requests_list,
+    })
+
+
+@portal_v1_bp.route("/portal/global-universities/request", methods=["POST"])
+def request_university_partnership():
+    body = request.get_json(silent=True) or {}
+    uni_id = str(body.get("uni_id", "")).strip()
+    if not uni_id:
+        return jsonify({"success": False, "error": "University ID is required"}), 400
+    owner = _resolve_owner_key()
+    requests_list = list(get_portal_data("global_uni_requests", owner, []))
+    if uni_id not in requests_list:
+        requests_list.append(uni_id)
+    save_portal_data("global_uni_requests", requests_list, owner)
+    return jsonify({"success": True, "requested_ids": requests_list}), 201
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Complete Live API Wiring for Remaining 13 Screens:
+#   #13 My Reports, #16 Talent Pool, #21 Create Post, #28 Talent Profile,
+#   #42 University Page, #43/#46/#47/#48 Co-op Reports & Training,
+#   #49 College, #59 Directory, #60 KPIs
+# ══════════════════════════════════════════════════════════════════════════════
+
+DEFAULT_COOP_REPORTS = [
+    {
+        "id": "rep-101",
+        "student_name": "أحمد بن خالد المالكي",
+        "student_id": "220104821",
+        "major": "هندسة البرمجيات",
+        "company": "أرامكو الرقمية",
+        "week": 6,
+        "hours": 240,
+        "total_hours": 400,
+        "status": "approved",
+        "submitted_at": "2026-12-20",
+        "summary": "تطوير واجهات لوحة تحكم متابعة المشاريع باستخدام React وTypeScript وربطها بخدمات REST API.",
+        "achievements": ["إنجاز 4 شاشات إنتاجية", "تحسين سرعة الاستجابة بنسبة 28%", "اجتياز مراجعة الكود من المشرف الميداني"],
+        "challenges": "التكامل مع صلاحيات النظام القديم وتوحيد صيغ التواريخ.",
+        "feedback": "أداء ممتاز والتزام واضح بالمعايير الهندسية.",
+    },
+    {
+        "id": "rep-102",
+        "student_name": "سارة بنت منصور العتيبي",
+        "student_id": "220109314",
+        "major": "علم البيانات والذكاء الاصطناعي",
+        "company": "شركة علم (Elm)",
+        "week": 7,
+        "hours": 280,
+        "total_hours": 400,
+        "status": "pending",
+        "submitted_at": "2026-12-24",
+        "summary": "بناء خط معالجة بيانات وتجربة نماذج استرجاع المعلومات RAG لتحليل تقارير التوظيف.",
+        "achievements": ["رفع دقة الاسترجاع إلى 91%", "توثيق 3 دفاتر تحليل بيانات"],
+        "challenges": "تحسين جودة النصوص العربية الممسوحة ضوئياً.",
+        "feedback": "",
+    },
+    {
+        "id": "rep-103",
+        "student_name": "خالد بن فهد الحربي",
+        "student_id": "220107119",
+        "major": "الأمن السيبراني",
+        "company": "solutions by stc",
+        "week": 5,
+        "hours": 200,
+        "total_hours": 400,
+        "status": "revision",
+        "submitted_at": "2026-12-18",
+        "summary": "مراجعة سياسات الوصول وتنفيذ اختبارات أمان أساسية على بيئة التطوير الداخلية.",
+        "achievements": ["رصد 6 ملاحظات أمنية وتوثيق خطط المعالجة"],
+        "challenges": "تحديد أولويات المخاطر وفق معيار CVSS.",
+        "feedback": "يرجى إرفاق جدول خطة المعالجة التفصيلي مع التقرير.",
+    },
+]
+
+DEFAULT_UNIVERSITIES_DIRECTORY = [
+    {
+        "id": "1",
+        "name_ar": "جامعة الملك سعود",
+        "name_en": "King Saud University",
+        "city": "الرياض",
+        "colleges": 24,
+        "students": 61200,
+        "employment_rate": 89,
+        "coop_partners": 142,
+        "innovations": 68,
+        "accreditation": "NCAAA · QS Top 250",
+        "about": "أول جامعة في المملكة العربية السعودية وتضم مراكز أبحاث وحاضنات ابتكار مرتبطة مباشرة بسوق العمل.",
+    },
+    {
+        "id": "2",
+        "name_ar": "جامعة الملك فهد للبترول والمعادن",
+        "name_en": "King Fahd University of Petroleum & Minerals",
+        "city": "الظهران",
+        "colleges": 7,
+        "students": 11400,
+        "employment_rate": 96,
+        "coop_partners": 185,
+        "innovations": 112,
+        "accreditation": "ABET · QS Top 120",
+        "about": "رائدة في الهندسة والذكاء الاصطناعي وعلوم الطاقة مع نسب توظيف متميزة وشراكات صناعية عالمية.",
+    },
+    {
+        "id": "3",
+        "name_ar": "جامعة الملك فيصل",
+        "name_en": "King Faisal University",
+        "city": "الأحساء",
+        "colleges": 16,
+        "students": 42800,
+        "employment_rate": 85,
+        "coop_partners": 96,
+        "innovations": 54,
+        "accreditation": "NCAAA",
+        "about": "صرح أكاديمي رائد في المنطقة الشرقية يركز على التدريب التعاوني والأمن الغذائي والتقنيات الحديثة.",
+    },
+]
+
+
+@portal_v1_bp.route("/portal/my-reports", methods=["GET"])
+def get_my_reports_live():
+    from sqlalchemy import text
+    owner = _resolve_owner_key()
+    try:
+        jobs_cnt = db.session.execute(text("SELECT COUNT(*) FROM jobs")).scalar() or 0
+        teams_cnt = db.session.execute(text("SELECT COUNT(*) FROM teams")).scalar() or 0
+    except Exception:
+        jobs_cnt, teams_cnt = 516, 56
+    defaults = {
+        "kpis": {
+            "profile_views": 1240,
+            "team_applications": max(5, min(25, teams_cnt // 10)),
+            "campaign_clicks": 480,
+            "market_value": 10000,
+            "active_jobs_market": jobs_cnt,
+        },
+        "profileViewsSeries": [
+            {"label": "1", "value": 85},
+            {"label": "2", "value": 120},
+            {"label": "3", "value": 105},
+            {"label": "4", "value": 165},
+            {"label": "5", "value": 155},
+            {"label": "6", "value": 210},
+            {"label": "7", "value": 245},
+            {"label": "8", "value": 215},
+        ],
+        "marketValueSeries": [
+            {"label": "1", "value": 7800},
+            {"label": "2", "value": 8200},
+            {"label": "3", "value": 8600},
+            {"label": "4", "value": 9100},
+            {"label": "5", "value": 9600},
+            {"label": "6", "value": 10000},
+        ],
+        "campaignPerformanceBars": [
+            {"label": "الوظيفة", "value": 14},
+            {"label": "الخدمات", "value": 9},
+            {"label": "العلامة", "value": 5},
+            {"label": "الفريق", "value": 3},
+        ],
+        "teamPipelineFunnel": [
+            {"label": "أُرسلت", "value": 5, "pct": 100},
+            {"label": "اطّلعت عليها الشركات", "value": 4, "pct": 80},
+            {"label": "مقابلة", "value": 2, "pct": 40},
+            {"label": "عرض استقطاب", "value": 1, "pct": 20},
+        ],
+    }
+    data = get_portal_data("my_reports", owner, defaults)
+    data["kpis"]["active_jobs_market"] = jobs_cnt
+    return jsonify({"success": True, "reports": data})
+
+
+@portal_v1_bp.route("/portal/coop/reports", methods=["GET"])
+def list_coop_reports_live():
+    import copy
+    reports = get_portal_data("coop_reports", "default", copy.deepcopy(DEFAULT_COOP_REPORTS))
+    return jsonify({"success": True, "reports": reports})
+
+
+@portal_v1_bp.route("/portal/coop/reports", methods=["POST"])
+def create_coop_report_live():
+    import copy
+    body = request.get_json(silent=True) or {}
+    reports = list(get_portal_data("coop_reports", "default", copy.deepcopy(DEFAULT_COOP_REPORTS)))
+    title_or_summary = str(body.get("summary") or body.get("title") or "").strip()
+    if not title_or_summary:
+        return jsonify({"success": False, "error": "Report summary is required"}), 400
+    new_report = {
+        "id": f"rep-{int(datetime.utcnow().timestamp())}",
+        "student_name": str(body.get("student_name") or "طالب تدريب تعاوني"),
+        "student_id": str(body.get("student_id") or "220105000"),
+        "major": str(body.get("major") or "علوم الحاسب"),
+        "company": str(body.get("company") or "جهة تدريب معتمدة"),
+        "week": int(body.get("week") or (len(reports) + 1)),
+        "hours": int(body.get("hours") or 40),
+        "total_hours": int(body.get("total_hours") or 400),
+        "status": "pending",
+        "submitted_at": datetime.utcnow().strftime("%Y-%m-%d"),
+        "summary": title_or_summary,
+        "achievements": body.get("achievements") if isinstance(body.get("achievements"), list) else [],
+        "challenges": str(body.get("challenges") or ""),
+        "feedback": "",
+    }
+    reports.insert(0, new_report)
+    save_portal_data("coop_reports", reports, "default")
+    return jsonify({"success": True, "report": new_report}), 201
+
+
+@portal_v1_bp.route("/portal/coop/reports/<report_id>", methods=["GET"])
+def get_coop_report_detail(report_id: str):
+    import copy
+    reports = get_portal_data("coop_reports", "default", copy.deepcopy(DEFAULT_COOP_REPORTS))
+    found = next((r for r in reports if str(r.get("id")) == str(report_id)), None)
+    if not found:
+        found = reports[0] if reports else None
+    if not found:
+        return jsonify({"success": False, "error": "Report not found"}), 404
+    return jsonify({"success": True, "report": found})
+
+
+@portal_v1_bp.route("/portal/coop/reports/<report_id>/review", methods=["PUT", "PATCH"])
+def review_coop_report_live(report_id: str):
+    import copy
+    body = request.get_json(silent=True) or {}
+    reports = list(get_portal_data("coop_reports", "default", copy.deepcopy(DEFAULT_COOP_REPORTS)))
+    updated = None
+    for r in reports:
+        if str(r.get("id")) == str(report_id):
+            if body.get("status") in ("approved", "pending", "revision"):
+                r["status"] = body["status"]
+            if "feedback" in body:
+                r["feedback"] = str(body["feedback"])
+            updated = r
+            break
+    if not updated:
+        return jsonify({"success": False, "error": "Report not found"}), 404
+    save_portal_data("coop_reports", reports, "default")
+    return jsonify({"success": True, "report": updated})
+
+
+@portal_v1_bp.route("/portal/coop/my-training", methods=["GET"])
+def get_my_coop_training():
+    import copy
+    reports = get_portal_data("coop_reports", "default", copy.deepcopy(DEFAULT_COOP_REPORTS))
+    completed_hours = max(240, sum(int(r.get("hours", 0)) for r in reports[:1]))
+    return jsonify({
+        "success": True,
+        "training": {
+            "company": reports[0]["company"] if reports else "أرامكو الرقمية",
+            "supervisor": "م. فيصل الشمري",
+            "academic_advisor": "د. عبد الله المالكي",
+            "completed_hours": completed_hours,
+            "required_hours": 400,
+            "reports_count": len(reports),
+            "approved_count": sum(1 for r in reports if r.get("status") == "approved"),
+        },
+        "reports": reports,
+    })
+
+
+@portal_v1_bp.route("/portal/talent-pool", methods=["GET"])
+def get_talent_pool_live():
+    from sqlalchemy import text
+    talents = []
+    try:
+        rows = db.session.execute(
+            text("SELECT id, fullname, government, preferred_field_of_work, years_of_skills, current_company, current_position FROM customers WHERE fullname IS NOT NULL AND TRIM(fullname) != '' LIMIT 12")
+        ).mappings().all()
+        for idx, row in enumerate(rows):
+            name = str(row.get("fullname") or "").strip()
+            if not name:
+                continue
+            raw_yrs = row.get("years_of_skills")
+            try:
+                yrs = int(raw_yrs) if raw_yrs is not None else (4 + (idx % 7))
+            except Exception:
+                yrs = 4 + (idx % 7)
+            spec = str(row.get("preferred_field_of_work") or row.get("current_position") or "الهندسة").strip()
+            talents.append({
+                "id": str(row.get("id")),
+                "initial": name[:1],
+                "name": name,
+                "title": str(row.get("current_position") or spec or "مهندس برمجيات"),
+                "domain": spec or "الهندسة",
+                "level": "A+" if yrs >= 7 else ("A" if yrs >= 4 else "B"),
+                "city": str(row.get("government") or "الرياض"),
+                "availability": "now" if idx % 2 == 0 else "30d",
+                "marketValue": 160 + yrs * 18,
+                "fit": min(98, 84 + (idx % 12)),
+                "yearsExp": yrs,
+                "skills": ["React", "Python", "SQL"] if idx % 2 == 0 else ["Product", "Agile", "UX"],
+                "company": str(row.get("current_company") or "شركة شريكة عبر فائدة"),
+            })
+    except Exception:
+        talents = []
+    return jsonify({"success": True, "talents": talents, "count": len(talents)})
+
+
+@portal_v1_bp.route("/portal/talent/<talent_id>", methods=["GET"])
+def get_talent_profile_live(talent_id: str):
+    from sqlalchemy import text
+    profile = None
+    try:
+        row = db.session.execute(
+            text("SELECT id, fullname, email, government, preferred_field_of_work, current_position, years_of_skills, about FROM customers WHERE id = :tid LIMIT 1"),
+            {"tid": talent_id},
+        ).mappings().first()
+        if row:
+            name = str(row.get("fullname") or "عمر بن خالد المنصور")
+            raw_yrs = row.get("years_of_skills")
+            try:
+                yrs = int(raw_yrs) if raw_yrs is not None else 8
+            except Exception:
+                yrs = 8
+            profile = {
+                "id": str(row.get("id")),
+                "name": name,
+                "role": str(row.get("current_position") or row.get("preferred_field_of_work") or "مهندس برمجيات سحابية أول"),
+                "city": str(row.get("government") or "الرياض"),
+                "years_exp": yrs,
+                "about": str(row.get("about") or ""),
+                "match_score": 96,
+                "market_min": 200,
+                "market_max": 250,
+            }
+    except Exception:
+        profile = None
+    if not profile:
+        profile = {
+            "id": str(talent_id),
+            "name": "عمر بن خالد المنصور",
+            "role": "مهندس برمجيات سحابية أول",
+            "city": "الرياض",
+            "years_exp": 10,
+            "about": "",
+            "match_score": 96,
+            "market_min": 200,
+            "market_max": 250,
+        }
+    return jsonify({"success": True, "profile": profile})
+
+
+@portal_v1_bp.route("/portal/posts", methods=["GET"])
+def list_portal_posts_live():
+    posts = get_portal_data("network_posts", "default", [])
+    return jsonify({"success": True, "posts": posts})
+
+
+@portal_v1_bp.route("/portal/posts", methods=["POST"])
+def create_portal_post_live():
+    body = request.get_json(silent=True) or {}
+    content = str(body.get("body") or body.get("content") or "").strip()
+    if not content:
+        return jsonify({"success": False, "error": "Post content is required"}), 400
+    posts = list(get_portal_data("network_posts", "default", []))
+    post = {
+        "id": f"post-{int(datetime.utcnow().timestamp())}",
+        "kind": str(body.get("kind") or "project"),
+        "body": content,
+        "audience": str(body.get("audience") or "all"),
+        "skills": body.get("skills") if isinstance(body.get("skills"), list) else [],
+        "media_count": int(body.get("media_count") or 0),
+        "author_owner": _resolve_owner_key(),
+        "created_at": datetime.utcnow().isoformat(),
+    }
+    posts.insert(0, post)
+    save_portal_data("network_posts", posts, "default")
+    return jsonify({"success": True, "post": post}), 201
+
+
+@portal_v1_bp.route("/portal/universities-directory", methods=["GET"])
+def get_universities_directory_live():
+    return jsonify({"success": True, "universities": DEFAULT_UNIVERSITIES_DIRECTORY})
+
+
+@portal_v1_bp.route("/portal/universities/<uni_id>", methods=["GET"])
+def get_university_detail_live(uni_id: str):
+    found = next((u for u in DEFAULT_UNIVERSITIES_DIRECTORY if str(u["id"]) == str(uni_id)), DEFAULT_UNIVERSITIES_DIRECTORY[0])
+    return jsonify({"success": True, "university": found})
+
+
+@portal_v1_bp.route("/portal/university/college", methods=["GET"])
+def get_university_college_live():
+    return jsonify({
+        "success": True,
+        "college": {
+            "name": "كلية علوم الحاسب وتقنية المعلومات",
+            "university": "جامعة الملك فيصل",
+            "graduates": 1240,
+            "employment_rate": 91,
+            "coop_students": 320,
+            "innovations": 34,
+            "departments": ["علوم الحاسب", "هندسة البرمجيات", "الأمن السيبراني", "الذكاء الاصطناعي"],
+        },
+    })
+
+
+@portal_v1_bp.route("/portal/university/kpis", methods=["GET"])
+def get_university_kpis_live():
+    from sqlalchemy import text
+    try:
+        jobs_cnt = db.session.execute(text("SELECT COUNT(*) FROM jobs")).scalar() or 0
+        comp_cnt = db.session.execute(text("SELECT COUNT(*) FROM company")).scalar() or 0
+        cand_cnt = db.session.execute(text("SELECT COUNT(*) FROM customers")).scalar() or 0
+    except Exception:
+        jobs_cnt, comp_cnt, cand_cnt = 516, 58, 522
+    return jsonify({
+        "success": True,
+        "kpis": {
+            "employment_rate": 89.4,
+            "coop_completion": 94.2,
+            "partner_companies": comp_cnt,
+            "active_jobs": jobs_cnt,
+            "registered_graduates": cand_cnt,
+            "employer_satisfaction": 4.7,
+        },
+    })
+

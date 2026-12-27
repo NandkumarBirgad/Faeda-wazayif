@@ -42,8 +42,8 @@ export function StandScreenKioskPage() {
     }
   }
 
-  const timeStr = now.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" })
-  const dateStr = now.toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  const timeStr = now.toLocaleTimeString("ar-SA-u-nu-latn", { hour: "2-digit", minute: "2-digit" })
+  const dateStr = now.toLocaleDateString("ar-SA-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
   const stateBg =
     state === "valid"
@@ -60,7 +60,7 @@ export function StandScreenKioskPage() {
       className={`flex min-h-screen flex-col justify-between bg-gradient-to-b ${stateBg} text-white transition-colors duration-500`}
     >
       {/* Top Kiosk Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-black/25 px-6 py-4 backdrop-blur-md">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#061329]/55 px-6 py-4 backdrop-blur-md">
         <div className="flex items-center gap-4">
           <FaedaBrandMark site="seerat" />
           <div className="hidden h-7 w-px bg-white/15 sm:block" />
@@ -140,7 +140,7 @@ export function StandScreenKioskPage() {
       </main>
 
       {/* Bottom State Simulation Bar */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-black/40 px-6 py-4 backdrop-blur-md">
+      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-[#07152E]/85 px-6 py-4 backdrop-blur-md">
         <span className="text-xs text-slate-400">محاكاة الشاشة لعرض التصميم:</span>
         <div className="flex flex-wrap gap-2">
           <button
@@ -156,7 +156,7 @@ export function StandScreenKioskPage() {
             type="button"
             onClick={() => triggerMode("unlinked")}
             className={`rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-              state === "unlinked" ? "bg-amber-500 text-slate-950" : "bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
+              state === "unlinked" ? "bg-amber-500 text-[#061329]" : "bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
             }`}
           >
             بطاقة غير مربوطة
@@ -165,7 +165,7 @@ export function StandScreenKioskPage() {
             type="button"
             onClick={() => triggerMode("no_cv")}
             className={`rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-              state === "no_cv" ? "bg-amber-500 text-slate-950" : "bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
+              state === "no_cv" ? "bg-amber-500 text-[#061329]" : "bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
             }`}
           >
             بطاقة بلا سيرة

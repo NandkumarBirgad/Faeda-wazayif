@@ -17,17 +17,18 @@ import { TeamOrgTree } from "@/features/candidate/components/teams/TeamOrgTree"
 import { TeamRecruitmentShowcasePanel } from "@/features/teams/components/TeamRecruitmentShowcasePanel"
 import { JobCard } from "@/features/public/components/JobCard"
 import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useTranslation } from "@/i18n"
 import { formatLocalizedNumber } from "@/lib/localization.utils"
 import type { Job } from "@/features/jobs/types/job.types"
 
 function getAvatarGradient(idStr: string): string {
   const gradients = [
-    "from-primary/30 to-blue-600/20 border-primary/40 text-primary",
-    "from-emerald-500/30 to-teal-700/20 border-emerald-500/40 text-emerald-400",
-    "from-indigo-500/30 to-purple-700/20 border-indigo-500/40 text-indigo-400",
-    "from-cyan-500/30 to-blue-700/20 border-cyan-500/40 text-cyan-400",
-    "from-amber-500/30 to-orange-700/20 border-amber-500/40 text-amber-400",
+    "from-[#2F6BF0]/35 to-[#1E3B75]/40 border-[#2F6BF0]/50 text-[#8FB4FF]",
+    "from-[#2559D4]/35 to-[#0C1F44]/60 border-[#2F6BF0]/40 text-white",
+    "from-sky-500/25 to-[#1E3B75]/40 border-sky-400/40 text-sky-300",
+    "from-[#3B7BFA]/30 to-[#091936]/70 border-[#5B8DEF]/40 text-[#D7E3F8]",
+    "from-emerald-500/20 to-[#0C1F44]/60 border-emerald-400/35 text-emerald-300",
   ]
   let hash = 0
   for (let i = 0; i < idStr.length; i++) {
@@ -110,7 +111,7 @@ export function TeamDetailPage() {
                 <img
                   src={team.logoUrl}
                   alt={team.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/10 shrink-0 bg-black/40 shadow-xl"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/10 shrink-0 bg-[#07152E]/85 shadow-xl"
                   onError={(e) => {
                     ;(e.currentTarget as HTMLElement).style.display = "none"
                   }}
@@ -341,6 +342,34 @@ export function TeamDetailPage() {
           </div>
 
         </div>
+
+        {/* Sample Notice & Continue Your Journey (PDF p.21 / Screen 17) */}
+        <p className="text-[11px] text-[#A9BCDC] text-start">
+          {language === "ar"
+            ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
+            : "Sample data and figures shown on this page are illustrative."}
+        </p>
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: language === "ar" ? "أعضاء الفريق" : "Team Members",
+              description: language === "ar" ? "إدارة أعضاء الفريق وأدوارهم والمهام الأسبوعية" : "Roles, workload & weekly tasks",
+              to: `/candidate/teams/${team.id}`,
+            },
+            {
+              title: language === "ar" ? "هيكل الفريق (للشركة)" : "Team Structure (Company View)",
+              description: language === "ar" ? "هيكل الفريق كما تراه الشركة قبل الاستقطاب" : "Org chart & selective hiring",
+              to: `/company/teams/${team.id}/structure`,
+              accent: "sky",
+            },
+            {
+              title: language === "ar" ? "لوحة الفريق" : "Team Dashboard",
+              description: language === "ar" ? "لوحة الفريق: المؤشرات والطلبات والمقابلات" : "KPIs, invitations & squad activity",
+              to: ROUTES.CANDIDATE.TEAMS,
+              accent: "emerald",
+            },
+          ]}
+        />
 
       </div>
     </div>

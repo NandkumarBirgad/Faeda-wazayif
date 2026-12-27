@@ -29,6 +29,7 @@ import { CampaignCommentsModal } from "../components/CampaignCommentsModal"
 import { NetworkPostStudioModal } from "../components/posts/NetworkPostStudioModal"
 import { NetworkSidebarsShell } from "../components/posts/NetworkSidebarsShell"
 import { EditableRegion } from "@/components/shared/EditableRegion"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
 import toast from "react-hot-toast"
 
@@ -339,7 +340,7 @@ export function PostsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-cairo">
+    <div className="min-h-screen bg-transparent text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-sans">
       {/* Subtle Cobalt Ambient Glow */}
       <div className="fixed top-0 left-0 w-[650px] h-[550px] bg-[#2F6BF0]/10 rounded-full blur-[150px] pointer-events-none" />
       <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-[#1E3B75]/15 rounded-full blur-[150px] pointer-events-none" />
@@ -437,7 +438,7 @@ export function PostsPage() {
             >
               <Sparkles className="w-4 h-4" />
               <span>{tl("الشبكة المهنية والمنشورات", "Professional Network Feed", "नेटवर्क फ़ीड")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/30 font-mono">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#07152E]/75 font-mono">
                 {networkFeedPosts.length}
               </span>
             </button>
@@ -453,7 +454,7 @@ export function PostsPage() {
             >
               <LayoutGrid className="w-4 h-4" />
               <span>{tl("بطاقات الأنشطة المهنية", "Structured Activity Cards", "संरचित गतिविधि कार्ड")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/30 font-mono">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#07152E]/75 font-mono">
                 {STRUCTURED_ACTIVITIES.length}
               </span>
             </button>
@@ -494,17 +495,17 @@ export function PostsPage() {
           /* ── 1. PDF PAGE 2 3-COLUMN PROFESSIONAL NETWORK FEED ── */
           <div className="space-y-6">
             {/* Audience Segment & Hashtag Filter Bar */}
-            <div className="p-4 rounded-3xl bg-[#0c1626]/85 border border-white/10 backdrop-blur-xl shadow-xl space-y-3">
+            <div className="p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-xl space-y-3">
               <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-                {/* Account Type Filters (Matches Screenshot 2) */}
+                {/* Account Type Filters (Matches PDF p.18) */}
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
                   <button
                     type="button"
                     onClick={() => setFeedAccountFilter("all")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       feedAccountFilter === "all"
-                        ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
-                        : "bg-white/5 text-slate-300 hover:text-white"
+                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
+                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
                     }`}
                   >
                     {tl("جميع الفئات", "All Categories", "सभी श्रेणियां")}
@@ -513,10 +514,10 @@ export function PostsPage() {
                   <button
                     type="button"
                     onClick={() => setFeedAccountFilter("university")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                       feedAccountFilter === "university"
-                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                        : "bg-white/5 text-slate-300 hover:text-white"
+                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
+                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
                     }`}
                   >
                     <GraduationCap className="w-3.5 h-3.5" />
@@ -526,10 +527,10 @@ export function PostsPage() {
                   <button
                     type="button"
                     onClick={() => setFeedAccountFilter("company")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                       feedAccountFilter === "company"
-                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                        : "bg-white/5 text-slate-300 hover:text-white"
+                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
+                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5" />
@@ -539,10 +540,10 @@ export function PostsPage() {
                   <button
                     type="button"
                     onClick={() => setFeedAccountFilter("candidate")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                       feedAccountFilter === "candidate"
-                        ? "bg-amber-600 text-white shadow-md shadow-amber-600/20"
-                        : "bg-white/5 text-slate-300 hover:text-white"
+                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
+                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
                     }`}
                   >
                     <UserCheck className="w-3.5 h-3.5" />
@@ -552,7 +553,7 @@ export function PostsPage() {
 
                 {/* Real-time search */}
                 <div className="relative min-w-[220px]">
-                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-emerald-400" />
+                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8FB4FF]" />
                   <input
                     type="text"
                     value={feedSearchQuery}
@@ -562,12 +563,12 @@ export function PostsPage() {
                       "Search posts, authors, or hashtags...",
                       "खोजें..."
                     )}
-                    className="w-full ps-9 pe-8 py-2 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-emerald-500/60"
+                    className="w-full ps-9 pe-8 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0]"
                   />
                   {feedSearchQuery && (
                     <button
                       onClick={() => setFeedSearchQuery("")}
-                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[#A9BCDC] hover:text-white"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -577,9 +578,9 @@ export function PostsPage() {
 
               {/* Active Hashtag Filter Chip if present */}
               {activeHashtag && (
-                <div className="flex items-center gap-2 pt-2 border-t border-white/5">
-                  <span className="text-xs text-slate-400">{tl("تصفية بالوسم النشط:", "Filtered by hashtag:", "सक्रिय टैग:")}</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold font-mono">
+                <div className="flex items-center gap-2 pt-2 border-t border-[#1E3B75]">
+                  <span className="text-xs text-[#A9BCDC]">{tl("تصفية بالوسم النشط:", "Filtered by hashtag:", "सक्रिय टैग:")}</span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0]/50 text-[#8FB4FF] text-xs font-bold font-mono">
                     <Hash className="w-3 h-3" />
                     <span>{activeHashtag}</span>
                     <button
@@ -734,9 +735,9 @@ export function PostsPage() {
           /* ── 3. STRUCTURED PROFESSIONAL ACTIVITY & CAREER DEVELOPMENT ── */
           <div className="space-y-6">
             {/* Search and Category Filter Bar */}
-            <div className="flex flex-col md:flex-row gap-3 p-4 rounded-3xl bg-[#0c1626]/85 border border-white/10 backdrop-blur-xl shadow-xl">
+            <div className="flex flex-col md:flex-row gap-3 p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-xl">
               <div className="relative flex-1">
-                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
+                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8FB4FF]" />
                 <input
                   type="text"
                   value={activitySearchQuery}
@@ -746,12 +747,12 @@ export function PostsPage() {
                     "Search by employee name, position, company, or project...",
                     "कर्मचारी का नाम, पद, कंपनी या परियोजना से खोजें..."
                   )}
-                  className="w-full ps-10 pe-4 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-emerald-500/60 transition-colors"
+                  className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0] transition-colors"
                 />
                 {activitySearchQuery && (
                   <button
                     onClick={() => setActivitySearchQuery("")}
-                    className="absolute end-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#A9BCDC] hover:text-white"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -763,10 +764,10 @@ export function PostsPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("all")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     filterType === "all"
-                      ? "bg-emerald-500 text-white"
-                      : "bg-white/5 text-slate-300 hover:text-white"
+                      ? "bg-[#2F6BF0] text-white"
+                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
                   }`}
                 >
                   {tl("جميع الأنشطة", "All Milestones", "सभी गतिविधियां")}
@@ -774,10 +775,10 @@ export function PostsPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("positions")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     filterType === "positions"
-                      ? "bg-emerald-500 text-white"
-                      : "bg-white/5 text-slate-300 hover:text-white"
+                      ? "bg-[#2F6BF0] text-white"
+                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
                   }`}
                 >
                   {tl("التعيينات ومناصب العمل", "Positions & Roles", "भर्तियां एवं पद")}
@@ -785,10 +786,10 @@ export function PostsPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("projects")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     filterType === "projects"
-                      ? "bg-cyan-600 text-white"
-                      : "bg-white/5 text-slate-300 hover:text-white"
+                      ? "bg-[#2F6BF0] text-white"
+                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
                   }`}
                 >
                   {tl("المشاريع المؤسسية", "Enterprise Projects", "उद्यम परियोजनाएं")}
@@ -796,10 +797,10 @@ export function PostsPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("coop")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     filterType === "coop"
-                      ? "bg-secondary text-primary-foreground"
-                      : "bg-white/5 text-slate-300 hover:text-white"
+                      ? "bg-[#2F6BF0] text-white"
+                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
                   }`}
                 >
                   {tl("التدريب التعاوني (400 ساعة)", "Co-op Training (400h)", "सहकारी प्रशिक्षण")}
@@ -807,10 +808,10 @@ export function PostsPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("qualifications")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     filterType === "qualifications"
-                      ? "bg-purple-600 text-white"
-                      : "bg-white/5 text-slate-300 hover:text-white"
+                      ? "bg-[#2F6BF0] text-white"
+                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
                   }`}
                 >
                   {tl("المؤهلات والشهادات", "Degrees & Certs", "डिग्री एवं प्रमाणन")}
@@ -832,7 +833,7 @@ export function PostsPage() {
                         setFilterType("all")
                         setActivitySearchQuery("")
                       }}
-                      className="text-xs text-emerald-400 font-bold hover:underline"
+                      className="text-xs text-[#8FB4FF] font-bold hover:underline cursor-pointer"
                     >
                       {tl("إعادة ضبط الفلاتر", "Reset Filters", "फ़िल्टर रीसेट करें")}
                     </button>
@@ -928,6 +929,32 @@ export function PostsPage() {
             onClose={() => setSelectedCVPost(null)}
           />
         )}
+
+        {/* Sample Notice & Continue Your Journey (PDF p.18 / Screen 14) */}
+        <p className="text-[11px] text-[#A9BCDC] text-start pt-2">
+          {tl("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+        </p>
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: tl("إنشاء فريق", "Create a Team"),
+              description: tl("معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة", "Guided team studio wizard"),
+              to: "/candidate/teams/create",
+            },
+            {
+              title: tl("اختيار أعضاء الفريق", "Choose Team Members"),
+              description: tl("اختر الأعضاء من الكفاءات المعتمدة مع التوفر والقيمة السوقية", "Certified A+ & A talent directory"),
+              to: "/candidate/teams/select-members",
+              accent: "sky",
+            },
+            {
+              title: tl("ملف الفريق", "Team Profile"),
+              description: tl("الملف العام للفريق: الأعضاء والتخصصات والمشاريع", "Public team profile & projects"),
+              to: "/candidate/teams",
+              accent: "emerald",
+            },
+          ]}
+        />
       </div>
     </div>
   )

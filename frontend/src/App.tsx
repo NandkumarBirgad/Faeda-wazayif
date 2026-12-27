@@ -145,6 +145,9 @@ import { OrgChartPage } from "./features/company/pages/OrgChartPage"
 import { SwitchAccountsPage } from "./features/account/pages/SwitchAccountsPage"
 import { AccountControlPanelPage } from "./features/account/pages/AccountControlPanelPage"
 import { VerificationCenterPage } from "./features/account/pages/VerificationCenterPage"
+import { LanguageRegionPage } from "./features/account/pages/LanguageRegionPage"
+import { GlobalJobsPage } from "./features/public/pages/GlobalJobsPage"
+import { GlobalUniversitiesPage } from "./features/public/pages/GlobalUniversitiesPage"
 
 // Auth pages
 import { Login } from "./features/auth/pages/Login"
@@ -214,6 +217,9 @@ function App() {
           <Route path="switch-accounts" element={<SwitchAccountsPage />} />
           <Route path="account-control" element={<AccountControlPanelPage />} />
           <Route path="verification" element={<VerificationCenterPage />} />
+          <Route path="language-region" element={<LanguageRegionPage />} />
+          <Route path="global-jobs" element={<GlobalJobsPage />} />
+          <Route path="global-universities" element={<GlobalUniversitiesPage />} />
         </Route>
 
         {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}

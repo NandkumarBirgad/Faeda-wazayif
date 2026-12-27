@@ -62,7 +62,7 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
             </span>
           </div>
 
-          <div className="h-12 w-12 shrink-0 rounded-2xl bg-slate-950 border border-emerald-500/30 p-1 flex items-center justify-center shadow-inner">
+          <div className="h-12 w-12 shrink-0 rounded-2xl bg-[#061329] border border-emerald-500/30 p-1 flex items-center justify-center shadow-inner">
             <div
               className={`h-full w-full rounded-xl transition-all flex items-center justify-center font-mono font-bold text-xs ${
                 isComplete
@@ -77,7 +77,7 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
       </div>
 
       {/* Progress Bar with glow */}
-      <div className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-slate-950 border border-slate-800 p-0.5 shadow-inner">
+      <div className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-[#061329] border border-slate-800 p-0.5 shadow-inner">
         <div
           className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-700 shadow-sm"
           style={{ width: `${percentage}%` }}
@@ -92,7 +92,7 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
             className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors shadow-sm ${
               item.isCompleted
                 ? "border-emerald-500/30 bg-emerald-500/10 text-white font-semibold"
-                : "border-slate-800 bg-slate-950/60 text-slate-400"
+                : "border-slate-800 bg-[#061329]/60 text-slate-400"
             }`}
           >
             {item.isCompleted ? (

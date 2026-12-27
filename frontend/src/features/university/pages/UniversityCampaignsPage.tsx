@@ -29,6 +29,7 @@ import {
   Copy,
   Check,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 
 const DEFAULT_CAMPAIGNS: UniversityThesisCampaign[] = [
@@ -1537,6 +1538,28 @@ export function UniversityCampaignsPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "الابتكارات الطلابية",
+            description: "الترويج لمشاريع التخرج أمام الشركات",
+            to: "/university/incubator",
+            accent: "cobalt",
+          },
+          {
+            title: "بريد الجامعة",
+            description: "التواصل المؤسسي مع شركاء التوظيف",
+            to: "/university/mail",
+            accent: "sky",
+          },
+          {
+            title: "مؤشرات الأداء",
+            description: "قياس أثر الحملات على التوظيف",
+            to: "/university/kpis",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

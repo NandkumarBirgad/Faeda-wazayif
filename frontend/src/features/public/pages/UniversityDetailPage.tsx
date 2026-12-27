@@ -43,11 +43,13 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "@/features/public/components/posts/CrossRoleProfileModal"
 import { postsService } from "@/features/public/services/posts.service"
+import { portalService } from "@/shared/services/portal.service"
 import type { PostArticle } from "@/features/public/types/posts.types"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { formatLocalizedNumber } from "@/lib/localization.utils"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface UniversityPublicData {
   id: number
@@ -144,6 +146,9 @@ const FALLBACK_UNIVERSITIES: Record<string, UniversityPublicData> = {
 
 export function UniversityDetailPage() {
   const { id = "1" } = useParams<{ id: string }>()
+  useEffect(() => {
+    portalService.getUniversityDetail(id).catch(() => {})
+  }, [id])
   const { language, isRTL } = useTranslation()
 
   const [activeTab, setActiveTab] = useState<"posts" | "departments" | "graduates" | "about">("posts")
@@ -278,7 +283,7 @@ export function UniversityDetailPage() {
                 <img
                   src={university.logo}
                   alt={universityName}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/15 shrink-0 bg-black/40 shadow-xl"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/15 shrink-0 bg-[#07152E]/85 shadow-xl"
                 />
               ) : (
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-700/20 border border-primary/30 flex items-center justify-center font-bold text-2xl font-heading text-primary shrink-0">
@@ -832,6 +837,28 @@ export function UniversityDetailPage() {
           onClose={() => setSelectedProfile(null)}
         />
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "دليل الجامعات والكليات",
+            description: "تصفح الجامعات والكليات المعتمدة",
+            to: "/universities-directory",
+            accent: "cobalt",
+          },
+          {
+            title: "الوظائف الجماعية",
+            description: "استكشف فرص التوظيف للخريجين والفرق",
+            to: "/jobs",
+            accent: "sky",
+          },
+          {
+            title: "الجامعات العالمية",
+            description: "قارن الجامعات والشراكات الدولية",
+            to: "/global-universities",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

@@ -157,7 +157,7 @@ export function CompanyStandPage() {
           { label: "بانتظار المراجعة", value: kpis.pending, sub: "لم تُراجع بعد", icon: Clock, color: "text-amber-400" },
           { label: "تم التواصل", value: kpis.contacted, sub: "مع مرشحين", icon: Send, color: "text-sky-400" },
         ].map((k) => (
-          <div key={k.label} className="rounded-2xl border border-white/10 bg-[#0A1D3D]/80 p-4">
+          <div key={k.label} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs text-slate-400">{k.label}</p>
               <k.icon className={`h-4 w-4 ${k.color}`} />
@@ -385,6 +385,10 @@ export function CompanyStandPage() {
           </section>
         </div>
       </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        بيانات توضيحية لعرض التصميم، والربط الفعلي بين الستاند والصفحة في برمجة الموقع.
+      </p>
 
       <ContinueJourneyStrip
         items={[

@@ -156,17 +156,17 @@ export function AccountingJournalPanel({ mode = "journal" }: { mode?: "journal" 
           </div>
         ))}
 
-        {/* PDF Page 29 Summary Cards: المطابقة البنكية ٩٠٪ & مهام القسم */}
+        {/* PDF Page 29 Summary Cards: المطابقة البنكية 90% & مهام القسم */}
         <div className="pt-3 border-t border-[#1E3B75] space-y-3">
           <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-extrabold text-white">{L("المطابقة البنكية", "Bank Reconciliation")}</span>
-              <span className="font-black text-[#8FB4FF]">٩٠٪</span>
+              <span className="font-black text-[#8FB4FF]">90%</span>
             </div>
             <div className="h-2 rounded-full bg-[#0C1F44] overflow-hidden">
               <div className="h-full bg-[#2F6BF0] rounded-full" style={{ width: "90%" }} />
             </div>
-            <p className="text-[10px] text-[#A9BCDC]">{L("٩٠٪ من الحركات مطابقة للقيود", "90% of transactions reconciled")}</p>
+            <p className="text-[10px] text-[#A9BCDC]">{L("90% من الحركات مطابقة للقيود", "90% of transactions reconciled")}</p>
           </div>
 
           <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 space-y-2 text-xs">

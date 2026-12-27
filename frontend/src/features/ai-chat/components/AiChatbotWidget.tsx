@@ -351,7 +351,7 @@ export function AiChatbotWidget() {
                 </div>
 
                 {/* Quick Prompts Pills Row */}
-                <div className="px-4 py-2 border-t border-white/5 bg-slate-950/40">
+                <div className="px-4 py-2 border-t border-white/5 bg-[#061329]/40">
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
                     {DEFAULT_QUICK_PROMPTS.map((prompt) => {
                       const label =

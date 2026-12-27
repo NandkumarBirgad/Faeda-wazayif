@@ -29,6 +29,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { OrgChartModelsPanel } from "../components/OrgChartModelsPanel"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const PERMISSION_LABELS: Record<string, { ar: string; en: string }> = {
   dashboard: { ar: "لوحة التحكم والتحليلات", en: "Dashboard & Analytics" },
@@ -587,6 +588,28 @@ export function AdminEmployeesPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "المهام والإدارات",
+            description: "توزيع المهام بين الإدارات الداخلية",
+            to: "/admin/tasks",
+            accent: "cobalt",
+          },
+          {
+            title: "الهيكل التنظيمي",
+            description: "عرض وتعديل الهيكل التنظيمي التفاعلي",
+            to: "/org-chart",
+            accent: "sky",
+          },
+          {
+            title: "الصلاحيات والموافقات",
+            description: "ضبط صلاحيات كل دور إداري",
+            to: "/admin/approvals",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

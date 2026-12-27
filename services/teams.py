@@ -41,7 +41,7 @@ class Teams(db.Model):
     img = db.Column(db.String(255), nullable=True)
     creation_date = db.Column(db.DateTime, default=datetime.utcnow)
     members = relationship("Customers", secondary=team_members_association, backref="teams")
-    jobs = db.relationship("Jobs", secondary="customer_jobs", back_populates="teams")
+    jobs = db.relationship("Jobs", secondary="customer_jobs", back_populates="teams", overlaps="customers,jobs")
     
     @property
     def name(self):

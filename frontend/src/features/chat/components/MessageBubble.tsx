@@ -274,7 +274,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 onClick={handleDownloadFile}
                 className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
                   isOwn
-                    ? "bg-black/20 border-white/25 hover:bg-black/30"
+                    ? "bg-[#091936]/70 border-white/25 hover:bg-[#07152E]/75"
                     : "bg-[#091936] border-[#1E3B75] hover:border-[#2F6BF0]"
                 }`}
               >
@@ -318,7 +318,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <div
                         className={`rounded-xl px-3 py-2 text-xs border-s-4 ${
                           isOwn
-                            ? "bg-black/20 border-white/80 text-white/95"
+                            ? "bg-[#091936]/70 border-white/80 text-white/95"
                             : "bg-[#091936] border-[#2F6BF0] text-[#D7E3F8]"
                         }`}
                       >

@@ -169,7 +169,7 @@ export function TaxInvoiceModal({ isOpen, onClose, invoice }: TaxInvoiceModalPro
           <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4 gap-4 flex-wrap">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-slate-950 text-white flex items-center justify-center font-black text-base">
+                <div className="w-8 h-8 rounded-lg bg-[#061329] text-white flex items-center justify-center font-black text-base">
                   F
                 </div>
                 <div>

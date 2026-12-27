@@ -14,6 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 type ExperienceType = "job" | "coop" | "freelance" | "volunteer"
@@ -38,7 +39,7 @@ const INITIAL_EXPERIENCES: ExperienceEntry[] = [
     toYear: "حتى الآن",
     type: "job",
     projectName: "منصة إدارة الطلبات",
-    impact: "قدت فريقاً من ٤ مطورين وخفضت زمن المعالجة بنسبة ٣٨٪.",
+    impact: "قدت فريقاً من 4 مطورين وخفضت زمن المعالجة بنسبة 38%.",
   },
   {
     id: "exp-2",
@@ -478,6 +479,31 @@ export function CandidateExperiencePage() {
           )}
         </aside>
       </div>
+      {/* Sample Notice & Continue Your Journey (PDF p.27 / Screen 23) */}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("القيمة السوقية", "Market Value"),
+            description: L("حاسبة مبنية على الإثباتات: المؤهل والتدرج الوظيفي والمشاريع", "Proof-based salary calculator"),
+            to: "/candidate/market-value",
+          },
+          {
+            title: L("الباقات والدفع", "Plans & Payment"),
+            description: L("ثلاث باقات وطرق دفع وملخص الطلب", "Upgrade your visibility plan"),
+            to: "/plans",
+            accent: "sky",
+          },
+          {
+            title: L("مركز التوثيق", "Verification Center"),
+            description: L("توثيق الخبرات والمؤهلات والشهادات الدولية", "Verify roles & credentials"),
+            to: "/candidate/verification",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

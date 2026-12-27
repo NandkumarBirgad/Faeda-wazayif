@@ -10,6 +10,7 @@ import { CandidateJobCard } from "../components/jobs/CandidateJobCard"
 import { CandidateJobFilters } from "../components/jobs/CandidateJobFilters"
 import { ApplyModal } from "../components/jobs/ApplyModal"
 import { MOCK_GROUP_JOBS_SIDEBAR } from "@/mocks/teamAndNetwork.mock"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import type { CandidateJobItem, CandidateJobsFilterParams } from "../types/candidate.types"
 import { Briefcase, Sparkles, RefreshCw, ChevronRight, ChevronLeft, Users, Send, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
@@ -161,7 +162,7 @@ export function CandidateJobsPage() {
                     {activeGj.title} · {activeGj.company}
                   </h3>
                   <p className="text-[11px] text-[#A9BCDC] mt-0.5">
-                    {isRTL ? "الوظيفة تقبل فريقاً من ٣ إلى ٥ أعضاء وتتيح قبولاً جماعياً." : "Accepts a team of 3-5 members."}
+                    {isRTL ? "الوظيفة تقبل فريقاً من 3 إلى 5 أعضاء وتتيح قبولاً جماعياً." : "Accepts a team of 3-5 members."}
                   </p>
                 </div>
 
@@ -249,11 +250,11 @@ export function CandidateJobsPage() {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
               {Array.from({ length: 6 }).map((_, idx) => (
-                <div key={idx} className="h-64 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-5 space-y-4">
-                  <div className="h-10 w-32 bg-slate-800 rounded-xl" />
-                  <div className="h-6 w-3/4 bg-slate-800 rounded-lg" />
-                  <div className="h-4 w-full bg-slate-800/60 rounded" />
-                  <div className="h-4 w-1/2 bg-slate-800/60 rounded" />
+                <div key={idx} className="h-64 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] p-5 space-y-4">
+                  <div className="h-10 w-32 bg-[#091936] rounded-xl" />
+                  <div className="h-6 w-3/4 bg-[#091936] rounded-lg" />
+                  <div className="h-4 w-full bg-[#091936]/70 rounded" />
+                  <div className="h-4 w-1/2 bg-[#091936]/70 rounded" />
                 </div>
               ))}
             </div>
@@ -290,13 +291,13 @@ export function CandidateJobsPage() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setFilters({ ...filters, page: page - 1 })}
-                    className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+                    className="p-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] hover:text-white disabled:opacity-40 transition-colors"
                     aria-label="Previous Page"
                   >
                     {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                   </button>
 
-                  <span className="text-xs text-slate-400 px-3 py-1">
+                  <span className="text-xs text-[#A9BCDC] px-3 py-1 tabular-nums">
                     {page} / {totalPages}
                   </span>
 
@@ -304,7 +305,7 @@ export function CandidateJobsPage() {
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setFilters({ ...filters, page: page + 1 })}
-                    className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+                    className="p-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] hover:text-white disabled:opacity-40 transition-colors"
                     aria-label="Next Page"
                   >
                     {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -340,6 +341,31 @@ export function CandidateJobsPage() {
           onClose={() => setSelectedJobForApply(null)}
         />
       )}
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {isRTL ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: isRTL ? "استقطاب الفرق" : "Team Sourcing",
+            description: isRTL ? "استقطاب الفرق للشركات" : "Discover & shortlist squads",
+            to: "/company/teams",
+          },
+          {
+            title: isRTL ? "نشر وظيفة جماعية" : "Post a Group Job",
+            description: isRTL ? "نشر وظيفة جماعية موجهة للفرق" : "Multi-role team job listing",
+            to: "/company/jobs/publish-team",
+            accent: "sky",
+          },
+          {
+            title: isRTL ? "ملف كفاءة" : "Candidate Profile",
+            description: isRTL ? "ملف الكفاءة: التوافق والقيمة السوقية والشهادات الموثقة" : "Talent profile & verified certs",
+            to: "/company/talent/1",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

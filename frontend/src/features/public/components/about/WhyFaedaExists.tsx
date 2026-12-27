@@ -57,7 +57,7 @@ export function WhyFaedaExists() {
               </p>
 
               <div className="space-y-3 pt-2">
-                <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center gap-3 text-xs text-rose-200">
+                <div className="p-3 rounded-xl bg-[#07152E]/85 border border-white/5 flex items-center gap-3 text-xs text-rose-200">
                   <FileText className="w-4 h-4 text-rose-400 shrink-0" />
                   <span>
                     {language === "en"
@@ -67,7 +67,7 @@ export function WhyFaedaExists() {
                       : "السيرة الذاتية مجرد ملف PDF منفصل في جهازك"}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center gap-3 text-xs text-rose-200">
+                <div className="p-3 rounded-xl bg-[#07152E]/85 border border-white/5 flex items-center gap-3 text-xs text-rose-200">
                   <Briefcase className="w-4 h-4 text-rose-400 shrink-0" />
                   <span>
                     {language === "en"
@@ -77,7 +77,7 @@ export function WhyFaedaExists() {
                       : "إعلانات الوظائف تائهة في مواقع الإعلانات العامة"}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center gap-3 text-xs text-rose-200">
+                <div className="p-3 rounded-xl bg-[#07152E]/85 border border-white/5 flex items-center gap-3 text-xs text-rose-200">
                   <Bot className="w-4 h-4 text-rose-400 shrink-0" />
                   <span>
                     {language === "en"
@@ -120,7 +120,7 @@ export function WhyFaedaExists() {
               </p>
 
               <div className="space-y-3 pt-2">
-                <div className="p-3 rounded-xl bg-black/40 border border-primary/20 flex items-center gap-3 text-xs text-emerald-300 font-semibold">
+                <div className="p-3 rounded-xl bg-[#07152E]/85 border border-primary/20 flex items-center gap-3 text-xs text-emerald-300 font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>
                     {language === "en"
@@ -130,7 +130,7 @@ export function WhyFaedaExists() {
                       : "هوية مهنية ديناميكية تقودك للفرص المناسبة"}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-black/40 border border-primary/20 flex items-center gap-3 text-xs text-emerald-300 font-semibold">
+                <div className="p-3 rounded-xl bg-[#07152E]/85 border border-primary/20 flex items-center gap-3 text-xs text-emerald-300 font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>
                     {language === "en"
@@ -140,7 +140,7 @@ export function WhyFaedaExists() {
                       : "ذكاء اصطناعي مفسر يوضح سبب التوافق بدقة"}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-black/40 border border-primary/20 flex items-center gap-3 text-xs text-emerald-300 font-semibold">
+                <div className="p-3 rounded-xl bg-[#07152E]/85 border border-primary/20 flex items-center gap-3 text-xs text-emerald-300 font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>
                     {language === "en"

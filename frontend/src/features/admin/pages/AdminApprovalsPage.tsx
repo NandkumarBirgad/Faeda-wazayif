@@ -40,6 +40,7 @@ import {
   FaedaTextarea,
 } from "@/components/ui/faeda-system"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface ApprovalRequest {
   id: string
@@ -68,12 +69,12 @@ const DEFAULT_REQUESTS: ApprovalRequest[] = [
     proposed_by: "خالد السلمان",
     department: "المحاسبة والمالية",
     department_key: "finance",
-    old_value: "٤٩٩ ر.س / شهرياً",
-    new_value: "٣٩٩ ر.س / شهرياً",
-    delta_badge: { label: "-٢٠٪ خصم ترويجي", type: "discount" },
+    old_value: "499 ر.س / شهرياً",
+    new_value: "399 ر.س / شهرياً",
+    delta_badge: { label: "-20% خصم ترويجي", type: "discount" },
     reason: "مواءمة أسعار الربع الرابع لزيادة وتيرة استقطاب الشركات المحتضنة الناشئة وتسهيل انضمام رواد الأعمال الجدد.",
     status: "pending_review",
-    date: "٢٠٢٦-١٢-٢٠ ٠٩:٣٠",
+    date: "2026-12-20 09:30",
   },
   {
     id: "APR-2026-0041",
@@ -83,30 +84,30 @@ const DEFAULT_REQUESTS: ApprovalRequest[] = [
     department: "التسويق وتطوير الأعمال",
     department_key: "products",
     old_value: "خدمة غير متوفرة (جديد)",
-    new_value: "باقة ١٥٠ ر.س لكل ١٠ شهادات موثقة",
+    new_value: "باقة 150 ر.س لكل 10 شهادات موثقة",
     delta_badge: { label: "خدمة جديدة", type: "new" },
-    reason: "طلب ملح من أكثر من ١٢ شركة شريكة للتأكد من مخرجات طلاب التدريب التعاوني المعتمدة من الجامعة.",
+    reason: "طلب ملح من أكثر من 12 شركة شريكة للتأكد من مخرجات طلاب التدريب التعاوني المعتمدة من الجامعة.",
     status: "dept_approved",
     reviewer_name: "د. طارق العيسى",
     reviewer_role: "رئيس قسم تطوير الأعمال الأكاديمية",
-    date: "٢٠٢٦-١٢-١٩ ١١:١٥",
+    date: "2026-12-19 11:15",
   },
   {
     id: "APR-2026-0040",
     request_type: "marketing_budget",
-    title: "اعتماد ميزانية الحملة الإعلانية للشركات الشريكة المستهدفة (٣٠ شركة)",
+    title: "اعتماد ميزانية الحملة الإعلانية للشركات الشريكة المستهدفة (30 شركة)",
     proposed_by: "منى الشمري",
     department: "التسويق والحملات الرقمية",
     department_key: "marketing",
-    old_value: "١٠,٠٠٠ ر.س",
-    new_value: "١٥,٠٠٠ ر.س",
-    delta_badge: { label: "+٥,٠٠٠ ر.س توسعة", type: "increase" },
+    old_value: "10,000 ر.س",
+    new_value: "15,000 ر.س",
+    delta_badge: { label: "+5,000 ر.س توسعة", type: "increase" },
     reason: "توسيع النطاق الجغرافي للحملة الإعلانية ليشمل المنطقة الشرقية والرياض بالتعاون مع حاضنة منشآت.",
     status: "approved",
     reviewer_name: "فهد العتيبي",
     reviewer_role: "مدير التسويق والاتصال المؤسسي",
     super_admin_name: "المدير العام (Super Admin)",
-    date: "٢٠٢٦-١٢-١٨ ٠٩:٤٥",
+    date: "2026-12-18 09:45",
   },
 ]
 
@@ -161,9 +162,9 @@ export function AdminApprovalsPage() {
   const [rejectModalTarget, setRejectModalTarget] = useState<ApprovalRequest | null>(null)
   const [rejectReason, setRejectReason] = useState("")
   const [changeLog, setChangeLog] = useState([
-    { id: 1, actor: "الإدارة العليا", target: "قسم التسويق · تعديل الصفحات", action: "منح صلاحية تعديل محتوى المنصة", time: "اليوم · ٠٩:٢٠ ص", tone: "success" as const },
-    { id: 2, actor: "د. طارق العيسى", target: "APR-2026-0041", action: "اعتماد المرحلة الأولى (رئيس القسم)", time: "أمس · ١١:١٥ ص", tone: "primary" as const },
-    { id: 3, actor: "خالد السلمان", target: "APR-2026-0042", action: "تقديم مقترح خفض تسعير الباقة بنسبة ٢٠٪", time: "أمس · ٠٩:٣٠ ص", tone: "warning" as const },
+    { id: 1, actor: "الإدارة العليا", target: "قسم التسويق · تعديل الصفحات", action: "منح صلاحية تعديل محتوى المنصة", time: "اليوم · 09:20 ص", tone: "success" as const },
+    { id: 2, actor: "د. طارق العيسى", target: "APR-2026-0041", action: "اعتماد المرحلة الأولى (رئيس القسم)", time: "أمس · 11:15 ص", tone: "primary" as const },
+    { id: 3, actor: "خالد السلمان", target: "APR-2026-0042", action: "تقديم مقترح خفض تسعير الباقة بنسبة 20%", time: "أمس · 09:30 ص", tone: "warning" as const },
   ])
 
   useEffect(() => {
@@ -484,13 +485,13 @@ export function AdminApprovalsPage() {
                   {req.status === "pending_review" && (
                     <FaedaStatusBadge tone="warning">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>{L("المرحلة ١: فحص رئيس القسم", "Stage 1: Dept Review")}</span>
+                      <span>{L("المرحلة 1: فحص رئيس القسم", "Stage 1: Dept Review")}</span>
                     </FaedaStatusBadge>
                   )}
                   {req.status === "dept_approved" && (
                     <FaedaStatusBadge tone="primary">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{L("المرحلة ٢: اعتماد الإدارة العليا", "Stage 2: Executive Approval")}</span>
+                      <span>{L("المرحلة 2: اعتماد الإدارة العليا", "Stage 2: Executive Approval")}</span>
                     </FaedaStatusBadge>
                   )}
                   {req.status === "approved" && (
@@ -599,6 +600,28 @@ export function AdminApprovalsPage() {
           </div>
         </form>
       </FaedaModal>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "التقارير",
+            description: "مراجعة واعتماد التقارير الشهرية",
+            to: "/admin/reports",
+            accent: "cobalt",
+          },
+          {
+            title: "المهام والإدارات",
+            description: "متابعة مهام الإدارات الداخلية",
+            to: "/admin/tasks",
+            accent: "sky",
+          },
+          {
+            title: "الهيكل التنظيمي",
+            description: "إدارة الهيكل التنظيمي والصلاحيات",
+            to: "/org-chart",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

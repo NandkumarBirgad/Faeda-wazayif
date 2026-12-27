@@ -34,6 +34,7 @@ import {
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const STATUS_ORDER: EmployeeTaskItem["status"][] = ["todo", "in_progress", "review", "completed"]
 
@@ -486,7 +487,7 @@ export function AdminTasksPage() {
               <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
                 <h3 className="text-sm font-extrabold text-white">{L("طلبات الإجازة", "Leave Requests")}</h3>
                 {[
-                  { emp: L("موظف — التسويق", "Staff — Marketing"), note: L("٣ أيام • بداية الأسبوع القادم", "3 days • Next week") },
+                  { emp: L("موظف — التسويق", "Staff — Marketing"), note: L("3 أيام • بداية الأسبوع القادم", "3 days • Next week") },
                   { emp: L("موظف — تقنية المعلومات", "Staff — IT"), note: L("يومان", "2 days") },
                 ].map((lv, i) => (
                   <div key={i} className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#091936] border border-[#1E3B75]">
@@ -517,7 +518,7 @@ export function AdminTasksPage() {
 
             <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { stage: L("جديد", "New"), items: [{ title: "مرشح — مصمم تجربة مستخدم", tag: "متوسطة" }, { title: "فريق مطورين (٣ أعضاء)", tag: "عالية" }] },
+                { stage: L("جديد", "New"), items: [{ title: "مرشح — مصمم تجربة مستخدم", tag: "متوسطة" }, { title: "فريق مطورين (3 أعضاء)", tag: "عالية" }] },
                 { stage: L("فرز", "Screening"), items: [{ title: "مرشح — كاتب محتوى", tag: "متوسطة" }] },
                 { stage: L("مقابلة", "Interview"), items: [{ title: "مرشح — مطور خلفية", tag: "عالية" }] },
                 { stage: L("عرض", "Offer"), items: [{ title: "مرشح — مصمم واجهات", tag: "منخفضة" }] },
@@ -1113,6 +1114,28 @@ export function AdminTasksPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "الصلاحيات والموافقات",
+            description: "اعتماد الطلبات ومصفوفة الصلاحيات",
+            to: "/admin/approvals",
+            accent: "cobalt",
+          },
+          {
+            title: "الموظفون",
+            description: "بيانات الفريق وتوزيع المسؤوليات",
+            to: "/admin/employees",
+            accent: "sky",
+          },
+          {
+            title: "التقارير",
+            description: "متابعة إنجاز الإدارات",
+            to: "/admin/reports",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

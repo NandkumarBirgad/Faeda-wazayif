@@ -1,9 +1,9 @@
 /**
  * features/candidate/layouts/CandidateLayout.tsx
  *
- * Full-width Midnight Navy Command Header matching all 27 reference screenshots:
- * Top horizontal icon+label navigation bar (zero cluttered sidebars),
- * crisp White Card FaedaBrandMark, notifications, language selector, avatar, and BackPageWatermark.
+ * PDF 81-Screen Authenticated Candidate Shell:
+ * Fixed RTL Sidebar (matching PDF Screens #08, #10, #11, #19, #20, #31)
+ * + slim sticky utility header + Midnight Navy #061329 canvas.
  */
 import { useState } from "react"
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom"
@@ -26,6 +26,11 @@ import {
   LogOut,
   User,
   CreditCard,
+  ArrowLeftRight,
+  Settings,
+  ShieldCheck,
+  Lightbulb,
+  Globe2,
 } from "lucide-react"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { NotificationsPopover } from "@/components/shared/NotificationsPopover"
@@ -61,9 +66,19 @@ export function CandidateLayout() {
     { to: "/candidate/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/candidate/mail" },
     { to: ROUTES.CANDIDATE.CHAT, icon: MessageSquare, label: L("الدردشة", "Chat", "चैट"), badgeCount: unreadCount, match: "/candidate/chat" },
     { to: ROUTES.CANDIDATE.MARKET_VALUE, icon: TrendingUp, label: L("القيمة السوقية", "Market Value", "बाजार मूल्य"), match: "/candidate/market-value" },
-    { to: "/candidate/experience", icon: Briefcase, label: L("الخبرات", "Experience", "अनुभव"), match: "/candidate/experience" },
+    { to: "/candidate/experience", icon: Briefcase, label: L("مساري المهني", "Career Path", "करियर"), match: "/candidate/experience" },
+    { to: "/candidate/innovation", icon: Lightbulb, label: L("ابتكاري", "Innovation", "नवाचार"), match: "/candidate/innovation" },
     { to: "/candidate/my-card", icon: CreditCard, label: L("بطاقتي", "My Card", "मेरा कार्ड"), match: "/candidate/my-card" },
+    { to: "/candidate/verification", icon: ShieldCheck, label: L("التوثيق", "Verification", "सत्यापन"), match: "/candidate/verification" },
     { to: "/candidate/reports", icon: BarChart3, label: L("تقاريري", "My Reports", "मेरी रिपोर्ट"), match: "/candidate/reports" },
+  ]
+
+  const accountItems = [
+    { to: "/global-jobs", icon: Globe2, label: L("وظائف عالمية", "Global Jobs", "वैश्विक नौकरियां") },
+    { to: "/global-universities", icon: Users, label: L("جامعات عالمية", "Global Universities", "वैश्विक विश्वविद्यालय") },
+    { to: "/candidate/switch-accounts", icon: ArrowLeftRight, label: L("تحويل الحسابات", "Switch Accounts", "खाता बदलें") },
+    { to: "/candidate/account", icon: Settings, label: L("لوحة تحكم حسابي", "Account Control", "खाता सेटिंग्स") },
+    { to: "/language-region", icon: Globe2, label: L("اللغة والمنطقة", "Language & Region", "भाषा और क्षेत्र") },
   ]
 
   const isNavItemActive = (to: string, match: string) => {
@@ -80,32 +95,19 @@ export function CandidateLayout() {
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden bg-[#061329] text-white flex flex-col font-sans relative selection:bg-[#2F6BF0]/30"
+      className="min-h-screen w-full overflow-x-hidden bg-[#061329] text-white flex font-sans relative selection:bg-[#2F6BF0]/30"
       dir={isRTL ? "rtl" : "ltr"}
     >
       <BackPageWatermark />
 
-      {/* ── Single-Row Horizontal Topbar matching the 27 Reference Screenshots ── */}
-      <header className="sticky top-0 z-40 border-b border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl">
-        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 h-[68px] flex items-center justify-between gap-2">
-          {/* Start: Brand Logo + Mobile Menu Trigger */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden p-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#A9BCDC] hover:text-white cursor-pointer"
-              aria-label="Toggle navigation"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+      {/* ── Fixed PDF-Exact Sidebar (Desktop lg+) ── */}
+      <aside className="hidden lg:flex w-60 flex-col justify-between border-e border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl px-3.5 py-4 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
+        <div className="space-y-4">
+          <Link to={ROUTES.PUBLIC.HOME} className="flex justify-center pb-3 border-b border-[#1E3B75]/70 focus:outline-none">
+            <FaedaBrandMark compact />
+          </Link>
 
-            <Link to={ROUTES.PUBLIC.HOME} className="focus:outline-none">
-              <FaedaBrandMark compact />
-            </Link>
-          </div>
-
-          {/* Center: Clean Horizontal Icon-Above-Label Nav Items */}
-          <nav className="hidden lg:flex flex-1 min-w-0 mx-2 items-center justify-start 2xl:justify-center gap-0.5 overflow-x-auto scrollbar-none">
+          <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon
               const active = isNavItemActive(item.to, item.match)
@@ -113,74 +115,113 @@ export function CandidateLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`relative shrink-0 flex flex-col items-center justify-center px-2 py-1.5 transition-all border-b-2 ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all ${
                     active
-                      ? "border-[#2F6BF0] text-white font-bold"
-                      : "border-transparent text-[#A9BCDC] hover:text-white font-medium"
+                      ? "bg-[#2F6BF0] text-white font-bold shadow-[0_6px_18px_-4px_rgba(47,107,240,0.5)]"
+                      : "text-[#A9BCDC] hover:bg-[#0C1F44] hover:text-white font-medium"
                   }`}
                 >
-                  <div className="relative">
-                    <Icon className={`w-4 h-4 ${active ? "text-[#8FB4FF]" : ""}`} />
-                    {Boolean(item.badgeCount && item.badgeCount > 0) && (
-                      <span className="absolute -top-1.5 -end-2.5">
-                        <UnreadBadge count={item.badgeCount!} size="sm" />
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[11px] whitespace-nowrap mt-1">{item.label}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {Boolean(item.badgeCount && item.badgeCount > 0) && (
+                    <UnreadBadge count={item.badgeCount!} size="sm" />
+                  )}
                 </Link>
               )
             })}
           </nav>
+        </div>
 
-          {/* End: Notifications, Language & Avatar + Logout */}
-          <div className="flex items-center gap-2 shrink-0">
-            <NotificationsPopover />
-            <LanguageSelector variant="compact" dropdownAlign="end" />
+        <div className="pt-3 mt-4 border-t border-[#1E3B75]/70 space-y-1">
+          {accountItems.map((item) => {
+            const Icon = item.icon
+            const active = location.pathname.startsWith(item.to)
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all ${
+                  active ? "bg-[#2F6BF0] text-white font-bold" : "text-[#A9BCDC] hover:bg-[#0C1F44] hover:text-white"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            )
+          })}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
+          </button>
+        </div>
+      </aside>
 
-            <Link
-              to={ROUTES.CANDIDATE.PROFILE}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors overflow-hidden"
-              title={user?.name || L("الملف الشخصي", "Profile")}
-            >
-              {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-4 h-4 text-[#8FB4FF]" />}
-            </Link>
-
+      {/* ── Content Column (Slim Header + Page Canvas) ── */}
+      <div className="flex-1 min-w-0 flex flex-col relative z-10">
+        <header className="sticky top-0 z-20 border-b border-[#1E3B75]/80 bg-[#07152E]/90 backdrop-blur-xl h-[64px] px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={handleLogout}
-              className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#A9BCDC] hover:text-rose-400 hover:border-rose-500/40 transition-colors cursor-pointer"
-              title={L("تسجيل الخروج", "Sign Out", "साइन आउट")}
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#A9BCDC] hover:text-white cursor-pointer"
+              aria-label="Toggle navigation"
             >
-              <LogOut className="w-4 h-4" />
+              <Menu className="w-5 h-5" />
             </button>
+            <div className="lg:hidden">
+              <FaedaBrandMark compact />
+            </div>
           </div>
-        </div>
-      </header>
+
+          <div className="flex items-center gap-2.5">
+            <NotificationsPopover />
+            <LanguageSelector variant="compact" dropdownAlign="end" />
+            <Link
+              to={ROUTES.CANDIDATE.PROFILE}
+              className="flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
+              title={user?.name || L("الملف الشخصي", "Profile")}
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2F6BF0] text-xs font-extrabold text-white">
+                {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-3.5 h-3.5" />}
+              </span>
+              <span className="hidden sm:block text-start leading-tight max-w-[130px]">
+                <span className="block text-[11px] font-bold text-white truncate">{user?.name || L("باحث عن عمل", "Candidate")}</span>
+                <span className="block text-[9px] text-[#A9BCDC] truncate">{L("حساب شخصي", "Personal Account")}</span>
+              </span>
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
+          <Outlet />
+        </main>
+      </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm lg:hidden flex"
+          className="fixed inset-0 z-50 bg-[#061329]/85 backdrop-blur-sm lg:hidden flex"
           onClick={() => setMobileOpen(false)}
         >
           <div
             className="w-72 max-w-[85%] bg-[#07152E] border-e border-[#1E3B75] h-full p-5 flex flex-col justify-between overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
                 <FaedaBrandMark compact />
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white"
-                >
+                <button type="button" onClick={() => setMobileOpen(false)} className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white">
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <nav className="space-y-1">
-                {navItems.map((item) => {
+                {[...navItems, ...accountItems.map((a) => ({ ...a, match: a.to, badgeCount: 0 }))].map((item) => {
                   const Icon = item.icon
                   const active = isNavItemActive(item.to, item.match)
                   return (
@@ -216,10 +257,6 @@ export function CandidateLayout() {
         </div>
       )}
 
-      {/* ── Main Content Area ───────────────────────────────────────────── */}
-      <main className="relative z-10 flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
-        <Outlet />
-      </main>
       <EcosystemHubDock />
     </div>
   )

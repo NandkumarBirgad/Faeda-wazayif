@@ -63,7 +63,7 @@ export function EcosystemMap() {
                 key={pillar.title}
                 className={`p-6 bg-gradient-to-br ${pillar.color} border text-start space-y-4 relative overflow-hidden transition-all hover:scale-[1.02] shadow-xl`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center font-bold shadow-md">
+                <div className="w-12 h-12 rounded-2xl bg-[#07152E]/85 border border-white/10 flex items-center justify-center font-bold shadow-md">
                   <IconComp className="w-6 h-6" />
                 </div>
 

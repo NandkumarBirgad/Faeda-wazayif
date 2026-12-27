@@ -44,7 +44,7 @@ const INITIAL_PLANS: PlanItem[] = [
       { name: "النشر", state: "upcoming", startWeek: 8, spanWeeks: 1 },
     ],
     risks: [
-      { risk: "تأخر موافقة التعديلات", level: "متوسط", mitigation: "تحديد مهلة ٤٨ ساعة للموافقة" },
+      { risk: "تأخر موافقة التعديلات", level: "متوسط", mitigation: "تحديد مهلة 48 ساعة للموافقة" },
       { risk: "تغيير متطلبات الصفحات", level: "منخفض", mitigation: "اعتماد النصوص قبل التصميم" },
     ],
   },

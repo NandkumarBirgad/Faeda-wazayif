@@ -4,6 +4,7 @@ import { Send, MapPin, Check } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { portalService } from "@/shared/services/portal.service"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const STUDENTS = [
   { id: "s1", name: "خالد العمري", major: "علوم الحاسب", hours: 240, totalHours: 400, visits: "1 / 3", company: "شركة النطاق السحابي" },
@@ -142,7 +143,7 @@ export function UniversityStudentEvaluationPage() {
           <div className="faeda-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold text-white faeda-section-title">
-                {L("تقييم الأداء (١ ضعيف – ٥ ممتاز)", "Performance Rubric (1–5)")}
+                {L("تقييم الأداء (1 ضعيف – 5 ممتاز)", "Performance Rubric (1–5)")}
               </h2>
               <span className="text-xl font-black text-[#8FB4FF]">{avgPct}%</span>
             </div>
@@ -234,6 +235,28 @@ export function UniversityStudentEvaluationPage() {
           </div>
         </aside>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "تقارير الطلاب",
+            description: "سجل التقارير الأسبوعية وساعات التدريب",
+            to: "/university/coop-reports",
+            accent: "cobalt",
+          },
+          {
+            title: "مسؤول التدريب التعاوني",
+            description: "إدارة المشرفين الأكاديميين والميدانيين",
+            to: "/university/coop-coordinator",
+            accent: "sky",
+          },
+          {
+            title: "تتبع الخريجين",
+            description: "متابعة جاهزية الخريجين والتوظيف",
+            to: "/university/students",
+            accent: "emerald",
+          },
+        ]}
+      />
     </form>
   )
 }

@@ -8,7 +8,7 @@
  * - Editable 5-day Sun–Thu Schedule ("ساعاتي هذا الأسبوع · من كم إلى كم") + visual timeline + table
  * - Supervisor cards & interactive Tasks checklist
  */
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Coffee,
@@ -25,6 +25,7 @@ import {
 import { useTranslation } from "@/i18n"
 import { CoopAttendanceTimeline } from "@/components/shared/CoopAttendanceTimeline"
 import { MOCK_WEEKLY_SCHEDULE_DAYS } from "@/mocks/universityCoop.mock"
+import { portalService } from "@/shared/services/portal.service"
 import {
   FaedaCard,
   FaedaButton,
@@ -35,6 +36,7 @@ import {
   FaedaTable,
 } from "@/components/ui/faeda-system"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const TIME_OPTIONS = ["7:30 ص", "8:00 ص", "8:30 ص", "9:00 ص", "12:00 م", "1:00 م", "2:00 م", "4:30 م", "5:00 م"]
 
@@ -46,6 +48,17 @@ export function CandidateCoopDashboardPage() {
   const [onBreak, setOnBreak] = useState(false)
   const [checkedOut, setCheckedOut] = useState(false)
   const [editingHours, setEditingHours] = useState(false)
+  const [liveTraining, setLiveTraining] = useState<any>(null)
+
+  useEffect(() => {
+    portalService
+      .getMyCoopTraining()
+      .then((res) => {
+        if (res?.training) setLiveTraining(res.training)
+      })
+      .catch(() => {})
+  }, [])
+  void liveTraining
   const [days, setDays] = useState(MOCK_WEEKLY_SCHEDULE_DAYS)
   const [tasks, setTasks] = useState([
     { id: 1, title: "اختبارات وحدة المستخدمين", due: "الخميس", done: false },
@@ -75,17 +88,17 @@ export function CandidateCoopDashboardPage() {
           <div className="space-y-3 flex-1">
             <FaedaStatusBadge tone="primary">{L("التدريب التعاوني · الفصل الثاني", "Co-op Training · Term 2")}</FaedaStatusBadge>
             <h1 className="text-xl sm:text-3xl font-black text-white">
-              {L("أهلاً عبدالرحمن، أنت في الأسبوع الثامن من ١٦", "Welcome Abdulrahman, Week 8 of 16")}
+              {L("أهلاً عبدالرحمن، أنت في الأسبوع الثامن من 16", "Welcome Abdulrahman, Week 8 of 16")}
             </h1>
             <p className="text-xs sm:text-sm text-[var(--faeda-ink-soft)]">
               {L(
-                `أنجزت ٢٥٦ ساعة من ٦٤٠ المطلوبة، وهذا الأسبوع أكملت ${totalNetHours} من ٤٠ ساعة.`,
+                `أنجزت 256 ساعة من 640 المطلوبة، وهذا الأسبوع أكملت ${totalNetHours} من 40 ساعة.`,
                 `Completed 256 of 640 hours, and ${totalNetHours} of 40 required this week.`
               )}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               {[
-                { label: L("جهة التدريب", "Host Organization"), val: "شركة — نموذج ١" },
+                { label: L("جهة التدريب", "Host Organization"), val: "شركة — نموذج 1" },
                 { label: L("مشرف الجهة", "Site Supervisor"), val: "م. سعد الحربي" },
                 { label: L("المشرف الأكاديمي", "Faculty Advisor"), val: "د. خالد السليمان" },
               ].map((b) => (
@@ -107,7 +120,7 @@ export function CandidateCoopDashboardPage() {
         <FaedaCard className="lg:col-span-7 space-y-4">
           <FaedaSectionTitle
             title={L("تقاريري الأسبوعية", "My Weekly Reports")}
-            subtitle={L("الموعد النهائي للتقرير القادم: الخميس ٢٥ ديسمبر · ١١:٥٩ م", "Next report due Thursday · 11:59 PM")}
+            subtitle={L("الموعد النهائي للتقرير القادم: الخميس 25 ديسمبر · 11:59 م", "Next report due Thursday · 11:59 PM")}
             action={
               <FaedaButton size="xs" onClick={() => navigate("/candidate/coop-report")}>
                 <Plus className="w-3.5 h-3.5" />
@@ -118,14 +131,14 @@ export function CandidateCoopDashboardPage() {
 
           <div className="space-y-2">
             {[
-              { wk: "تقرير الأسبوع ٠٨", hrs: "٣٢ ساعة", status: "بانتظار المراجعة", tone: "primary" as const },
-              { wk: "تقرير الأسبوع ٠٧", hrs: "٤٠ ساعة", status: "معتمد", tone: "success" as const },
-              { wk: "تقرير الأسبوع ٠٦", hrs: "٣٨ ساعة", status: "معتمد", tone: "success" as const },
-              { wk: "تقرير الأسبوع ٠٥", hrs: "٣٦ ساعة", status: "معاد للتعديل", tone: "warning" as const },
-              { wk: "تقرير الأسبوع ٠٤", hrs: "٤٠ ساعة", status: "معتمد", tone: "success" as const },
-              { wk: "تقرير الأسبوع ٠٣", hrs: "٣٩ ساعة", status: "معتمد", tone: "success" as const },
-              { wk: "تقرير الأسبوع ٠٢", hrs: "٤٠ ساعة", status: "معتمد", tone: "success" as const },
-              { wk: "تقرير الأسبوع ٠١", hrs: "٣٧ ساعة", status: "معتمد", tone: "success" as const },
+              { wk: "تقرير الأسبوع 08", hrs: "32 ساعة", status: "بانتظار المراجعة", tone: "primary" as const },
+              { wk: "تقرير الأسبوع 07", hrs: "40 ساعة", status: "معتمد", tone: "success" as const },
+              { wk: "تقرير الأسبوع 06", hrs: "38 ساعة", status: "معتمد", tone: "success" as const },
+              { wk: "تقرير الأسبوع 05", hrs: "36 ساعة", status: "معاد للتعديل", tone: "warning" as const },
+              { wk: "تقرير الأسبوع 04", hrs: "40 ساعة", status: "معتمد", tone: "success" as const },
+              { wk: "تقرير الأسبوع 03", hrs: "39 ساعة", status: "معتمد", tone: "success" as const },
+              { wk: "تقرير الأسبوع 02", hrs: "40 ساعة", status: "معتمد", tone: "success" as const },
+              { wk: "تقرير الأسبوع 01", hrs: "37 ساعة", status: "معتمد", tone: "success" as const },
             ].map((rep) => (
               <button
                 key={rep.wk}
@@ -164,27 +177,27 @@ export function CandidateCoopDashboardPage() {
           <FaedaCard className="space-y-4">
             <FaedaSectionTitle
               title={L("تسجيل الحضور اليوم", "Today's Attendance Check-In")}
-              subtitle={L("الأحد ٢١ ديسمبر", "Sunday Dec 21")}
+              subtitle={L("الأحد 21 ديسمبر", "Sunday Dec 21")}
             />
 
             <div className="rounded-2xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)] p-4 text-center space-y-3">
               <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("الوقت الآن", "Current Time")}</div>
-              <div className="text-3xl font-black text-white tabular-nums">١٢:١٤ م</div>
+              <div className="text-3xl font-black text-white tabular-nums">12:14 م</div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface)] p-2.5">
                   <div className="text-[10px] text-[var(--faeda-ink-muted)]">{L("حضرت في", "Checked in")}</div>
-                  <div className="font-extrabold text-white mt-0.5">٨:٠٧ ص</div>
+                  <div className="font-extrabold text-white mt-0.5">8:07 ص</div>
                 </div>
                 <div className="rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface)] p-2.5">
                   <div className="text-[10px] text-[var(--faeda-ink-muted)]">{L("الانصراف المتوقع", "Expected Out")}</div>
-                  <div className="font-extrabold text-white mt-0.5">٥:٠٠ م</div>
+                  <div className="font-extrabold text-white mt-0.5">5:00 م</div>
                 </div>
               </div>
 
               <div className="flex items-center justify-center gap-2 text-[11px]">
                 <FaedaStatusBadge tone="success">{L("داخل نطاق الجهة", "Inside Geo-Fence")}</FaedaStatusBadge>
-                <span className="text-[var(--faeda-ink-muted)]">{L("منذ ٤ ساعات و ٧ دقائق", "4h 7m elapsed")}</span>
+                <span className="text-[var(--faeda-ink-muted)]">{L("منذ 4 ساعات و 7 دقائق", "4h 7m elapsed")}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -216,10 +229,10 @@ export function CandidateCoopDashboardPage() {
 
           <FaedaCard className="space-y-3.5">
             <FaedaSectionTitle title={L("تقدمي في الفصل", "Semester Progress")} />
-            <FaedaProgressBar label={L("الساعات المنجزة", "Completed Hours")} value={256} max={640} valueText="٢٥٦ من ٦٤٠" />
-            <FaedaProgressBar label={L("التقارير المعتمدة", "Approved Reports")} value={7} max={16} valueText="٧ من ١٦" />
-            <FaedaProgressBar label={L("المهام المنجزة", "Completed Tasks")} value={24} max={36} valueText="٢٤ من ٣٦" />
-            <FaedaProgressBar label={L("الالتزام بالحضور", "Attendance Score")} value={96} valueText="%٩٦" tone="success" />
+            <FaedaProgressBar label={L("الساعات المنجزة", "Completed Hours")} value={256} max={640} valueText="256 من 640" />
+            <FaedaProgressBar label={L("التقارير المعتمدة", "Approved Reports")} value={7} max={16} valueText="7 من 16" />
+            <FaedaProgressBar label={L("المهام المنجزة", "Completed Tasks")} value={24} max={36} valueText="24 من 36" />
+            <FaedaProgressBar label={L("الالتزام بالحضور", "Attendance Score")} value={96} valueText="%96" tone="success" />
           </FaedaCard>
         </div>
       </div>
@@ -299,7 +312,7 @@ export function CandidateCoopDashboardPage() {
 
         <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--faeda-stroke)]">
           <span className="font-bold text-[var(--faeda-ink-muted)]">{L("إجمالي الأسبوع", "Weekly Total")}</span>
-          <span className="font-black text-white">{totalNetHours} {L("ساعة من ٤٠ المطلوبة", "hrs of 40 required")}</span>
+          <span className="font-black text-white">{totalNetHours} {L("ساعة من 40 المطلوبة", "hrs of 40 required")}</span>
         </div>
       </FaedaCard>
 
@@ -308,7 +321,7 @@ export function CandidateCoopDashboardPage() {
         <FaedaCard className="space-y-3">
           <FaedaSectionTitle title={L("المشرفون", "My Supervisors")} />
           {[
-            { name: "م. سعد الحربي", role: L("مشرف الجهة · شركة — نموذج ١", "Site Supervisor"), ch: "س" },
+            { name: "م. سعد الحربي", role: L("مشرف الجهة · شركة — نموذج 1", "Site Supervisor"), ch: "س" },
             { name: "د. خالد السليمان", role: L("المشرف الأكاديمي · الجامعة", "Academic Advisor"), ch: "د" },
           ].map((sup) => (
             <div key={sup.name} className="rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)] p-3 flex items-center justify-between gap-3">
@@ -374,6 +387,28 @@ export function CandidateCoopDashboardPage() {
       <p className="text-[11px] text-[var(--faeda-ink-muted)] pt-1">
         {L("الأسماء والبيانات في هذه الصفحة أمثلة للعرض فقط.", "Sample names and hours shown for display.")}
       </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "كتابة تقرير",
+            description: "إعداد وإرسال التقرير الأسبوعي مباشرة",
+            to: "/candidate/coop-report",
+            accent: "cobalt",
+          },
+          {
+            title: "لوحتي",
+            description: "العودة للوحة الباحث عن عمل",
+            to: "/candidate/dashboard",
+            accent: "sky",
+          },
+          {
+            title: "القيمة السوقية",
+            description: "اعرف أثر التدريب التعاوني على قيمتك",
+            to: "/candidate/market-value",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

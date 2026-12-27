@@ -105,7 +105,7 @@ export const CoopDossierModal: React.FC<CoopDossierModalProps> = ({ post, onClos
           </div>
 
           {/* Signatures & Official Faculty Seal */}
-          <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-2xl bg-[#07152E]/85 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div>
               <span className="text-muted-foreground block text-[10px]">{tl("المشرف الأكاديمي المعتمد:", "Faculty Supervisor:", "पर्यवेक्षक:")}</span>
               <span className="font-bold text-white block mt-0.5">{coop.supervisorName}</span>

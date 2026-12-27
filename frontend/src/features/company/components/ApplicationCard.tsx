@@ -115,7 +115,7 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
         </div>
 
         {/* Applied for job banner */}
-        <div className="mt-3 px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs flex items-center justify-between text-slate-300">
+        <div className="mt-3 px-3 py-1.5 rounded-xl bg-[#061329]/60 border border-slate-800/80 text-xs flex items-center justify-between text-slate-300">
           <div className="flex items-center gap-1.5 truncate">
             <Briefcase className="h-3.5 w-3.5 text-slate-500 shrink-0" />
             <span className="text-slate-400">{isRtl ? "متقدم لوظيفة:" : "Applied for:"}</span>

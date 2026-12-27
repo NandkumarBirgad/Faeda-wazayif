@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom"
 import { Users, Plus, Search, X, Send, CheckCircle2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { companyService } from "../services/company.service"
 import {
   FaedaCard,
@@ -39,11 +40,11 @@ export function CompanyPublishTeamJobPage() {
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
   const [title, setTitle] = useState("فريق تطوير المنتج")
-  const [companyEntity, setCompanyEntity] = useState("شركة كبرى — نموذج ١")
+  const [companyEntity, setCompanyEntity] = useState("شركة كبرى — نموذج 1")
   const [description, setDescription] = useState("نبحث عن فريق متكامل لتطوير وبناء منصة منتجات رقمية وتجربة مستخدم حديثة.")
   const [roles, setRoles] = useState([
-    { id: 1, title: "مطور مواقع", detail: "٣ سنوات خبرة · واجهات", count: 2 },
-    { id: 2, title: "مطور خلفية", detail: "٣ سنوات خبرة · قواعد بيانات", count: 1 },
+    { id: 1, title: "مطور مواقع", detail: "3 سنوات خبرة · واجهات", count: 2 },
+    { id: 2, title: "مطور خلفية", detail: "3 سنوات خبرة · قواعد بيانات", count: 1 },
     { id: 3, title: "مصمم تجربة مستخدم", detail: "بحث المستخدم ونماذج أولية", count: 1 },
   ])
   const [acceptanceMode, setAcceptanceMode] = useState<"full_team" | "partial_team" | "individual">("full_team")
@@ -128,8 +129,8 @@ export function CompanyPublishTeamJobPage() {
             <div>
               <FaedaFieldLabel label={L("الجهة", "Company Entity")} />
               <FaedaSelect value={companyEntity} onChange={(e) => setCompanyEntity(e.target.value)}>
-                <option value="شركة كبرى — نموذج ١">شركة كبرى — نموذج ١</option>
-                <option value="شركة — نموذج ٢">شركة — نموذج ٢</option>
+                <option value="شركة كبرى — نموذج 1">شركة كبرى — نموذج 1</option>
+                <option value="شركة — نموذج 2">شركة — نموذج 2</option>
               </FaedaSelect>
             </div>
             <div>
@@ -266,6 +267,31 @@ export function CompanyPublishTeamJobPage() {
           </FaedaCard>
         </div>
       </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("ملف كفاءة", "Candidate Profile"),
+            description: L("ملف الكفاءة: التوافق والقيمة السوقية والشهادات الموثقة", "Decision-maker candidate view"),
+            to: "/company/talent/1",
+          },
+          {
+            title: L("المقابلات", "Interviews"),
+            description: L("جدول المقابلات وإدارتها", "Scheduled interviews hub"),
+            to: "/company/interviews",
+            accent: "sky",
+          },
+          {
+            title: L("التحضير للمقابلة", "Interview Preparation"),
+            description: L("التحضير للمقابلة: الأسئلة والمحاكاة", "Practice & prep studio"),
+            to: "/video-interview",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

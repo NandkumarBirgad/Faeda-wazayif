@@ -151,7 +151,7 @@ export const ProfessionalActivityCard: React.FC<ProfessionalActivityCardProps> =
       </div>
 
       {/* ── STRUCTURED PROFESSIONAL DETAILS GRID ── */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-3.5">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           {/* 1. Employee / Professional */}
           <div className="space-y-1">
@@ -263,7 +263,7 @@ export const ProfessionalActivityCard: React.FC<ProfessionalActivityCardProps> =
           >
             <ThumbsUp className="w-3.5 h-3.5" />
             <span>{tl("تهنئة واعتماد", "Endorse", "समर्थन")}</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/40 font-mono">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#07152E]/85 font-mono">
               {endorseCount}
             </span>
           </button>

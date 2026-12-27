@@ -1,12 +1,25 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UniversityKpisPage() {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
   const [uniFilter, setUniFilter] = useState("كل الجامعات")
+  const [liveKpis, setLiveKpis] = useState<any>(null)
+
+  useEffect(() => {
+    portalService
+      .getUniversityKpis()
+      .then((res) => {
+        if (res) setLiveKpis(res)
+      })
+      .catch(() => {})
+  }, [])
+  void liveKpis
 
   const deptRows = [
     { dept: "الأمن السيبراني", college: "كلية الحاسب والمعلومات", grads: 10, rate: 80, time: "2.1 أشهر", wait: "4.5 أشهر", acc: 90, idx: 69 },
@@ -32,7 +45,7 @@ export function UniversityKpisPage() {
 
       {/* Filter Pills */}
       <div className="flex flex-wrap gap-2">
-        {["كل الجامعات", "جامعة نموذج ١", "جامعة نموذج ٢"].map((u) => (
+        {["كل الجامعات", "جامعة نموذج 1", "جامعة نموذج 2"].map((u) => (
           <button key={u} type="button" onClick={() => setUniFilter(u)} className={`px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${uniFilter === u ? "bg-[#2F6BF0] border-[#2F6BF0] text-white" : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC]"}`}>{u}</button>
         ))}
       </div>
@@ -40,10 +53,10 @@ export function UniversityKpisPage() {
       {/* Top KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: L("مؤشر التوظيف", "Employment Index"), value: "51%" },
-          { label: L("نسبة التوظيف", "Employment Rate"), value: "67%" },
-          { label: L("متوسط مدة التوظيف", "Avg Time to Hire"), value: "4.0" },
-          { label: L("اعتماد الجهة التعليمية", "Accreditation"), value: "85%" },
+          { label: L("مؤشر التوظيف", "Employment Index"), value: liveKpis ? `${liveKpis.employment_rate}%` : "51%" },
+          { label: L("نسبة إتمام التدريب", "Co-op Completion"), value: liveKpis ? `${liveKpis.coop_completion}%` : "67%" },
+          { label: L("الشركات الشريكة", "Partner Companies"), value: liveKpis ? String(liveKpis.partner_companies) : "58" },
+          { label: L("الوظائف النشطة", "Active Jobs"), value: liveKpis ? String(liveKpis.active_jobs) : "516" },
         ].map((k, i) => (
           <div key={i} className="faeda-card p-5 space-y-1">
             <div className="text-xs font-bold text-[#A9BCDC]">{k.label}</div>
@@ -57,11 +70,11 @@ export function UniversityKpisPage() {
         <h2 className="text-base font-extrabold text-white faeda-section-title">{L("قراءة المؤشرات", "Executive Insights")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-            <div className="font-black text-emerald-300">{L("أقوى قسم: الأمن السيبراني (٦٩٪)", "Top Dept: Cybersecurity (69%)")}</div>
-            <div className="text-[#D7E3F8]">{L("يوظف خريجيه خلال ٢.١ أشهر بنسبة توظيف ٨٠٪.", "Hires within 2.1 months at an 80% employment rate.")}</div>
+            <div className="font-black text-emerald-300">{L("أقوى قسم: الأمن السيبراني (69%)", "Top Dept: Cybersecurity (69%)")}</div>
+            <div className="text-[#D7E3F8]">{L("يوظف خريجيه خلال 2.1 أشهر بنسبة توظيف 80%.", "Hires within 2.1 months at an 80% employment rate.")}</div>
           </div>
           <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1">
-            <div className="font-black text-rose-300">{L("أضعف قسم: نظم المعلومات (٣٤٪)", "Needs Focus: Info Systems (34%)")}</div>
+            <div className="font-black text-rose-300">{L("أضعف قسم: نظم المعلومات (34%)", "Needs Focus: Info Systems (34%)")}</div>
             <div className="text-[#D7E3F8]">{L("مراجعة التخصصات الفرعية وتكثيف الربط مع جهات التوظيف.", "Recommend curriculum alignment and employer outreach.")}</div>
           </div>
         </div>
@@ -70,7 +83,7 @@ export function UniversityKpisPage() {
       {/* Formula Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         {[
-          { t: L("مؤشر التوظيف", "Employment Index"), f: L("متوسط (٣ أشهر ÷ مدة التوظيف) لكل خريج", "Avg (3 mo ÷ time to hire)") },
+          { t: L("مؤشر التوظيف", "Employment Index"), f: L("متوسط (3 أشهر ÷ مدة التوظيف) لكل خريج", "Avg (3 mo ÷ time to hire)") },
           { t: L("نسبة التوظيف", "Employment Rate"), f: L("الموظفون ÷ إجمالي الخريجين", "Employed ÷ Total graduates") },
           { t: L("متوسط مدة التوظيف", "Time to Hire"), f: L("الفترة بين التخرج وبدء العمل", "Time between graduation & start") },
           { t: L("اعتماد الجهة", "Accreditation"), f: L("المعتمدون ÷ إجمالي الخريجين", "Verified ÷ Total graduates") },
@@ -116,10 +129,10 @@ export function UniversityKpisPage() {
           </h2>
           <div className="space-y-2.5 text-xs">
             {[
-              { label: "حتى ٣ أشهر", count: 7, pct: 45, cls: "bg-emerald-400" },
-              { label: "٤ – ٦ أشهر", count: 10, pct: 65, cls: "bg-amber-400" },
-              { label: "٧ – ٩ أشهر", count: 11, pct: 72, cls: "bg-rose-400" },
-              { label: "أكثر من ٩ أشهر", count: 8, pct: 52, cls: "bg-rose-500" },
+              { label: "حتى 3 أشهر", count: 7, pct: 45, cls: "bg-emerald-400" },
+              { label: "4 – 6 أشهر", count: 10, pct: 65, cls: "bg-amber-400" },
+              { label: "7 – 9 أشهر", count: 11, pct: 72, cls: "bg-rose-400" },
+              { label: "أكثر من 9 أشهر", count: 8, pct: 52, cls: "bg-rose-500" },
             ].map((u) => (
               <div key={u.label} className="space-y-1">
                 <div className="flex justify-between">
@@ -153,8 +166,8 @@ export function UniversityKpisPage() {
             </thead>
             <tbody className="divide-y divide-[#1E3B75]/50">
               {[
-                { name: "جامعة نموذج ١ (٢ كليات)", grads: 60, rate: 68, time: "4.0 أشهر", wait: "6.6 أشهر", acc: 83, idx: 51 },
-                { name: "جامعة نموذج ٢ (٢ كليات)", grads: 50, rate: 66, time: "4.1 أشهر", wait: "7.0 أشهر", acc: 88, idx: 50 },
+                { name: "جامعة نموذج 1 (2 كليات)", grads: 60, rate: 68, time: "4.0 أشهر", wait: "6.6 أشهر", acc: 83, idx: 51 },
+                { name: "جامعة نموذج 2 (2 كليات)", grads: 50, rate: 66, time: "4.1 أشهر", wait: "7.0 أشهر", acc: 88, idx: 50 },
               ].map((u) => (
                 <tr key={u.name}>
                   <td className="py-3 font-bold text-white">{u.name}</td>
@@ -284,6 +297,28 @@ export function UniversityKpisPage() {
           </table>
         </div>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "لوحة الجامعة",
+            description: "نظرة تنفيذية على أداء الجامعة",
+            to: "/university/dashboard",
+            accent: "cobalt",
+          },
+          {
+            title: "مخرجات الجامعة",
+            description: "تقارير الكليات واعتماد المخرجات",
+            to: "/university/outputs",
+            accent: "sky",
+          },
+          {
+            title: "تتبع الخريجين",
+            description: "تحليل التوظيف حسب التخصص والدفعة",
+            to: "/university/students",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

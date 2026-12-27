@@ -614,7 +614,7 @@ export function OnSiteMeetingRoomPage() {
       {
         initial: "م",
         name: interviewInfo?.interviewer_name || L("د. محمد العتيبي", "Dr. Mohammed Al-Otaibi"),
-        role: L("رئيس اللجنة · شركة نموذج ١", "Panel Chair · Tech Corp"),
+        role: L("رئيس اللجنة · شركة نموذج 1", "Panel Chair · Tech Corp"),
       },
       {
         initial: "ه",
@@ -662,7 +662,7 @@ export function OnSiteMeetingRoomPage() {
                     {interviewInfo
                       ? `${interviewInfo.scheduled_date_str} • ${interviewInfo.scheduled_time_str}`
                       : L(
-                          "مقابلة جماعية لمشروع منصة الخدمات الرقمية · الأحد ١٠:٠٠ ص · مدتها ٤٥ دقيقة",
+                          "مقابلة جماعية لمشروع منصة الخدمات الرقمية · الأحد 10:00 ص · مدتها 45 دقيقة",
                           "Panel interview for Digital Services Platform • Sun 10:00 AM • 45 min"
                         )}
                   </p>
@@ -1197,7 +1197,7 @@ export function OnSiteMeetingRoomPage() {
               <button
                 type="button"
                 onClick={() => setPortfolioIdx((i) => (i - 1 + ROOM_PORTFOLIO_SLIDES.length) % ROOM_PORTFOLIO_SLIDES.length)}
-                className="h-9 w-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center cursor-pointer"
+                className="h-9 w-9 rounded-full bg-black/25 hover:bg-[#07152E]/85 text-white flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -1210,7 +1210,7 @@ export function OnSiteMeetingRoomPage() {
               <button
                 type="button"
                 onClick={() => setPortfolioIdx((i) => (i + 1) % ROOM_PORTFOLIO_SLIDES.length)}
-                className="h-9 w-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center cursor-pointer"
+                className="h-9 w-9 rounded-full bg-black/25 hover:bg-[#07152E]/85 text-white flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>

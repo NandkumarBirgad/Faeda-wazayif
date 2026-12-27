@@ -17,11 +17,11 @@ interface MarketValueInsightsBandProps {
 }
 
 const SEGMENTS = [
-  { id: "entry", labelAr: "مبتدئ", labelEn: "Entry", range: "٥,٠٠٠ – ٨,٠٠٠", mult: 0.68 },
-  { id: "junior", labelAr: "متوسط", labelEn: "Mid-Level", range: "٨,٠٠٠ – ١١,٠٠٠", mult: 0.85 },
-  { id: "mid", labelAr: "متقدم", labelEn: "Advanced", range: "١١,٠٠٠ – ١٥,٠٠٠", mult: 1.0 },
-  { id: "senior", labelAr: "خبير", labelEn: "Expert", range: "١٥,٠٠٠ – ٢٢,٠٠٠", mult: 1.28 },
-  { id: "elite", labelAr: "نخبة", labelEn: "Elite", range: "٢٢,٠٠٠+", mult: 1.58 },
+  { id: "entry", labelAr: "مبتدئ", labelEn: "Entry", range: "5,000 – 8,000", mult: 0.68 },
+  { id: "junior", labelAr: "متوسط", labelEn: "Mid-Level", range: "8,000 – 11,000", mult: 0.85 },
+  { id: "mid", labelAr: "متقدم", labelEn: "Advanced", range: "11,000 – 15,000", mult: 1.0 },
+  { id: "senior", labelAr: "خبير", labelEn: "Expert", range: "15,000 – 22,000", mult: 1.28 },
+  { id: "elite", labelAr: "نخبة", labelEn: "Elite", range: "22,000+", mult: 1.58 },
 ]
 
 const BOOST_ACTIONS = [
@@ -287,7 +287,7 @@ export function MarketValueInsightsBand({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[#A9BCDC] mb-1">{isAr ? "١. المؤهل العلمي" : "1. Degree"}</label>
+                <label className="block text-[#A9BCDC] mb-1">{isAr ? "1. المؤهل العلمي" : "1. Degree"}</label>
                 <select
                   value={degreeInput}
                   onChange={(e) => setDegreeInput(e.target.value)}
@@ -308,7 +308,7 @@ export function MarketValueInsightsBand({
                 />
               </div>
               <div>
-                <label className="block text-[#A9BCDC] mb-1">{isAr ? "٢. سنوات الخبرة" : "2. Experience"}</label>
+                <label className="block text-[#A9BCDC] mb-1">{isAr ? "2. سنوات الخبرة" : "2. Experience"}</label>
                 <select
                   value={expRangeInput}
                   onChange={(e) => setExpRangeInput(e.target.value)}
@@ -320,7 +320,7 @@ export function MarketValueInsightsBand({
                 </select>
               </div>
               <div>
-                <label className="block text-[#A9BCDC] mb-1">{isAr ? "٣. المدينة المستهدفة" : "3. Target City"}</label>
+                <label className="block text-[#A9BCDC] mb-1">{isAr ? "3. المدينة المستهدفة" : "3. Target City"}</label>
                 <input
                   type="text"
                   value={cityInput}
@@ -549,7 +549,7 @@ export function MarketValueInsightsBand({
       <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-4">
         <div>
           <h3 className="text-sm font-bold text-white">
-            {isAr ? "خارطة رفع قيمتك خلال ١٢ شهراً" : "12-Month Value Growth Roadmap"}
+            {isAr ? "خارطة رفع قيمتك خلال 12 شهراً" : "12-Month Value Growth Roadmap"}
           </h3>
           <p className="text-[11px] text-[#A9BCDC] mt-0.5">
             {isAr ? "خطوات مرتبة بحسب أثرها على التقدير" : "Ordered milestones ranked by market impact"}

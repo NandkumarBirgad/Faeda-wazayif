@@ -212,7 +212,7 @@ export function ActiveCampaignsSpotlight({
                   key={t}
                   type="button"
                   onClick={() => onSelectCampaignTag(t)}
-                  className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-black/40 text-slate-300 border border-white/10 hover:border-emerald-500/40 hover:text-white transition-colors"
+                  className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#07152E]/85 text-slate-300 border border-white/10 hover:border-emerald-500/40 hover:text-white transition-colors"
                 >
                   #{t}
                 </button>

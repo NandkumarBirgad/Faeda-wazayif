@@ -7,10 +7,14 @@
  * - 8-Week Profile Views trend, Team Pipeline funnel bars,
  *   6-Month Market Value trend, Campaign Performance bar chart
  */
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Download, Mail, Eye, Briefcase, Megaphone, TrendingUp } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { ROUTES } from "@/config/routes"
 import { MOCK_MY_REPORTS_DATA } from "@/mocks/marketAndReports.mock"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   FaedaCard,
   FaedaButton,
@@ -25,6 +29,27 @@ export function CandidateReportsPage() {
   const navigate = useNavigate()
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const [liveData, setLiveData] = useState<any>(null)
+
+  useEffect(() => {
+    portalService
+      .getMyReports()
+      .then((res) => {
+        if (res) setLiveData(res)
+      })
+      .catch(() => {})
+  }, [])
+
+  const kpis = liveData?.kpis || {
+    profile_views: 1240,
+    team_applications: 5,
+    campaign_clicks: 480,
+    market_value: 10000,
+  }
+  const profileViewsSeries = liveData?.profileViewsSeries || MOCK_MY_REPORTS_DATA.profileViewsSeries
+  const teamPipelineFunnel = liveData?.teamPipelineFunnel || MOCK_MY_REPORTS_DATA.teamPipelineFunnel
+  const marketValueSeries = liveData?.marketValueSeries || MOCK_MY_REPORTS_DATA.marketValueSeries
+  const campaignPerformanceBars = liveData?.campaignPerformanceBars || MOCK_MY_REPORTS_DATA.campaignPerformanceBars
 
   const handleExportPdf = () => {
     toast.success(L("جاري تحضير التقرير بصيغة PDF للطباعة والحفظ...", "Preparing PDF report..."))
@@ -57,10 +82,10 @@ export function CandidateReportsPage() {
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: L("مشاهدات الملف", "Profile Views"), val: "١٬٢٤٠", sub: L("آخر ٨ أسابيع", "Last 8 weeks"), icon: Eye },
-          { label: L("طلبات الفريق", "Team Applications"), val: "٥", sub: L("أُرسلت للشركات", "Sent to employers"), icon: Briefcase },
-          { label: L("أداء الحملة", "Campaign Clicks"), val: "٤٨٠", sub: L("نقرة", "Clicks"), icon: Megaphone },
-          { label: L("القيمة السوقية", "Market Value"), val: "١٠٬٠٠٠", sub: L("ريال شهرياً (الوسيط)", "SAR/month (median)"), icon: TrendingUp },
+          { label: L("مشاهدات الملف", "Profile Views"), val: Number(kpis.profile_views || 1240).toLocaleString(), sub: L("آخر 8 أسابيع", "Last 8 weeks"), icon: Eye },
+          { label: L("طلبات الفريق", "Team Applications"), val: String(kpis.team_applications || 5), sub: L("أُرسلت للشركات", "Sent to employers"), icon: Briefcase },
+          { label: L("أداء الحملة", "Campaign Clicks"), val: Number(kpis.campaign_clicks || 480).toLocaleString(), sub: L("نقرة", "Clicks"), icon: Megaphone },
+          { label: L("القيمة السوقية", "Market Value"), val: Number(kpis.market_value || 10000).toLocaleString(), sub: L("ريال شهرياً (الوسيط)", "SAR/month (median)"), icon: TrendingUp },
         ].map((kpi, idx) => {
           const Icon = kpi.icon
           return (
@@ -82,13 +107,13 @@ export function CandidateReportsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <FaedaCard className="space-y-3">
           <FaedaSectionTitle title={L("مشاهدات الملف", "Profile Views")} />
-          <FaedaAreaTrendChart data={MOCK_MY_REPORTS_DATA.profileViewsSeries} />
+          <FaedaAreaTrendChart data={profileViewsSeries} />
         </FaedaCard>
 
         <FaedaCard className="space-y-4">
           <FaedaSectionTitle title={L("مسار طلبات الفريق", "Team Application Pipeline")} />
           <div className="space-y-4 pt-2">
-            {MOCK_MY_REPORTS_DATA.teamPipelineFunnel.map((item) => (
+            {teamPipelineFunnel.map((item: { label: string; value: number; pct: number }) => (
               <FaedaProgressBar
                 key={item.label}
                 label={item.label}
@@ -108,14 +133,42 @@ export function CandidateReportsPage() {
             title={L("تطور القيمة السوقية", "Market Value Progression")}
             subtitle={L("بالآلاف · ريال شهرياً", "In thousands SAR/month")}
           />
-          <FaedaAreaTrendChart data={MOCK_MY_REPORTS_DATA.marketValueSeries} />
+          <FaedaAreaTrendChart data={marketValueSeries} />
         </FaedaCard>
 
         <FaedaCard className="space-y-3">
           <FaedaSectionTitle title={L("أداء الحملات", "Campaign Performance")} />
-          <FaedaBarChart data={MOCK_MY_REPORTS_DATA.campaignPerformanceBars} />
+          <FaedaBarChart data={campaignPerformanceBars} />
         </FaedaCard>
       </div>
+
+      {/* Sample Notice matching PDF Page 17 */}
+      <p className="text-[11px] text-[var(--faeda-ink-muted)] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+
+      {/* ── Continue Your Journey (PDF p.17 / Screen 13) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("الرئيسية", "Home"),
+            description: L("الصفحة الرئيسية", "Platform overview"),
+            to: "/",
+          },
+          {
+            title: L("لوحتي · باحث عن عمل", "My Dashboard · Job Seeker"),
+            description: L("لوحة الباحث عن عمل", "Job seeker command center"),
+            to: ROUTES.CANDIDATE.DASHBOARD,
+            accent: "sky",
+          },
+          {
+            title: L("لوحة الشركة", "Company Dashboard"),
+            description: L("لوحة الشركة", "Hiring & teams hub"),
+            to: ROUTES.COMPANY.DASHBOARD,
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

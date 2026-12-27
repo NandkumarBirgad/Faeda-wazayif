@@ -55,14 +55,14 @@ const SHOP_PRODUCTS: ShopProduct[] = [
     descEn: "Complete smart identity pack with free shipping.",
     priceSar: 399,
     oldPriceSar: 499,
-    badgeAr: "وفّر ١٠٠ ر.س",
+    badgeAr: "وفّر 100 ر.س",
     badgeEn: "Save 100 SAR",
   },
   // Wazaif / Faeda Jobs Products (Cobalt accent)
   {
     id: "wazayif-team-boost",
     site: "wazayif",
-    nameAr: "تعزيز ظهور الفريق (٣٠ يوماً)",
+    nameAr: "تعزيز ظهور الفريق (30 يوماً)",
     nameEn: "Team Spotlight Boost (30 days)",
     descAr: "اعرض فريقك في أعلى نتائج استقطاب الشركات داخل وظائف فائدة.",
     descEn: "Feature your team at the top of employer searches on Faeda Jobs.",
@@ -73,9 +73,9 @@ const SHOP_PRODUCTS: ShopProduct[] = [
   {
     id: "wazayif-hiring-pack",
     site: "wazayif",
-    nameAr: "حزمة توظيف جماعية (٥ إعلانات)",
+    nameAr: "حزمة توظيف جماعية (5 إعلانات)",
     nameEn: "Group Hiring Pack (5 postings)",
-    descAr: "انشر ٥ وظائف جماعية مع مطابقة ذكية وتقييم القيمة السوقية.",
+    descAr: "انشر 5 وظائف جماعية مع مطابقة ذكية وتقييم القيمة السوقية.",
     descEn: "Post 5 group jobs with AI matching and market value benchmarks.",
     priceSar: 499,
     badgeAr: "للشركات",
@@ -374,7 +374,7 @@ export function EcosystemShopPage() {
               <span className="font-bold text-white">{subtotal.toLocaleString()} {L("ر.س", "SAR")}</span>
             </div>
             <div className="flex justify-between text-[#A9BCDC]">
-              <span>{L("ضريبة القيمة المضافة ١٥٪", "VAT (15%)")}</span>
+              <span>{L("ضريبة القيمة المضافة 15%", "VAT (15%)")}</span>
               <span className="font-bold text-white">{vat.toLocaleString()} {L("ر.س", "SAR")}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-[#1E3B75] text-sm font-black text-white">

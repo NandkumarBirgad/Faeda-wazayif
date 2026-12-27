@@ -98,7 +98,7 @@ export const ProfessionalActivityTimeline: React.FC<ProfessionalActivityTimeline
               </div>
 
               {/* Timeline Card */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 hover:border-emerald-500/35 transition-all shadow-md group-hover:bg-black/55 space-y-2.5">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 hover:border-emerald-500/35 transition-all shadow-md group-hover:bg-black/55 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${bg} ${color}`}>
                     <span>

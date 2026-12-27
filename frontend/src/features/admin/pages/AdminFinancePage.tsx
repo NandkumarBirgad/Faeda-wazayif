@@ -33,6 +33,7 @@ import {
   Mail,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface PricingPlan {
   id: number
@@ -784,7 +785,7 @@ export function AdminFinancePage() {
                     "Provide detailed rationale (e.g. Q4 competitive positioning for incubator startups)...",
                     "संशोधन का विस्तृत कारण लिखें..."
                   )}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all"
                 />
               </div>
 
@@ -844,7 +845,7 @@ export function AdminFinancePage() {
               </button>
             </div>
 
-            <div className="p-5 rounded-2xl bg-slate-950 border border-white/10 space-y-4">
+            <div className="p-5 rounded-2xl bg-[#061329] border border-white/10 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="font-black text-sm text-emerald-400">منصة فائدة وظائف (Faeda Platform)</h4>
@@ -912,6 +913,28 @@ export function AdminFinancePage() {
           </motion.div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "الباقات والمنتجات",
+            description: "الخطط والاشتراكات والفوترة",
+            to: "/admin/products",
+            accent: "cobalt",
+          },
+          {
+            title: "التقارير المالية",
+            description: "ميزان المراجعة والتقارير الشهرية",
+            to: "/admin/reports",
+            accent: "sky",
+          },
+          {
+            title: "الصلاحيات والموافقات",
+            description: "اعتماد القيود المالية الحساسة",
+            to: "/admin/approvals",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

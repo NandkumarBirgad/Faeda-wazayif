@@ -1018,7 +1018,7 @@ export function CampaignCreateWizardModal({
                         ? tl("مثال: طالب نظم معلومات (قيد التخرج) - أبحث عن تدريب تعاوني 400 ساعة", "E.g. CS Senior seeking accredited 400-hr co-op internship", "उदा. सीएस वरिष्ठ छात्र - 400 घंटे का सहकारी प्रशिक्षण खोज रहा हूँ")
                         : tl("مثال: مهندس حلول سحابية وبرمجيات متقدمة - متاح للفرص الوظيفية", "E.g. Senior Software Engineer - Available for Hire", "उदा. वरिष्ठ सॉफ्टवेयर इंजीनियर - नौकरी के लिए उपलब्ध")
                     }
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1035,7 +1035,7 @@ export function CampaignCreateWizardModal({
                         ? tl("مثال: طالب بكالوريوس في الفصل الأخير بمعدل 4.8/5، أبحث عن تدريب تطبيقي لمتطلبات التخرج", "E.g. Final-year undergraduate seeking university-accredited training", "उदा. अंतिम वर्ष का स्नातक छात्र - विश्वविद्यालय द्वारा मान्यता प्राप्त प्रशिक्षण की तलाश")
                         : tl("نبذة سريعة تظهر في ملخص بطاقة الحملة", "Short catchy summary for campaign card", "अभियान कार्ड के लिए संक्षिप्त सारांश")
                     }
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1061,7 +1061,7 @@ export function CampaignCreateWizardModal({
                             "अभियान के उद्देश्यों, पात्रता और आवेदन के चरणों का विवरण दें..."
                           )
                     }
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-primary resize-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-primary resize-none"
                   />
                 </div>
 
@@ -1085,7 +1085,7 @@ export function CampaignCreateWizardModal({
                           ? tl("التقديم على التدريب التعاوني / معاينة المشروع", "Apply for Co-op / View Project", "आवेदन करें / प्रोजेक्ट देखें")
                           : tl("استعراض ملف الأعمال والسيرة الذاتية", "View Portfolio & CV", "पोर्टफोलियो और सीवी देखें")
                       }
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
                     />
                   </div>
 
@@ -1102,7 +1102,7 @@ export function CampaignCreateWizardModal({
                           ? tl("/candidate/coop-training أو رابط مشروع التخرج GitHub", "/candidate/coop-training or project link", "/candidate/coop-training या प्रोजेक्ट लिंक")
                           : tl("/jobs أو رابط خارجي https://...", "/jobs or external URL https://...", "/jobs या बाहरी लिंक")
                       }
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
                     />
                   </div>
                 </div>
@@ -1120,7 +1120,7 @@ export function CampaignCreateWizardModal({
                         ? tl("تدريب تعاوني, لم يتخرج بعد, مشروع تخرج, ساعات معتمدة", "co-op, undergraduate, capstone, accredited hours", "सहकारी प्रशिक्षण, अंडरग्रेजुएट, कैपस्टोन, घंटे")
                         : tl("ذكاء اصطناعي, توظيف فوري, الرياض, كفاءات تقنية", "AI, hiring, Riyadh, tech talent", "एआई, भर्ती, तकनीकी प्रतिभा")
                     }
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1199,7 +1199,7 @@ export function CampaignCreateWizardModal({
             {/* ── STEP 3: Media (Image Banner or Video) ── */}
             {currentStep === 3 && (
               <div className="space-y-4">
-                <div className="flex items-center gap-2 p-1.5 bg-black/40 rounded-2xl border border-white/10 w-fit">
+                <div className="flex items-center gap-2 p-1.5 bg-[#07152E]/85 rounded-2xl border border-white/10 w-fit">
                   <button
                     type="button"
                     onClick={() => setMediaType("image")}
@@ -1257,7 +1257,7 @@ export function CampaignCreateWizardModal({
                         value={coverImage}
                         onChange={(e) => setCoverImage(e.target.value)}
                         placeholder="https://images.unsplash.com/..."
-                        className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
                       />
                     </div>
 
@@ -1304,7 +1304,7 @@ export function CampaignCreateWizardModal({
                         value={videoUrl}
                         onChange={(e) => setVideoUrl(e.target.value)}
                         placeholder="https://www.youtube.com/watch?v=..."
-                        className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-primary"
                       />
                     </div>
                     <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center space-y-2">
@@ -1360,7 +1360,7 @@ export function CampaignCreateWizardModal({
                         value={documentTitle}
                         onChange={(e) => setDocumentTitle(e.target.value)}
                         placeholder={tl("مثال: الكتيب الرسمي لبرنامج تدريب واستقطاب الكفاءات", "e.g. Official Talent Acquisition Brochure", "उदा. आधिकारिक प्रतिभा विवरणिका")}
-                        className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-amber-400"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-amber-400"
                       />
                     </div>
 
@@ -1374,7 +1374,7 @@ export function CampaignCreateWizardModal({
                           value={documentUrl}
                           onChange={(e) => setDocumentUrl(e.target.value)}
                           placeholder="https://.../brochure.pdf"
-                          className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-amber-400 font-mono"
+                          className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-muted-foreground text-xs focus:outline-none focus:border-amber-400 font-mono"
                         />
                         <button
                           type="button"
@@ -1586,7 +1586,7 @@ export function CampaignCreateWizardModal({
                           value={totalBudget}
                           onChange={(e) => setTotalBudget(e.target.value)}
                           placeholder="1000"
-                          className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400"
+                          className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400"
                         />
                       </div>
                     )}
@@ -1602,7 +1602,7 @@ export function CampaignCreateWizardModal({
                             value={dailyBudget}
                             onChange={(e) => setDailyBudget(e.target.value)}
                             placeholder="100"
-                            className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400"
                           />
                         </div>
                         <div>
@@ -1615,7 +1615,7 @@ export function CampaignCreateWizardModal({
                             max="90"
                             value={durationDays}
                             onChange={(e) => setDurationDays(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400"
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#07152E]/85 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400"
                           />
                         </div>
                       </>
@@ -1701,7 +1701,7 @@ export function CampaignCreateWizardModal({
                     <div className="relative h-44 rounded-2xl overflow-hidden border border-white/10">
                       <img src={coverImage} alt={title} className="w-full h-full object-cover" />
                       {mediaType === "video" && (
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <div className="absolute inset-0 bg-[#07152E]/85 flex items-center justify-center">
                           <div className="p-3 rounded-full bg-primary text-white shadow-xl">
                             <Video className="w-6 h-6" />
                           </div>

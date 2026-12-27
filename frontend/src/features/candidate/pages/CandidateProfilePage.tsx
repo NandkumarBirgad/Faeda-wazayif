@@ -172,7 +172,7 @@ export function CandidateProfilePage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-600 via-teal-600 to-emerald-400 p-0.5 shadow-lg shadow-cyan-500/20 shrink-0 flex items-center justify-center">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+              <div className="w-full h-full bg-[#061329] rounded-[14px] flex items-center justify-center">
                 <ShieldCheck className="w-6 h-6 text-cyan-400" />
               </div>
             </div>

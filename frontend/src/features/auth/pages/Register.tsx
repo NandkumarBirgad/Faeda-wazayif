@@ -268,11 +268,15 @@ export function Register() {
                 ).map((label, idx) => (
                   <div
                     key={label}
-                    className={`rounded-lg px-1.5 py-1.5 text-center font-bold ${
-                      idx === 0 ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC]"
+                    className={`rounded-lg px-1.5 py-1.5 text-center font-bold transition ${
+                      idx === 0
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                        : idx === 1
+                          ? "bg-[#2F6BF0] text-white shadow-sm"
+                          : "text-[#A9BCDC]"
                     }`}
                   >
-                    {label}
+                    {idx === 0 ? `✓ ${label}` : label}
                   </div>
                 ))}
               </div>

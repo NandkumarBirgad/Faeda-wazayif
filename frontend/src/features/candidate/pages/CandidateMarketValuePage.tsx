@@ -44,6 +44,7 @@ import { useTranslation } from "@/i18n"
 import { useCandidateDashboard } from "../hooks/useCandidateDashboard"
 import { FaedaProfileOptimizerModal } from "../components/FaedaProfileOptimizerModal"
 import { MarketValueInsightsBand } from "../components/MarketValueInsightsBand"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 // Certifications available in the Simulator
@@ -1519,6 +1520,33 @@ export function CandidateMarketValuePage() {
           projects_count: ((candidate as any)?.projects || []).length,
           certifications_count: ((candidate as any)?.certifications_list || []).length,
         }}
+      />
+      {/* Sample Notice & Continue Your Journey (PDF p.26 / Screen 22) */}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {language === "ar"
+          ? "التقدير استرشادي ويعتمد على ما تدخله وإثباتاتك، وليس عرضاً وظيفياً ولا التزاماً بأي مبلغ. الأسماء والأرقام أمثلة للعرض."
+          : "Estimates are illustrative based on your inputs and proofs, not a job offer or salary guarantee."}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: language === "ar" ? "الخبرات والمشاريع" : "Career Path & Experience",
+            description: language === "ar" ? "الخبرات والمشاريع: الجهة والمسمى والتدرج الوظيفي وما تراه الشركة" : "Chronological career timeline & verification",
+            to: "/candidate/experience",
+          },
+          {
+            title: language === "ar" ? "الباقات والدفع" : "Plans & Payment",
+            description: language === "ar" ? "الباقات والدفع ثلاث باقات وطرق دفع وملخص الطلب" : "Choose a plan with transparent pricing",
+            to: "/plans",
+            accent: "sky",
+          },
+          {
+            title: language === "ar" ? "تقاريري" : "My Reports",
+            description: language === "ar" ? "أداء ملفك وفريقك وحملاتك وقيمتك السوقية في مكان واحد" : "Analytics & PDF exports",
+            to: "/candidate/reports",
+            accent: "emerald",
+          },
+        ]}
       />
     </div>
   )

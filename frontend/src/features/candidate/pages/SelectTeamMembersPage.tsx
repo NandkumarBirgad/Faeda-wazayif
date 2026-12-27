@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Users,
@@ -11,6 +11,8 @@ import {
   TrendingUp,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 interface CertifiedTalent {
@@ -166,20 +168,33 @@ export function SelectTeamMembersPage() {
   const [cityFilter, setCityFilter] = useState("كل المدن")
   const [availFilter, setAvailFilter] = useState<"all" | "now" | "30d">("all")
   const [selectedIds, setSelectedIds] = useState<string[]>(["t1", "t2", "t3"])
+  const [liveTalents, setLiveTalents] = useState<CertifiedTalent[]>(TALENTS)
+
+  useEffect(() => {
+    portalService
+      .getTalentPool()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          setLiveTalents(rows as CertifiedTalent[])
+          setSelectedIds(rows.slice(0, 3).map((r: CertifiedTalent) => r.id))
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const filtered = useMemo(() => {
-    return TALENTS.filter((t) => {
+    return liveTalents.filter((t) => {
       if (domainFilter !== "الكل" && t.domain !== domainFilter) return false
       if (levelFilter !== "الكل" && t.level !== levelFilter) return false
       if (cityFilter !== "كل المدن" && t.city !== cityFilter) return false
       if (availFilter !== "all" && t.availability !== availFilter) return false
       return true
     })
-  }, [domainFilter, levelFilter, cityFilter, availFilter])
+  }, [liveTalents, domainFilter, levelFilter, cityFilter, availFilter])
 
   const selectedTalents = useMemo(
-    () => TALENTS.filter((t) => selectedIds.includes(t.id)),
-    [selectedIds]
+    () => liveTalents.filter((t) => selectedIds.includes(t.id)),
+    [liveTalents, selectedIds]
   )
 
   const totalAnnualValue = useMemo(
@@ -285,7 +300,7 @@ export function SelectTeamMembersPage() {
               {[
                 { id: "all" as const, label: L("الكل", "All") },
                 { id: "now" as const, label: L("متاح فوراً", "Now") },
-                { id: "30d" as const, label: L("خلال ٣٠ يوماً", "Within 30d") },
+                { id: "30d" as const, label: L("خلال 30 يوماً", "Within 30d") },
               ].map((a) => (
                 <button
                   key={a.id}
@@ -348,7 +363,7 @@ export function SelectTeamMembersPage() {
                       <Clock className="w-3 h-3 text-emerald-400" />
                       {talent.availability === "now"
                         ? L("متاح فوراً", "Available now")
-                        : L("خلال ٣٠ يوماً", "Within 30 days")}
+                        : L("خلال 30 يوماً", "Within 30 days")}
                     </span>
                     <span>
                       {talent.yearsExp} {L("سنوات خبرة", "yrs exp")}
@@ -563,13 +578,40 @@ export function SelectTeamMembersPage() {
             </div>
             <p className="text-[11px] text-[#D7E3F8] leading-relaxed">
               {L(
-                "يُمنح بعد مراجعة المؤهل والخبرة والمشاريع الموثقة وتقييم جهات عمل سابقة، ويُجدد كل ١٢ شهراً.",
+                "يُمنح بعد مراجعة المؤهل والخبرة والمشاريع الموثقة وتقييم جهات عمل سابقة، ويُجدد كل 12 شهراً.",
                 "Awarded after verifying education, experience, documented projects and employer reviews. Renewed every 12 months."
               )}
             </p>
           </div>
         </aside>
       </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L("الأسماء والبيانات والقيم أمثلة للعرض فقط.", "Names, profiles, and valuations shown are illustrative.")}
+      </p>
+
+      {/* ── Continue Your Journey (PDF p.20 / Screen 16) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("ملف الفريق", "Team Profile"),
+            description: L("الملف العام للفريق: الأعضاء والتخصصات والمشاريع", "Manage teams and public portfolios"),
+            to: "/candidate/teams",
+          },
+          {
+            title: L("أعضاء الفريق", "Team Members"),
+            description: L("إدارة أعضاء الفريق وأدوارهم والمهام الأسبوعية", "Roles & weekly task board"),
+            to: "/candidate/teams/1",
+            accent: "sky",
+          },
+          {
+            title: L("هيكل الفريق (للشركة)", "Team Structure (Company View)"),
+            description: L("هيكل الفريق كما تراه الشركة قبل الاستقطاب", "Org tree & selective hiring"),
+            to: "/company/teams/1/structure",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

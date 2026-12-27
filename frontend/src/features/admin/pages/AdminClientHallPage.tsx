@@ -34,6 +34,7 @@ import {
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { ClientDirectoryBroadcastPanel } from "../components/ClientDirectoryBroadcastPanel"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminClientHallPage() {
   const { language } = useTranslation()
@@ -739,6 +740,28 @@ export function AdminClientHallPage() {
       )}
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "بريد الإدارة",
+            description: "صندوق المراسلات الرسمية الواردة والصادرة",
+            to: "/admin/mail",
+            accent: "cobalt",
+          },
+          {
+            title: "استوديو التسويق",
+            description: "تصميم حملات الوصول للعملاء",
+            to: "/admin/marketing",
+            accent: "sky",
+          },
+          {
+            title: "إدارة المستخدمين",
+            description: "استعراض حسابات الشركات والباحثين",
+            to: "/admin/users",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

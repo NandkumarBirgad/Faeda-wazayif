@@ -7,6 +7,7 @@ import { TeamCard } from "../components/teams/TeamCard"
 import { TeamInvitationsCard } from "../components/teams/TeamInvitationsCard"
 import { CreateTeamModal } from "../components/teams/CreateTeamModal"
 import type { CandidateTeamSummary } from "../types/candidate.types"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useTranslation } from "@/i18n"
 
 export const CandidateTeamsPage: React.FC = () => {
@@ -56,7 +57,7 @@ export const CandidateTeamsPage: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] px-5 py-3 text-xs font-bold text-white transition-all shadow-lg"
             >
               <Plus className="h-4 w-4" />
-              <span>{isRtl ? "استوديو إنشاء فريق (٥ خطوات)" : "5-Step Team Studio"}</span>
+              <span>{isRtl ? "استوديو إنشاء فريق (5 خطوات)" : "5-Step Team Studio"}</span>
             </Link>
             <button
               type="button"
@@ -134,15 +135,15 @@ export const CandidateTeamsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab("joined")}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
               activeTab === "joined"
-                ? "bg-gradient-to-r from-teal-600 to-teal-700 text-white shadow-md"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#2F6BF0] text-white"
+                : "text-[#A9BCDC] hover:text-white"
             }`}
           >
-            <Shield className="h-3.5 w-3.5 text-teal-400" />
+            <Shield className="h-3.5 w-3.5" />
             <span>{isRtl ? "فرق منضم إليها" : "Joined Teams"}</span>
-            <span className="rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px]">
+            <span className="rounded-full bg-[#091936] border border-[#1E3B75] px-2 py-0.5 text-[10px]">
               {joinedTeams.length}
             </span>
           </button>
@@ -156,7 +157,7 @@ export const CandidateTeamsPage: React.FC = () => {
       {/* 4. Teams Grid / Empty State */}
       {teamsLoading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#2F6BF0]" />
         </div>
       ) : filteredTeams.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
@@ -166,7 +167,7 @@ export const CandidateTeamsPage: React.FC = () => {
         </div>
       ) : (
         <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-12 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#2F6BF0]/15 text-[#8FB4FF]">
             <Users className="h-8 w-8" />
           </div>
           <h3 className="mt-4 text-base font-bold text-white">
@@ -205,6 +206,52 @@ export const CandidateTeamsPage: React.FC = () => {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         isRtl={isRtl}
+      />
+
+      {/* 6. PDF p.24 Quick Team Performance Strip & Continue Your Journey (Screen 20) */}
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-sm font-extrabold text-white">
+            {isRtl ? "مؤشرات وأداء الفريق المباشرة" : "Live Team Insights & Posts Chart"}
+          </div>
+          <p className="text-xs text-[#A9BCDC] tabular-nums">
+            {isRtl
+              ? "زيارات الملف 68 · طلبات استقطاب 2 · تقديمات الفريق 2 · قيمة الفريق 24,000 – 35,000 ر.س"
+              : "68 profile views · 2 recruitment invites · 2 team apps · 24,000–35,000 SAR est."}
+          </p>
+        </div>
+        <Link
+          to="/candidate/dashboard"
+          className="px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-xs font-bold text-white transition-all whitespace-nowrap"
+        >
+          {isRtl ? "فتح لوحة الفريق الكاملة" : "Open Full Team Mode"}
+        </Link>
+      </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {isRtl ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+      </p>
+
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: isRtl ? "إنشاء منشور" : "Create a Post",
+            description: isRtl ? "محرر إنشاء المنشور بالصور والفيديو والمرفقات" : "Publish up to 5 media highlights",
+            to: "/posts/create",
+          },
+          {
+            title: isRtl ? "الشبكة المهنية" : "Professional Network",
+            description: isRtl ? "منشورات الفرق والشركات والجامعات مع التفاعل والتعليق" : "Network feed & reactions",
+            to: "/posts",
+            accent: "sky",
+          },
+          {
+            title: isRtl ? "إنشاء فريق" : "Create a Team",
+            description: isRtl ? "معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة" : "Guided 5-step team studio",
+            to: "/candidate/teams/create",
+            accent: "emerald",
+          },
+        ]}
       />
     </div>
   )

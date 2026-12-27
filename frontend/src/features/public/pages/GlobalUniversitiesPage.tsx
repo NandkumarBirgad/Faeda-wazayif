@@ -1,0 +1,240 @@
+import { useEffect, useState } from "react"
+import { Award, CheckCircle2, Globe2, GraduationCap, Handshake, Scale } from "lucide-react"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+
+interface GlobalUni {
+  id: string
+  name: string
+  country: string
+  region: "gulf" | "europe" | "asia" | "na"
+  accreditations: string[]
+  levels: string[]
+  intl_students: number
+  employment_rate: number
+  partner: boolean
+}
+
+export function GlobalUniversitiesPage() {
+  const [unis, setUnis] = useState<GlobalUni[]>([])
+  const [requestedIds, setRequestedIds] = useState<string[]>([])
+  const [compareIds, setCompareIds] = useState<string[]>([])
+  const [region, setRegion] = useState("all")
+  const [accred, setAccred] = useState("all")
+  const [notice, setNotice] = useState("")
+
+  useEffect(() => {
+    portalService
+      .getGlobalUniversities()
+      .then((res) => {
+        if (res?.universities) setUnis(res.universities)
+        if (res?.requested_ids) setRequestedIds(res.requested_ids)
+      })
+      .catch(() => {})
+  }, [])
+
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev
+    )
+  }
+
+  const handleRequest = async (id: string, name: string) => {
+    const res = await portalService.requestUniversityPartnership(id)
+    if (res?.requested_ids) setRequestedIds(res.requested_ids)
+    setNotice(`تم إرسال طلب الشراكة/التبادل إلى ${name}!`)
+    setTimeout(() => setNotice(""), 3200)
+  }
+
+  const filtered = unis.filter((u) => {
+    if (region !== "all" && u.region !== region) return false
+    if (accred !== "all" && !u.accreditations.includes(accred)) return false
+    return true
+  })
+
+  const avgEmp = filtered.length ? Math.round(filtered.reduce((s, u) => s + u.employment_rate, 0) / filtered.length) : 0
+  const compared = unis.filter((u) => compareIds.includes(u.id))
+
+  return (
+    <div dir="rtl" className="mx-auto max-w-7xl space-y-6 pb-10">
+      <div>
+        <p className="text-xs font-medium text-blue-400">الشبكة الأكاديمية</p>
+        <h1 className="mt-1 text-2xl font-extrabold text-white">جامعات حول العالم</h1>
+        <p className="mt-1 text-sm text-slate-400">
+          قارن الجامعات باعتماداتها ونسب توظيف خريجيها، واطلب شراكة تدريب وتبادل.
+        </p>
+      </div>
+
+      {notice && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-200">
+          <CheckCircle2 className="h-4 w-4" />
+          {notice}
+        </div>
+      )}
+
+      {/* 4 KPIs */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: "جامعات", value: filtered.length, icon: GraduationCap, color: "text-blue-400" },
+          { label: "دول ممثلة", value: new Set(filtered.map((u) => u.country)).size, icon: Globe2, color: "text-sky-400" },
+          { label: "شريكة للمنصة", value: filtered.filter((u) => u.partner).length, icon: Handshake, color: "text-emerald-400" },
+          { label: "متوسط التوظيف", value: `${avgEmp}%`, icon: Award, color: "text-amber-400" },
+        ].map((k) => (
+          <div key={k.label} className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>{k.label}</span>
+              <k.icon className={`h-4 w-4 ${k.color}`} />
+            </div>
+            <p className="mt-2 text-2xl font-extrabold text-white">{k.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="ml-2 text-slate-400">المنطقة:</span>
+          {[
+            { key: "all", label: "الكل" },
+            { key: "gulf", label: "الخليج" },
+            { key: "europe", label: "أوروبا" },
+            { key: "asia", label: "آسيا" },
+            { key: "na", label: "أمريكا الشمالية" },
+          ].map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => setRegion(r.key)}
+              className={`rounded-full px-3 py-1 font-semibold ${region === r.key ? "bg-[#2F6BF0] text-white" : "border border-white/10 bg-[#061329] text-slate-300"}`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="ml-2 text-slate-400">الاعتماد:</span>
+          {["all", "ABET", "AACSB", "EQUIS", "AMBA", "WASC"].map((a) => (
+            <button
+              key={a}
+              type="button"
+              onClick={() => setAccred(a)}
+              className={`rounded-full px-3 py-1 font-mono font-semibold ${accred === a ? "bg-emerald-600 text-white" : "border border-white/10 bg-[#061329] text-slate-300"}`}
+            >
+              {a === "all" ? "الكل" : a}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Universities Grid */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((u) => {
+          const isCompared = compareIds.includes(u.id)
+          const isRequested = requestedIds.includes(u.id)
+          return (
+            <div key={u.id} className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 transition hover:border-blue-400/50">
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-white">{u.name}</h3>
+                    <p className="text-xs text-slate-400">{u.country}</p>
+                  </div>
+                  {u.partner && (
+                    <span className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">شريكة</span>
+                  )}
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {u.accreditations.map((ac) => (
+                    <span key={ac} className="rounded-md bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-300">{ac}</span>
+                  ))}
+                </div>
+
+                <p className="mt-2.5 text-[11px] text-slate-400">
+                  {u.levels.join(" · ")} · طلاب دوليون {u.intl_students}%
+                </p>
+
+                <div className="mt-3">
+                  <div className="mb-1 flex justify-between text-xs">
+                    <span className="text-slate-400">توظيف الخريجين</span>
+                    <span className="font-mono font-bold text-emerald-300">{u.employment_rate}%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-emerald-400" style={{ width: `${u.employment_rate}%` }} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(u.id)}
+                  className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    isCompared ? "border-amber-400/50 bg-amber-500/15 text-amber-300" : "border-white/15 bg-white/5 text-slate-200"
+                  }`}
+                >
+                  <Scale className="h-3.5 w-3.5" />
+                  {isCompared ? "مختارة" : "مقارنة"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isRequested}
+                  onClick={() => handleRequest(u.id, u.name)}
+                  className="flex-1 rounded-xl bg-[#2F6BF0] py-2 text-xs font-bold text-white transition hover:bg-blue-500 disabled:bg-emerald-700"
+                >
+                  {isRequested ? "تم إرسال الطلب" : u.partner ? "اطلب تبادلاً" : "طلب شراكة"}
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Comparison Panel */}
+      {compared.length > 0 && (
+        <section className="overflow-x-auto rounded-2xl border border-blue-500/30 bg-[#0A1D3D]/85 p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-base font-bold text-white">
+              <Scale className="h-4 w-4 text-amber-400" />
+              مقارنة الجامعات ({compared.length} / 3)
+            </h2>
+            <button type="button" onClick={() => setCompareIds([])} className="text-xs text-slate-400 hover:text-white">
+              مسح الكل
+            </button>
+          </div>
+          <table className="w-full min-w-[540px] text-right text-xs">
+            <thead>
+              <tr className="border-b border-white/10 text-slate-400">
+                <th className="py-2">الجامعة</th>
+                <th className="py-2">الدولة</th>
+                <th className="py-2">الاعتمادات</th>
+                <th className="py-2 text-center">طلاب دوليون</th>
+                <th className="py-2 text-center">توظيف الخريجين</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {compared.map((u) => (
+                <tr key={u.id}>
+                  <td className="py-2.5 font-bold text-white">{u.name}</td>
+                  <td className="py-2.5 text-slate-300">{u.country}</td>
+                  <td className="py-2.5 font-mono text-blue-300">{u.accreditations.join(", ")}</td>
+                  <td className="py-2.5 text-center text-white">{u.intl_students}%</td>
+                  <td className="py-2.5 text-center font-bold text-emerald-300">{u.employment_rate}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      <ContinueJourneyStrip
+        items={[
+          { title: "وظائف عالمية", description: "استعرض الوظائف الدولية بعملتك المفضلة.", to: "/global-jobs", accent: "cobalt" },
+          { title: "اللغة والمنطقة", description: "اختر لغة الواجهة والدولة والعملة.", to: "/language-region", accent: "sky" },
+          { title: "دليل الجامعات المحلي", description: "استعرض الجامعات والكليات المحلية.", to: "/universities-directory", accent: "emerald" },
+        ]}
+      />
+    </div>
+  )
+}

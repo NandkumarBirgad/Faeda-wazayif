@@ -18,6 +18,7 @@ import { VideoRecordingStudio } from "../components/VideoRecordingStudio"
 import { SimulatedMCQSection } from "../components/SimulatedMCQSection"
 import { OptionalWrittenSection } from "../components/OptionalWrittenSection"
 import { AssessmentResultModal } from "../components/AssessmentResultModal"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 export function CandidateVideoInterviewPage() {
@@ -91,7 +92,7 @@ export function CandidateVideoInterviewPage() {
   const ArrowPrev = isRTL ? ArrowRight : ArrowLeft
 
   return (
-    <div className="min-h-screen bg-[#061329] text-foreground pt-24 pb-20 relative font-cairo">
+    <div className="min-h-screen bg-[#061329] text-foreground pt-24 pb-20 relative font-sans">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl relative z-10 space-y-8">
         {/* Header Hero Banner */}
         <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-xl text-start">
@@ -124,8 +125,8 @@ export function CandidateVideoInterviewPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-xs flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" />
+              <span className="px-3.5 py-1.5 rounded-full bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 text-[#8FB4FF] font-mono font-bold text-xs flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#2F6BF0]" />
                 <span>+2,400 SAR/mo {tl("تعزيز القيمة", "Boost", "वृद्धि")}</span>
               </span>
             </div>
@@ -148,19 +149,19 @@ export function CandidateVideoInterviewPage() {
                 key={item.step}
                 className={`p-3 rounded-2xl border transition-all ${
                   isActive
-                    ? "bg-emerald-500/20 border-emerald-500/50 shadow-md shadow-emerald-500/20"
+                    ? "bg-[#2F6BF0]/20 border-[#2F6BF0] shadow-md shadow-[#2F6BF0]/20"
                     : isDone
-                    ? "bg-white/5 border-emerald-500/30 text-emerald-400"
-                    : "bg-black/30 border-white/5 text-slate-500"
+                    ? "bg-[#0C1F44] border-[#2F6BF0]/40 text-[#8FB4FF]"
+                    : "bg-[#091936] border-[#1E3B75] text-[#7C95BC]"
                 }`}
               >
                 <div className="flex items-center gap-1.5">
                   {isDone ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8FB4FF] shrink-0" />
                   ) : (
                     <span
                       className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
-                        isActive ? "bg-emerald-400 text-black" : "bg-white/10 text-slate-400"
+                        isActive ? "bg-[#2F6BF0] text-white" : "bg-[#0C1F44] text-[#A9BCDC]"
                       }`}
                     >
                       {item.step}
@@ -314,6 +315,31 @@ export function CandidateVideoInterviewPage() {
             onClose={() => setAssessmentResult(null)}
           />
         )}
+
+        <p className="text-[11px] text-[#A9BCDC] text-start">
+          {tl("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+        </p>
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: tl("غرفة المقابلة", "Interview Lobby"),
+              description: tl("غرفة الانتظار للانضمام وفحص الكاميرا والميكروفون", "Live pre-join meeting room"),
+              to: "/meeting/demo-room",
+            },
+            {
+              title: tl("محضر المقابلة", "Interview Report"),
+              description: tl("محضر المقابلة والتقييم", "Official scorecard & outcome"),
+              to: "/company/interviews",
+              accent: "sky",
+            },
+            {
+              title: tl("التقديم كفريق", "Apply as a Team"),
+              description: tl("التقديم على الوظائف كفريق واحد", "Browse team-friendly jobs"),
+              to: "/candidate/jobs",
+              accent: "emerald",
+            },
+          ]}
+        />
       </div>
     </div>
   )

@@ -10,6 +10,7 @@ import { Plus, Mail } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { FaedaMailPanel } from "../components/FaedaMailPanel"
 import { FaedaButton, FaedaStatusBadge } from "@/components/ui/faeda-system"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UserMailPage() {
   const { language, isRTL } = useTranslation()
@@ -57,6 +58,28 @@ export function UserMailPage() {
       </div>
 
       <FaedaMailPanel isAr={isAr} />
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "رسالة جديدة",
+            description: "إنشاء وإرسال رسالة رسمية مع مرفقات",
+            to: "/candidate/mail/compose",
+            accent: "cobalt",
+          },
+          {
+            title: "الدردشة المهنية",
+            description: "المحادثات الفورية مع الشركات والفرق",
+            to: "/candidate/chat",
+            accent: "sky",
+          },
+          {
+            title: "لوحتي",
+            description: "العودة إلى لوحة التحكم",
+            to: "/candidate/dashboard",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

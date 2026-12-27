@@ -25,6 +25,7 @@ export function Login() {
 
   const [email, setEmail] = useState("ahmed.almansour@example.com")
   const [password, setPassword] = useState("Password123!")
+  const [selectedRoleTab, setSelectedRoleTab] = useState<"candidate" | "company" | "university" | "team">("candidate")
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
 
@@ -207,21 +208,23 @@ export function Login() {
             {/* PDF Screen #01: 4-Role Unified Selector */}
             <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-[#1E3B75] bg-[#07152E] p-1 text-[11px]">
               {[
-                { key: "candidate" as const, label: language === "ar" ? "باحث" : "Seeker" },
-                { key: "company" as const, label: language === "ar" ? "شركة" : "Company" },
-                { key: "university" as const, label: language === "ar" ? "جامعة" : "University" },
-                { key: "professor" as const, label: language === "ar" ? "فريق" : "Team" },
+                { key: "candidate" as const, email: "ahmed.almansour@example.com", label: language === "ar" ? "باحث عن عمل" : "Seeker" },
+                { key: "company" as const, email: "hr@aramco-digital.sa", label: language === "ar" ? "شركة" : "Company" },
+                { key: "university" as const, email: "careers@kfu.edu.sa", label: language === "ar" ? "جامعة" : "University" },
+                { key: "team" as const, email: "team@faeda.jobs", label: language === "ar" ? "فريق" : "Team" },
               ].map((r) => (
                 <button
                   key={r.key}
                   type="button"
                   onClick={() => {
-                    if (r.key === "candidate") setEmail("ahmed.almansour@example.com")
-                    else if (r.key === "company") setEmail("hr@aramco-digital.sa")
-                    else if (r.key === "university") setEmail("careers@kfu.edu.sa")
-                    else setEmail("team@faeda.jobs")
+                    setSelectedRoleTab(r.key)
+                    setEmail(r.email)
                   }}
-                  className="cursor-pointer rounded-lg px-2 py-1.5 font-bold text-[#A9BCDC] transition hover:bg-[#2F6BF0] hover:text-white focus:bg-[#2F6BF0] focus:text-white"
+                  className={`cursor-pointer rounded-lg px-2 py-1.5 font-bold transition whitespace-nowrap ${
+                    selectedRoleTab === r.key
+                      ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/30"
+                      : "text-[#A9BCDC] hover:text-white"
+                  }`}
                 >
                   {r.label}
                 </button>
@@ -291,6 +294,22 @@ export function Login() {
             >
               <span>{language === "ar" ? "الدخول عبر النفاذ الوطني الموحد" : "Sign in via National Single Sign-On (Nafath)"}</span>
             </button>
+
+            {/* PDF Screen #01: Why One Account Summary Strip */}
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#1E3B75]/70 bg-[#07152E]/80 p-2.5 text-center text-[10px]">
+              <div>
+                <p className="font-bold text-white">{language === "ar" ? "تحويل الأدوار" : "Role Switch"}</p>
+                <p className="text-[#A9BCDC]">{language === "ar" ? "هوية واحدة" : "Single ID"}</p>
+              </div>
+              <div className="border-x border-[#1E3B75]/60">
+                <p className="font-bold text-white">{language === "ar" ? "تحقق بخطوتين" : "2FA Security"}</p>
+                <p className="text-[#A9BCDC]">{language === "ar" ? "حماية الدخول" : "OTP Ready"}</p>
+              </div>
+              <div>
+                <p className="font-bold text-white">{language === "ar" ? "إدارة الجلسات" : "Sessions"}</p>
+                <p className="text-[#A9BCDC]">{language === "ar" ? "حماية متقدمة" : "Full Control"}</p>
+              </div>
+            </div>
 
             {/* Remember Me */}
             <div className="flex items-center gap-2 pt-1">

@@ -86,7 +86,7 @@ export const CompanyStatsGrid: React.FC<CompanyStatsGridProps> = ({
               <span className="text-xs font-bold text-slate-300 group-hover:text-white transition-colors">
                 {c.title}
               </span>
-              <div className="h-8 w-8 rounded-xl bg-slate-950/60 border border-white/10 flex items-center justify-center shadow-inner">
+              <div className="h-8 w-8 rounded-xl bg-[#061329]/60 border border-white/10 flex items-center justify-center shadow-inner">
                 <Icon className="h-4 w-4" />
               </div>
             </div>

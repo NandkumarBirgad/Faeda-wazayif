@@ -34,6 +34,7 @@ import { TeamWeeklyWorkspacePanel } from "../components/teams/TeamWeeklyWorkspac
 import { TeamProfilePdfBand } from "../components/teams/TeamProfilePdfBand"
 import type { TeamCapabilityGap, TeamMember, PendingInvitationItem } from "../types/candidate.types"
 import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useTranslation } from "@/i18n"
 
 export const CandidateTeamDetailPage: React.FC = () => {
@@ -54,25 +55,25 @@ export const CandidateTeamDetailPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-emerald-400" />
+        <Loader2 className="h-10 w-10 animate-spin text-[#2F6BF0]" />
       </div>
     )
   }
 
   if (isError || !team) {
     return (
-      <div className="rounded-3xl border border-slate-700/60 bg-slate-900/60 p-12 text-center backdrop-blur-md">
-        <AlertTriangle className="mx-auto h-12 w-12 text-amber-400" />
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-12 text-center">
+        <AlertTriangle className="mx-auto h-12 w-12 text-amber-300" />
         <h3 className="mt-4 text-lg font-bold text-white">
           {isRtl ? "لم يتم العثور على الفريق" : "Team Not Found"}
         </h3>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-[#A9BCDC]">
           {isRtl ? "الفريق غير موجود أو قد تم حله مسبقاً." : "This team does not exist or was deleted."}
         </p>
         <div className="mt-6">
           <Link
             to={ROUTES.CANDIDATE.TEAMS}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-semibold text-white"
           >
             <ChevronRight className={`h-4 w-4 ${!isRtl ? "rotate-180" : ""}`} />
             <span>{isRtl ? "العودة لقائمة الفرق" : "Back to Teams"}</span>
@@ -492,15 +493,15 @@ export const CandidateTeamDetailPage: React.FC = () => {
       {/* Disband Confirmation Dialog */}
       {showDisbandConfirm && (
         <ModalPortal>
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-in fade-in">
-            <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl" dir={isRtl ? "rtl" : "ltr"}>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#061329]/80 p-4 backdrop-blur-sm animate-in fade-in">
+            <div className="w-full max-w-sm rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 shadow-2xl" dir={isRtl ? "rtl" : "ltr"}>
             <div className="flex items-center gap-3 text-rose-400">
               <AlertTriangle className="h-6 w-6" />
               <h4 className="font-bold text-white">
                 {isRtl ? "تأكيد حل الفريق" : "Confirm Disband Team"}
               </h4>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-[#D7E3F8]">
               {isRtl
                 ? "هل أنت متأكد من رغبتك في حل هذا الفريق نهائياً؟ سيتم إلغاء عضويات جميع الأعضاء وحذف مساحة عمل الفريق."
                 : "Are you sure you want to permanently disband this team?"}
@@ -509,7 +510,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDisbandConfirm(false)}
-                className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700"
+                className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-1.5 text-xs text-[#D7E3F8] hover:border-[#2F6BF0]"
               >
                 {isRtl ? "إلغاء" : "Cancel"}
               </button>
@@ -531,15 +532,15 @@ export const CandidateTeamDetailPage: React.FC = () => {
       {/* Leave Team Confirmation Dialog */}
       {showLeaveConfirm && (
         <ModalPortal>
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-in fade-in">
-            <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl" dir={isRtl ? "rtl" : "ltr"}>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#061329]/80 p-4 backdrop-blur-sm animate-in fade-in">
+            <div className="w-full max-w-sm rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 shadow-2xl" dir={isRtl ? "rtl" : "ltr"}>
             <div className="flex items-center gap-3 text-rose-400">
               <AlertTriangle className="h-6 w-6" />
               <h4 className="font-bold text-white">
                 {isRtl ? "تأكيد مغادرة الفريق" : "Confirm Leave Team"}
               </h4>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-[#D7E3F8]">
               {isRtl
                 ? "هل أنت متأكد من رغبتك في مغادرة الفريق؟"
                 : "Are you sure you want to leave this team?"}
@@ -548,7 +549,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowLeaveConfirm(false)}
-                className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700"
+                className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-1.5 text-xs text-[#D7E3F8] hover:border-[#2F6BF0]"
               >
                 {isRtl ? "إلغاء" : "Cancel"}
               </button>
@@ -566,6 +567,32 @@ export const CandidateTeamDetailPage: React.FC = () => {
         </div>
       </ModalPortal>
     )}
+
+      {/* Sample Notice & Continue Your Journey (PDF p.22 / Screen 18) */}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {isRtl ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: isRtl ? "هيكل الفريق (للشركة)" : "Team Structure (Company View)",
+            description: isRtl ? "هيكل الفريق كما تراه الشركة قبل الاستقطاب" : "Org chart & selective hiring",
+            to: `/company/teams/${team.id}/structure`,
+          },
+          {
+            title: isRtl ? "لوحة الفريق" : "Team Dashboard",
+            description: isRtl ? "لوحة الفريق: المؤشرات والطلبات والمقابلات" : "KPIs, invitations & squad activity",
+            to: ROUTES.CANDIDATE.TEAMS,
+            accent: "sky",
+          },
+          {
+            title: isRtl ? "إنشاء منشور" : "Create a Post",
+            description: isRtl ? "محرر إنشاء المنشور بالصور والفيديو والمرفقات" : "Publish up to 5 media highlights",
+            to: "/posts/create",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

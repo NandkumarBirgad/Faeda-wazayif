@@ -48,6 +48,7 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const DEFAULT_DASHBOARD_DATA: UniversityDashboardData = {
   success: true,
@@ -1738,6 +1739,28 @@ export function UniversityDashboardPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "تتبع الخريجين",
+            description: "لوحة متابعة توظيف الخريجين بحسب التخصص",
+            to: "/university/students",
+            accent: "cobalt",
+          },
+          {
+            title: "التدريب التعاوني",
+            description: "جهات التدريب والمشرفون وساعات الحضور",
+            to: "/university/coop-supervision",
+            accent: "sky",
+          },
+          {
+            title: "الابتكارات الطلابية",
+            description: "مشاريع التخرج الجاهزة للتبني والشراكات",
+            to: "/university/incubator",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

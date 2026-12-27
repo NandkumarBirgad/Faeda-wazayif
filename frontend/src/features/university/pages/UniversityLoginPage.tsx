@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ShieldCheck, Lock, Fingerprint } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { apiClient } from "@/lib/api-client"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import toast from "react-hot-toast"
 
@@ -16,15 +17,33 @@ export function UniversityLoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [remember, setRemember] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email.trim()) {
       toast.error(L("يرجى إدخال البريد المؤسسي", "Please enter institutional email"))
       return
     }
-    toast.success(L(`تم التحقق من الحساب (${role}) — جارٍ الدخول`, `Authenticated as ${role}`))
-    navigate("/auth/login")
+    setSubmitting(true)
+    try {
+      const res = await apiClient.post("/api/v1/auth/login", {
+        email: email.trim(),
+        password,
+        role: "university",
+      })
+      if (res.data?.success || res.data?.token) {
+        toast.success(L(`مرحباً بك (${role}) — تم الدخول بنجاح`, `Signed in as ${role}`))
+        navigate("/university/dashboard")
+        return
+      }
+      toast.error(res.data?.error || L("تحقق من بيانات الدخول", "Check credentials"))
+    } catch {
+      toast.error(L("تعذر تسجيل الدخول — يمكنك المتابعة عبر صفحة الدخول الموحد", "Sign in failed — redirecting to unified login"))
+      navigate("/auth/login")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -84,8 +103,8 @@ export function UniversityLoginPage() {
                 </Link>
               </div>
 
-              <button type="submit" className="w-full py-3 rounded-xl faeda-btn-primary text-sm font-extrabold cursor-pointer">
-                {L("متابعة", "Continue")}
+              <button type="submit" disabled={submitting} className="w-full py-3 rounded-xl faeda-btn-primary text-sm font-extrabold cursor-pointer disabled:opacity-60">
+                {submitting ? L("جاري التحقق...", "Signing in...") : L("متابعة", "Continue")}
               </button>
 
               <div className="relative text-center text-[11px] text-[#7C95BC]">

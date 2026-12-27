@@ -2,6 +2,7 @@ import { useState, useMemo } from "react"
 import { Check, Lock, CreditCard, ShieldCheck, Building2, Smartphone } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 type BillingCycle = "monthly" | "yearly"
@@ -170,7 +171,7 @@ export function PlansPaymentPage() {
               cycle === "yearly" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
-            {L("سنوي · وفّر ١٧٪", "Yearly · Save 17%")}
+            {L("سنوي · وفّر 17%", "Yearly · Save 17%")}
           </button>
         </div>
       </div>
@@ -335,7 +336,7 @@ export function PlansPaymentPage() {
               </div>
             )}
             <div className="flex items-center justify-between text-[#A9BCDC]">
-              <span>{L("ضريبة القيمة المضافة ١٥٪", "VAT (15%)")}</span>
+              <span>{L("ضريبة القيمة المضافة 15%", "VAT (15%)")}</span>
               <span className="font-bold">{vat.toLocaleString()} {L("ر.س", "SAR")}</span>
             </div>
           </div>
@@ -359,6 +360,35 @@ export function PlansPaymentPage() {
           </button>
         </aside>
       </form>
+
+      {/* PDF p.28 Disclaimer & Continue Your Journey (Screen 24) */}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L(
+          "الأسعار توضيحية لعرض التصميم، ويتم الربط الفعلي مع مزود دفع معتمد قبل الإطلاق.",
+          "Prices shown are illustrative for preview; live payment gateway keys (Moyasar) connect prior to launch."
+        )}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("القيمة السوقية", "Market Value"),
+            description: L("حاسبة مبنية على الإثباتات: المؤهل العلمي والتدرج الوظيفي والمشاريع", "Proof-based salary calculator"),
+            to: "/candidate/market-value",
+          },
+          {
+            title: L("الخبرات والمشاريع", "Career Path & Experience"),
+            description: L("الخبرات والمشاريع: الجهة والمسمى والتدرج الوظيفي وما تراه الشركة", "Chronological timeline & proof"),
+            to: "/candidate/experience",
+            accent: "sky",
+          },
+          {
+            title: L("التقديم كفريق", "Apply as a Team"),
+            description: L("التقديم على الوظائف كفريق واحد", "Browse team-friendly opportunities"),
+            to: "/candidate/jobs",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

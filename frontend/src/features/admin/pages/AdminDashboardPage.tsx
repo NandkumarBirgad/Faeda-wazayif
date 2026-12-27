@@ -43,6 +43,7 @@ import {
   ChevronLeft,
   PieChart,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminDashboardPage() {
   const { language, isRTL } = useTranslation()
@@ -1368,6 +1369,28 @@ export function AdminDashboardPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "إدارة المستخدمين",
+            description: "الأفراد والشركات والجامعات والتوثيق",
+            to: "/admin/users",
+            accent: "cobalt",
+          },
+          {
+            title: "الصلاحيات والموافقات",
+            description: "مسارات الاعتماد وسجل التدقيق",
+            to: "/admin/approvals",
+            accent: "sky",
+          },
+          {
+            title: "التقارير التنفيذية",
+            description: "التقارير التشغيلية والمالية",
+            to: "/admin/reports",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

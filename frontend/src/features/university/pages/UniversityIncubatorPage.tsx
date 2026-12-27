@@ -38,6 +38,7 @@ import {
   Rocket,
 } from "lucide-react"
 import type { AcademicDoctorThesis } from "../types/university.types"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const DEFAULT_INCUBATOR_INFO: IncubatorInfo = {
   incubator_name: "مركز الابتكار وحاضنة منشآت - جامعة الملك فيصل بالأحساء",
@@ -660,7 +661,7 @@ export function UniversityIncubatorPage() {
                 {incubatorInfo?.targeted_companies_achieved || 28}{" "}
                 <span className="text-xs text-slate-400 font-normal font-sans">/ {tl(language, "مستهدف 30 شركة", "Target: 30 Companies", "उद्दिष्ट: 30 कंपन्या")}</span>
               </div>
-              <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-white/5">
+              <div className="w-full bg-[#061329] rounded-full h-2 overflow-hidden border border-white/5">
                 <div className="bg-gradient-to-r from-sky-400 to-blue-500 h-2 rounded-full" style={{ width: "93.3%" }} />
               </div>
               <p className="text-xs text-slate-400">
@@ -680,7 +681,7 @@ export function UniversityIncubatorPage() {
                 {incubatorInfo?.hired_continuity_achieved || 38}{" "}
                 <span className="text-xs text-slate-400 font-normal font-sans">/ {tl(language, "مستهدف 40 موظفاً", "Target: 40 Employees", "उद्दिष्ट: 40 कर्मचारी")}</span>
               </div>
-              <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-white/5">
+              <div className="w-full bg-[#061329] rounded-full h-2 overflow-hidden border border-white/5">
                 <div className="bg-gradient-to-r from-emerald-400 to-teal-500 h-2 rounded-full" style={{ width: "95%" }} />
               </div>
               <p className="text-xs text-slate-400">
@@ -698,7 +699,7 @@ export function UniversityIncubatorPage() {
                 {incubatorInfo?.avg_retention_months || 18}+{" "}
                 <span className="text-xs text-slate-400 font-normal font-sans">{tl(language, "شهراً متواصلاً", "Months retention", "महिने सातत्य")}</span>
               </div>
-              <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-white/5">
+              <div className="w-full bg-[#061329] rounded-full h-2 overflow-hidden border border-white/5">
                 <div className="bg-gradient-to-r from-amber-400 to-orange-500 h-2 rounded-full" style={{ width: "88%" }} />
               </div>
               <p className="text-xs text-slate-400">
@@ -796,7 +797,7 @@ export function UniversityIncubatorPage() {
               </div>
 
               {/* Founder Spotlight */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/40 border border-white/5">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#07152E]/85 border border-white/5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300 font-bold text-xs border border-emerald-500/25">
                     <Users className="w-4 h-4" />
@@ -822,7 +823,7 @@ export function UniversityIncubatorPage() {
                   <span>{tl(language, "النشاط التجاري والقطاع:", "Sector & Activity:", "क्षेत्र और गतिविधि:")}</span>
                   <span className="text-white font-semibold font-sans">{v.business_activity}</span>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-950 border border-white/5 space-y-1">
+                <div className="p-4 rounded-2xl bg-[#061329] border border-white/5 space-y-1">
                   <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                     <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
                     <span>{tl(language, "المنتجات والخدمات التي تقدمها الشركة:", "Products & Services Provided:", "प्रदान किए गए उत्पाद और सेवाएँ:")}</span>
@@ -965,7 +966,7 @@ export function UniversityIncubatorPage() {
                 </div>
 
                 {/* Doctor / Author */}
-                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/40 border border-white/5">
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#07152E]/85 border border-white/5">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/25 flex items-center justify-center font-bold text-xs">
                       <Users className="w-4 h-4" />
@@ -981,7 +982,7 @@ export function UniversityIncubatorPage() {
                 </div>
 
                 {/* Abstract */}
-                <div className="p-4 rounded-2xl bg-slate-950 border border-white/5 space-y-1">
+                <div className="p-4 rounded-2xl bg-[#061329] border border-white/5 space-y-1">
                   <div className="text-xs font-bold text-purple-300">{tl(language, "ملخص الأطروحة والأثر الصناعي:", "Abstract & Impact:", "संशोधन सारांश:")}</div>
                   <p className="text-xs text-slate-300/95 leading-relaxed">{thesis.abstract}</p>
                 </div>
@@ -1544,6 +1545,28 @@ export function UniversityIncubatorPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "أبحاث أعضاء هيئة التدريس",
+            description: "الأبحاث المنشورة وحالة المراجعة",
+            to: "/university/research",
+            accent: "cobalt",
+          },
+          {
+            title: "مخرجات الجامعة",
+            description: "قبول وإرجاع تقارير الكليات",
+            to: "/university/outputs",
+            accent: "sky",
+          },
+          {
+            title: "لوحة الجامعة",
+            description: "العودة لمؤشرات الجامعة الرئيسية",
+            to: "/university/dashboard",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

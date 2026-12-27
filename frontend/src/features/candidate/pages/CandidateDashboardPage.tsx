@@ -22,6 +22,7 @@ import { DEFAULT_CANDIDATE_DASHBOARD } from "../services/candidate.service"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 import { useEcosystemStore } from "@/store/ecosystem.store"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   TrendingUp,
   Sparkles,
@@ -39,6 +40,8 @@ import {
   FilePlus2,
   GraduationCap,
   ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
   Mail,
   ChevronDown,
 } from "lucide-react"
@@ -375,15 +378,15 @@ export function CandidateDashboardPage() {
                     <tbody className="divide-y divide-[#1E3B75]/40">
                       <tr>
                         <td className="py-2.5 px-2 font-bold text-white">{L("مطور مواقع", "Web Squad")}</td>
-                        <td className="py-2.5 px-2 text-[#A9BCDC]">{L("شركة — نموذج ١", "Partner Co 1")}</td>
+                        <td className="py-2.5 px-2 text-[#A9BCDC]">{L("شركة — نموذج 1", "Partner Co 1")}</td>
                         <td className="py-2.5 px-2"><span className="px-2 py-0.5 rounded bg-[#2F6BF0] text-white text-[10px] font-bold">{L("مقابلة", "Interview")}</span></td>
-                        <td className="py-2.5 px-2 text-[#D7E3F8]">{L("٣ من ٣", "3 of 3")}</td>
+                        <td className="py-2.5 px-2 text-[#D7E3F8] tabular-nums">{L("3 من 3", "3 of 3")}</td>
                       </tr>
                       <tr>
                         <td className="py-2.5 px-2 font-bold text-white">{L("مصمم واجهات", "UI Designer")}</td>
-                        <td className="py-2.5 px-2 text-[#A9BCDC]">{L("شركة — نموذج ٢", "Partner Co 2")}</td>
+                        <td className="py-2.5 px-2 text-[#A9BCDC]">{L("شركة — نموذج 2", "Partner Co 2")}</td>
                         <td className="py-2.5 px-2"><span className="px-2 py-0.5 rounded bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-[10px] font-bold">{L("فرز", "Screening")}</span></td>
-                        <td className="py-2.5 px-2 text-[#D7E3F8]">{L("٢ من ٣", "2 of 3")}</td>
+                        <td className="py-2.5 px-2 text-[#D7E3F8] tabular-nums">{L("2 من 3", "2 of 3")}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -545,8 +548,8 @@ export function CandidateDashboardPage() {
                   <h3 className="text-sm sm:text-base font-extrabold font-heading text-white">
                     {L("مشاهدات ملفك", "Profile Views")}
                   </h3>
-                  <span className="text-xs font-bold text-[#8FB4FF] bg-[#091936] border border-[#1E3B75] px-2.5 py-1 rounded-lg">
-                    {L("آخر ٧ أيام", "Last 7 Days")}
+                  <span className="text-xs font-bold text-[#8FB4FF] bg-[#091936] border border-[#1E3B75] px-2.5 py-1 rounded-lg tabular-nums">
+                    {L("آخر 7 أيام", "Last 7 Days")}
                   </span>
                 </div>
                 <div className="w-full overflow-hidden">
@@ -698,8 +701,133 @@ export function CandidateDashboardPage() {
               </div>
             )}
           </div>
+          {/* Sample Notice matching PDF Page 15 */}
+          <p className="text-[11px] text-[#A9BCDC] text-start">
+            {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+          </p>
+
+          {/* ── Career Path Horizontal Timeline Card (PDF p.15 / Screen 11) ── */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-1 w-1 h-5 rounded-full bg-[#2F6BF0] shrink-0" />
+                <div>
+                  <h2 className="text-base font-extrabold text-white font-heading">
+                    {L("المسار المهني", "Career Path")}
+                  </h2>
+                  <p className="text-xs text-[#A9BCDC] mt-0.5">
+                    {L(
+                      "تسلسل الأدوار من الأقدم إلى الأحدث، وحالة توثيق كل دور (بيانات توضيحية).",
+                      "Chronological sequence of roles from oldest to newest and each role's verification status."
+                    )}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/candidate/experience"
+                className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all whitespace-nowrap"
+              >
+                {L("فتح المسار الكامل", "Open Full Timeline")}
+              </Link>
+            </div>
+
+            <div className="flex items-stretch gap-2.5 overflow-x-auto pb-2">
+              {[
+                {
+                  year: "2018",
+                  role: L("متدرب تطوير برمجيات", "Software Dev Intern"),
+                  company: L("شركة — نموذج 3", "Partner Co 3"),
+                  badge: L("بانتظار الرد", "Pending"),
+                  verified: false,
+                },
+                {
+                  year: "2019",
+                  role: L("مطور برمجيات", "Software Developer"),
+                  company: L("شركة — نموذج 2", "Partner Co 2"),
+                  badge: L("موثّق", "Verified"),
+                  verified: true,
+                },
+                {
+                  year: "2021",
+                  role: L("مطور متقدم", "Senior Developer"),
+                  company: L("شركة — نموذج 2", "Partner Co 2"),
+                  badge: L("موثّق · ترقية", "Verified · Promo"),
+                  verified: true,
+                },
+                {
+                  year: "2023",
+                  role: L("مطور أول", "Lead Developer"),
+                  company: L("شركة — نموذج 1", "Partner Co 1"),
+                  badge: L("موثّق رسمياً", "Officially Verified"),
+                  verified: true,
+                },
+                {
+                  year: "2026",
+                  role: L("قائد فريق تقني", "Tech Team Lead"),
+                  company: L("شركة — نموذج 1", "Partner Co 1"),
+                  badge: L("بانتظار الرد · ترقية", "Pending · Promo"),
+                  verified: false,
+                },
+              ].map((step, idx, arr) => {
+                const ConnectorIcon = isRTL ? ArrowLeft : ArrowRight
+                return (
+                  <div key={step.year} className="flex items-center gap-2.5 shrink-0">
+                    <div className="w-[185px] rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 text-center space-y-2 hover:border-[#2F6BF0]/70 transition-colors">
+                      <span className="text-[11px] font-bold text-[#8FB4FF] tabular-nums">{step.year}</span>
+                      <div className="text-xs font-extrabold text-white leading-snug">{step.role}</div>
+                      <div className="text-[10px] text-[#A9BCDC]">{step.company}</div>
+                      <span
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                          step.verified
+                            ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                            : "bg-[#0C1F44] border-[#1E3B75] text-[#A9BCDC]"
+                        }`}
+                      >
+                        {step.badge}
+                      </span>
+                    </div>
+                    {idx < arr.length - 1 && (
+                      <ConnectorIcon className="w-3.5 h-3.5 text-[#4E6B9D] shrink-0" />
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#1E3B75]/60 text-[11px] text-[#A9BCDC]">
+              <span className="tabular-nums">
+                {L("8 سنوات خبرة · 3 ترقيات · 3 من 5 أدوار موثقة", "8 years experience · 3 promotions · 3 of 5 roles verified")}
+              </span>
+              <Link to="/candidate/experience" className="text-[#8FB4FF] hover:text-white font-bold">
+                {L("توثيق الخبرات وإضافة دور ←", "Verify roles & add experience")}
+              </Link>
+            </div>
+          </section>
         </>
       )}
+
+      {/* ── Continue Your Journey (PDF p.15 / Screen 11) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("لوحة الشركة", "Company Dashboard"),
+            description: L("لوحة الشركة", "Hiring & teams hub"),
+            to: ROUTES.COMPANY.DASHBOARD,
+          },
+          {
+            title: L("تقاريري", "My Reports"),
+            description: L("تقارير المستخدم", "Analytics & PDF exports"),
+            to: "/candidate/reports",
+            accent: "sky",
+          },
+          {
+            title: L("الرئيسية", "Home"),
+            description: L("الصفحة الرئيسية", "Platform overview"),
+            to: "/",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

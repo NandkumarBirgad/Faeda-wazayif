@@ -32,6 +32,7 @@ import { campaignsService } from "@/features/campaigns/services/campaigns.servic
 import type { CreateCampaignPayload } from "@/features/campaigns/types/campaign.types"
 import { ROUTES } from "@/config/routes"
 import { CompanyCampaignStudio } from "../components/CompanyCampaignStudio"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function CompanyCampaignsPage() {
   const { language, isRTL } = useTranslation()
@@ -544,6 +545,28 @@ export function CompanyCampaignsPage() {
         </ModalPortal>
       )}
 
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "استقطاب الفرق",
+            description: "اكتشف الفرق الجاهزة واستقطبها",
+            to: "/company/teams",
+            accent: "cobalt",
+          },
+          {
+            title: "نشر وظيفة جماعية",
+            description: "إنشاء إعلان وظيفي متعدد المناصب",
+            to: "/company/jobs/publish-team",
+            accent: "sky",
+          },
+          {
+            title: "لوحة الشركة",
+            description: "العودة إلى مركز عمليات الشركة",
+            to: "/company/dashboard",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

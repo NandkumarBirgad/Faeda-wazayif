@@ -181,7 +181,7 @@ export const CrossRoleProfileModal: React.FC<CrossRoleProfileModalProps> = ({
           </div>
 
           {/* Metrics / High Dwell Stats Bar */}
-          <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-black/40 border border-white/5 text-center text-xs">
+          <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#07152E]/85 border border-white/5 text-center text-xs">
             <div>
               <span className="text-[10px] text-slate-400 block">{tl("المنشورات", "Posts", "पोस्ट")}</span>
               <span className="text-sm font-black text-white font-mono">{target.postsCount || 18}</span>

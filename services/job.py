@@ -48,7 +48,7 @@ class Jobs(db.Model):
     required_skills = db.Column(db.String(500), nullable=True)
     preferred_work_style = db.Column(db.String(120), nullable=True)
     customers = db.relationship('Customers', secondary="customer_jobs", back_populates="jobs")
-    teams = db.relationship('Teams', secondary="customer_jobs", back_populates="jobs")
+    teams = db.relationship('Teams', secondary="customer_jobs", back_populates="jobs", overlaps="customers,jobs")
     skills = db.relationship('Skills', backref='customer_skills', lazy=True)
 
     def __init__(self, title, job_type, town, company_about, job_description, specialization, skills_years, educational_qualification, workplace, company_id, workdays=None, rest_days=None, work_hours=None, languages=None, salary_min=None, salary_max=None, required_skills=None, preferred_work_style=None):

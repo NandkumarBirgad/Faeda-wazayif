@@ -44,7 +44,7 @@ export const QuickApplyModal: React.FC<QuickApplyModalProps> = ({ post, user, on
             </button>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2 text-xs">
+          <div className="p-4 rounded-2xl bg-[#07152E]/85 border border-white/10 space-y-2 text-xs">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{tl("المتقدم:", "Applicant:", "आवेदक:")}</span>
               <span className="font-bold text-white">{user?.name || "عمر بن خالد المنصور"}</span>

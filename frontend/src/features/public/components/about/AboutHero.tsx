@@ -158,7 +158,7 @@ export function AboutHero() {
                         className={`p-3 rounded-xl bg-gradient-to-r ${node.color} border flex items-center justify-between shadow-md transition-all hover:scale-[1.02]`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-black/30 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#07152E]/75 flex items-center justify-center shrink-0">
                             <IconComp className="w-4 h-4" />
                           </div>
                           <div>

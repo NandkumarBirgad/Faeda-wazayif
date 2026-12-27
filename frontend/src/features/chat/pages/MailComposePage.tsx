@@ -33,6 +33,7 @@ import {
   FaedaSectionTitle,
 } from "@/components/ui/faeda-system"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function MailComposePage() {
   const navigate = useNavigate()
@@ -48,20 +49,20 @@ export function MailComposePage() {
     ? "/admin/mail"
     : "/candidate/mail"
 
-  const [recipients, setRecipients] = useState<string[]>(["شركة — نموذج ١", "جهة — نموذج ٢"])
+  const [recipients, setRecipients] = useState<string[]>(["شركة — نموذج 1", "جهة — نموذج 2"])
   const [newRecipient, setNewRecipient] = useState("")
   const [showCcBcc, setShowCcBcc] = useState(false)
   const [cc, setCc] = useState("")
   const [bcc, setBcc] = useState("")
   const [subject, setSubject] = useState("رد على دعوة المقابلة الجماعية")
   const [body, setBody] = useState(
-    "السادة شركة — نموذج ١ المحترمين،\n\nنشكركم على دعوتكم، ويسعدنا تأكيد حضور الفريق للمقابلة الجماعية يوم الأحد الساعة العاشرة صباحاً عبر غرفة المقابلات في المنصة.\n\nمرفق ملف الفريق وأعمالنا المنجزة للاطلاع.\n\nمع خالص التحية،\nفاطمة محمد · فريق فائدة"
+    "السادة شركة — نموذج 1 المحترمين،\n\nنشكركم على دعوتكم، ويسعدنا تأكيد حضور الفريق للمقابلة الجماعية يوم الأحد الساعة العاشرة صباحاً عبر غرفة المقابلات في المنصة.\n\nمرفق ملف الفريق وأعمالنا المنجزة للاطلاع.\n\nمع خالص التحية،\nفاطمة محمد · فريق فائدة"
   )
   const [platformAttachments, setPlatformAttachments] = useState<
     { id: string; title: string; meta: string }[]
   >([
     { id: "team_profile", title: "ملف فريق فائدة", meta: "من المنصة" },
-    { id: "portfolio_pdf", title: "عرض الأعمال.pdf", meta: "٢٬١ ميغابايت" },
+    { id: "portfolio_pdf", title: "عرض الأعمال.pdf", meta: "2,1 ميغابايت" },
   ])
   const [isSending, setIsSending] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -69,7 +70,7 @@ export function MailComposePage() {
   const PLATFORM_ITEMS = [
     { id: "team_profile", title: "ملف الفريق", meta: "من المنصة", icon: Users },
     { id: "market_val", title: "القيمة السوقية", meta: "من المنصة", icon: TrendingUp },
-    { id: "portfolio_pdf", title: "الأعمال المنجزة", meta: "٢٬١ ميغابايت", icon: Briefcase },
+    { id: "portfolio_pdf", title: "الأعمال المنجزة", meta: "2,1 ميغابايت", icon: Briefcase },
     { id: "weekly_report", title: "تقرير الأسبوع", meta: "PDF", icon: FileText },
   ]
 
@@ -344,6 +345,28 @@ export function MailComposePage() {
           </div>
         </FaedaCard>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "بريد فائدة",
+            description: "العودة إلى صندوق الوارد والصادر",
+            to: "/candidate/mail",
+            accent: "cobalt",
+          },
+          {
+            title: "الدردشة المهنية",
+            description: "الانتقال إلى المحادثات المباشرة",
+            to: "/candidate/chat",
+            accent: "sky",
+          },
+          {
+            title: "تقاريري",
+            description: "إرفاق ومشاركة تقارير الأداء",
+            to: "/candidate/reports",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

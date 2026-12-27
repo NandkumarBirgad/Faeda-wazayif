@@ -31,6 +31,7 @@ import {
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { candidateService } from "../services/candidate.service"
 import {
   MOCK_TEAM_TYPES,
@@ -104,13 +105,13 @@ export function TeamCreateStudioPage() {
   const [works, setWorks] = useState(
     projectParam
       ? [
-          { id: 1, title: projectParam, duration: "٦ أشهر" },
-          { id: 2, title: "منصة حجوزات", duration: "٤ أشهر" },
+          { id: 1, title: projectParam, duration: "6 أشهر" },
+          { id: 2, title: "منصة حجوزات", duration: "4 أشهر" },
         ]
       : [
-          { id: 1, title: "منصة حجوزات", duration: "٦ أشهر" },
-          { id: 2, title: "متجر إلكتروني", duration: "٣ أشهر" },
-          { id: 3, title: "لوحة تحكم تحليلية", duration: "٤ أشهر" },
+          { id: 1, title: "منصة حجوزات", duration: "6 أشهر" },
+          { id: 2, title: "متجر إلكتروني", duration: "3 أشهر" },
+          { id: 3, title: "لوحة تحكم تحليلية", duration: "4 أشهر" },
         ]
   )
   const [newWorkTitle, setNewWorkTitle] = useState("")
@@ -119,8 +120,8 @@ export function TeamCreateStudioPage() {
   const [inviteEmail, setInviteEmail] = useState("")
   const [members, setMembers] = useState([
     { name: "فاطمة محمد", role: "قائدة الفريق · مطورة مواقع", group: "مجموعة التطوير" },
-    { name: "عضو ٢", role: "مطور خلفية", group: "مجموعة التطوير" },
-    { name: "عضو ٣", role: "مصمم تجربة مستخدم", group: "مجموعة التصميم" },
+    { name: "عضو 2", role: "مطور خلفية", group: "مجموعة التطوير" },
+    { name: "عضو 3", role: "مصمم تجربة مستخدم", group: "مجموعة التصميم" },
   ])
   const [groups] = useState(["مجموعة التطوير", "مجموعة التصميم"])
 
@@ -149,7 +150,7 @@ export function TeamCreateStudioPage() {
 
   const handleAddWork = () => {
     if (!newWorkTitle.trim()) return
-    setWorks((prev) => [...prev, { id: Date.now(), title: newWorkTitle.trim(), duration: "٣ أشهر" }])
+    setWorks((prev) => [...prev, { id: Date.now(), title: newWorkTitle.trim(), duration: "3 أشهر" }])
     setNewWorkTitle("")
   }
 
@@ -526,7 +527,7 @@ export function TeamCreateStudioPage() {
           <FaedaCard padded={false} className="overflow-hidden">
             {/* Dynamic Gradient Cover */}
             <div className={`h-24 bg-gradient-to-br ${MOCK_COVER_GRADIENTS[coverIdx]} p-3 flex items-end justify-between`}>
-              <span className="rounded-lg bg-black/35 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
+              <span className="rounded-lg bg-[#061329]/75 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
                 {availableAsWhole ? L("متاح للتقديم كفريق", "Open for Team Jobs") : L("عرض خاص", "Private Team")}
               </span>
               <div className="w-12 h-12 rounded-2xl bg-[var(--faeda-brand)] border-2 border-white/80 flex items-center justify-center text-white text-lg font-black shadow-lg overflow-hidden">
@@ -566,7 +567,7 @@ export function TeamCreateStudioPage() {
                   <div className="text-[10px] text-[var(--faeda-ink-muted)]">{L("أعمال", "Works")}</div>
                 </div>
                 <div className="rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)] p-2">
-                  <div className="text-xs font-black text-white tabular-nums">٢١–٣٢</div>
+                  <div className="text-xs font-black text-white tabular-nums">21–32</div>
                   <div className="text-[10px] text-[var(--faeda-ink-muted)]">{L("ألف ر.س", "k SAR")}</div>
                 </div>
               </div>
@@ -594,6 +595,33 @@ export function TeamCreateStudioPage() {
           </FaedaCard>
         </div>
       </div>
+
+      <p className="text-[11px] text-[var(--faeda-ink-muted)] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+
+      {/* ── Continue Your Journey (PDF p.19 / Screen 15) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("اختيار أعضاء الفريق", "Choose Team Members"),
+            description: L("اختر الأعضاء من الكفاءات المعتمدة مع التوفر والقيمة السوقية", "Filter verified talent by city and level"),
+            to: "/candidate/teams/select-members",
+          },
+          {
+            title: L("ملف الفريق", "Team Profile"),
+            description: L("الملف العام للفريق: الأعضاء والتخصصات والمشاريع", "Manage teams and public portfolios"),
+            to: ROUTES.CANDIDATE.TEAMS,
+            accent: "sky",
+          },
+          {
+            title: L("أعضاء الفريق", "Team Members"),
+            description: L("إدارة أعضاء الفريق وأدوارهم والمهام الأسبوعية", "Roles, workload & weekly tasks"),
+            to: "/candidate/teams/1",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

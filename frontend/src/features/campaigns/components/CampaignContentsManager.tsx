@@ -252,7 +252,7 @@ export function CampaignContentsManager({ campaignId }: CampaignContentsManagerP
                     )}
 
                     {item.text_content && (
-                      <div className="mt-2 p-3 rounded-xl bg-black/20 border border-white/5 text-xs text-slate-300 font-mono whitespace-pre-wrap max-h-24 overflow-y-auto">
+                      <div className="mt-2 p-3 rounded-xl bg-[#091936]/70 border border-white/5 text-xs text-slate-300 font-mono whitespace-pre-wrap max-h-24 overflow-y-auto">
                         {item.text_content}
                       </div>
                     )}

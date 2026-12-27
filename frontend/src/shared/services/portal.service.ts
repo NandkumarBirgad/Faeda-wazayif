@@ -337,4 +337,84 @@ export const portalService = {
     const res = await apiClient.patch(`/api/v1/portal/verification/${itemId}`, { status })
     return res.data
   },
+
+  // Language & Region (#07), Global Jobs (#08), Global Universities (#09)
+  async getRegionSettings() {
+    const res = await apiClient.get("/api/v1/portal/region-settings")
+    return res.data
+  },
+  async updateRegionSettings(payload: Record<string, string>) {
+    const res = await apiClient.put("/api/v1/portal/region-settings", payload)
+    return res.data
+  },
+  async getGlobalJobs() {
+    const res = await apiClient.get("/api/v1/portal/global-jobs")
+    return res.data
+  },
+  async toggleSaveGlobalJob(jobId: string) {
+    const res = await apiClient.post("/api/v1/portal/global-jobs/save", { job_id: jobId })
+    return res.data
+  },
+  async getGlobalUniversities() {
+    const res = await apiClient.get("/api/v1/portal/global-universities")
+    return res.data
+  },
+  async requestUniversityPartnership(uniId: string) {
+    const res = await apiClient.post("/api/v1/portal/global-universities/request", { uni_id: uniId })
+    return res.data
+  },
+
+  // Live APIs for remaining 13 screens (#13, #16, #21, #28, #42, #43, #46, #47, #48, #49, #59, #60)
+  async getMyReports() {
+    const res = await apiClient.get("/api/v1/portal/my-reports")
+    return res.data?.reports
+  },
+  async getCoopReports() {
+    const res = await apiClient.get("/api/v1/portal/coop/reports")
+    return res.data?.reports || []
+  },
+  async createCoopReport(payload: Record<string, unknown>) {
+    const res = await apiClient.post("/api/v1/portal/coop/reports", payload)
+    return res.data
+  },
+  async getCoopReportDetail(reportId: string) {
+    const res = await apiClient.get(`/api/v1/portal/coop/reports/${encodeURIComponent(reportId)}`)
+    return res.data?.report
+  },
+  async reviewCoopReport(reportId: string, payload: { status: "approved" | "pending" | "revision"; feedback?: string }) {
+    const res = await apiClient.put(`/api/v1/portal/coop/reports/${encodeURIComponent(reportId)}/review`, payload)
+    return res.data
+  },
+  async getMyCoopTraining() {
+    const res = await apiClient.get("/api/v1/portal/coop/my-training")
+    return res.data
+  },
+  async getTalentPool() {
+    const res = await apiClient.get("/api/v1/portal/talent-pool")
+    return res.data?.talents || []
+  },
+  async getTalentProfile(talentId: string) {
+    const res = await apiClient.get(`/api/v1/portal/talent/${encodeURIComponent(talentId)}`)
+    return res.data?.profile
+  },
+  async createPortalPost(payload: { body: string; kind?: string; audience?: string; skills?: string[]; media_count?: number }) {
+    const res = await apiClient.post("/api/v1/portal/posts", payload)
+    return res.data
+  },
+  async getUniversitiesDirectory() {
+    const res = await apiClient.get("/api/v1/portal/universities-directory")
+    return res.data?.universities || []
+  },
+  async getUniversityDetail(uniId: string) {
+    const res = await apiClient.get(`/api/v1/portal/universities/${encodeURIComponent(uniId)}`)
+    return res.data?.university
+  },
+  async getUniversityCollege() {
+    const res = await apiClient.get("/api/v1/portal/university/college")
+    return res.data?.college
+  },
+  async getUniversityKpis() {
+    const res = await apiClient.get("/api/v1/portal/university/kpis")
+    return res.data?.kpis
+  },
 }

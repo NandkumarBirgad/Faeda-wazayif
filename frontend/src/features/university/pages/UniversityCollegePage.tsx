@@ -1,22 +1,33 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { GraduationCap, Briefcase, Users, Clock, Zap } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UniversityCollegePage() {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
   const [deptFilter, setDeptFilter] = useState("كل الأقسام")
+  const [liveCollege, setLiveCollege] = useState<any>(null)
+  useEffect(() => {
+    portalService
+      .getUniversityCollege()
+      .then((res) => {
+        if (res) setLiveCollege(res)
+      })
+      .catch(() => {})
+  }, [])
   const [innovationTab, setInnovationTab] = useState<"students" | "faculty">("students")
 
   const graduates = [
-    { name: "أحمد العتيبي", dept: "علوم الحاسب", sub: "هندسة البرمجيات", company: "شركة النطاق السحابي", duration: "٢ أشهر" },
-    { name: "سارة القحطاني", dept: "علوم الحاسب", sub: "الحوسبة السحابية", company: "مجموعة الحلول الرقمية", duration: "٣ أشهر" },
-    { name: "خالد الشمري", dept: "نظم المعلومات", sub: "تحليل الأعمال", company: "مركز البيانات الوطني", duration: "٣ أشهر" },
-    { name: "ريم الدوسري", dept: "نظم المعلومات", sub: "قواعد البيانات", company: "شركة التقنية الحديثة", duration: "٢ أشهر" },
-    { name: "فهد العنزي", dept: "الأمن السيبراني", sub: "التدقيق الأمني", company: "درع السيبرانية", duration: "٢ أشهر" },
-    { name: "نورة الحربي", dept: "الذكاء الاصطناعي", sub: "تعلم الآلة", company: "مختبر الذكاء الرقمي", duration: "٢ أشهر" },
+    { name: "أحمد العتيبي", dept: "علوم الحاسب", sub: "هندسة البرمجيات", company: "شركة النطاق السحابي", duration: "2 أشهر" },
+    { name: "سارة القحطاني", dept: "علوم الحاسب", sub: "الحوسبة السحابية", company: "مجموعة الحلول الرقمية", duration: "3 أشهر" },
+    { name: "خالد الشمري", dept: "نظم المعلومات", sub: "تحليل الأعمال", company: "مركز البيانات الوطني", duration: "3 أشهر" },
+    { name: "ريم الدوسري", dept: "نظم المعلومات", sub: "قواعد البيانات", company: "شركة التقنية الحديثة", duration: "2 أشهر" },
+    { name: "فهد العنزي", dept: "الأمن السيبراني", sub: "التدقيق الأمني", company: "درع السيبرانية", duration: "2 أشهر" },
+    { name: "نورة الحربي", dept: "الذكاء الاصطناعي", sub: "تعلم الآلة", company: "مختبر الذكاء الرقمي", duration: "2 أشهر" },
   ]
 
   const seekers = [
@@ -58,10 +69,10 @@ export function UniversityCollegePage() {
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: L("خريجون أنهوا التدريب", "Completed Training"), value: 240, icon: GraduationCap },
-          { label: L("وظفوا في تخصصاتهم", "In-Major Employed"), value: 168, icon: Briefcase },
-          { label: L("وظفوا بعد التدريب", "Total Employed"), value: 192, icon: Users },
-          { label: L("ما زالوا يبحثون", "Still Seeking"), value: 48, icon: Clock },
+          { label: L("خريجون أنهوا التدريب", "Completed Training"), value: liveCollege?.coop_students || 240, icon: GraduationCap },
+          { label: L("وظفوا في تخصصاتهم", "In-Major Employed"), value: liveCollege?.graduates || 168, icon: Briefcase },
+          { label: L("نسبة التوظيف (%)", "Employment Rate (%)"), value: liveCollege?.employment_rate || 91, icon: Users },
+          { label: L("الابتكارات المعتمدة", "Innovations"), value: liveCollege?.innovations || 34, icon: Clock },
         ].map((k, i) => (
           <div key={i} className="faeda-card p-5 space-y-2">
             <div className="flex items-center justify-between text-xs text-[#A9BCDC] font-bold">
@@ -166,6 +177,28 @@ export function UniversityCollegePage() {
           ))}
         </div>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "رئيس القسم",
+            description: "المقررات والابتكارات وأعضاء الهيئة",
+            to: "/university/department-head",
+            accent: "cobalt",
+          },
+          {
+            title: "وكيل الكلية",
+            description: "مراجعة واعتماد مخرجات الأقسام",
+            to: "/university/vice-dean",
+            accent: "sky",
+          },
+          {
+            title: "مؤشرات الأداء",
+            description: "مؤشرات التوظيف والقطاعات والأثر",
+            to: "/university/kpis",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

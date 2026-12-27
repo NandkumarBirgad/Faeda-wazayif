@@ -542,7 +542,7 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder={tl("اكتب تعليقاً مهنياً أو استفساراً...", "Write a professional comment...", "टिप्पणी लिखें...")}
-              className="flex-1 px-4 py-2 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
+              className="flex-1 px-4 py-2 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
             />
             <button
               type="submit"

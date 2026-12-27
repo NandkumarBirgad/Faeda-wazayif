@@ -126,7 +126,7 @@ export function CampaignContentsSection({ contents = [] }: CampaignContentsSecti
 
                 {/* Media Preview: Video */}
                 {type === "video" && item.file_url && (
-                  <div className="rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                  <div className="rounded-xl overflow-hidden border border-white/10 bg-[#07152E]/85">
                     <video
                       src={item.file_url}
                       controls

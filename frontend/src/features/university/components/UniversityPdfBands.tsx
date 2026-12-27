@@ -106,7 +106,7 @@ export function UniversityObservatoryBand({ language }: { language: string }) {
           <FaedaCard className="space-y-3">
             <FaedaSectionTitle
               title={L("اتجاه التوظيف عبر الدفعات (2021–2026)", "Cohort Employment Trend")}
-              subtitle={L("ارتفاع مستمر يصل إلى ٧٤٪ هذا العام", "Steady upward placement trajectory")}
+              subtitle={L("ارتفاع مستمر يصل إلى 74% هذا العام", "Steady upward placement trajectory")}
             />
             <FaedaAreaTrendChart data={MOCK_UNIV_COHORT_TREND} height={155} />
           </FaedaCard>
@@ -114,7 +114,7 @@ export function UniversityObservatoryBand({ language }: { language: string }) {
           <FaedaCard className="space-y-3">
             <FaedaSectionTitle title={L("القطاعات التي توظف خريجيك", "Top Hiring Sectors")} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-              <FaedaDonutChart segments={MOCK_UNIV_SECTORS} centerLabel={L("موظف", "Hired")} centerValue="٧٤٪" />
+              <FaedaDonutChart segments={MOCK_UNIV_SECTORS} centerLabel={L("موظف", "Hired")} centerValue="74%" />
               <div className="space-y-2">
                 {MOCK_UNIV_SECTORS.map((sec) => (
                   <div key={sec.label} className="flex items-center justify-between text-xs">
@@ -137,10 +137,10 @@ export function UniversityObservatoryBand({ language }: { language: string }) {
           <FaedaSectionTitle title={L("أبرز الشركات الموظفة للخريجين", "Top Recruiting Companies")} />
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { name: "شركة — نموذج ١", hired: "٤٢ خريجاً", field: "تقنية المعلومات" },
-              { name: "شركة — نموذج ٢", hired: "٢٨ خريجاً", field: "المالية" },
-              { name: "جهة — نموذج ٣", hired: "١٩ خريجاً", field: "حكومي" },
-              { name: "شركة — نموذج ٤", hired: "١٥ خريجاً", field: "الاتصالات" },
+              { name: "شركة — نموذج 1", hired: "42 خريجاً", field: "تقنية المعلومات" },
+              { name: "شركة — نموذج 2", hired: "28 خريجاً", field: "المالية" },
+              { name: "جهة — نموذج 3", hired: "19 خريجاً", field: "حكومي" },
+              { name: "شركة — نموذج 4", hired: "15 خريجاً", field: "الاتصالات" },
             ].map((comp) => (
               <FaedaSubCard key={comp.name} className="space-y-1">
                 <div className="text-xs font-extrabold text-white">{comp.name}</div>
@@ -157,15 +157,15 @@ export function UniversityObservatoryBand({ language }: { language: string }) {
             <FaedaSubCard className="flex items-start gap-2.5 border-amber-500/35">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <div className="text-xs font-extrabold text-white">{L("انخفاض التوظيف في التخصص لتخصص علم النفس (٥٠٪)", "Low in-field placement in Psychology (50%)")}</div>
+                <div className="text-xs font-extrabold text-white">{L("انخفاض التوظيف في التخصص لتخصص علم النفس (50%)", "Low in-field placement in Psychology (50%)")}</div>
                 <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("يوصى بإضافة مسار تدريب تعاوني مع مراكز الموارد البشرية.", "Recommend adding HR/Co-op industry bridges.")}</div>
               </div>
             </FaedaSubCard>
             <FaedaSubCard className="flex items-start gap-2.5 border-[var(--faeda-brand)]/40">
               <TrendingUp className="w-4 h-4 text-[#8FB4FF] shrink-0 mt-0.5" />
               <div>
-                <div className="text-xs font-extrabold text-white">{L("توظيف مباشر لـ ٦٨٪ من متدربي علوم الحاسب", "68% direct hire rate from CS Co-op cohort")}</div>
-                <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("الربط مع الشركات الشريكة عبر فائدة رفع سرعة التعيين بـ ٤٠٪.", "Employer co-op integration cut hiring time by 40%.")}</div>
+                <div className="text-xs font-extrabold text-white">{L("توظيف مباشر لـ 68% من متدربي علوم الحاسب", "68% direct hire rate from CS Co-op cohort")}</div>
+                <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("الربط مع الشركات الشريكة عبر فائدة رفع سرعة التعيين بـ 40%.", "Employer co-op integration cut hiring time by 40%.")}</div>
               </div>
             </FaedaSubCard>
           </div>
@@ -362,15 +362,15 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
       <FaedaCard className="lg:col-span-6 space-y-3">
         <FaedaSectionTitle
           title={L("أسبوعك · الزيارات والاجتماعات القادمة", "Your Week · Visits & Meetings")}
-          subtitle={L("٣ زيارات هذا الأسبوع", "3 scheduled visits this week")}
+          subtitle={L("3 زيارات هذا الأسبوع", "3 scheduled visits this week")}
         />
         <div className="grid grid-cols-5 gap-2 text-center text-xs">
           {[
-            { d: "الأحد", n: "٢١", dot: true },
-            { d: "الاثنين", n: "٢٢", dot: false },
-            { d: "الثلاثاء", n: "٢٣", dot: true },
-            { d: "الأربعاء", n: "٢٤", dot: false },
-            { d: "الخميس", n: "٢٥", dot: true },
+            { d: "الأحد", n: "21", dot: true },
+            { d: "الاثنين", n: "22", dot: false },
+            { d: "الثلاثاء", n: "23", dot: true },
+            { d: "الأربعاء", n: "24", dot: false },
+            { d: "الخميس", n: "25", dot: true },
           ].map((wd) => (
             <div key={wd.n} className="rounded-xl border border-[#1E3B75] bg-[#091936] py-2">
               <div className="text-[10px] text-[#A9BCDC]">{wd.d}</div>
@@ -395,8 +395,8 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
         <FaedaSectionTitle title={L("الزيارات الإشرافية القادمة", "Upcoming Site Visits")} />
         <div className="space-y-2 text-xs">
           {[
-            { site: "زيارة شركة — نموذج ١", detail: "٢ طالبان · م. سعد الحربي", day: "الأحد" },
-            { site: "زيارة جهة — نموذج ٣", detail: "طالبان · م. ماجد القرني", day: "الثلاثاء" },
+            { site: "زيارة شركة — نموذج 1", detail: "2 طالبان · م. سعد الحربي", day: "الأحد" },
+            { site: "زيارة جهة — نموذج 3", detail: "طالبان · م. ماجد القرني", day: "الثلاثاء" },
             { site: "اجتماع تقييم منتصف الفصل", detail: "جميع الطلاب · عن بُعد", day: "الخميس" },
           ].map((v) => (
             <FaedaSubCard key={v.site} className="flex items-center justify-between">
@@ -583,12 +583,12 @@ export function UniversityShowcaseTabsBand({ language }: { language: string }) {
       {tab === "colleges" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {[
-            { name: "كلية علوم الحاسب وتقنية المعلومات", rate: "٨٢٪ توظيف", count: "٥٦٠ خريجاً" },
-            { name: "كلية الهندسة", rate: "٧٦٪ توظيف", count: "٤٢٠ خريجاً" },
-            { name: "كلية إدارة الأعمال", rate: "٧٤٪ توظيف", count: "٦٩٠ خريجاً" },
-            { name: "كلية العلوم الزراعية والأغذية", rate: "٧٩٪ توظيف", count: "٣١٠ خريجين" },
-            { name: "كلية العلوم", rate: "٦٨٪ توظيف", count: "٢٨٠ خريجاً" },
-            { name: "كلية التربية", rate: "٦١٪ توظيف", count: "٢٥٠ خريجاً" },
+            { name: "كلية علوم الحاسب وتقنية المعلومات", rate: "82% توظيف", count: "560 خريجاً" },
+            { name: "كلية الهندسة", rate: "76% توظيف", count: "420 خريجاً" },
+            { name: "كلية إدارة الأعمال", rate: "74% توظيف", count: "690 خريجاً" },
+            { name: "كلية العلوم الزراعية والأغذية", rate: "79% توظيف", count: "310 خريجين" },
+            { name: "كلية العلوم", rate: "68% توظيف", count: "280 خريجاً" },
+            { name: "كلية التربية", rate: "61% توظيف", count: "250 خريجاً" },
           ].map((col) => (
             <FaedaSubCard key={col.name} className="space-y-1">
               <div className="text-xs font-extrabold text-white">{col.name}</div>
@@ -609,7 +609,7 @@ export function UniversityShowcaseTabsBand({ language }: { language: string }) {
         </FaedaTable>
       ) : tab === "partners" ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {["شركة — نموذج ١", "شركة — نموذج ٢", "جهة — نموذج ٣", "شركة — نموذج ٤", "حاضنة منشآت", "منصة وظائف فائدة"].map((p) => (
+          {["شركة — نموذج 1", "شركة — نموذج 2", "جهة — نموذج 3", "شركة — نموذج 4", "حاضنة منشآت", "منصة وظائف فائدة"].map((p) => (
             <FaedaSubCard key={p} className="flex items-center gap-2 text-xs font-extrabold text-white">
               <Building2 className="w-4 h-4 text-[#8FB4FF]" />
               <span>{p}</span>
@@ -629,8 +629,8 @@ export function UniversityShowcaseTabsBand({ language }: { language: string }) {
       ) : tab === "events" ? (
         <div className="space-y-2.5">
           {[
-            { date: "٢٥ ديسمبر", title: "يوم المهنة والتدريب التعاوني الافتراضي", loc: "عبر منصة فائدة" },
-            { date: "١٢ يناير", title: "معرض ابتكارات طلاب الحاسب أمام شركات التقنية", loc: "البهو الرئيسي" },
+            { date: "25 ديسمبر", title: "يوم المهنة والتدريب التعاوني الافتراضي", loc: "عبر منصة فائدة" },
+            { date: "12 يناير", title: "معرض ابتكارات طلاب الحاسب أمام شركات التقنية", loc: "البهو الرئيسي" },
           ].map((ev) => (
             <FaedaSubCard key={ev.title} className="flex items-center justify-between">
               <div>
@@ -645,17 +645,17 @@ export function UniversityShowcaseTabsBand({ language }: { language: string }) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <FaedaSubCard className="space-y-1">
             <Users className="w-4 h-4 text-[#8FB4FF]" />
-            <div className="text-lg font-black text-white">٦ كليات · ١٨ قسماً</div>
+            <div className="text-lg font-black text-white">6 كليات · 18 قسماً</div>
             <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("برامج معتمدة محلياً ودولياً", "Accredited academic programs")}</div>
           </FaedaSubCard>
           <FaedaSubCard className="space-y-1">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <div className="text-lg font-black text-white">٨٤.٦٪ توظيف</div>
-            <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("في نفس التخصص خلال ٦ أشهر", "In-field within 6 months")}</div>
+            <div className="text-lg font-black text-white">84.6% توظيف</div>
+            <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("في نفس التخصص خلال 6 أشهر", "In-field within 6 months")}</div>
           </FaedaSubCard>
           <FaedaSubCard className="space-y-1">
             <Lightbulb className="w-4 h-4 text-[#8FB4FF]" />
-            <div className="text-lg font-black text-white">١٥ مشروعاً مبتكراً</div>
+            <div className="text-lg font-black text-white">15 مشروعاً مبتكراً</div>
             <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("متاح للتبني والشراكة", "Open for industry adoption")}</div>
           </FaedaSubCard>
         </div>

@@ -136,7 +136,7 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
 
       {/* Main Story Container (Instagram-like vertical card) */}
       <div
-        className="relative w-full max-w-md h-[92vh] sm:h-[86vh] max-h-[820px] rounded-3xl overflow-hidden bg-zinc-950 border border-white/15 shadow-2xl flex flex-col justify-between"
+        className="relative w-full max-w-md h-[92vh] sm:h-[86vh] max-h-[820px] rounded-3xl overflow-hidden bg-[#061329] border border-white/15 shadow-2xl flex flex-col justify-between"
         onMouseDown={() => setIsPaused(true)}
         onMouseUp={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
@@ -204,7 +204,7 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
                 e.stopPropagation()
                 setIsPaused((p) => !p)
               }}
-              className="p-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-md transition-all"
+              className="p-1.5 rounded-full bg-[#07152E]/85 hover:bg-black/60 text-white backdrop-blur-md transition-all"
               title={isPaused ? "Play" : "Pause"}
             >
               {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
@@ -217,7 +217,7 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
                   e.stopPropagation()
                   setIsMuted((m) => !m)
                 }}
-                className="p-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-md transition-all"
+                className="p-1.5 rounded-full bg-[#07152E]/85 hover:bg-black/60 text-white backdrop-blur-md transition-all"
               >
                 {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </button>

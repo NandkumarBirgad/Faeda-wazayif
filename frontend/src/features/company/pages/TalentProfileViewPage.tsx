@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useNavigate, useParams, Link } from "react-router-dom"
 import {
   Video,
   Mail,
@@ -9,14 +10,29 @@ import {
   UserPlus,
   Award,
   TrendingUp,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 export function TalentProfileViewPage() {
   const navigate = useNavigate()
+  const { id } = useParams<{ id?: string }>()
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const [liveProfile, setLiveProfile] = useState<any>(null)
+
+  useEffect(() => {
+    portalService
+      .getTalentProfile(id || "1")
+      .then((res) => {
+        if (res) setLiveProfile(res)
+      })
+      .catch(() => {})
+  }, [id])
 
   const certs = [
     { name: "OSCP · Offensive Security", year: "2023" },
@@ -65,18 +81,22 @@ export function TalentProfileViewPage() {
                 A+
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">
-                {L("متاح خلال ٣٠ يوماً", "Available in 30 days")}
+                {L("متاح خلال 30 يوماً", "Available in 30 days")}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white">
-              {L("عمر بن خالد المنصور", "Omar Al-Mansour")}
+              {liveProfile?.name || L("عمر بن خالد المنصور", "Omar Al-Mansour")}
             </h1>
             <p className="text-sm text-[#8FB4FF] font-bold">
-              {L("مهندس برمجيات سحابية أول", "Senior Cloud Software Engineer")}
+              {liveProfile?.role || L("مهندس برمجيات سحابية أول", "Senior Cloud Software Engineer")}
             </p>
             <div className="flex items-center gap-2 text-xs text-[#A9BCDC]">
               <MapPin className="w-3.5 h-3.5" />
-              <span>{L("الرياض · المنطقة الوسطى · ١٠ سنوات خبرة · ماجستير هندسة برمجيات", "Riyadh · 10 yrs exp · MSc Software Engineering")}</span>
+              <span>
+                {liveProfile
+                  ? `${liveProfile.city} · ${liveProfile.years_exp} ${L("سنوات خبرة", "yrs exp")}`
+                  : L("الرياض · المنطقة الوسطى · 10 سنوات خبرة · ماجستير هندسة برمجيات", "Riyadh · 10 yrs exp · MSc Software Engineering")}
+              </span>
             </div>
           </div>
         </div>
@@ -197,7 +217,7 @@ export function TalentProfileViewPage() {
             <div className="text-xs text-[#A9BCDC]">{L("ألف ريال في السنة", "K SAR / year")}</div>
             <div className="pt-2 flex items-center justify-center gap-1.5 text-[11px] text-emerald-300 font-bold">
               <TrendingUp className="w-3.5 h-3.5" />
-              {L("أعلى من ٧٨٪ من أقرانه في تخصصه", "Top 22% among peers in domain")}
+              {L("أعلى من 78% من أقرانه في تخصصه", "Top 22% among peers in domain")}
             </div>
           </div>
 
@@ -254,6 +274,81 @@ export function TalentProfileViewPage() {
           </div>
         </aside>
       </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L("الأسماء والبيانات أمثلة للعرض.", "Names and sample data shown are illustrative.")}
+      </p>
+
+      {/* ── PDF p.32 Career Path Chain ("المسار المهني") ── */}
+      <section className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-1 w-1 h-5 rounded-full bg-[#2F6BF0] shrink-0" />
+            <div>
+              <h2 className="text-base font-extrabold text-white">{L("المسار المهني", "Career Path")}</h2>
+              <p className="text-xs text-[#A9BCDC] mt-0.5">
+                {L("تسلسل الأدوار من الأقدم إلى الأحدث، وحالة توثيق كل دور (بيانات توضيحية).", "Chronological role sequence and verification status.")}
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/candidate/experience"
+            className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all whitespace-nowrap"
+          >
+            {L("فتح المسار الكامل", "Open Full Path")}
+          </Link>
+        </div>
+
+        <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1">
+          {[
+            { year: "2018", role: L("متدرب تطوير برمجيات", "Software Dev Intern"), badge: L("بانتظار الرد", "Pending"), ok: false },
+            { year: "2019", role: L("مطور برمجيات", "Software Developer"), badge: L("موثّق", "Verified"), ok: true },
+            { year: "2021", role: L("مطور متقدم", "Senior Developer"), badge: L("موثّق · ترقية", "Verified · Promo"), ok: true },
+            { year: "2023", role: L("مطور أول", "Lead Developer"), badge: L("موثّق رسمياً", "Officially Verified"), ok: true },
+            { year: "2026", role: L("قائد فريق تقني", "Tech Team Lead"), badge: L("بانتظار الرد · ترقية", "Pending · Promo"), ok: false },
+          ].map((s, idx, arr) => {
+            const Connector = isRTL ? ArrowLeft : ArrowRight
+            return (
+              <div key={s.year} className="flex items-center gap-2.5 shrink-0">
+                <div className="w-[175px] rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 text-center space-y-1.5">
+                  <span className="text-[11px] font-bold text-[#8FB4FF] tabular-nums">{s.year}</span>
+                  <div className="text-xs font-extrabold text-white">{s.role}</div>
+                  <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${s.ok ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300" : "bg-[#0C1F44] border-[#1E3B75] text-[#A9BCDC]"}`}>
+                    {s.badge}
+                  </span>
+                </div>
+                {idx < arr.length - 1 && <Connector className="w-3.5 h-3.5 text-[#4E6B9D] shrink-0" />}
+              </div>
+            )
+          })}
+        </div>
+        <div className="text-[11px] text-[#A9BCDC] tabular-nums">
+          {L("8 سنوات خبرة · 3 ترقيات · 3 من 5 أدوار موثقة", "8 years experience · 3 promotions · 3 of 5 roles verified")}
+        </div>
+      </section>
+
+      {/* ── Continue Your Journey (PDF p.32 / Screen 28) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("المقابلات", "Interviews"),
+            description: L("جدول المقابلات وإدارتها", "Scheduled interviews hub"),
+            to: "/company/interviews",
+          },
+          {
+            title: L("التحضير للمقابلة", "Interview Preparation"),
+            description: L("التحضير للمقابلة: الأسئلة والمحاكاة", "Practice & prep hub"),
+            to: "/video-interview",
+            accent: "sky",
+          },
+          {
+            title: L("غرفة المقابلة", "Interview Lobby"),
+            description: L("غرفة الانتظار للانضمام وفحص الكاميرا والميكروفون", "Live pre-join meeting room"),
+            to: "/meeting/talent-review",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

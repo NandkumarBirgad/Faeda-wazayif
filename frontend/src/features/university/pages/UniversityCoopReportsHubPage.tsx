@@ -3,14 +3,14 @@
  *
  * Matches PDF Page 49 — "تقارير الطلاب / المشرف الأكاديمي":
  * - Top filters (الفصل، الأسبوع، التخصص)
- * - 4 KPIs (تقارير هذا الأسبوع ٨٤٪، بانتظار المراجعة ١٨، متأخرة ٥ طلاب، معاد للتعديل ٢)
+ * - 4 KPIs (تقارير هذا الأسبوع 84%، بانتظار المراجعة 18، متأخرة 5 طلاب، معاد للتعديل 2)
  * - Tabs (الكل / بانتظار المراجعة / متأخرة / معاد للتعديل / معتمدة)
  * - Paginated Reports Table linking directly to /university/coop/report/:id
  * - 8-week Colored Heatmap Matrix ("خريطة التسليم عبر الفصل")
  * - Bottom Weekly Attendance Grid ("ساعات الحضور هذا الأسبوع")
  * - Actionable Reminder Panel ("بحاجة إلى تذكير") + Compliance Indicators
  */
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Bell,
@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { MOCK_COOP_SUPERVISEES } from "@/mocks/universityCoop.mock"
+import { portalService } from "@/shared/services/portal.service"
 import {
   FaedaCard,
   FaedaSubCard,
@@ -38,17 +39,29 @@ import {
   FaedaAvatar,
 } from "@/components/ui/faeda-system"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UniversityCoopReportsHubPage() {
   const { language, isRTL } = useTranslation()
   const navigate = useNavigate()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
 
-  const [semester, setSemester] = useState("الأول ٢٠٢٦")
+  const [semester, setSemester] = useState("الأول 2026")
   const [weekNum, setWeekNum] = useState("الأسبوع الثامن")
   const [majorFilter, setMajorFilter] = useState("الكل")
   const [statusTab, setStatusTab] = useState("all")
   const [remindedIds, setRemindedIds] = useState<number[]>([])
+  const [liveReportsCount, setLiveReportsCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    portalService
+      .getCoopReports()
+      .then((rows) => {
+        if (Array.isArray(rows)) setLiveReportsCount(rows.length)
+      })
+      .catch(() => {})
+  }, [])
+  void liveReportsCount
 
   const filteredReports = useMemo(() => {
     return MOCK_COOP_SUPERVISEES.filter((item) => {
@@ -110,8 +123,8 @@ export function UniversityCoopReportsHubPage() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="w-36">
             <FaedaSelect value={semester} onChange={(e) => setSemester(e.target.value)}>
-              <option value="الأول ٢٠٢٦">الفصل الأول ٢٠٢٦</option>
-              <option value="الثاني ٢٠٢٦">الفصل الثاني ٢٠٢٦</option>
+              <option value="الأول 2026">الفصل الأول 2026</option>
+              <option value="الثاني 2026">الفصل الثاني 2026</option>
             </FaedaSelect>
           </div>
           <div className="w-36">
@@ -142,10 +155,10 @@ export function UniversityCoopReportsHubPage() {
       {/* 4 KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: L("تقارير هذا الأسبوع", "This Week Submissions"), value: "٨٤٪", note: L("٤٢ من ٥٠ طالباً", "42 of 50 trainees"), icon: FileText, tone: "primary" as const },
-          { label: L("بانتظار المراجعة", "Pending Review"), value: "١٨", note: L("تقرير جاهز للتقييم", "Reports ready"), icon: Clock, tone: "warning" as const },
-          { label: L("متأخرة", "Late Submissions"), value: "٥ طلاب", note: L("تجاوزوا موعد الخميس", "Missed Thursday deadline"), icon: AlertTriangle, tone: "danger" as const },
-          { label: L("معاد للتعديل", "Returned for Revision"), value: "٢", note: L("بانتظار إعادة الرفع", "Awaiting student update"), icon: CheckCircle2, tone: "success" as const },
+          { label: L("تقارير هذا الأسبوع", "This Week Submissions"), value: "84%", note: L("42 من 50 طالباً", "42 of 50 trainees"), icon: FileText, tone: "primary" as const },
+          { label: L("بانتظار المراجعة", "Pending Review"), value: "18", note: L("تقرير جاهز للتقييم", "Reports ready"), icon: Clock, tone: "warning" as const },
+          { label: L("متأخرة", "Late Submissions"), value: "5 طلاب", note: L("تجاوزوا موعد الخميس", "Missed Thursday deadline"), icon: AlertTriangle, tone: "danger" as const },
+          { label: L("معاد للتعديل", "Returned for Revision"), value: "2", note: L("بانتظار إعادة الرفع", "Awaiting student update"), icon: CheckCircle2, tone: "success" as const },
         ].map((k, i) => {
           const Icon = k.icon
           return (
@@ -231,8 +244,8 @@ export function UniversityCoopReportsHubPage() {
           <FaedaCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <FaedaSectionTitle
-                title={L("خريطة التسليم عبر الفصل (٨ أسابيع)", "Semester Submission Heatmap (8 Weeks)")}
-                subtitle={L("متابعة بصرية لانتظام تسليم كل طالب من الأسبوع ١ إلى الأسبوع ٨", "Visual per-week compliance grid")}
+                title={L("خريطة التسليم عبر الفصل (8 أسابيع)", "Semester Submission Heatmap (8 Weeks)")}
+                subtitle={L("متابعة بصرية لانتظام تسليم كل طالب من الأسبوع 1 إلى الأسبوع 8", "Visual per-week compliance grid")}
               />
               <div className="flex flex-wrap items-center gap-2 text-[10px]">
                 <span className="inline-flex items-center gap-1 text-[#8FB4FF]"><span className="w-2.5 h-2.5 rounded bg-[#2F6BF0]" />{L("سُلّم", "Done")}</span>
@@ -334,13 +347,35 @@ export function UniversityCoopReportsHubPage() {
           <FaedaCard className="space-y-4">
             <FaedaSectionTitle title={L("مؤشرات الالتزام الأكاديمي", "Compliance Indicators")} />
             <div className="space-y-3">
-              <FaedaProgressBar value={88} max={100} label={L("نسبة تسليم التقارير بالموعد", "On-time submission")} valueText="٨٨٪" />
-              <FaedaProgressBar value={92} max={100} label={L("متوسط ساعات الحضور", "Attendance target met")} valueText="٩٢٪" tone="success" />
-              <FaedaProgressBar value={78} max={100} label={L("اعتماد مشرفي الجهات", "Site supervisor sign-off")} valueText="٧٨٪" />
+              <FaedaProgressBar value={88} max={100} label={L("نسبة تسليم التقارير بالموعد", "On-time submission")} valueText="88%" />
+              <FaedaProgressBar value={92} max={100} label={L("متوسط ساعات الحضور", "Attendance target met")} valueText="92%" tone="success" />
+              <FaedaProgressBar value={78} max={100} label={L("اعتماد مشرفي الجهات", "Site supervisor sign-off")} valueText="78%" />
             </div>
           </FaedaCard>
         </div>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "مسؤول التدريب التعاوني",
+            description: "توزيع الطلاب والمشرفين الميدانيين",
+            to: "/university/coop-coordinator",
+            accent: "cobalt",
+          },
+          {
+            title: "تقييم الطالب",
+            description: "تسجيل التقييم النهائي واعتماده",
+            to: "/university/student-evaluation",
+            accent: "sky",
+          },
+          {
+            title: "التدريب التعاوني",
+            description: "متابعة جهات التدريب وساعات الحضور",
+            to: "/university/coop-supervision",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 import { Users, ClipboardCheck, CheckCircle2, Trash2, Plus, Send } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface FacultyMember {
   id: string
@@ -264,10 +265,10 @@ export function UniversityCoopCoordinatorPage() {
                 </thead>
                 <tbody className="divide-y divide-[#1E3B75]/50">
                   {[
-                    { co: "شركة النطاق السحابي", sup: "م. سعد الحربي", deg: "ماجستير هندسة برمجيات", exp: "١٢ سنة", expertise: "قيادة فرق التطوير ومشاريع التحول الرقمي", students: 3 },
-                    { co: "مجموعة الحلول الرقمية", sup: "أ. هند الشهري", deg: "بكالوريوس نظم معلومات", exp: "٨ سنوات", expertise: "تحليل الأعمال وتصميم الأنظمة المؤسسية", students: 2 },
-                    { co: "درع السيبرانية", sup: "د. ماجد القرني", deg: "دكتوراه أمن سيبراني", exp: "١٥ سنة", expertise: "التدقيق الأمني وإدارة المخاطر السيبرانية", students: 2 },
-                    { co: "مركز البيانات", sup: "م. لمى العمري", deg: "ماجستير علوم بيانات", exp: "٩ سنوات", expertise: "نمذجة البيانات وبناء لوحات القياس", students: 3 },
+                    { co: "شركة النطاق السحابي", sup: "م. سعد الحربي", deg: "ماجستير هندسة برمجيات", exp: "12 سنة", expertise: "قيادة فرق التطوير ومشاريع التحول الرقمي", students: 3 },
+                    { co: "مجموعة الحلول الرقمية", sup: "أ. هند الشهري", deg: "بكالوريوس نظم معلومات", exp: "8 سنوات", expertise: "تحليل الأعمال وتصميم الأنظمة المؤسسية", students: 2 },
+                    { co: "درع السيبرانية", sup: "د. ماجد القرني", deg: "دكتوراه أمن سيبراني", exp: "15 سنة", expertise: "التدقيق الأمني وإدارة المخاطر السيبرانية", students: 2 },
+                    { co: "مركز البيانات", sup: "م. لمى العمري", deg: "ماجستير علوم بيانات", exp: "9 سنوات", expertise: "نمذجة البيانات وبناء لوحات القياس", students: 3 },
                   ].map((row, idx) => (
                     <tr key={idx}>
                       <td className="py-3 font-bold text-white whitespace-nowrap">{row.co}</td>
@@ -307,6 +308,28 @@ export function UniversityCoopCoordinatorPage() {
           ))}
         </aside>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "تقييم الطالب",
+            description: "تسجيل تقييم المشرف وحالة الاعتماد",
+            to: "/university/student-evaluation",
+            accent: "cobalt",
+          },
+          {
+            title: "تقارير الطلاب",
+            description: "مراجعة واعتماد التقارير الأسبوعية",
+            to: "/university/coop-reports",
+            accent: "sky",
+          },
+          {
+            title: "هيكل الجامعة",
+            description: "الأقسام والكليات ومصفوفة الصلاحيات",
+            to: "/university/structure",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

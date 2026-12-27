@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 import { Building2, Users, Check, Plus, Trash2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const COLLEGES = [
   { id: "cs", name: "كلية الحاسب والمعلومات", depts: [
@@ -210,6 +211,28 @@ export function UniversityStructurePage() {
           </table>
         </div>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "إدارة الصلاحيات",
+            description: "دعوة المستخدمين وإعدادات الأمان",
+            to: "/university/access",
+            accent: "cobalt",
+          },
+          {
+            title: "رئيس القسم",
+            description: "إدارة مخرجات القسم الأكاديمي",
+            to: "/university/department-head",
+            accent: "sky",
+          },
+          {
+            title: "مخرجات الجامعة",
+            description: "اعتماد تقارير الكليات والملخص",
+            to: "/university/outputs",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

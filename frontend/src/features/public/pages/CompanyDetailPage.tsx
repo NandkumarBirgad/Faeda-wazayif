@@ -305,7 +305,7 @@ export function CompanyDetailPage() {
                 <img
                   src={company.logoUrl}
                   alt={companyName}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/10 shrink-0 bg-black/40 shadow-xl"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/10 shrink-0 bg-[#07152E]/85 shadow-xl"
                   onError={(e) => {
                     ;(e.currentTarget as HTMLElement).style.display = "none"
                   }}

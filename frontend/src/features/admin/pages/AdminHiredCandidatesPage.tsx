@@ -1100,19 +1100,19 @@ export function AdminHiredCandidatesPage() {
                     <span>{L("حزمة الراتب والبدلات المعتمدة", "Approved Salary & Compensation Package", "स्वीकृत वेतन एवं भत्ते")}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-black/20 text-center">
+                    <div className="p-3 rounded-xl bg-[#091936]/70 text-center">
                       <span className="text-[10px] text-muted-foreground">{L("الراتب الأساسي", "Basic", "मूल वेतन")}</span>
                       <p className="text-sm font-extrabold text-white mt-1">
                         {(selectedCandidate.basicSalary || Math.round(selectedCandidate.salaryMonthly * 0.7)).toLocaleString()} {selectedCandidate.currency}
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl bg-black/20 text-center">
+                    <div className="p-3 rounded-xl bg-[#091936]/70 text-center">
                       <span className="text-[10px] text-muted-foreground">{L("بدل السكن", "Housing", "आवास भत्ता")}</span>
                       <p className="text-sm font-extrabold text-white mt-1">
                         {(selectedCandidate.housingAllowance || Math.round(selectedCandidate.salaryMonthly * 0.2)).toLocaleString()} {selectedCandidate.currency}
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl bg-black/20 text-center">
+                    <div className="p-3 rounded-xl bg-[#091936]/70 text-center">
                       <span className="text-[10px] text-muted-foreground">{L("بدل النقل", "Transport", "परिवहन भत्ता")}</span>
                       <p className="text-sm font-extrabold text-white mt-1">
                         {(selectedCandidate.transportAllowance || Math.round(selectedCandidate.salaryMonthly * 0.1)).toLocaleString()} {selectedCandidate.currency}

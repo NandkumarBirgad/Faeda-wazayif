@@ -6,6 +6,7 @@ import { useCompanyTeams } from "../hooks/useCompanyTeams"
 import { CompanyTeamCard } from "../components/CompanyTeamCard"
 import type { CompanyTeamItem } from "../types/company.types"
 import { ModalPortal } from "@/shared/components/ui/ModalPortal"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   Layers,
   Search,
@@ -113,7 +114,7 @@ export function CompanyTeamsPage() {
           },
           {
             key: "squad2",
-            name: isRTL ? "فريق نموذج ٢" : "Design & UI Squad 2",
+            name: isRTL ? "فريق نموذج 2" : "Design & UI Squad 2",
             field: isRTL ? "التصميم والمنتجات" : "Product Design",
             badge: isRTL ? "متاح" : "Available",
             members: [
@@ -230,10 +231,10 @@ export function CompanyTeamsPage() {
             <div className="lg:col-span-4 space-y-4">
               <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2.5 text-xs">
                 <div className="font-extrabold text-white border-b border-[#1E3B75] pb-2">{isRTL ? "ملخص الفريق" : "Team Summary"}</div>
-                <div className="flex justify-between"><span className="text-[#A9BCDC]">عدد الأعضاء</span><span className="font-extrabold text-white">٣</span></div>
-                <div className="flex justify-between"><span className="text-[#A9BCDC]">مجموع سنوات الخبرة</span><span className="font-extrabold text-white">١٣</span></div>
-                <div className="flex justify-between"><span className="text-[#A9BCDC]">مشاريع منفذة</span><span className="font-extrabold text-white">٢٠</span></div>
-                <div className="flex justify-between"><span className="text-[#A9BCDC]">نسبة نجاح المشاريع</span><span className="font-extrabold text-emerald-300">٨٥٪</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">عدد الأعضاء</span><span className="font-extrabold text-white tabular-nums">3</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">مجموع سنوات الخبرة</span><span className="font-extrabold text-white tabular-nums">13</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">مشاريع منفذة</span><span className="font-extrabold text-white tabular-nums">20</span></div>
+                <div className="flex justify-between"><span className="text-[#A9BCDC]">نسبة نجاح المشاريع</span><span className="font-extrabold text-emerald-300 tabular-nums">85%</span></div>
               </div>
             </div>
 
@@ -254,8 +255,8 @@ export function CompanyTeamsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
-                  { name: "خالد المنصور", role: "مطور خلفية · ٤ سنوات", tasks: ["بناء الخدمات وقواعد البيانات", "واجهات برمجية وأمن التطبيق"] },
-                  { name: "سارة العتيبي", role: "مصممة تجربة مستخدم · ٣ سنوات", tasks: ["بحث وتحليل احتياجات المستخدم", "النماذج الأولية واختبار القابلية"] },
+                  { name: "خالد المنصور", role: "مطور خلفية · 4 سنوات", tasks: ["بناء الخدمات وقواعد البيانات", "واجهات برمجية وأمن التطبيق"] },
+                  { name: "سارة العتيبي", role: "مصممة تجربة مستخدم · 3 سنوات", tasks: ["بحث وتحليل احتياجات المستخدم", "النماذج الأولية واختبار القابلية"] },
                 ].map((leaf) => (
                   <div key={leaf.name} className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2">
                     <div className="text-sm font-extrabold text-white">{leaf.name}</div>
@@ -347,15 +348,15 @@ export function CompanyTeamsPage() {
         <ModalPortal>
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-in fade-in" dir={isRTL ? "rtl" : "ltr"}>
             <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-[#061329]/85 backdrop-blur-sm transition-opacity"
             onClick={() => setSelectedTeam(null)}
           />
 
-          <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-800 bg-[#090e1a] p-6 sm:p-8 shadow-2xl z-10 space-y-6">
+          <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-2xl z-10 space-y-6">
             {/* Header */}
-            <div className="flex items-start justify-between pb-6 border-b border-slate-800">
+            <div className="flex items-start justify-between pb-6 border-b border-[#1E3B75]">
               <div className="flex items-start gap-4">
-                <div className="h-16 w-16 shrink-0 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center text-emerald-400 font-bold text-2xl overflow-hidden shadow-inner">
+                <div className="h-16 w-16 shrink-0 rounded-2xl border border-[#2F6BF0]/40 bg-[#091936] flex items-center justify-center text-[#8FB4FF] font-bold text-2xl overflow-hidden shadow-inner">
                   {selectedTeam.logoUrl ? (
                     <img
                       src={selectedTeam.logoUrl}
@@ -368,11 +369,11 @@ export function CompanyTeamsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#8FB4FF] uppercase tracking-wider">
                     {selectedTeam.specialization}
                   </span>
                   <h2 className="text-xl font-bold text-white">{selectedTeam.name}</h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#A9BCDC]">
                     {selectedTeam.memberCount} {isRTL ? "أعضاء متخصصين" : "squad members"}
                   </p>
                 </div>
@@ -381,7 +382,7 @@ export function CompanyTeamsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTeam(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -390,10 +391,10 @@ export function CompanyTeamsPage() {
             {/* About / Achievements */}
             {selectedTeam.about && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#A9BCDC] mb-2">
                   {isRTL ? "عن الفريق والرؤية" : "About the Squad"}
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed rounded-2xl bg-slate-900/60 border border-slate-800 p-4">
+                <p className="text-xs text-[#D7E3F8] leading-relaxed rounded-2xl bg-[#091936] border border-[#1E3B75] p-4">
                   {selectedTeam.about}
                 </p>
               </div>
@@ -401,14 +402,14 @@ export function CompanyTeamsPage() {
 
             {/* Combined Capabilities Matrix */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#A9BCDC] mb-2">
                 {isRTL ? "مصفوفة القدرات المشتركة" : "Capability Matrix"}
               </h3>
               <div className="flex flex-wrap gap-2">
                 {selectedTeam.capabilities.map((cap, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-medium"
+                    className="px-3 py-1 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 text-[#8FB4FF] text-xs font-medium"
                   >
                     {cap}
                   </span>
@@ -418,16 +419,16 @@ export function CompanyTeamsPage() {
 
             {/* Members Roster */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#A9BCDC] mb-2">
                 {isRTL ? "أعضاء الفريق والتشكيلة" : "Squad Members"}
               </h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 {selectedTeam.members.map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-center gap-3 rounded-2xl bg-slate-900/60 border border-slate-800 p-3.5"
+                    className="flex items-center gap-3 rounded-2xl bg-[#091936] border border-[#1E3B75] p-3.5"
                   >
-                    <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-500/10 border border-slate-700 flex items-center justify-center text-emerald-400 font-bold text-xs overflow-hidden">
+                    <div className="h-10 w-10 shrink-0 rounded-xl bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 flex items-center justify-center text-[#8FB4FF] font-bold text-xs overflow-hidden">
                       {m.avatarUrl ? (
                         <img src={m.avatarUrl} alt={m.name} className="h-full w-full object-cover" />
                       ) : (
@@ -438,11 +439,11 @@ export function CompanyTeamsPage() {
                       <div className="flex items-center gap-1">
                         <span className="text-xs font-bold text-white truncate">{m.name}</span>
                         {m.isVerified && (
-                          <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                          <CheckCircle2 className="h-3 w-3 text-[#8FB4FF] shrink-0" />
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-400 truncate">{m.headline}</p>
-                      <span className="text-[10px] text-slate-500">
+                      <p className="text-[11px] text-[#A9BCDC] truncate">{m.headline}</p>
+                      <span className="text-[10px] text-[#7C95BC]">
                         {m.yearsOfExperience} {isRTL ? "خبرة" : "exp"}
                       </span>
                     </div>
@@ -452,10 +453,10 @@ export function CompanyTeamsPage() {
             </div>
 
             {/* Footer */}
-            <div className="pt-6 border-t border-slate-800 flex items-center justify-between">
+            <div className="pt-6 border-t border-[#1E3B75] flex items-center justify-between">
               <Link
                 to={`${ROUTES.COMPANY.CHAT}?new=true&type=TEAM_COMPANY&targetId=${selectedTeam.id}&contextType=team&contextId=${selectedTeam.id}&subject=${encodeURIComponent('تواصل مع فريق ' + selectedTeam.name)}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-950/30 transition-all hover:scale-105"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold shadow-md transition-all"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{isRTL ? "مراسلة الفريق" : "Contact Squad"}</span>
@@ -464,7 +465,7 @@ export function CompanyTeamsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTeam(null)}
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"
+                className="px-5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-white text-xs font-bold transition-colors"
               >
                 {isRTL ? "إغلاق" : "Close"}
               </button>
@@ -473,6 +474,31 @@ export function CompanyTeamsPage() {
         </div>
       </ModalPortal>
     )}
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {isRTL ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+      </p>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: isRTL ? "نشر وظيفة جماعية" : "Post a Group Job",
+            description: isRTL ? "نشر وظيفة جماعية موجهة للفرق" : "Multi-role group job listing",
+            to: "/company/jobs/publish-team",
+          },
+          {
+            title: isRTL ? "ملف كفاءة" : "Candidate Profile",
+            description: isRTL ? "ملف الكفاءة: التوافق والقيمة السوقية والشهادات الموثقة" : "Talent profile & verified certs",
+            to: "/company/talent/1",
+            accent: "sky",
+          },
+          {
+            title: isRTL ? "المقابلات" : "Interviews",
+            description: isRTL ? "جدول المقابلات وإدارتها" : "Manage scheduled interviews",
+            to: "/company/interviews",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

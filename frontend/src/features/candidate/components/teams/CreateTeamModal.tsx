@@ -186,10 +186,10 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
           {/* 4-Step Wizard Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-[#1E3B75] bg-[#061329] px-6 py-3">
             {[
-              { step: 1 as const, label: isRtl ? "١. هوية الفريق" : "1. Team Identity" },
-              { step: 2 as const, label: isRtl ? "٢. الأعضاء والأدوار" : "2. Members & Roles" },
-              { step: 3 as const, label: isRtl ? "٣. هيكلية الفريق" : "3. Org Structure" },
-              { step: 4 as const, label: isRtl ? "٤. التوفر والظهور" : "4. Availability" },
+              { step: 1 as const, label: isRtl ? "1. هوية الفريق" : "1. Team Identity" },
+              { step: 2 as const, label: isRtl ? "2. الأعضاء والأدوار" : "2. Members & Roles" },
+              { step: 3 as const, label: isRtl ? "3. هيكلية الفريق" : "3. Org Structure" },
+              { step: 4 as const, label: isRtl ? "4. التوفر والظهور" : "4. Availability" },
             ].map((s) => {
               const active = wizardStep === s.step
               return (

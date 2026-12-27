@@ -281,7 +281,7 @@ export function CompanyCampaignDetailPage() {
         >
           <Users className="w-4 h-4" />
           <span>{language === "ar" ? "قائمة الكفاءات ونسب المطابقة" : "Talent Pool (AI Match List)"}</span>
-          <span className="px-2 py-0.5 rounded-full text-xs bg-black/30 font-mono">
+          <span className="px-2 py-0.5 rounded-full text-xs bg-[#07152E]/75 font-mono">
             {candidates.length}
           </span>
         </button>

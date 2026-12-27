@@ -213,7 +213,7 @@ export const MarketingCampaignsModule: React.FC<MarketingCampaignsModuleProps> =
                 <p className="text-xs text-slate-300 leading-relaxed">{camp.description}</p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-black/40 border border-white/10 text-end">
+              <div className="p-3 rounded-2xl bg-[#07152E]/85 border border-white/10 text-end">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
                   {tl("المكافأة والتمويل", "Budget / Allocation", "बजट / आवंटन")}
                 </span>
@@ -224,7 +224,7 @@ export const MarketingCampaignsModule: React.FC<MarketingCampaignsModuleProps> =
             </div>
 
             {/* Target Audience & Target Majors */}
-            <div className="p-3.5 rounded-2xl bg-black/30 border border-white/5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-2xl bg-[#07152E]/75 border border-white/5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="space-y-1">
                 <span className="text-[10px] uppercase font-bold text-indigo-400 flex items-center gap-1">
                   <Target className="w-3 h-3" />

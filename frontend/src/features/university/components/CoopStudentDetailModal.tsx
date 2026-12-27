@@ -218,7 +218,7 @@ export function CoopStudentDetailModal({
   // PRINT / OFFICIAL CERTIFICATE VIEW
   if (isPrintMode) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/95 p-4 md:p-8 backdrop-blur-xl print:p-0 print:bg-white print:text-black">
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-[#061329]/95 p-4 md:p-8 backdrop-blur-xl print:p-0 print:bg-white print:text-black">
         <div className="max-w-4xl mx-auto bg-white text-slate-900 rounded-3xl p-8 md:p-12 shadow-2xl border border-slate-200 relative print:border-none print:shadow-none print:rounded-none">
           {/* Print Controls (Hidden when printing) */}
           <div className="flex items-center justify-between pb-6 border-b border-slate-200 mb-8 print:hidden">

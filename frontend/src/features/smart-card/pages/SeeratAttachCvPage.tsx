@@ -241,6 +241,16 @@ export function SeeratAttachCvPage() {
           </div>
         )}
       </main>
+
+      {/* Seerat Faeda Footer (PDF p.39) */}
+      <footer className="mt-10 border-t border-emerald-500/20 bg-[#061D18]/90 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+          <span>أحد مشاريع مجموعة فائدة · تحت إشراف حاضنة فائدة الرقمية</span>
+          <span className="font-mono text-emerald-300/80" dir="ltr">
+            +966 55 974 2360 · faeda2022@outlook.com
+          </span>
+        </div>
+      </footer>
     </div>
   )
 }

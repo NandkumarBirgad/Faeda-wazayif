@@ -239,21 +239,21 @@ export function StandRedirectPage() {
             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#081628]/80 border border-white/10">
               <Wifi className="w-4 h-4 text-emerald-400 rotate-90 shrink-0" />
               <div>
-                <div className="font-extrabold text-white">{L("١. تقريب البطاقة", "1. Tap Seerat Card")}</div>
+                <div className="font-extrabold text-white">{L("1. تقريب البطاقة", "1. Tap Seerat Card")}</div>
                 <div className="text-[11px] text-slate-400">{L("من ستاند فائدة", "Near Faeda Stand")}</div>
               </div>
             </div>
             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#081628]/80 border border-white/10">
               <Zap className="w-4 h-4 text-[#22C7F2] shrink-0" />
               <div>
-                <div className="font-extrabold text-white">{L("٢. قراءة فورية", "2. Instant Scan")}</div>
+                <div className="font-extrabold text-white">{L("2. قراءة فورية", "2. Instant Scan")}</div>
                 <div className="text-[11px] text-slate-400">{L("لا ورق، لا فوضى", "Zero paper, seconds")}</div>
               </div>
             </div>
             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#081628]/80 border border-white/10">
               <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
               <div>
-                <div className="font-extrabold text-white">{L("٣. عرض الملف المهني", "3. Direct ATS Profile")}</div>
+                <div className="font-extrabold text-white">{L("3. عرض الملف المهني", "3. Direct ATS Profile")}</div>
                 <div className="text-[11px] text-slate-400">{L("في صفحة وظائف فائدة", "In dedicated Faeda Hub")}</div>
               </div>
             </div>

@@ -69,7 +69,7 @@ export const SimulatedMCQSection: React.FC<SimulatedMCQSectionProps> = ({
           return (
             <div
               key={q.id}
-              className="p-5 rounded-2xl bg-black/40 border border-white/10 space-y-4 hover:border-white/20 transition-all"
+              className="p-5 rounded-2xl bg-[#07152E]/85 border border-white/10 space-y-4 hover:border-white/20 transition-all"
             >
               <div className="flex items-start gap-3">
                 <span className="w-6 h-6 rounded-full bg-white/10 text-white font-bold text-xs flex items-center justify-center shrink-0">

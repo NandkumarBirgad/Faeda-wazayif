@@ -323,6 +323,26 @@ export function SeeratCardPublicPage() {
                 ))}
               </div>
             </section>
+
+            {/* Professional Interests (PDF p.37) */}
+            {card.profile.interests && card.profile.interests.length > 0 && (
+              <section className="rounded-2xl border border-emerald-500/15 bg-[#08241D]/70 p-5">
+                <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-white">
+                  <Sparkles className="h-4 w-4 text-emerald-400" />
+                  الاهتمامات المهنية
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {card.profile.interests.map((interest) => (
+                    <span
+                      key={interest}
+                      className="rounded-full border border-emerald-500/25 bg-[#051814]/80 px-3.5 py-1.5 text-xs font-semibold text-emerald-200"
+                    >
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Left Sidebar Column */}
@@ -464,6 +484,19 @@ export function SeeratCardPublicPage() {
           </div>
         </div>
       </main>
+
+      {/* Seerat Faeda Footer (PDF p.37) */}
+      <footer className="mt-8 border-t border-emerald-500/20 bg-[#061D18]/90 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+          <div className="flex items-center gap-3">
+            <FaedaBrandMark site="seerat" />
+            <span>أحد مشاريع مجموعة فائدة · تحت إشراف حاضنة فائدة الرقمية</span>
+          </div>
+          <span className="font-mono text-emerald-300/80" dir="ltr">
+            +966 55 974 2360 · faeda2022@outlook.com
+          </span>
+        </div>
+      </footer>
     </div>
   )
 }

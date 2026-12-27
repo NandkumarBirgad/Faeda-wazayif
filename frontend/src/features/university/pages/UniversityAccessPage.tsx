@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 import { Users, ShieldCheck, Clock, Send, Trash2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface AccessUser {
   id: string
@@ -22,11 +23,11 @@ export function UniversityAccessPage() {
   const [inviteRole, setInviteRole] = useState("رئيس القسم")
   const [inviteScope, setInviteScope] = useState("كلية الحاسب والمعلومات")
   const [users, setUsers] = useState<AccessUser[]>([
-    { id: "u1", email: "head.cs@university.edu.sa", role: "رئيس القسم", scope: "كلية الحاسب والمعلومات", status: "active", lastLogin: "اليوم ٠٨:٢٤" },
-    { id: "u2", email: "coop@university.edu.sa", role: "مسؤول التدريب", scope: "كلية الحاسب والمعلومات", status: "active", lastLogin: "أمس ١٤:٠١" },
-    { id: "u3", email: "sup1@university.edu.sa", role: "مشرف أكاديمي", scope: "كلية الحاسب والمعلومات", status: "active", lastLogin: "قبل ٣ أيام" },
+    { id: "u1", email: "head.cs@university.edu.sa", role: "رئيس القسم", scope: "كلية الحاسب والمعلومات", status: "active", lastLogin: "اليوم 08:24" },
+    { id: "u2", email: "coop@university.edu.sa", role: "مسؤول التدريب", scope: "كلية الحاسب والمعلومات", status: "active", lastLogin: "أمس 14:01" },
+    { id: "u3", email: "sup1@university.edu.sa", role: "مشرف أكاديمي", scope: "كلية الحاسب والمعلومات", status: "active", lastLogin: "قبل 3 أيام" },
     { id: "u4", email: "dean.eng@university.edu.sa", role: "عميد الكلية", scope: "كلية الهندسة", status: "pending", lastLogin: "—" },
-    { id: "u5", email: "jobs@university.edu.sa", role: "منسق التوظيف", scope: "كلية إدارة الأعمال", status: "disabled", lastLogin: "قبل ٦٠ يوماً" },
+    { id: "u5", email: "jobs@university.edu.sa", role: "منسق التوظيف", scope: "كلية إدارة الأعمال", status: "disabled", lastLogin: "قبل 60 يوماً" },
   ])
 
   const [security, setSecurity] = useState({
@@ -68,8 +69,8 @@ export function UniversityAccessPage() {
   }
 
   const logs = [
-    { label: L("دخول ناجح", "Successful login"), detail: "head.cs@university.edu.sa · اليوم ٠٨:٢٤", badge: L("ناجح", "OK"), cls: "text-emerald-300 bg-emerald-500/15 border-emerald-500/30" },
-    { label: L("محاولة دخول برمز خاطئ", "Invalid OTP attempt"), detail: "coop@university.edu.sa · أمس ١٦:٠٢", badge: L("مرفوض", "Denied"), cls: "text-rose-300 bg-rose-500/15 border-rose-500/30" },
+    { label: L("دخول ناجح", "Successful login"), detail: "head.cs@university.edu.sa · اليوم 08:24", badge: L("ناجح", "OK"), cls: "text-emerald-300 bg-emerald-500/15 border-emerald-500/30" },
+    { label: L("محاولة دخول برمز خاطئ", "Invalid OTP attempt"), detail: "coop@university.edu.sa · أمس 16:02", badge: L("مرفوض", "Denied"), cls: "text-rose-300 bg-rose-500/15 border-rose-500/30" },
     { label: L("تغيير صلاحية", "Permission updated"), detail: "head.cs@university.edu.sa · قبل يومين", badge: L("مسجل", "Logged"), cls: "text-[#8FB4FF] bg-[#2F6BF0]/15 border-[#2F6BF0]/30" },
   ]
 
@@ -168,7 +169,7 @@ export function UniversityAccessPage() {
           <h2 className="text-base font-extrabold text-white faeda-section-title">{L("إعدادات الأمان", "Security Settings")}</h2>
           {[
             { key: "twoFactor" as const, t: L("التحقق من خطوتين إلزامي", "Mandatory 2FA"), d: L("يطلب رمزاً عند كل دخول من جهاز جديد", "Require OTP on new devices") },
-            { key: "timeout" as const, t: L("انتهاء الجلسة بعد ٣٠ دقيقة", "30-min Session Timeout"), d: L("تسجيل خروج تلقائي عند عدم النشاط", "Auto logout when idle") },
+            { key: "timeout" as const, t: L("انتهاء الجلسة بعد 30 دقيقة", "30-min Session Timeout"), d: L("تسجيل خروج تلقائي عند عدم النشاط", "Auto logout when idle") },
             { key: "domainLock" as const, t: L("حصر الدخول بنطاق البريد المؤسسي", "Restrict to .edu.sa Domain"), d: L("يقبل البريد الجامعي الرسمي فقط", "Allow institutional emails only") },
             { key: "nafath" as const, t: L("الدخول عبر النفاذ الوطني", "Nafath National SSO"), d: L("يتيح الدخول بالهوية الوطنية", "Enable national ID login") },
           ].map((item) => (
@@ -196,6 +197,28 @@ export function UniversityAccessPage() {
           ))}
         </aside>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "هيكل الجامعة",
+            description: "بطاقات الأقسام ومصفوفة الصلاحيات",
+            to: "/university/structure",
+            accent: "cobalt",
+          },
+          {
+            title: "لوحة الجامعة",
+            description: "مؤشرات الجامعة الرئيسية",
+            to: "/university/dashboard",
+            accent: "sky",
+          },
+          {
+            title: "دليل الجامعات",
+            description: "استعراض دليل الجامعات والكليات",
+            to: "/universities-directory",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

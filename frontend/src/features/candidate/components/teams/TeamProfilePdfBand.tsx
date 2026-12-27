@@ -45,11 +45,11 @@ interface TeamProfilePdfBandProps {
 }
 
 const DEFAULT_PDF_MEMBERS = [
-  { id: 1, name: "فاطمة محمد", role: "قائدة الفريق · مطورة مواقع", degree: "بكالوريوس · علوم الحاسب", exp: "٥ سنوات", value: "٨ – ١٢ ألف ر.س", available: "متاحة", skills: ["React", "واجهات", "قيادة فريق"] },
-  { id: 2, name: "خالد المنصور", role: "مطور خلفية", degree: "بكالوريوس · هندسة برمجيات", exp: "٤ سنوات", value: "٧ – ١١ ألف ر.س", available: "متاح", skills: ["قواعد البيانات", "APIs", "أمن"] },
-  { id: 3, name: "سارة العتيبي", role: "مصممة تجربة مستخدم", degree: "بكالوريوس · تصميم", exp: "٣ سنوات", value: "٦ – ٩ ألف ر.س", available: "متاحة بعد أسبوعين", skills: ["بحث المستخدم", "Figma", "نماذج"] },
-  { id: 4, name: "نورة القحطاني", role: "محللة بيانات", degree: "ماجستير · إحصاء", exp: "٣ سنوات", value: "٧ – ١٠ ألف ر.س", available: "متاحة", skills: ["Python", "SQL", "لوحات تحليل"] },
-  { id: 5, name: "فيصل الحربي", role: "مهندس جودة", degree: "بكالوريوس · نظم معلومات", exp: "٢ سنوات", value: "٥ – ٨ ألف ر.س", available: "متاح", skills: ["اختبار آلي", "أداء", "توثيق"] },
+  { id: 1, name: "فاطمة محمد", role: "قائدة الفريق · مطورة مواقع", degree: "بكالوريوس · علوم الحاسب", exp: "5 سنوات", value: "8 – 12 ألف ر.س", available: "متاحة", skills: ["React", "واجهات", "قيادة فريق"] },
+  { id: 2, name: "خالد المنصور", role: "مطور خلفية", degree: "بكالوريوس · هندسة برمجيات", exp: "4 سنوات", value: "7 – 11 ألف ر.س", available: "متاح", skills: ["قواعد البيانات", "APIs", "أمن"] },
+  { id: 3, name: "سارة العتيبي", role: "مصممة تجربة مستخدم", degree: "بكالوريوس · تصميم", exp: "3 سنوات", value: "6 – 9 ألف ر.س", available: "متاحة بعد أسبوعين", skills: ["بحث المستخدم", "Figma", "نماذج"] },
+  { id: 4, name: "نورة القحطاني", role: "محللة بيانات", degree: "ماجستير · إحصاء", exp: "3 سنوات", value: "7 – 10 ألف ر.س", available: "متاحة", skills: ["Python", "SQL", "لوحات تحليل"] },
+  { id: 5, name: "فيصل الحربي", role: "مهندس جودة", degree: "بكالوريوس · نظم معلومات", exp: "2 سنوات", value: "5 – 8 ألف ر.س", available: "متاح", skills: ["اختبار آلي", "أداء", "توثيق"] },
 ]
 
 export function TeamProfilePdfBand({
@@ -81,7 +81,7 @@ export function TeamProfilePdfBand({
         role: m.role || m.specialty || DEFAULT_PDF_MEMBERS[idx % DEFAULT_PDF_MEMBERS.length].role,
         degree: m.specialty || "بكالوريوس · تقنية المعلومات",
         exp: `${3 + (idx % 3)} سنوات`,
-        value: "٧ – ١١ ألف ر.س",
+        value: "7 – 11 ألف ر.س",
         available: "متاح",
         skills: ["React", "TypeScript", "API"],
       }))
@@ -139,10 +139,10 @@ export function TeamProfilePdfBand({
         <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#1E3B75] bg-[#0C1F44]">
           {[
             { num: String(displayMembers.length), label: L("أعضاء", "Members") },
-            { num: "٥", label: L("تخصصات", "Specialties") },
-            { num: "٣", label: L("أعمال منجزة", "Deliverables") },
-            { num: "٣١ – ٤٦", label: L("ألف ر.س قيمة مجمعة", "k SAR Value") },
-            { num: "٪٩٢", label: L("اكتمال الملف", "Completion") },
+            { num: "5", label: L("تخصصات", "Specialties") },
+            { num: "3", label: L("أعمال منجزة", "Deliverables") },
+            { num: "31 – 46", label: L("ألف ر.س قيمة مجمعة", "k SAR Value") },
+            { num: "٪92", label: L("اكتمال الملف", "Completion") },
           ].map((k) => (
             <div key={k.label} className="p-4 text-center">
               <div className="text-lg sm:text-xl font-black text-white tabular-nums">{k.num}</div>
@@ -239,11 +239,11 @@ export function TeamProfilePdfBand({
           {/* تخصصات الفريق (Page 3 Progress Bars) */}
           <FaedaCard className="space-y-3.5">
             <FaedaSectionTitle title={L("تخصصات الفريق", "Squad Capabilities Coverage")} subtitle={L("التغطية التقنية للفريق", "Collective team proficiency")} />
-            <FaedaProgressBar value={92} max={100} label={L("تطوير الواجهات", "Frontend Engineering")} valueText="٩٢٪" />
-            <FaedaProgressBar value={85} max={100} label={L("تطوير الخلفية", "Backend & APIs")} valueText="٨٥٪" />
-            <FaedaProgressBar value={80} max={100} label={L("تصميم تجربة المستخدم", "UI/UX Design")} valueText="٨٠٪" />
-            <FaedaProgressBar value={74} max={100} label={L("تحليل البيانات", "Data Analytics")} valueText="٧٤٪" />
-            <FaedaProgressBar value={70} max={100} label={L("ضمان الجودة والاختبار", "QA & Automated Testing")} valueText="٧٠٪" />
+            <FaedaProgressBar value={92} max={100} label={L("تطوير الواجهات", "Frontend Engineering")} valueText="92%" />
+            <FaedaProgressBar value={85} max={100} label={L("تطوير الخلفية", "Backend & APIs")} valueText="85%" />
+            <FaedaProgressBar value={80} max={100} label={L("تصميم تجربة المستخدم", "UI/UX Design")} valueText="80%" />
+            <FaedaProgressBar value={74} max={100} label={L("تحليل البيانات", "Data Analytics")} valueText="74%" />
+            <FaedaProgressBar value={70} max={100} label={L("ضمان الجودة والاختبار", "QA & Automated Testing")} valueText="70%" />
           </FaedaCard>
 
           {/* Page 30 Weekly Team Tasks (Sun–Thu) */}
@@ -293,9 +293,9 @@ export function TeamProfilePdfBand({
             <FaedaSectionTitle title={L("الأعمال المنجزة", "Completed Squad Deliverables")} />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { title: "منصة حجوزات", sub: "٦ أشهر · ٤ أعضاء", grad: "from-[#2F6BF0] to-[#1E3B75]" },
-                { title: "متجر إلكتروني", sub: "٣ أشهر · ٣ أعضاء", grad: "from-[#0D9488] to-[#065F46]" },
-                { title: "لوحة تحكم تحليلية", sub: "٤ أشهر · ٣ أعضاء", grad: "from-[#4F46E5] to-[#1E1B4B]" },
+                { title: "منصة حجوزات", sub: "6 أشهر · 4 أعضاء", grad: "from-[#2F6BF0] to-[#1E3B75]" },
+                { title: "متجر إلكتروني", sub: "3 أشهر · 3 أعضاء", grad: "from-[#0D9488] to-[#065F46]" },
+                { title: "لوحة تحكم تحليلية", sub: "4 أشهر · 3 أعضاء", grad: "from-[#4F46E5] to-[#1E1B4B]" },
               ].map((w) => (
                 <div key={w.title} className="rounded-2xl border border-[#1E3B75] bg-[#091936] overflow-hidden">
                   <div className={`h-24 bg-gradient-to-br ${w.grad} flex items-center justify-center`}>

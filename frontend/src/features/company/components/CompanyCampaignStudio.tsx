@@ -81,7 +81,7 @@ export function CompanyCampaignStudio({
           {/* Step 1: Goal */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "١. هدف الحملة" : "1. Campaign Objective"}
+              {isAr ? "1. هدف الحملة" : "1. Campaign Objective"}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
@@ -108,7 +108,7 @@ export function CompanyCampaignStudio({
           {/* Step 2 & 3: Targeting & Creative */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "٢. الجمهور والمحتوى الإعلاني" : "2. Audience Targeting & Copy"}
+              {isAr ? "2. الجمهور والمحتوى الإعلاني" : "2. Audience Targeting & Copy"}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input

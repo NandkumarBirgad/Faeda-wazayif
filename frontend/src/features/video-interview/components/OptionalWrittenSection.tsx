@@ -70,7 +70,7 @@ export const OptionalWrittenSection: React.FC<OptionalWrittenSectionProps> = ({
           onChange={(e) => onChangeAnswer(e.target.value)}
           maxLength={500}
           placeholder={tl(question.placeholder.ar, question.placeholder.en)}
-          className="w-full p-4 rounded-2xl bg-black/40 border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-secondary/60 transition-colors resize-none leading-relaxed"
+          className="w-full p-4 rounded-2xl bg-[#07152E]/85 border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-secondary/60 transition-colors resize-none leading-relaxed"
         />
 
         <div className="flex items-center justify-between pt-2 text-xs text-slate-400">

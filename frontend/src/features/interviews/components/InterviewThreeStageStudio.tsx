@@ -456,7 +456,7 @@ export function InterviewThreeStageStudio({
                 <button
                   type="button"
                   onClick={() => setActiveProjectIdx((i) => (i - 1 + SAMPLE_PROJECTS.length) % SAMPLE_PROJECTS.length)}
-                  className="h-9 w-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center cursor-pointer"
+                  className="h-9 w-9 rounded-full bg-black/25 hover:bg-[#07152E]/85 text-white flex items-center justify-center cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -473,7 +473,7 @@ export function InterviewThreeStageStudio({
                 <button
                   type="button"
                   onClick={() => setActiveProjectIdx((i) => (i + 1) % SAMPLE_PROJECTS.length)}
-                  className="h-9 w-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center cursor-pointer"
+                  className="h-9 w-9 rounded-full bg-black/25 hover:bg-[#07152E]/85 text-white flex items-center justify-center cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -628,7 +628,7 @@ export function InterviewThreeStageStudio({
                     {L("المقابلة القادمة — مطور واجهات متقدم", "Upcoming — Senior Frontend Interview")}
                   </div>
                   <div className="text-[11px] text-[#8FB4FF]">
-                    {L("متبقي ١٥ دقيقة على الانطلاق", "Starts in 15 minutes")}
+                    {L("متبقي 15 دقيقة على الانطلاق", "Starts in 15 minutes")}
                   </div>
                 </div>
               </div>
@@ -653,7 +653,7 @@ export function InterviewThreeStageStudio({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {[
                   { key: "cam", ar: "فحص الكاميرا والميكروفون", en: "Audio & Video Test" },
-                  { key: "portfolio", ar: "تجهيز معرض الأعمال (٥ مشاريع)", en: "5-Project Portfolio Deck" },
+                  { key: "portfolio", ar: "تجهيز معرض الأعمال (5 مشاريع)", en: "5-Project Portfolio Deck" },
                   { key: "cv", ar: "مراجعة السيرة الذاتية المعتمدة", en: "Verified CV & Credentials" },
                   { key: "notes", ar: "مراجعة أسئلة اللجنة المقترحة", en: "Committee Question Bank" },
                 ].map((item) => {

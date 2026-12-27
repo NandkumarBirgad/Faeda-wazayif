@@ -201,7 +201,7 @@ export function FancyFontSwitcherModal({ isOpen, onClose }: FancyFontSwitcherMod
 
                 {/* Live Font Sample */}
                 <div
-                  className={`p-3 rounded-xl bg-black/40 border border-white/5 text-slate-100 text-sm font-medium ${font.familyClass}`}
+                  className={`p-3 rounded-xl bg-[#07152E]/85 border border-white/5 text-slate-100 text-sm font-medium ${font.familyClass}`}
                   dir="rtl"
                 >
                   {language === "ar" ? font.previewTextAr : font.previewTextEn}

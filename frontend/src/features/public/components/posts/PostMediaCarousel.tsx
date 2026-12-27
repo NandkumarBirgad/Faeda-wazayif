@@ -106,7 +106,7 @@ export const PostMediaCarousel: React.FC<PostMediaCarouselProps> = ({ slides, po
               playsInline
             />
             {/* Play/Pause overlay */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-[#091936]/70">
               <button
                 type="button"
                 onClick={toggleVideoPlayback}

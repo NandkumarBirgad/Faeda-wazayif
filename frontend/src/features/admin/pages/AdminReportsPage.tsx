@@ -27,6 +27,7 @@ import {
   CalendarRange,
   FileText,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 type ViewSection = "reader" | "plans" | "reports" | "tickets"
 
@@ -536,6 +537,28 @@ export function AdminReportsPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "المالية والمحاسبة",
+            description: "مطابقة القيود وميزان المراجعة",
+            to: "/admin/finance",
+            accent: "cobalt",
+          },
+          {
+            title: "الصلاحيات والموافقات",
+            description: "مسار اعتماد التقارير والقرارات",
+            to: "/admin/approvals",
+            accent: "sky",
+          },
+          {
+            title: "لوحة الإدارة",
+            description: "العودة إلى المؤشرات التنفيذية",
+            to: "/admin/dashboard",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

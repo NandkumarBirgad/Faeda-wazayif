@@ -177,12 +177,12 @@ export function getLocalizedExperienceLevel(level: string | null | undefined, la
  */
 export function formatLocalizedNumber(num: number | string | null | undefined, lang: Language): string {
   if (num === null || num === undefined) {
-    return lang === "ar" ? "٠" : "0"
+    return "0"
   }
   const n = typeof num === "number" ? num : Number(num)
   const safeNum = isNaN(n) ? 0 : n
   try {
-    const localeCode = lang === "ar" ? "ar-SA" : lang === "hi" ? "hi-IN" : "en-US"
+    const localeCode = lang === "ar" ? "ar-SA-u-nu-latn" : lang === "hi" ? "hi-IN" : "en-US"
     return new Intl.NumberFormat(localeCode).format(safeNum)
   } catch {
     return String(safeNum)

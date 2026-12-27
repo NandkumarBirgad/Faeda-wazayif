@@ -42,7 +42,7 @@ export const PostLensFilters: React.FC<PostLensFiltersProps> = ({
         >
           <Globe className="w-3.5 h-3.5" />
           <span>{tl("الكل", "All", "सभी")}</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#07152E]/75 font-mono">
             {counts.all}
           </span>
         </button>
@@ -58,7 +58,7 @@ export const PostLensFilters: React.FC<PostLensFiltersProps> = ({
         >
           <GraduationCap className="w-3.5 h-3.5" />
           <span>{tl("🎓 طالب متدرب (400 ساعة)", "Co-op Trainees (400h)", "सहकारी छात्र (400h)")}</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#07152E]/75 font-mono">
             {counts.coop}
           </span>
         </button>
@@ -74,7 +74,7 @@ export const PostLensFilters: React.FC<PostLensFiltersProps> = ({
         >
           <Briefcase className="w-3.5 h-3.5" />
           <span>{tl("💼 باحث عن عمل مستقل", "Graduates (Single State)", "स्नातक")}</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#07152E]/75 font-mono">
             {counts.jobseeker}
           </span>
         </button>
@@ -90,7 +90,7 @@ export const PostLensFilters: React.FC<PostLensFiltersProps> = ({
         >
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>{tl("🏛️ المشرف الأكاديمي", "Faculty Doctors", "पर्यवेक्षक")}</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#07152E]/75 font-mono">
             {counts.doctor}
           </span>
         </button>
@@ -106,7 +106,7 @@ export const PostLensFilters: React.FC<PostLensFiltersProps> = ({
         >
           <Building2 className="w-3.5 h-3.5" />
           <span>{tl("🏢 الشركات والفرص", "Companies", "कंपनियां")}</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#07152E]/75 font-mono">
             {counts.company}
           </span>
         </button>

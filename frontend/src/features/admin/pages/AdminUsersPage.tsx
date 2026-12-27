@@ -26,6 +26,7 @@ import {
   Calendar,
   X,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminUsersPage() {
   const { language } = useTranslation()
@@ -601,6 +602,28 @@ export function AdminUsersPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "لوحة الإدارة",
+            description: "العودة للمؤشرات التنفيذية",
+            to: "/admin/dashboard",
+            accent: "cobalt",
+          },
+          {
+            title: "الموظفون والموارد البشرية",
+            description: "إدارة حسابات الفريق الإداري",
+            to: "/admin/employees",
+            accent: "sky",
+          },
+          {
+            title: "قاعة العملاء",
+            description: "الرسائل الجماعية ودليل العملاء",
+            to: "/admin/client-hall",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

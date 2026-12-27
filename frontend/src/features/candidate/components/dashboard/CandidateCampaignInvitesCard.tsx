@@ -67,7 +67,7 @@ export function CandidateCampaignInvitesCard() {
                   <img
                     src={inv.company_logo}
                     alt={inv.company_name}
-                    className="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0 bg-black/40"
+                    className="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0 bg-[#07152E]/85"
                   />
                 ) : (
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold shrink-0">

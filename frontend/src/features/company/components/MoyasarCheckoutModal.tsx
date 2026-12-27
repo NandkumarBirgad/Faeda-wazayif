@@ -357,7 +357,7 @@ export function MoyasarCheckoutModal({
                     <select
                       value={shippingCity}
                       onChange={(e) => setShippingCity(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                      className="w-full h-10 px-3 rounded-xl bg-[#061329] border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
                     >
                       <option value="الرياض">الرياض (Riyadh)</option>
                       <option value="الأحساء">الأحساء (Al-Ahsa)</option>
@@ -379,7 +379,7 @@ export function MoyasarCheckoutModal({
                       value={shippingDistrict}
                       onChange={(e) => setShippingDistrict(e.target.value)}
                       required
-                      className="w-full h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                      className="w-full h-10 px-3 rounded-xl bg-[#061329] border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
 
@@ -393,7 +393,7 @@ export function MoyasarCheckoutModal({
                       value={shippingPhone}
                       onChange={(e) => setShippingPhone(e.target.value)}
                       required
-                      className="w-full h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:border-emerald-500 focus:outline-none"
+                      className="w-full h-10 px-3 rounded-xl bg-[#061329] border border-slate-700 text-white text-xs font-mono focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
                 </div>

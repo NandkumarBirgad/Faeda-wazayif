@@ -140,7 +140,7 @@ export function MarketingDesignStudioPanel() {
                 <div className="text-start">
                   <p className="text-xs font-bold text-white">{L("المصممة", "Designer")}</p>
                   <p className="text-[10px] text-[#A9BCDC]">
-                    {v === 3 ? L("اليوم • قيد المراجعة", "Today • In Review") : v === 2 ? L("أمس • ملاحظات", "Yesterday • Feedback") : L("قبل ٣ أيام", "3d ago")}
+                    {v === 3 ? L("اليوم • قيد المراجعة", "Today • In Review") : v === 2 ? L("أمس • ملاحظات", "Yesterday • Feedback") : L("قبل 3 أيام", "3d ago")}
                   </p>
                 </div>
                 <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${selectedVersion === v ? "bg-[#2F6BF0] text-white" : "bg-[#091936] border border-[#1E3B75] text-[#D7E3F8]"}`}>
@@ -278,7 +278,7 @@ export function MarketingDesignStudioPanel() {
                   }`}
                 >
                   <span>{pg.label}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-black/20">{pg.state}</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#091936]/70">{pg.state}</span>
                 </button>
               ))}
             </div>

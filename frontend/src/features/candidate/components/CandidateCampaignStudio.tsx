@@ -48,7 +48,7 @@ export function CandidateCampaignStudio({
           {/* 1. Objective */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2.5">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "١. هدف الحملة" : "1. Campaign Goal"}
+              {isAr ? "1. هدف الحملة" : "1. Campaign Goal"}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
@@ -79,7 +79,7 @@ export function CandidateCampaignStudio({
           {/* 2. Target Audience */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "٢. الجمهور المستهدف (الشركات)" : "2. Target Employers"}
+              {isAr ? "2. الجمهور المستهدف (الشركات)" : "2. Target Employers"}
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -126,7 +126,7 @@ export function CandidateCampaignStudio({
           {/* 3. Ad Content & Budget */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "٣. المحتوى والميزانية" : "3. Creative & Budget"}
+              {isAr ? "3. المحتوى والميزانية" : "3. Creative & Budget"}
             </div>
             <input
               type="text"

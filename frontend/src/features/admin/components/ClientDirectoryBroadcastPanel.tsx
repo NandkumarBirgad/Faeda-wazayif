@@ -32,8 +32,8 @@ const SAMPLE_CLIENTS: ClientRow[] = [
     subject: "استفسار عن خدمات الحاضنة",
     department: "التسويق",
     logs: [
-      { direction: "inbound", title: "استفسار عن خدمات الحاضنة والتدريب التعاوني", time: "٨:٤٥ ص" },
-      { direction: "outbound", title: "رد وإرسال ملف التعريف بالخدمات", time: "٩:١٠ ص" },
+      { direction: "inbound", title: "استفسار عن خدمات الحاضنة والتدريب التعاوني", time: "8:45 ص" },
+      { direction: "outbound", title: "رد وإرسال ملف التعريف بالخدمات", time: "9:10 ص" },
       { direction: "inbound", title: "طلب موعد للتعريف بالمنصة", time: "أمس" },
     ],
   },
@@ -151,7 +151,7 @@ export function ClientDirectoryBroadcastPanel({
         <div className="lg:col-span-8 space-y-5">
           {/* 1. Recipients */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-white">{L("١. المستلمون", "1. Recipients")}</h3>
+            <h3 className="text-sm font-extrabold text-white">{L("1. المستلمون", "1. Recipients")}</h3>
             <div className="space-y-2.5">
               {[
                 { key: "u", label: L("الجهات التعليمية", "Educational Institutions"), count: univCount, checked: pickUniv, toggle: () => setPickUniv(!pickUniv), icon: GraduationCap },
@@ -185,7 +185,7 @@ export function ClientDirectoryBroadcastPanel({
 
           {/* 2. Message Body */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-4">
-            <h3 className="text-sm font-extrabold text-white">{L("٢. الرسالة", "2. Message Content")}</h3>
+            <h3 className="text-sm font-extrabold text-white">{L("2. الرسالة", "2. Message Content")}</h3>
             <div>
               <label className="block text-xs font-bold text-[#A9BCDC] mb-1.5">{L("الموضوع", "Subject")}</label>
               <input
@@ -248,7 +248,7 @@ export function ClientDirectoryBroadcastPanel({
 
           {/* 3. Dispatch */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-white">{L("٣. الإرسال", "3. Dispatch")}</h3>
+            <h3 className="text-sm font-extrabold text-white">{L("3. الإرسال", "3. Dispatch")}</h3>
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"

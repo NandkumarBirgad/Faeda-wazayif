@@ -1,10 +1,24 @@
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ChevronLeft, BarChart3 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UniversitiesDirectoryPage() {
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const [liveUnis, setLiveUnis] = useState<any[]>([])
+
+  useEffect(() => {
+    portalService
+      .getUniversitiesDirectory()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setLiveUnis(rows)
+      })
+      .catch(() => {})
+  }, [])
+  void liveUnis
 
   const universities = [
     { name: "جامعة الملك سعود (نموذج)", colleges: 2, index: 51, rate: 68, time: "4.0 أشهر", accreditation: 83 },
@@ -21,10 +35,10 @@ export function UniversitiesDirectoryPage() {
   ]
 
   const unemployment = [
-    { label: "حتى ٣ أشهر", count: 7, pct: 45, color: "bg-emerald-400" },
-    { label: "٤ – ٦ أشهر", count: 10, pct: 65, color: "bg-amber-400" },
-    { label: "٧ – ٩ أشهر", count: 11, pct: 72, color: "bg-rose-400" },
-    { label: "أكثر من ٩ أشهر", count: 8, pct: 52, color: "bg-rose-500" },
+    { label: "حتى 3 أشهر", count: 7, pct: 45, color: "bg-emerald-400" },
+    { label: "4 – 6 أشهر", count: 10, pct: 65, color: "bg-amber-400" },
+    { label: "7 – 9 أشهر", count: 11, pct: 72, color: "bg-rose-400" },
+    { label: "أكثر من 9 أشهر", count: 8, pct: 52, color: "bg-rose-500" },
   ]
 
   return (
@@ -44,8 +58,8 @@ export function UniversitiesDirectoryPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: L("مؤشر التوظيف", "Employment Index"), value: "51%", sub: L("متوسط نسب الخريجين", "avg graduate index") },
-          { label: L("نسبة التوظيف", "Employment Rate"), value: "67%", sub: L("٧٤ موظفون من ١١٠ خريجاً", "74 of 110 graduates") },
-          { label: L("متوسط مدة التوظيف", "Avg Time to Hire"), value: "4.0", sub: L("أشهر (المستهدف ٣ أشهر)", "months (target 3)") },
+          { label: L("نسبة التوظيف", "Employment Rate"), value: "67%", sub: L("74 موظفون من 110 خريجاً", "74 of 110 graduates") },
+          { label: L("متوسط مدة التوظيف", "Avg Time to Hire"), value: "4.0", sub: L("أشهر (المستهدف 3 أشهر)", "months (target 3)") },
           { label: L("اعتماد الجهة التعليمية", "Accreditation"), value: "85%", sub: L("خريجون معتمدون من الجهة", "verified graduates") },
         ].map((k, i) => (
           <div key={i} className="faeda-card p-5 space-y-1">
@@ -116,6 +130,28 @@ export function UniversitiesDirectoryPage() {
           </div>
         </div>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "الجامعات العالمية",
+            description: "مقارنة 3 جامعات وطلبات الشراكة",
+            to: "/global-universities",
+            accent: "cobalt",
+          },
+          {
+            title: "الوظائف العالمية",
+            description: "فرص دولية بعملات متعددة",
+            to: "/global-jobs",
+            accent: "sky",
+          },
+          {
+            title: "الرئيسية",
+            description: "العودة إلى الصفحة الرئيسية للمنصة",
+            to: "/",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

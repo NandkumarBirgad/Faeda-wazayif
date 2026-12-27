@@ -60,7 +60,7 @@ export function CompanyRow({ company }: CompanyRowProps) {
             <img
               src={localizedCompany.logoUrl}
               alt={localizedCompany.name}
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-white/10 shrink-0 bg-black/30"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-white/10 shrink-0 bg-[#07152E]/75"
               onError={(e) => {
                 ;(e.currentTarget as HTMLElement).style.display = "none"
               }}

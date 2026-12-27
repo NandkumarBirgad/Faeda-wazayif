@@ -71,6 +71,7 @@ import {
   FileText,
   CheckCheck,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 
 const DEFAULT_PROFESSOR: ProfessorInfo = {
@@ -868,7 +869,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
               {/* Quick Info Badges */}
               <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-300">
-                <div className="flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                <div className="flex items-center gap-1.5 bg-[#07152E]/85 px-3 py-1.5 rounded-xl border border-white/5">
                   <GraduationCap className="w-4 h-4 text-secondary shrink-0" />
                   <span>
                     <strong className="text-white">{tl(language, "المشرف الأكاديمي:", "Supervisor:", "पर्यवेक्षक:")}</strong>{" "}
@@ -876,7 +877,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                <div className="flex items-center gap-1.5 bg-[#07152E]/85 px-3 py-1.5 rounded-xl border border-white/5">
                   <Building className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>
                     <strong className="text-white">{tl(language, "الكلية:", "Faculty:", "संकाय:")}</strong>{" "}
@@ -884,7 +885,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                <div className="flex items-center gap-1.5 bg-[#07152E]/85 px-3 py-1.5 rounded-xl border border-white/5">
                   <Clock className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>
                     <strong className="text-white">{tl(language, "المتطلب:", "Requirement:", "आवश्यकता:")}</strong> 400 {tl(language, "ساعة معتمدة", "Accredited Hours", "घंटे")}
@@ -3447,6 +3448,28 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           setSelectedStudentId(st.id)
           setPersona("student")
         }}
+      />
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "تقارير الطلاب",
+            description: "مراجعة واعتماد تقارير التدريب التعاوني",
+            to: "/university/coop-reports",
+            accent: "cobalt",
+          },
+          {
+            title: "مسؤول التدريب التعاوني",
+            description: "المشرفون الأكاديميون ومشرفو الجهات",
+            to: "/university/coop-coordinator",
+            accent: "sky",
+          },
+          {
+            title: "تقييم الطالب",
+            description: "نموذج تقييم المشرف وحالة الاعتماد",
+            to: "/university/student-evaluation",
+            accent: "emerald",
+          },
+        ]}
       />
     </div>
   )

@@ -26,7 +26,11 @@ import {
   RefreshCw,
   Loader2,
   Video,
+  FileCheck2,
+  CheckCircle2,
+  Download,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 interface StandardizedInterviewHubProps {
@@ -234,19 +238,19 @@ export function StandardizedInterviewHub({
 
       {/* ── INTERVIEWS LIST GRID ── */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center p-12 text-slate-400 gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-sky-400" />
+        <div className="flex flex-col items-center justify-center p-12 text-[#A9BCDC] gap-3">
+          <Loader2 className="w-8 h-8 animate-spin text-[#2F6BF0]" />
           <p className="text-xs">{L("جاري تحميل المقابلات الموحدة...", "Loading standardized interviews...")}</p>
         </div>
       ) : interviews.length === 0 ? (
-        <div className="p-10 rounded-[2rem] bg-white/[0.02] border border-white/10 text-center space-y-3">
-          <div className="p-3.5 rounded-full bg-slate-800/80 border border-white/10 w-fit mx-auto text-slate-400">
+        <div className="p-10 rounded-3xl bg-[#0C1F44] border border-[#1E3B75] text-center space-y-3">
+          <div className="p-3.5 rounded-full bg-[#091936] border border-[#1E3B75] w-fit mx-auto text-[#8FB4FF]">
             <Calendar className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-white">
             {L("لا توجد مقابلات مجدولة مطابقة للمعايير", "No interviews found matching criteria")}
           </h4>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-[#A9BCDC] max-w-md mx-auto">
             {L(
               "يمكنك جدولة مقابلة جديدة الآن، أو مراجعة تبويب المقابلات المكتملة للحصول على سجل التقييمات السابقة.",
               "You can schedule a new interview now, or check completed interviews for historical evaluations."
@@ -270,6 +274,107 @@ export function StandardizedInterviewHub({
             />
           ))}
         </div>
+      )}
+
+      {/* ── PDF p.36 Official Interview Report Section ("محضر المقابلة" / Screen 32) ── */}
+      <section className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3B75] pb-4">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-1 w-1 h-5 rounded-full bg-[#2F6BF0] shrink-0" />
+            <div>
+              <h3 className="text-base font-extrabold text-white flex items-center gap-2">
+                <FileCheck2 className="w-4 h-4 text-[#8FB4FF]" />
+                <span>{L("محضر المقابلة الرسمي", "Official Interview Report")}</span>
+              </h3>
+              <p className="text-xs text-[#A9BCDC] mt-0.5">
+                {L(
+                  "الوثيقة الرسمية للمقابلة: الحضور والنتيجة النهائية والتوصيات، صادرة عبر منصة فائدة.",
+                  "Official record of attendance, evaluation criteria, score and committee recommendations."
+                )}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              toast.success(L("جاري تحضير محضر المقابلة PDF...", "Preparing Interview Report PDF..."))
+              setTimeout(() => window.print(), 250)
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>{L("تنزيل المحضر", "Download PDF")}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-5 rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-sm font-black text-white">{L("مقابلة فريق فائدة", "Faeda Squad Interview")}</div>
+                <div className="text-[11px] text-[#A9BCDC] tabular-nums">{L("الوظيفة: مطور مواقع · المدة: 55 دقيقة", "Role: Web Developer · Duration: 55 min")}</div>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-lg bg-[#0C1F44] border border-[#1E3B75] text-[10px] font-bold text-[#8FB4FF] tabular-nums">
+                M-001
+              </span>
+            </div>
+            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 flex items-center gap-3">
+              <CheckCircle2 className="w-6 h-6 text-emerald-300 shrink-0" />
+              <div>
+                <div className="text-xs font-extrabold text-emerald-200">{L("مقبول للمرحلة التالية", "Approved for Next Stage")}</div>
+                <div className="text-[11px] text-[#D7E3F8] tabular-nums">{L("التقييم العام 87% · بإجماع لجنة المقابلة", "Overall score 87% · Unanimous panel approval")}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-2.5">
+            {[
+              { label: L("المهارات التقنية", "Technical Skills"), pct: 88 },
+              { label: L("العمل كفريق", "Team Collaboration"), pct: 92 },
+              { label: L("التواصل", "Communication"), pct: 84 },
+              { label: L("حل المشكلات", "Problem Solving"), pct: 80 },
+              { label: L("الالتزام بالمواعيد", "Punctuality"), pct: 90 },
+            ].map((crit) => (
+              <div key={crit.label} className="space-y-1 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#D7E3F8] font-bold">{crit.label}</span>
+                  <span className="text-white font-black tabular-nums">{crit.pct}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-[#091936] overflow-hidden border border-[#1E3B75]/60">
+                  <div className="h-full rounded-full bg-[#2F6BF0]" style={{ width: `${crit.pct}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+
+      {userRole === "company" && (
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: L("التقديم كفريق", "Apply as a Team"),
+              description: L("التقديم على الوظائف كفريق واحد", "Team-friendly jobs hub"),
+              to: "/candidate/jobs",
+            },
+            {
+              title: L("استقطاب الفرق", "Team Sourcing"),
+              description: L("استقطاب الفرق للشركات", "Discover & shortlist squads"),
+              to: "/company/teams",
+              accent: "sky",
+            },
+            {
+              title: L("نشر وظيفة جماعية", "Post a Group Job"),
+              description: L("نشر وظيفة جماعية موجهة للفرق", "Multi-role team job posting"),
+              to: "/company/jobs/publish-team",
+              accent: "emerald",
+            },
+          ]}
+        />
       )}
 
       {/* ── MODAL ── */}

@@ -749,7 +749,7 @@ export function PostDetailPage() {
                             rows={2}
                             value={editText}
                             onChange={(e) => setEditText(e.target.value)}
-                            className="w-full p-2 rounded-xl bg-black/40 border border-primary/40 text-white text-xs focus:outline-none resize-none"
+                            className="w-full p-2 rounded-xl bg-[#07152E]/85 border border-primary/40 text-white text-xs focus:outline-none resize-none"
                           />
                           <div className="flex items-center justify-end gap-2">
                             <Button
@@ -799,7 +799,7 @@ export function PostDetailPage() {
                             value={replyText}
                             onChange={(e) => setReplyText(e.target.value)}
                             placeholder={language === "ar" ? `رد على ${comm.author}...` : `Reply to ${comm.author}...`}
-                            className="w-full p-2 rounded-lg bg-black/30 border border-white/10 text-white text-xs focus:outline-none resize-none"
+                            className="w-full p-2 rounded-lg bg-[#07152E]/75 border border-white/10 text-white text-xs focus:outline-none resize-none"
                           />
                           <div className="flex items-center justify-end gap-2">
                             <Button

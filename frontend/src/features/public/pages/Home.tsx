@@ -28,6 +28,7 @@ import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { EditableRegion } from "@/components/shared/EditableRegion"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
 import { useEcosystemStore } from "@/store/ecosystem.store"
 import { portalService } from "@/shared/services/portal.service"
@@ -610,6 +611,29 @@ export function Home() {
         <p className="text-[11px] text-[var(--faeda-ink-muted)] text-start">
           {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
         </p>
+
+        {/* ── Continue Your Journey (PDF p.14 / Screen 10) ── */}
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: L("لوحتي · باحث عن عمل", "My Dashboard · Job Seeker"),
+              description: L("لوحة الباحث عن عمل", "Job seeker command center"),
+              to: ROUTES.CANDIDATE.DASHBOARD,
+            },
+            {
+              title: L("لوحة الشركة", "Company Dashboard"),
+              description: L("لوحة الشركة", "Hiring & teams hub"),
+              to: ROUTES.COMPANY.DASHBOARD,
+              accent: "sky",
+            },
+            {
+              title: L("تقاريري", "My Reports"),
+              description: L("تقارير المستخدم", "Analytics & PDF exports"),
+              to: "/candidate/reports",
+              accent: "emerald",
+            },
+          ]}
+        />
       </div>
     </div>
   )

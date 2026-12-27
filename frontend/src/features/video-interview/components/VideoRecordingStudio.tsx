@@ -149,7 +149,7 @@ export const VideoRecordingStudio: React.FC<VideoRecordingStudioProps> = ({
   return (
     <div className="rounded-3xl bg-gradient-to-br from-[#0c1626]/95 via-[#0a1424]/90 to-[#070e1b]/95 border border-white/10 p-5 sm:p-7 backdrop-blur-2xl shadow-2xl space-y-5 text-start">
       {/* Question Header & Prompt Box */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/10 space-y-2">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/10 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             <Sparkles className="w-3.5 h-3.5" />

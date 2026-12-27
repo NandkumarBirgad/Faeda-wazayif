@@ -78,7 +78,7 @@ export function AiPhilosophyVisualizer() {
                 className={`p-6 sm:p-8 bg-gradient-to-br ${step.color} border text-start space-y-4 shadow-xl relative overflow-hidden`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center font-bold">
+                  <div className="w-12 h-12 rounded-2xl bg-[#07152E]/85 border border-white/10 flex items-center justify-center font-bold">
                     <IconComp className="w-6 h-6" />
                   </div>
                   <span className="text-2xl font-extrabold font-mono text-white/30">{step.num}</span>

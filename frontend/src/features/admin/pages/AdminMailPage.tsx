@@ -6,6 +6,7 @@
  */
 import { useTranslation } from "@/i18n"
 import { FaedaMailPanel } from "@/features/chat/components/FaedaMailPanel"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminMailPage() {
   const { language, isRTL } = useTranslation()
@@ -28,6 +29,28 @@ export function AdminMailPage() {
       </div>
 
       <FaedaMailPanel isAr={isAr} />
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "قاعة العملاء",
+            description: "رسائل جماعية ودليل العملاء",
+            to: "/admin/client-hall",
+            accent: "cobalt",
+          },
+          {
+            title: "الدردشة الإدارية",
+            description: "التواصل الفوري بين أعضاء الإدارة",
+            to: "/admin/chat",
+            accent: "sky",
+          },
+          {
+            title: "لوحة الإدارة",
+            description: "العودة إلى لوحة التحكم الرئيسية",
+            to: "/admin/dashboard",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

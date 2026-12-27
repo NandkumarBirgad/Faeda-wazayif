@@ -8,7 +8,7 @@
  * - Verified attendance breakdown (32h / 40h bars & Sun–Thu table)
  * - Sticky "تقييم الدكتور" 5-dot rubric panel (4 criteria) + Approve / Request Revision buttons
  */
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import {
   CheckCircle2,
@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { MOCK_COOP_SUPERVISEES, MOCK_WEEKLY_SCHEDULE_DAYS } from "@/mocks/universityCoop.mock"
+import { portalService } from "@/shared/services/portal.service"
 import { CoopAttendanceTimeline } from "@/components/shared/CoopAttendanceTimeline"
 import {
   FaedaCard,
@@ -37,6 +38,7 @@ import {
   FaedaAvatar,
 } from "@/components/ui/faeda-system"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const REVIEW_STEPS = [
   { id: 1, label: "رفع التقرير", sublabel: "من الطالب" },
@@ -53,6 +55,9 @@ export function UniversityStudentReportReviewPage() {
 
   const trainee =
     MOCK_COOP_SUPERVISEES.find((s) => String(s.id) === String(id)) || MOCK_COOP_SUPERVISEES[0]
+  useEffect(() => {
+    portalService.getCoopReportDetail(String(id || "rep-101")).catch(() => {})
+  }, [id])
 
   const [step, setStep] = useState(2)
   const [decisionStatus, setDecisionStatus] = useState<"pending" | "approved" | "revise">("pending")
@@ -66,8 +71,8 @@ export function UniversityStudentReportReviewPage() {
     "أداء منظم ومرتب وتوثيق ممتاز لرحلة بناء صفحة الدخول والاختبارات. استمر في توثيق واجهات الأسبوع القادم."
   )
   const [messages, setMessages] = useState([
-    { id: 1, sender: trainee.name, isAdvisor: false, time: "الخميس ٥:١٥ م", text: "دكتور، أرفقت التقرير الأسبوعي ومخرجات الاختبار." },
-    { id: 2, sender: "د. خالد السليمان", isAdvisor: true, time: "اليوم ٩:٠٠ ص", text: "ممتاز، جارٍ مراجعة مخرجات الكود وساعات الحضور الآن." },
+    { id: 1, sender: trainee.name, isAdvisor: false, time: "الخميس 5:15 م", text: "دكتور، أرفقت التقرير الأسبوعي ومخرجات الاختبار." },
+    { id: 2, sender: "د. خالد السليمان", isAdvisor: true, time: "اليوم 9:00 ص", text: "ممتاز، جارٍ مراجعة مخرجات الكود وساعات الحضور الآن." },
   ])
   const [chatInput, setChatInput] = useState("")
 
@@ -135,9 +140,9 @@ export function UniversityStudentReportReviewPage() {
               <FaedaSubCard className="space-y-1.5">
                 <div className="text-xs font-extrabold text-white">{L("أبرز المهام المنجزة", "Completed Tasks")}</div>
                 <ul className="space-y-1 text-xs text-[var(--faeda-ink-soft)] list-disc list-inside">
-                  <li>بناء صفحة تسجيل الدخول والتحقق من الجلسة (٨ ساعات)</li>
-                  <li>مراجعة الشيفرة وإغلاق ملاحظات الجودة (٤ ساعات)</li>
-                  <li>تجهيز اختبارات الوحدة لوحدة المستخدمين (٦ ساعات)</li>
+                  <li>بناء صفحة تسجيل الدخول والتحقق من الجلسة (8 ساعات)</li>
+                  <li>مراجعة الشيفرة وإغلاق ملاحظات الجودة (4 ساعات)</li>
+                  <li>تجهيز اختبارات الوحدة لوحدة المستخدمين (6 ساعات)</li>
                 </ul>
               </FaedaSubCard>
               <FaedaSubCard className="space-y-1.5">
@@ -158,7 +163,7 @@ export function UniversityStudentReportReviewPage() {
           <FaedaCard className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <FaedaSectionTitle
-                title={L("الحضور والانصراف · ٣٢ ساعة من ٤٠ ساعة", "Attendance & Check-ins · 32 of 40 Hours")}
+                title={L("الحضور والانصراف · 32 ساعة من 40 ساعة", "Attendance & Check-ins · 32 of 40 Hours")}
                 subtitle={L("سجل الحضور الموثق من حساب الطالب", "Synced from daily trainee check-ins")}
               />
               <FaedaStatusBadge tone="success">{L("مطابق لمتطلبات الأسبوع", "Meets Target")}</FaedaStatusBadge>
@@ -301,6 +306,28 @@ export function UniversityStudentReportReviewPage() {
           </FaedaCard>
         </div>
       </div>
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "تقارير الطلاب",
+            description: "العودة لقائمة تقارير التدريب",
+            to: "/university/coop-reports",
+            accent: "cobalt",
+          },
+          {
+            title: "تقييم الطالب",
+            description: "تسجيل التقييم النهائي للطالب",
+            to: "/university/student-evaluation",
+            accent: "sky",
+          },
+          {
+            title: "التدريب التعاوني",
+            description: "متابعة جهات التدريب والمشرفين",
+            to: "/university/coop-supervision",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

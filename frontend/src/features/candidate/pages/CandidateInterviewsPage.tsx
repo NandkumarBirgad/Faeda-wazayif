@@ -9,6 +9,7 @@ import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { StandardizedInterviewHub } from "@/features/interviews/components/StandardizedInterviewHub"
 import { ShieldCheck, MessageSquare, Sparkles, ArrowLeft, ArrowRight } from "lucide-react"
 
@@ -55,6 +56,29 @@ export function CandidateInterviewsPage() {
           </Link>
         </div>
       </div>
+
+      {/* Continue Your Journey (PDF p.33 / Screen 29) */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("التحضير للمقابلة", "Interview Preparation"),
+            description: L("التحضير للمقابلة: الأسئلة والمحاكاة", "Practice & prep studio"),
+            to: ROUTES.CANDIDATE.VIDEO_INTERVIEW,
+          },
+          {
+            title: L("غرفة المقابلة", "Interview Lobby"),
+            description: L("غرفة الانتظار للانضمام وفحص الكاميرا والميكروفون", "Live pre-join meeting room"),
+            to: "/meeting/demo-room",
+            accent: "sky",
+          },
+          {
+            title: L("التقديم كفريق", "Apply as a Team"),
+            description: L("التقديم على الوظائف كفريق واحد", "Team-friendly jobs hub"),
+            to: ROUTES.CANDIDATE.JOBS,
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

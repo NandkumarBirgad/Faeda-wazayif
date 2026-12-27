@@ -27,7 +27,7 @@ export function CoopAttendanceTimeline({ days }: CoopAttendanceTimelineProps) {
   return (
     <div className="rounded-xl border border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)]/85 p-4 space-y-2.5">
       <div className="flex items-center justify-between text-[10px] text-[var(--faeda-ink-muted)] px-12 sm:px-14 font-mono">
-        <span>٧ ص</span><span>٩ ص</span><span>١١ ص</span><span>١ م</span><span>٣ م</span><span>٥ م</span>
+        <span>7 ص</span><span>9 ص</span><span>11 ص</span><span>1 م</span><span>3 م</span><span>5 م</span>
       </div>
       {days.map((d, idx) => {
         const startPct = d.barStartPct ?? (idx === 1 ? 14 : idx === 4 ? 10 : 8)

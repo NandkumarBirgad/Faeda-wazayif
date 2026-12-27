@@ -43,6 +43,7 @@ import { CandidateCampaignStudio } from "../components/CandidateCampaignStudio"
 import { ACCOUNT_POST_TYPES } from "@/features/public/types/posts.types"
 import type { PostArticle } from "@/features/public/types/posts.types"
 import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 /* ── Category config for Job Seeker ──────────────────────────────────── */
 const CANDIDATE_CAMPAIGN_CATEGORIES = ACCOUNT_POST_TYPES.candidate
@@ -388,7 +389,7 @@ export function CandidateCampaignsPage() {
             candCampView === "tracks" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
           }`}
         >
-          {L("مسارات الحملات (٣ جهات)", "Campaign Tracks Overview")}
+          {L("مسارات الحملات (3 جهات)", "Campaign Tracks Overview")}
         </button>
         <button
           type="button"
@@ -545,7 +546,7 @@ export function CandidateCampaignsPage() {
       {/* Duplicate Studio removed from advanced tab */}
 
       {/* ── Track Segmented Switcher (Co-op Trainee vs Graduate Seeker) ── */}
-      <div className="p-1.5 rounded-2xl bg-black/40 border border-white/10 flex flex-wrap gap-1.5 w-fit">
+      <div className="p-1.5 rounded-2xl bg-[#07152E]/85 border border-white/10 flex flex-wrap gap-1.5 w-fit">
         <button
           type="button"
           onClick={() => {
@@ -747,6 +748,28 @@ export function CandidateCampaignsPage() {
         onSuccess={handleWizardSuccess}
         initialAccountType="candidate"
         initialCandidateMode={personaTrack === "graduate" ? "graduate" : "coop_trainee"}
+      />
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "القيمة السوقية",
+            description: "اعرف قيمتك قبل إطلاق حملتك",
+            to: "/candidate/market-value",
+            accent: "cobalt",
+          },
+          {
+            title: "تقاريري",
+            description: "قياس نقرات وأداء حملاتك",
+            to: "/candidate/reports",
+            accent: "sky",
+          },
+          {
+            title: "إنشاء منشور",
+            description: "شارك إنجازاتك في الشبكة المهنية",
+            to: "/posts/create",
+            accent: "emerald",
+          },
+        ]}
       />
     </div>
   )

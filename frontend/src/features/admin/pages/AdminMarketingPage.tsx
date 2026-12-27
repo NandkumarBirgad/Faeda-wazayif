@@ -39,6 +39,7 @@ import {
 import { CMS_ICON_MAP } from "@/components/shared/CmsTargetHighlights"
 import { MarketingDesignStudioPanel } from "../components/MarketingDesignStudioPanel"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface SitePageBlockItem {
   id: number
@@ -1328,7 +1329,7 @@ export function AdminMarketingPage() {
                   value={articleForm.title_ar}
                   onChange={(e) => setArticleForm({ ...articleForm, title_ar: e.target.value })}
                   placeholder={L("عنوان المقال التسويقي...", "Title in Arabic...", "शीर्षक...")}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -1341,7 +1342,7 @@ export function AdminMarketingPage() {
                   value={articleForm.title_en}
                   onChange={(e) => setArticleForm({ ...articleForm, title_en: e.target.value })}
                   placeholder="English title..."
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -1354,7 +1355,7 @@ export function AdminMarketingPage() {
                   value={articleForm.content_ar}
                   onChange={(e) => setArticleForm({ ...articleForm, content_ar: e.target.value })}
                   placeholder={L("أضف تفاصيل أو نص المقال الذي سيظهر للزوار...", "Write article body...")}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -1366,7 +1367,7 @@ export function AdminMarketingPage() {
                   <select
                     value={articleForm.category}
                     onChange={(e) => setArticleForm({ ...articleForm, category: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                   >
                     <option value="أدلة أصحاب الأعمال">{L("أدلة أصحاب الأعمال", "Employer Guides", "गाइड")}</option>
                     <option value="إرشاد مهني وأكاديمي">{L("إرشاد مهني وأكاديمي", "Career & Academic", "मार्गदर्शन")}</option>
@@ -1382,7 +1383,7 @@ export function AdminMarketingPage() {
                     type="text"
                     value={articleForm.read_time}
                     onChange={(e) => setArticleForm({ ...articleForm, read_time: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                   />
                 </div>
               </div>
@@ -1765,6 +1766,28 @@ export function AdminMarketingPage() {
           </div>
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "الباقات والمنتجات",
+            description: "إدارة الخطط المعروضة في المتجر",
+            to: "/admin/products",
+            accent: "cobalt",
+          },
+          {
+            title: "قاعة العملاء",
+            description: "إرسال الحملات والرسائل للعملاء",
+            to: "/admin/client-hall",
+            accent: "sky",
+          },
+          {
+            title: "التقارير",
+            description: "تحليل النقرات والتحويلات",
+            to: "/admin/reports",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom"
 import { Check, Calendar, Mail, Users, Briefcase } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import toast from "react-hot-toast"
 
 interface TeamNode {
@@ -26,7 +27,7 @@ const MEMBERS: TeamNode[] = [
     isLead: true,
     tasks: ["قيادة التطوير ومراجعة التسليم", "بناء واجهات الموقع", "التواصل مع العميل"],
     expYears: 6,
-    expSummary: "٦ سنوات في تطوير المواقع",
+    expSummary: "6 سنوات في تطوير المواقع",
     skills: ["واجهات", "React", "قيادة فريق"],
   },
   {
@@ -36,7 +37,7 @@ const MEMBERS: TeamNode[] = [
     initial: "خ",
     tasks: ["بناء الخدمات وقواعد البيانات", "الواجهات البرمجية للموقع", "أمن التطبيق"],
     expYears: 4,
-    expSummary: "٤ سنوات في تطوير الخدمات",
+    expSummary: "4 سنوات في تطوير الخدمات",
     skills: ["قواعد البيانات", "API", "أمن"],
   },
   {
@@ -46,7 +47,7 @@ const MEMBERS: TeamNode[] = [
     initial: "ن",
     tasks: ["بحث وتحليل احتياجات المستخدمين", "النماذج الأولية", "اختبار قابلية الاستخدام"],
     expYears: 3,
-    expSummary: "٣ سنوات في تصميم التجربة",
+    expSummary: "3 سنوات في تصميم التجربة",
     skills: ["نماذج أولية", "بحث المستخدمين"],
   },
 ]
@@ -303,6 +304,33 @@ export function TeamStructureViewPage() {
           </div>
         </div>
       </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+
+      {/* ── Continue Your Journey (PDF p.23 / Screen 19) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("لوحة الفريق", "Team Dashboard"),
+            description: L("لوحة الفريق: المؤشرات والطلبات والمقابلات", "KPIs, invitations & squad activity"),
+            to: "/candidate/teams",
+          },
+          {
+            title: L("إنشاء منشور", "Create a Post"),
+            description: L("محرر إنشاء المنشور بالصور والفيديو والمرفقات", "Publish up to 5 media highlights"),
+            to: "/posts/create",
+            accent: "sky",
+          },
+          {
+            title: L("الشبكة المهنية", "Professional Network"),
+            description: L("منشورات الفرق والشركات والجامعات مع التفاعل والتعليق", "Network feed & reactions"),
+            to: "/posts",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

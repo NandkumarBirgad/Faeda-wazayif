@@ -5,6 +5,7 @@ import { FaedaBrandMark, type FaedaSiteBrand } from "@/components/shared/FaedaBr
 import { portalService } from "@/shared/services/portal.service"
 import { useTranslation } from "@/i18n"
 import toast from "react-hot-toast"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface PortalProduct {
   id: string
@@ -316,6 +317,28 @@ export function AdminProductsPage() {
           ))}
         </div>
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "المالية والمحاسبة",
+            description: "القيود والفواتير ومتابعة الإيرادات",
+            to: "/admin/finance",
+            accent: "cobalt",
+          },
+          {
+            title: "استوديو التسويق",
+            description: "تحرير محتوى الحملات والصفحات",
+            to: "/admin/marketing",
+            accent: "sky",
+          },
+          {
+            title: "الباقات العامة",
+            description: "معاينة صفحة الباقات والدفع للعميل",
+            to: "/plans",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

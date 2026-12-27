@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   List,
 } from "lucide-react"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UniversityStudentsPage() {
   const { isRTL, language } = useTranslation()
@@ -359,6 +360,28 @@ export function UniversityStudentsPage() {
           isRtl={isRTL}
         />
       )}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "لوحة الجامعة",
+            description: "مؤشرات التوظيف والتدريب والابتكار",
+            to: "/university/dashboard",
+            accent: "cobalt",
+          },
+          {
+            title: "تقارير الطلاب",
+            description: "ساعات التدريب وحالة اعتماد التقارير",
+            to: "/university/coop-reports",
+            accent: "sky",
+          },
+          {
+            title: "الكلية",
+            description: "تفاصيل الكلية وأثرها ومخرجاتها",
+            to: "/university/college",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

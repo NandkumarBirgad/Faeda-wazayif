@@ -88,7 +88,7 @@ export function TeamPreview({ team }: TeamPreviewProps) {
           <img
             src={team.logoUrl}
             alt={team.name}
-            className="w-16 h-16 rounded-2xl object-cover border border-white/10 shrink-0 bg-black/40 shadow-md"
+            className="w-16 h-16 rounded-2xl object-cover border border-white/10 shrink-0 bg-[#07152E]/85 shadow-md"
             onError={(e) => {
               ;(e.currentTarget as HTMLElement).style.display = "none"
             }}

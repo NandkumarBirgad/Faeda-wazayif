@@ -242,18 +242,18 @@ export function FaedaProfileOptimizerModal({
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden bg-[#061329]/85 backdrop-blur-md animate-in fade-in duration-200">
         <div
-          className={`relative w-full max-w-5xl my-auto rounded-3xl bg-slate-950 border border-cyan-500/25 shadow-2xl shadow-cyan-950/60 flex flex-col h-[92vh] max-h-[880px] overflow-hidden text-slate-100 ${
+          className={`relative w-full max-w-5xl my-auto rounded-3xl bg-[#061329] border border-cyan-500/25 shadow-2xl shadow-cyan-950/60 flex flex-col h-[92vh] max-h-[880px] overflow-hidden text-slate-100 ${
             isRTL ? "rtl font-sans" : "ltr font-sans"
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header Bar */}
-          <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-950 z-30">
+          <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#061329] z-30">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-600 via-teal-600 to-emerald-400 p-0.5 shadow-lg shadow-cyan-500/25 flex items-center justify-center shrink-0">
-                <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+                <div className="w-full h-full bg-[#061329] rounded-[14px] flex items-center justify-center">
                   <ShieldCheck className="w-6 h-6 text-cyan-400" />
                 </div>
               </div>
@@ -396,7 +396,7 @@ export function FaedaProfileOptimizerModal({
 
           {/* Interactive What-If Simulator & Live Editor Drawer */}
           {isEditorOpen && (
-            <div className="shrink-0 px-6 py-4 bg-slate-950 border-b border-cyan-500/25 space-y-4 animate-in slide-in-from-top-3 duration-200 z-20 max-h-[45vh] overflow-y-auto">
+            <div className="shrink-0 px-6 py-4 bg-[#061329] border-b border-cyan-500/25 space-y-4 animate-in slide-in-from-top-3 duration-200 z-20 max-h-[45vh] overflow-y-auto">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
@@ -589,7 +589,7 @@ export function FaedaProfileOptimizerModal({
 
           {/* Main Navigation Tabs */}
           {result && !isAnalyzing && (
-            <div className="shrink-0 px-6 border-b border-white/10 bg-slate-950 flex gap-2 sm:gap-6 overflow-x-auto no-scrollbar z-30">
+            <div className="shrink-0 px-6 border-b border-white/10 bg-[#061329] flex gap-2 sm:gap-6 overflow-x-auto no-scrollbar z-30">
               {[
                 { id: "overview", label_ar: "نظرة عامة والنتيجة", label_en: "Overview & Score", label_hi: "अवलोकन और स्कोर", icon: Award },
                 { id: "sections", label_ar: "تدقيق الأقسام بالتفصيل", label_en: "Section Audits", label_hi: "सेक्शन ऑडिट", icon: Target },
@@ -1003,7 +1003,7 @@ export function FaedaProfileOptimizerModal({
                         </div>
 
                         {/* Recommendation */}
-                        <div className="p-3.5 rounded-xl bg-slate-950/60 border border-white/5 text-xs text-slate-300 leading-relaxed">
+                        <div className="p-3.5 rounded-xl bg-[#061329]/60 border border-white/5 text-xs text-slate-300 leading-relaxed">
                           <span className="font-semibold text-cyan-400 block mb-1">
                             {L("توجيه الذكاء الاصطناعي للتحسين:", "AI Recommendation:", "AI सिफारिश:")}
                           </span>

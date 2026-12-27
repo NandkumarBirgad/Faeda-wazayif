@@ -6,6 +6,7 @@ import { useCompanyDashboard } from "../hooks/useCompanyDashboard"
 import { useCompanyActions } from "../hooks/useCompanyActions"
 import { CompanyStatsGrid } from "../components/CompanyStatsGrid"
 import { CompanyProfileHealthCard } from "../components/CompanyProfileHealthCard"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { companyService, DEFAULT_COMPANY_DASHBOARD } from "../services/company.service"
 import { JobCard } from "../components/JobCard"
 import { ApplicationCard } from "../components/ApplicationCard"
@@ -21,6 +22,7 @@ import {
   Sparkles,
   Plus,
   Briefcase,
+  User,
   Users,
   Search,
   ArrowLeft,
@@ -145,6 +147,35 @@ export function CompanyDashboardPage() {
 
   return (
     <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Account Perspective Switcher matching PDF Page 16 */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-[#A9BCDC]">
+            {isRTL ? "عرض الحساب:" : "Account View:"}
+          </span>
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0C1F44] border border-[#1E3B75]">
+            <Link
+              to={ROUTES.CANDIDATE.DASHBOARD}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#A9BCDC] hover:text-white hover:bg-[#091936] transition-all"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>{isRTL ? "باحث عن عمل · فرد" : "Job Seeker"}</span>
+            </Link>
+            <Link
+              to={ROUTES.COMPANY.TEAMS}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#A9BCDC] hover:text-white hover:bg-[#091936] transition-all"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>{isRTL ? "فريق" : "Teams"}</span>
+            </Link>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#2F6BF0] text-white">
+              <Building2 className="w-3.5 h-3.5" />
+              <span>{isRTL ? "شركة" : "Company"}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* ── Welcome Executive Command Banner matching Screenshot #26 ── */}
       <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 shadow-xl">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -408,12 +439,19 @@ export function CompanyDashboardPage() {
               <Link to={ROUTES.COMPANY.CAMPAIGNS} className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "الحملات" : "Campaigns"}</Link>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between">
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between gap-2">
                 <div>
-                  <div className="font-bold text-white">{isRTL ? "إعلان: مطور مواقع" : "Web Dev Campaign"}</div>
-                  <div className="text-[10px] text-[#A9BCDC]">{isRTL ? "مشاهدات ١٫٢ ألف · تقديمات ٣٤" : "1.2K views · 34 apps"}</div>
+                  <div className="font-bold text-white">{isRTL ? "إعلان: مطور مواقع" : "Ad: Web Developer"}</div>
+                  <div className="text-[10px] text-[#A9BCDC] tabular-nums">{isRTL ? "مشاهدات 1.2 ألف · تقديمات 34" : "1.2K views · 34 apps"}</div>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">{isRTL ? "نشطة" : "Active"}</span>
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">{isRTL ? "نشطة" : "Active"}</span>
+              </div>
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold text-white">{isRTL ? "التعريف بالعلامة" : "Brand Awareness"}</div>
+                  <div className="text-[10px] text-[#A9BCDC] tabular-nums">{isRTL ? "مشاهدات 3.4 ألف" : "3.4K views"}</div>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-[#0C1F44] border border-[#1E3B75] text-[#8FB4FF] text-[10px] font-bold whitespace-nowrap">{isRTL ? "مجدولة" : "Scheduled"}</span>
               </div>
             </div>
           </div>
@@ -456,20 +494,62 @@ export function CompanyDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-extrabold text-white">{isRTL ? "المقابلات المجدولة" : "Scheduled Interviews"}</p>
-              <p className="text-[11px] text-[#A9BCDC] mt-0.5">{isRTL ? "إدارة ومباشرة الغرف" : "Open meeting studio"}</p>
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-extrabold text-white font-heading">{isRTL ? "المقابلات القادمة" : "Upcoming Interviews"}</p>
+              <Link to="/company/interviews" className="text-xs font-bold text-[#8FB4FF] hover:underline">
+                {isRTL ? "الجدول" : "Schedule"}
+              </Link>
             </div>
-            <Link
-              to="/meeting/demo-room"
-              className="px-3.5 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all"
-            >
-              {isRTL ? "انضمام" : "Join"}
-            </Link>
+            <div className="space-y-2 text-xs">
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold text-white">{isRTL ? "مقابلة فريق فائدة" : "Faeda Squad Interview"}</div>
+                  <div className="text-[10px] text-[#A9BCDC] mt-0.5">{isRTL ? "الخميس · مطور مواقع" : "Thu · Web Dev"}</div>
+                </div>
+                <Link
+                  to="/meeting/demo-room"
+                  className="px-3 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold transition-all whitespace-nowrap"
+                >
+                  {isRTL ? "انضمام" : "Join"}
+                </Link>
+              </div>
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3">
+                <div className="font-bold text-white">{isRTL ? "مقابلة مرشح" : "Candidate Interview"}</div>
+                <div className="text-[10px] text-[#A9BCDC] mt-0.5">{isRTL ? "السبت · مصمم واجهات" : "Sat · UI Designer"}</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Sample Notice matching PDF Page 16 */}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {isRTL ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+      </p>
+
+      {/* ── Continue Your Journey (PDF p.16 / Screen 12) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: isRTL ? "تقاريري" : "My Reports",
+            description: isRTL ? "تقارير المستخدم" : "Analytics & PDF exports",
+            to: "/candidate/reports",
+          },
+          {
+            title: isRTL ? "الرئيسية" : "Home",
+            description: isRTL ? "الصفحة الرئيسية" : "Platform overview",
+            to: "/",
+            accent: "sky",
+          },
+          {
+            title: isRTL ? "لوحتي · باحث عن عمل" : "My Dashboard · Job Seeker",
+            description: isRTL ? "لوحة الباحث عن عمل" : "Job seeker command center",
+            to: ROUTES.CANDIDATE.DASHBOARD,
+            accent: "emerald",
+          },
+        ]}
+      />
 
       {/* Modals */}
       <JobModal

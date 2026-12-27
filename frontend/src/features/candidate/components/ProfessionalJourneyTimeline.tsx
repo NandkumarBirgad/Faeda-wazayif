@@ -76,7 +76,7 @@ export const ProfessionalJourneyTimeline: React.FC<ProfessionalJourneyTimelinePr
             <GraduationCap className="w-4 h-4" />
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 1. {L("المؤهل الأكاديمي والتعليم", "Education & Academic Qualification", "शिक्षा एवं योग्यता")}
@@ -125,7 +125,7 @@ export const ProfessionalJourneyTimeline: React.FC<ProfessionalJourneyTimelinePr
             <ShieldCheck className="w-4 h-4" />
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 2. {L("التدريب التعاوني المعتمد (Co-op)", "Cooperative Training (400 Hours)", "सहकारी प्रशिक्षण (400 घंटे)")}
@@ -175,7 +175,7 @@ export const ProfessionalJourneyTimeline: React.FC<ProfessionalJourneyTimelinePr
             <Briefcase className="w-4 h-4" />
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 3. {L("الخبرة المهنية الأولى", "First Professional Experience", "पहला पेशेवर अनुभव")}
@@ -212,7 +212,7 @@ export const ProfessionalJourneyTimeline: React.FC<ProfessionalJourneyTimelinePr
             <Layers className="w-4 h-4" />
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
                 4. {L("المشاريع والإنجازات الكبرى", "Enterprise Projects & Achievements", "परियोजनाएं और उपलब्धियां")}
@@ -248,7 +248,7 @@ export const ProfessionalJourneyTimeline: React.FC<ProfessionalJourneyTimelinePr
             <Award className="w-4 h-4" />
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-2">
             <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
               5. {L("التطوير المهني والشهادات", "Professional Development & Certifications", "व्यावसायिक विकास और प्रमाणन")}
             </span>
@@ -357,7 +357,7 @@ export const ProfessionalJourneyTimeline: React.FC<ProfessionalJourneyTimelinePr
             <TrendingUp className="w-4 h-4" />
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/8 space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#07152E]/85 border border-white/8 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 7. {L("تطور القيمة السوقية (Market Value Progress)", "Market Value Progress", "बाजार मूल्य विकास")}

@@ -202,7 +202,7 @@ export function CandidateMyCardPage() {
             className={`flex items-center gap-3 rounded-2xl border p-4 transition ${
               step.done
                 ? "border-emerald-500/40 bg-emerald-950/30"
-                : "border-white/10 bg-[#0A1D3D]/70"
+                : "border-[#1E3B75] bg-[#0C1F44]"
             }`}
           >
             <div
@@ -523,6 +523,10 @@ export function CandidateMyCardPage() {
           </section>
         </div>
       </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        بيانات توضيحية لعرض التصميم. فقدت البطاقة؟ يمكنك إيقافها فوراً عبر التفعيل في الخطوة الثالثة.
+      </p>
 
       <ContinueJourneyStrip
         items={[

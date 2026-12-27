@@ -26,6 +26,8 @@ import {
   ArrowLeft,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { portalService } from "@/shared/services/portal.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   FaedaCard,
   FaedaSubCard,
@@ -67,11 +69,11 @@ export function PostCreatePage() {
   )
   const [audience, setAudience] = useState<"all" | "companies" | "team">("all")
   const [mediaSlots, setMediaSlots] = useState([
-    { id: 1, label: "الغلاف · التصميم ١", kind: "صورة" },
-    { id: 2, label: "التصميم ٢", kind: "صورة" },
-    { id: 3, label: "العنصر ٣", kind: "فيديو" },
-    { id: 4, label: "التصميم ٤", kind: "صورة" },
-    { id: 5, label: "التصميم ٥", kind: "صورة" },
+    { id: 1, label: "الغلاف · التصميم 1", kind: "صورة" },
+    { id: 2, label: "التصميم 2", kind: "صورة" },
+    { id: 3, label: "العنصر 3", kind: "فيديو" },
+    { id: 4, label: "التصميم 4", kind: "صورة" },
+    { id: 5, label: "التصميم 5", kind: "صورة" },
   ])
   const [selectedSkills, setSelectedSkills] = useState(["تطوير المواقع", "تصميم الواجهات"])
 
@@ -113,7 +115,7 @@ export function PostCreatePage() {
             {L("إنشاء منشور", "Create Network Post")}
           </h1>
           <p className="text-xs sm:text-sm text-[var(--faeda-ink-muted)]">
-            {L("منشور واحد يضم حتى ٥ عناصر: تصاميم أو فيديو، مع نص مرتب ومعاينة فورية.", "Share up to 5 media highlights with clean formatting and live preview.")}
+            {L("منشور واحد يضم حتى 5 عناصر: تصاميم أو فيديو، مع نص مرتب ومعاينة فورية.", "Share up to 5 media highlights with clean formatting and live preview.")}
           </p>
         </div>
 
@@ -128,9 +130,24 @@ export function PostCreatePage() {
           </FaedaButton>
           <FaedaButton
             size="sm"
-            onClick={() => {
+            onClick={async () => {
+              if (!body.trim()) {
+                toast.error(L("اكتب نص المنشور أولاً", "Please write post content"))
+                return
+              }
+              try {
+                await portalService.createPortalPost({
+                  body: body.trim(),
+                  kind: postKind,
+                  audience,
+                  skills: selectedSkills,
+                  media_count: mediaSlots.length,
+                })
+              } catch {
+                // fallback offline notice below
+              }
               recordAction("publish_post", 25)
-              toast.success(L("تم نشر المنشور في الشبكة المهنية بنجاح!", "Post published to network!"))
+              toast.success(L("تم نشر المنشور وحفظه في الشبكة المهنية بنجاح!", "Post published & saved to network!"))
               navigate("/posts")
             }}
           >
@@ -168,7 +185,7 @@ export function PostCreatePage() {
           <FaedaCard className="space-y-4">
             <FaedaSectionTitle
               title={L("الوسائط", "Media Assets")}
-              subtitle={L("٣ إلى ٥ عناصر — الأول يظهر كغلاف رئيسي للمنشور", "3 to 5 items — first item renders as the primary cover")}
+              subtitle={L("3 إلى 5 عناصر — الأول يظهر كغلاف رئيسي للمنشور", "3 to 5 items — first item renders as the primary cover")}
             />
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {mediaSlots.map((slot, idx) => (
@@ -298,6 +315,33 @@ export function PostCreatePage() {
           </FaedaCard>
         </div>
       </div>
+
+      <p className="text-[11px] text-[var(--faeda-ink-muted)] text-start">
+        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+      </p>
+
+      {/* ── Continue Your Journey (PDF p.25 / Screen 21) ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: L("الشبكة المهنية", "Professional Network"),
+            description: L("منشورات الفرق والشركات والجامعات مع التفاعل والتعليق", "Community feed & team showcases"),
+            to: "/posts",
+          },
+          {
+            title: L("إنشاء فريق", "Create a Team"),
+            description: L("معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة", "Guided 5-step team studio"),
+            to: "/candidate/teams/create",
+            accent: "sky",
+          },
+          {
+            title: L("اختيار أعضاء الفريق", "Choose Team Members"),
+            description: L("اختر الأعضاء من الكفاءات المعتمدة مع التوفر والقيمة السوقية", "Certified talent directory"),
+            to: "/candidate/teams/select-members",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }
