@@ -48,7 +48,14 @@ export function StandLeadsFeed({ mode, companyId, universityId }: StandLeadsFeed
       .get<{ success: boolean; leads: StandLeadItem[] }>("/api/v1/hardware/stand-leads", { params })
       .then((res) => {
         if (res.data?.success && Array.isArray(res.data.leads)) {
-          setLeads(res.data.leads)
+          const seen = new Set<string>()
+          const unique = res.data.leads.filter((item) => {
+            const key = (item.candidate_name || item.card_uid || String(item.id)).trim()
+            if (seen.has(key)) return false
+            seen.add(key)
+            return true
+          })
+          setLeads(unique)
         }
       })
       .catch(() => {})

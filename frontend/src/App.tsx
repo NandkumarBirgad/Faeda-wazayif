@@ -214,7 +214,6 @@ function App() {
           <Route path="c/:cardId" element={<CardRedirectPage />} />
           <Route path="stand/:standId" element={<StandRedirectPage />} />
           <Route path="s/:standId" element={<StandRedirectPage />} />
-          <Route path="org-chart" element={<OrgChartPage />} />
           <Route path="switch-accounts" element={<SwitchAccountsPage />} />
           <Route path="account-control" element={<AccountControlPanelPage />} />
           <Route path="verification" element={<VerificationCenterPage />} />
@@ -230,6 +229,7 @@ function App() {
           <Route path="/video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="/candidate/video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="/interviews/:id/report" element={<InterviewReportPage />} />
+          <Route path="/org-chart" element={<OrgChartPage />} />
         </Route>
 
         {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}
