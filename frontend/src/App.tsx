@@ -99,6 +99,7 @@ import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
 import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
 import { AdminScientificResearchPage } from "./features/admin/pages/AdminScientificResearchPage"
 import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
+import { AdminItDepartmentPage } from "./features/admin/pages/AdminItDepartmentPage"
 import { AdminEmployeesPage } from "./features/admin/pages/AdminEmployeesPage"
 import { AdminConnectedSitesPage } from "./features/admin/pages/AdminConnectedSitesPage"
 import { AdminProductsPage } from "./features/admin/pages/AdminProductsPage"
@@ -376,6 +377,7 @@ function App() {
               <Route path="client-hall" element={<AdminClientHallPage />} />
               <Route path="scientific-research" element={<AdminScientificResearchPage />} />
               <Route path="tasks" element={<AdminTasksPage />} />
+              <Route path="it" element={<AdminItDepartmentPage />} />
               <Route path="departments" element={<AdminTasksPage />} />
               <Route path="employees" element={<AdminEmployeesPage />} />
               <Route path="sites" element={<AdminConnectedSitesPage />} />

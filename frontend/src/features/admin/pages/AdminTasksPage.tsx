@@ -35,6 +35,7 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import toast from "react-hot-toast"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { AdminItDepartmentPage } from "./AdminItDepartmentPage"
 
 const STATUS_ORDER: EmployeeTaskItem["status"][] = ["todo", "in_progress", "review", "completed"]
 
@@ -253,6 +254,10 @@ export function AdminTasksPage() {
     }
   }
 
+  if (viewMode === "it") {
+    return <AdminItDepartmentPage />
+  }
+
   return (
     <div className="space-y-7 pb-16 text-start" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header Banner */}
@@ -262,24 +267,18 @@ export function AdminTasksPage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[#8FB4FF] text-xs font-bold">
               <Building2 className="w-3.5 h-3.5 text-[#2F6BF0]" />
               <span>
-                {viewMode === "it"
-                  ? L("الأقسام / تقنية المعلومات", "Departments / IT Operations")
-                  : viewMode === "hr"
+                {viewMode === "hr"
                   ? L("الأقسام / الموارد البشرية", "Departments / Human Resources")
                   : L("هيكلة الأقسام والمهام التنفيذية", "Department Employees & Tasks Hub")}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-              {viewMode === "it"
-                ? L("قسم تقنية المعلومات", "IT Operations Department")
-                : viewMode === "hr"
+              {viewMode === "hr"
                 ? L("قسم الموارد البشرية", "Human Resources Department")
                 : L("الأقسام والموظفون والمهام", "Departments, Employees & Tasks")}
             </h1>
             <p className="text-xs sm:text-sm text-[#A9BCDC] leading-relaxed">
-              {viewMode === "it"
-                ? L("إدارة الصلاحيات وصيانة الموقع والأنظمة ومراقبة النسخ الاحتياطي.", "Permissions governance, infrastructure health monitoring, and release workflows.")
-                : viewMode === "hr"
+              {viewMode === "hr"
                 ? L("شؤون الموظفين والتوظيف والإجازات واعتماد ملفات الكوادر.", "Staff records, recruitment pipeline stages, leave approvals, and onboarding.")
                 : L(
                     "كل قسم يضم موظفيه ومهامهم المباشرة (مثل المحاسبة والقيود، التسويق والمحتوى والتصميم، والموارد البشرية) — تركيز كامل على المهام فقط دون مسميات وظيفية.",
@@ -452,10 +451,8 @@ export function AdminTasksPage() {
           </button>
           <button
             type="button"
-            onClick={() => switchView("it")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              viewMode === "it" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
-            }`}
+            onClick={() => navigate("/admin/it")}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#A9BCDC] hover:text-white"
           >
             <Server className="w-3.5 h-3.5" />
             <span>{L("تقنية المعلومات", "IT Desk")}</span>
@@ -536,69 +533,6 @@ export function AdminTasksPage() {
                       </div>
                     ))}
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : viewMode === "it" ? (
-        /* IT & Permissions Desk matching Screenshot #8 */
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { label: L("طلبات صلاحيات معلقة", "Pending Access"), val: "3", sub: L("بانتظار المراجعة", "Pending review") },
-              { label: L("أنظمة تعمل", "Systems Online"), val: "4 / 4", sub: L("كل الخدمات مستقرة", "All operational") },
-              { label: L("مهام تقنية مفتوحة", "Open IT Tasks"), val: "11", sub: L("الصلاحيات والأنظمة", "Security & Infra") },
-              { label: L("آخر نسخة احتياطية", "Last Backup"), val: L("اليوم", "Today"), sub: L("تمت بنجاح", "Verified clean") },
-            ].map((k) => (
-              <div key={k.label} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5">
-                <p className="text-xs font-bold text-[#A9BCDC]">{k.label}</p>
-                <p className="text-2xl font-extrabold text-white mt-1 tabular-nums">{k.val}</p>
-                <p className="text-[11px] text-[#8FB4FF] mt-1">{k.sub}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-              <h3 className="text-sm font-extrabold text-white">{L("حالة الأنظمة", "System Health")}</h3>
-              {[
-                L("الموقع الإلكتروني", "Public Web App"),
-                L("بريد فائدة", "Faeda Mail Service"),
-                L("الدردشة والمقابلات", "Chat & WebRTC Rooms"),
-                L("قاعدة البيانات", "Primary Database"),
-              ].map((sys) => (
-                <div key={sys} className="flex items-center justify-between p-3 rounded-xl bg-[#091936] border border-[#1E3B75]">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span className="text-xs font-bold text-white">{sys}</span>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[#2F6BF0] text-white text-[10px] font-bold">
-                    {L("يعمل", "Operational")}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                { col: L("طلبات الصلاحيات", "Access Requests"), cards: [{ title: "تعديل صفحات الموقع — التسويق", pct: 40 }, { title: "عرض القيود — المالية", pct: 60 }] },
-                { col: L("قيد التنفيذ", "In Progress"), cards: [{ title: "ضبط أدوار المشرفين", pct: 50 }, { title: "نسخ احتياطي لبيانات الموقع", pct: 75 }] },
-                { col: L("مكتملة", "Completed"), cards: [{ title: "تدقيق سجل الدخول الأمني", pct: 100 }] },
-              ].map((c) => (
-                <div key={c.col} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-extrabold text-white">{c.col}</h4>
-                    <span className="px-2 py-0.5 rounded-lg bg-[#2F6BF0] text-white text-[10px] font-bold">{c.cards.length}</span>
-                  </div>
-                  {c.cards.map((crd, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] space-y-2">
-                      <p className="text-xs font-bold text-white">{crd.title}</p>
-                      <div className="h-1.5 rounded-full bg-[#0C1F44] overflow-hidden">
-                        <div style={{ width: `${crd.pct}%` }} className="h-full bg-[#2F6BF0] rounded-full" />
-                      </div>
-                    </div>
-                  ))}
                 </div>
               ))}
             </div>

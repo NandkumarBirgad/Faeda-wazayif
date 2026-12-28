@@ -100,7 +100,7 @@ export function AdminLayout() {
       title: L("أقسامنا", "DEPARTMENTS", "हमारे विभाग"),
       items: [
         { to: ROUTES.ADMIN.MARKETING, icon: Palette, label: L("التسويق • التصميم", "Marketing • Design", "डिजाइन"), perm: "marketing", match: "/admin/marketing" },
-        { to: "/admin/tasks?dept=it", icon: Cpu, label: L("تقنية المعلومات", "IT Department", "आईटी"), match: "dept=it" },
+        { to: "/admin/it", icon: Cpu, label: L("تقنية المعلومات", "IT Department", "आईटी"), match: "dept=it" },
         { to: "/admin/tasks?dept=hr", icon: Users, label: L("الموارد البشرية", "Human Resources", "एचआर"), match: "dept=hr" },
         { to: ROUTES.ADMIN.FINANCE, icon: Wallet, label: L("المالية والمحاسبة", "Finance & Accounting", "वित्त"), perm: "billing", match: "/admin/finance" },
         { to: `${ROUTES.ADMIN.MARKETING}?tab=content`, icon: PenTool, label: L("التسويق • المحتوى", "Marketing • Content", "सामग्री"), perm: "marketing", match: "tab=content" },
@@ -145,7 +145,7 @@ export function AdminLayout() {
   const isItemActive = (to: string, match: string) => {
     const full = `${location.pathname}${location.search}`
     if (match === "plans") return full.includes("tab=plans")
-    if (match === "dept=it") return full.includes("dept=it")
+    if (match === "dept=it") return location.pathname === "/admin/it" || full.includes("dept=it")
     if (match === "dept=hr") return full.includes("dept=hr")
     if (match === "tab=content") return full.includes("tab=content")
     if (match === "/admin/mail") return location.pathname === "/admin/mail"
