@@ -116,7 +116,7 @@ export function CandidateLayout() {
       <BackPageWatermark />
 
       {/* ── Fixed PDF-Exact Sidebar (Desktop lg+) ── */}
-      <aside className="hidden lg:flex w-60 flex-col justify-between border-e border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl px-3.5 py-4 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
+      <aside className="hidden lg:flex w-60 flex-col border-e border-[#1E3B75] bg-[#07152E]/95 backdrop-blur-xl px-3.5 py-4 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
         <div className="space-y-4">
           <Link to={ROUTES.PUBLIC.HOME} className="flex justify-center pb-3 border-b border-[#1E3B75]/70 focus:outline-none">
             <FaedaBrandMark compact />

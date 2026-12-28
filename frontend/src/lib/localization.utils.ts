@@ -190,6 +190,14 @@ export function formatLocalizedNumber(num: number | string | null | undefined, l
 }
 
 /**
+ * Converts Western ASCII digits (0-9) to Arabic-Indic digits (٠-٩) for Arabic UI matching the PDF guide.
+ */
+export function toArabicIndicDigits(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return ""
+  return String(value).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+}
+
+/**
  * Formats salary range with local currency symbol.
  */
 export function formatLocalizedSalary(

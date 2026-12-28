@@ -42,6 +42,7 @@ import {
 } from "@/mocks/teamMembersDemo"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
 import toast from "react-hot-toast"
 
 export const CandidateTeamDetailPage: React.FC = () => {
@@ -53,7 +54,8 @@ export const CandidateTeamDetailPage: React.FC = () => {
   // Demo seed ONLY applies in dev mode with explicit ?demo=1
   const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
 
-  const { data: team, isLoading, isError } = useCandidateTeamDetail(useDemoMode ? undefined : id)
+  const { data: team, isLoading, isError, error } = useCandidateTeamDetail(useDemoMode ? undefined : id)
+  const isUnauthorized = (error as any)?.response?.status === 401
   const { deleteTeamMutation, leaveTeamMutation } = useCandidateTeamActions(id)
 
   const [isInviteOpen, setIsInviteOpen] = useState(false)
@@ -63,11 +65,14 @@ export const CandidateTeamDetailPage: React.FC = () => {
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false)
   const moreRef = useRef<HTMLDivElement>(null)
 
-  const [tasks, setTasks] = useState<WeeklyTaskSeed[]>(TEAM_WEEKLY_TASKS_DEMO)
+  const [tasks, setTasks] = useState<WeeklyTaskSeed[]>(useDemoMode ? TEAM_WEEKLY_TASKS_DEMO : [])
   const [addingTask, setAddingTask] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState("")
   const [newTaskAssignee, setNewTaskAssignee] = useState("الفريق")
   const [newTaskDay, setNewTaskDay] = useState<WeeklyTaskSeed["day"]>("الأحد")
+
+  const fmtDigits = (val: string | number | null | undefined) =>
+    isRTL ? toArabicIndicDigits(val) : String(val ?? "")
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -83,6 +88,41 @@ export const CandidateTeamDetailPage: React.FC = () => {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-[#2F6BF0]" />
+      </div>
+    )
+  }
+
+  // Unauthenticated session (HTTP 401) should prompt login rather than claiming team is missing
+  if (!useDemoMode && isUnauthorized) {
+    return (
+      <div
+        className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center space-y-4"
+        dir={isRTL ? "rtl" : "ltr"}
+      >
+        <AlertTriangle className="mx-auto h-12 w-12 text-[#8FB4FF]" />
+        <h3 className="text-lg font-extrabold text-white">
+          {isRTL ? "تسجيل الدخول مطلوب" : "Sign In Required"}
+        </h3>
+        <p className="text-xs text-[#A9BCDC] max-w-md mx-auto">
+          {isRTL
+            ? "يرجى تسجيل الدخول بحساب باحث عن عمل لعرض أعضاء الفريق ومهامه الأسبوعية."
+            : "Please sign in with a candidate account to view team members and weekly tasks."}
+        </p>
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          <Link
+            to={ROUTES.AUTH.LOGIN}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_24px_-6px_rgba(47,107,240,0.65)] transition-all"
+          >
+            <span>{isRTL ? "تسجيل الدخول" : "Sign In"}</span>
+          </Link>
+          <Link
+            to={ROUTES.CANDIDATE.TEAMS}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2.5 text-xs font-bold text-white"
+          >
+            <ChevronRight className={`h-4 w-4 ${!isRTL ? "rotate-180" : ""}`} />
+            <span>{isRTL ? "العودة لقائمة الفرق" : "Back to Teams"}</span>
+          </Link>
+        </div>
       </div>
     )
   }
@@ -136,40 +176,48 @@ export const CandidateTeamDetailPage: React.FC = () => {
 
   const membersToShow = useDemoMode
     ? TEAM_MEMBERS_DEMO_ROSTER
-    : (team?.members || []).map((m, idx) => {
-        const roleText = formatRoleLabel(m.role || m.headline)
-        const hasExplicitLead = (team?.members || []).some((x) => Boolean(x.role && x.role.includes("قائد")))
-        const isLead = hasExplicitLead ? Boolean(m.role && m.role.includes("قائد")) : idx === 0
-        return {
-          id: String(m.id),
-          name: m.name || "عضو الفريق",
-          initial: (m.name || "ف").charAt(0),
-          role: roleText,
-          isLead,
-          experienceLabel: `الخبرة: ${(m as any).yearsOfExperience ?? (m as any).years_of_experience ?? 0} سنوات`,
-          skills: m.skills && m.skills.length > 0 ? m.skills.slice(0, 3) : ["عضو فريق"],
-          weeklyLoadCount: 3 + (idx % 3),
-          weeklyLoadLabel: `${3 + (idx % 3)} مهام`,
-          weeklyLoadPct: Math.min(95, 50 + (3 + (idx % 3)) * 8),
-          avatarTone: (isLead ? "lead" : "member") as "lead" | "member",
-        }
-      })
+    : (team?.members || [])
+        .map((m, idx) => {
+          const roleText = formatRoleLabel(m.role || m.headline)
+          const hasExplicitLead = (team?.members || []).some((x) => Boolean(x.role && x.role.includes("قائد")))
+          const isLead = hasExplicitLead ? Boolean(m.role && m.role.includes("قائد")) : idx === 0
+          const yearsExp = (m as any).yearsOfExperience ?? (m as any).years_of_experience ?? 0
+          const assignedCount = tasks.filter(
+            (t) => t.assignee && (t.assignee === m.name || t.assignee === "الفريق")
+          ).length
+          return {
+            id: String(m.id),
+            name: m.name || "عضو الفريق",
+            initial: (m.name || "ف").charAt(0),
+            role: roleText,
+            isLead,
+            experienceLabel: `الخبرة: ${fmtDigits(yearsExp)} سنوات`,
+            skills: m.skills && m.skills.length > 0 ? m.skills.slice(0, 3) : ["عضو فريق"],
+            weeklyLoadCount: assignedCount,
+            weeklyLoadLabel: `${fmtDigits(assignedCount)} مهام`,
+            weeklyLoadPct: Math.min(95, assignedCount * 20),
+            avatarTone: (isLead ? "lead" : "member") as "lead" | "member",
+          }
+        })
+        .sort((a, b) => Number(b.isLead) - Number(a.isLead))
 
   const teamIdForLinks = id || (team?.id ? String(team.id) : "1")
 
   const kpiCards = [
     {
       label: "الأعضاء",
-      value: useDemoMode ? TEAM_MEMBERS_DEMO_KPIS.membersValue : `${team?.memberCount ?? membersToShow.length} من 8`,
+      value: useDemoMode
+        ? TEAM_MEMBERS_DEMO_KPIS.membersValue
+        : `${fmtDigits(team?.memberCount ?? membersToShow.length)} من ${fmtDigits(8)}`,
       sub: useDemoMode
         ? TEAM_MEMBERS_DEMO_KPIS.membersSub
-        : `${team?.pendingInvitations?.length ?? 0} دعوات بانتظار القبول`,
+        : `${fmtDigits(team?.pendingInvitations?.length ?? 0)} دعوات بانتظار القبول`,
       icon: Users,
     },
     {
       label: "مهام الأسبوع",
-      value: useDemoMode ? TEAM_MEMBERS_DEMO_KPIS.tasksValue : String(tasks.length),
-      sub: useDemoMode ? TEAM_MEMBERS_DEMO_KPIS.tasksSub : `${Math.max(0, tasks.length - 3)} منجزة`,
+      value: useDemoMode ? TEAM_MEMBERS_DEMO_KPIS.tasksValue : fmtDigits(tasks.length),
+      sub: useDemoMode ? TEAM_MEMBERS_DEMO_KPIS.tasksSub : `${fmtDigits(0)} منجزة`,
       icon: FileText,
     },
     {
@@ -238,7 +286,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
         <div className="space-y-1 text-start">
           <div className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
             <Link to={ROUTES.CANDIDATE.TEAMS} className="hover:text-white transition-colors">
-              {useDemoMode ? "ملف الفريق" : team?.name || "ملف الفريق"}
+              {useDemoMode ? "ملف الفريق" : fmtDigits(team?.name || "ملف الفريق")}
             </Link>
             <span>/</span>
             <span className="text-[#D7E3F8]">أعضاء الفريق</span>
@@ -357,7 +405,7 @@ export const CandidateTeamDetailPage: React.FC = () => {
       </div>
 
       {/* ── Member Cards Row matching PDF Page 22 ── */}
-      <div className={`grid grid-cols-1 gap-4 ${membersToShow.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {membersToShow.map((member) => (
           <article
             key={member.id}
@@ -457,16 +505,22 @@ export const CandidateTeamDetailPage: React.FC = () => {
                 <div className="text-center text-xs font-extrabold text-white pb-2 border-b border-[#1E3B75]/70">
                   {day}
                 </div>
-                <div className="space-y-2 flex-1">
-                  {dayTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="rounded-lg border border-[#244482] bg-[#0D234D] p-2.5 text-start space-y-1 hover:border-[#2F6BF0] transition-colors"
-                    >
-                      <p className="text-xs font-bold text-white leading-snug">{task.title}</p>
-                      <p className="text-[10px] text-[#A9BCDC]">{task.assignee}</p>
+                <div className="space-y-2 flex-1 flex flex-col">
+                  {dayTasks.length === 0 ? (
+                    <div className="flex-1 flex items-center justify-center rounded-lg border border-dashed border-[#1E3B75]/70 px-2 py-6 text-center">
+                      <p className="text-[11px] text-[#7C95BC]">لا توجد مهام</p>
                     </div>
-                  ))}
+                  ) : (
+                    dayTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className="rounded-lg border border-[#244482] bg-[#0D234D] p-2.5 text-start space-y-1 hover:border-[#2F6BF0] transition-colors"
+                      >
+                        <p className="text-xs font-bold text-white leading-snug">{task.title}</p>
+                        <p className="text-[10px] text-[#A9BCDC]">{task.assignee}</p>
+                      </div>
+                    ))
+                  )}
                 </div>
                 {day === "الأحد" && (
                   <button
@@ -534,11 +588,11 @@ export const CandidateTeamDetailPage: React.FC = () => {
         )}
       </section>
 
-      {useDemoMode && (
-        <p className="text-[11px] text-[#A9BCDC] text-start">
-          البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.
-        </p>
-      )}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {useDemoMode
+          ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
+          : "بيانات الفريق والأعضاء مباشرة من قاعدة البيانات. المهام الأسبوعية غير محفوظة على الخادم بعد — تبدأ فارغة ويمكنك إضافة مهام مؤقتة للجلسة."}
+      </p>
 
       {/* ── Continue Your Journey matching PDF Page 22 ── */}
       <ContinueJourneyStrip
