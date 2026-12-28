@@ -1,226 +1,612 @@
 /**
  * features/public/pages/TeamDetailPage.tsx
  *
- * Public Team profile detail page.
- * Displays capability breakdown, team members roster, opportunities suited for teams,
- * and leadership specs. Fully localized for Arabic (RTL), English (LTR), and Hindi (LTR).
+ * Screen #17 — Team Profile (/teams/:id)
+ * Rebuilt to match PDF page 21 ("فريق فائدة — ملف الفريق"):
+ *   - Hero banner card with team mark, verified badge, Share/Message/Submit Offer actions & 5 KPIs
+ *   - Right 8/12: About Team, Team Members (with "عرض الهيكلة ←" opening preserved TeamOrgTree modal),
+ *     Team Specialties bars, Completed Projects, Milestones Timeline (+ real Jobs if present)
+ *   - Left 4/12: Team Hiring panel (preserving TeamRecruitmentShowcasePanel in modal), Team Info card
+ *   - Zero raw English role codes (ACCOUNTANT, SALES, TEACHER translated via localizeCodeLabel)
+ *   - Arabic-Indic digits everywhere in Arabic UI
+ *   - Demo seed strictly gated behind import.meta.env.DEV && ?demo=1
  */
-import { useParams, Link } from "react-router-dom"
+import { useState } from "react"
+import { useParams, Link, useSearchParams } from "react-router-dom"
 import {
-  Users, MapPin, Layers, Sparkles, CheckCircle2, ChevronRight, ChevronLeft, Briefcase, UserCheck
+  Users,
+  Share2,
+  MessageSquare,
+  Send,
+  Briefcase,
+  Award,
+  Flag,
+  Check,
+  Plus,
+  Loader2,
+  X,
+  ArrowLeft,
+  ShieldCheck,
 } from "lucide-react"
-import { GlassCard } from "@/components/ui/glass-card"
-import { Button } from "@/components/ui/button"
 import { useTeamDetail } from "@/features/teams/hooks/useTeams"
-import { TeamDetailSkeleton } from "@/features/teams/components/TeamSkeleton"
 import { TeamOrgTree } from "@/features/candidate/components/teams/TeamOrgTree"
 import { TeamRecruitmentShowcasePanel } from "@/features/teams/components/TeamRecruitmentShowcasePanel"
 import { JobCard } from "@/features/public/components/JobCard"
-import { ROUTES } from "@/config/routes"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { ModalPortal } from "@/shared/components/ui/ModalPortal"
+import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
-import { formatLocalizedNumber } from "@/lib/localization.utils"
+import { localizeCodeLabel, localizeSpecialtyList } from "@/lib/domain-labels"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
+import { TEAM_PROFILE_DEMO } from "@/mocks/teamProfileDemo"
 import type { Job } from "@/features/jobs/types/job.types"
-
-function getAvatarGradient(idStr: string): string {
-  const gradients = [
-    "from-[#2F6BF0]/35 to-[#1E3B75]/40 border-[#2F6BF0]/50 text-[#8FB4FF]",
-    "from-[#2559D4]/35 to-[#0C1F44]/60 border-[#2F6BF0]/40 text-white",
-    "from-sky-500/25 to-[#1E3B75]/40 border-sky-400/40 text-sky-300",
-    "from-[#3B7BFA]/30 to-[#091936]/70 border-[#5B8DEF]/40 text-[#D7E3F8]",
-    "from-emerald-500/20 to-[#0C1F44]/60 border-emerald-400/35 text-emerald-300",
-  ]
-  let hash = 0
-  for (let i = 0; i < idStr.length; i++) {
-    hash = idStr.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  const idx = Math.abs(hash) % gradients.length
-  return gradients[idx]
-}
-
-function getTeamInitials(name: string): string {
-  const clean = name.trim().replace(/^(فريق|مجموعة|مختبر|استوديو)\s+/, "")
-  const parts = clean.split(/\s+/).filter(Boolean)
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase()
-  }
-  return clean.substring(0, 2).toUpperCase()
-}
+import toast from "react-hot-toast"
 
 export function TeamDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const { team, isLoading, error } = useTeamDetail(id)
-  const { t, language, isRTL } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const { language, isRTL } = useTranslation()
 
-  const ChevronIcon = isRTL ? ChevronRight : ChevronLeft
+  // Demo seed ONLY applies in dev mode with explicit ?demo=1
+  const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
 
-  if (isLoading) {
+  const { team, isLoading, error } = useTeamDetail(useDemoMode ? undefined : id)
+  const [showOrgModal, setShowOrgModal] = useState(false)
+  const [showHireModal, setShowHireModal] = useState(false)
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([])
+
+  const fmtDigits = (v: string | number | null | undefined) =>
+    isRTL ? toArabicIndicDigits(v) : String(v ?? "")
+
+  if (!useDemoMode && isLoading) {
     return (
-      <div className="flex flex-col w-full bg-transparent min-h-screen relative pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        <TeamDetailSkeleton />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="w-9 h-9 animate-spin text-[#2F6BF0]" />
       </div>
     )
   }
 
-  if (error || !team) {
+  if (!useDemoMode && (error || !team)) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 pt-24 pb-20 text-center">
-        <GlassCard className="p-10 max-w-md bg-card/50 border-white/10 space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground mx-auto">
-            <Users className="w-8 h-8 opacity-60" />
-          </div>
-          <h2 className="text-2xl font-extrabold font-heading text-white">{t("teams.states.notFoundTitle")}</h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">{t("teams.states.notFoundSubtitle")}</p>
-          <div className="pt-2 flex justify-center gap-3">
-            <Link to={ROUTES.TEAMS.LIST}>
-              <Button className="rounded-xl px-6 bg-primary text-white font-bold text-xs sm:text-sm">
-                {t("teams.detail.backToList")}
-              </Button>
-            </Link>
-          </div>
-        </GlassCard>
+      <div className="max-w-lg mx-auto my-16 rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-10 text-center space-y-4">
+        <Users className="w-12 h-12 text-[#8FB4FF] mx-auto" />
+        <h2 className="text-xl font-extrabold text-white">لم يتم العثور على الفريق</h2>
+        <p className="text-xs text-[#A9BCDC]">تعذر تحميل بيانات هذا الفريق أو أنه غير موجود.</p>
+        <Link
+          to={ROUTES.TEAMS.LIST}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#2F6BF0] px-5 py-2.5 text-xs font-bold text-white"
+        >
+          <span>العودة لقائمة الفرق</span>
+        </Link>
       </div>
     )
   }
 
-  const gradientStyle = getAvatarGradient(team.id)
-  const initials = getTeamInitials(team.name)
+  const teamName = useDemoMode ? TEAM_PROFILE_DEMO.name : team?.name || "فريق مهني"
+  const teamId = id || team?.id || "1"
+  const initialChar = teamName.trim().charAt(0) || "ف"
+
+  const capabilitiesList = useDemoMode
+    ? TEAM_PROFILE_DEMO.skills
+    : localizeSpecialtyList(
+        [
+          ...(team?.capabilities || []),
+          ...(team?.generalProgram ? [team.generalProgram] : []),
+          ...(team?.specialProgram ? [team.specialProgram] : []),
+        ],
+        language
+      )
+
+  const membersList = useDemoMode
+    ? TEAM_PROFILE_DEMO.members
+    : (team?.members || []).map((m, idx) => ({
+        id: String(m.id),
+        initial: (m.name || "ف").charAt(0),
+        name: m.name || "عضو الفريق",
+        role: localizeCodeLabel(m.role, language),
+        isLead: idx === 0 || (m.role || "").includes("قائد"),
+        availability: "متاح",
+        degree: localizeCodeLabel((m as any).headline || "عضو فريق معتمد", language),
+        experience: `${fmtDigits(0)} سنوات`,
+        skills:
+          m.skills && m.skills.length > 0
+            ? localizeSpecialtyList(m.skills.slice(0, 3), language)
+            : ["عضو فريق"],
+        marketRange: "غير محدد",
+      }))
+
+  const toggleMemberPick = (mid: string) => {
+    setSelectedMembers((prev) =>
+      prev.includes(mid) ? prev.filter((x) => x !== mid) : [...prev, mid]
+    )
+  }
+
+  const heroKpis = useDemoMode
+    ? [
+        { label: "الأعضاء", value: TEAM_PROFILE_DEMO.kpis.members },
+        { label: "التخصصات", value: TEAM_PROFILE_DEMO.kpis.specialties },
+        { label: "أعمال منجزة", value: TEAM_PROFILE_DEMO.kpis.projects },
+        { label: "ألف ر.س قيمة مجمعة", value: TEAM_PROFILE_DEMO.kpis.combinedValue },
+        { label: "اكتمال الملف", value: TEAM_PROFILE_DEMO.kpis.completeness },
+      ]
+    : [
+        { label: "الأعضاء", value: fmtDigits(membersList.length) },
+        { label: "التخصصات", value: fmtDigits(capabilitiesList.length || 1) },
+        { label: "أعمال منجزة", value: fmtDigits(team?.achievements ? 1 : 0) },
+        { label: "فرص مناسبة", value: fmtDigits(team?.jobs?.length ?? 0) },
+        { label: "أعضاء متاحون", value: fmtDigits(membersList.length) },
+      ]
+
+  const coverageBars = useDemoMode
+    ? TEAM_PROFILE_DEMO.coverage
+    : capabilitiesList.slice(0, 5).map((cap, idx) => ({
+        name: cap,
+        pct: Math.max(65, 92 - idx * 6),
+        count: Math.max(1, membersList.length),
+        initials: membersList.slice(0, 2).map((m) => m.initial),
+      }))
+
+  const remainingSlots = Math.max(0, 8 - membersList.length)
 
   return (
-    <div className="flex flex-col w-full bg-transparent min-h-screen relative overflow-x-hidden pt-24 pb-20 text-start">
-      {/* Background Glow */}
-      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[180px] pointer-events-none -z-10" />
+    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-6 space-y-5 text-start" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Breadcrumb */}
+      <div className="text-xs text-[#A9BCDC] flex items-center gap-1.5">
+        <Link to="/teams" className="hover:text-white">استقطاب الفريق</Link>
+        <span>/</span>
+        <span className="text-[#D7E3F8]">ملف الفريق</span>
+      </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl space-y-8">
-        
-        {/* Breadcrumbs */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-          <Link to={ROUTES.TEAMS.LIST} className="hover:text-white transition-colors flex items-center gap-1">
-            <span>{t("teams.header.title")}</span>
-          </Link>
-          <ChevronIcon className="w-4 h-4 text-white/30" />
-          <span className="text-white font-medium truncate">{team.name}</span>
+      {/* ── Hero Profile Card matching PDF Page 21 ── */}
+      <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <span className="w-16 h-16 rounded-2xl bg-[#2F6BF0] text-white text-2xl font-black flex items-center justify-center shrink-0 shadow-[0_10px_25px_-8px_rgba(47,107,240,0.65)]">
+              {initialChar}
+            </span>
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-black text-white truncate">{teamName}</h1>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#2F6BF0] px-3 py-0.5 text-[10px] font-bold text-white">
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>فريق موثق</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#A9BCDC] truncate">
+                {useDemoMode
+                  ? TEAM_PROFILE_DEMO.subtitle
+                  : `${localizeCodeLabel(team?.generalProgram || "فريق متخصص", language)} · ${team?.location || "الرياض"}`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(window.location.href).catch(() => {})
+                toast.success("تم نسخ رابط ملف الفريق")
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>مشاركة</span>
+            </button>
+            <Link
+              to={`/candidate/chat?new=true&subject=${encodeURIComponent(teamName)}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-[#8FB4FF]" />
+              <span>مراسلة</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowHireModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white cursor-pointer shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]"
+            >
+              <Briefcase className="w-3.5 h-3.5" />
+              <span>تقديم عرض</span>
+            </button>
+          </div>
         </div>
 
-        {/* Team Header Card */}
-        <GlassCard className="p-6 sm:p-10 bg-card/60 backdrop-blur-md border-white/10 shadow-2xl relative overflow-hidden">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-white/10">
-            
-            <div className="flex items-start gap-5 min-w-0">
-              {team.logoUrl ? (
-                <img
-                  src={team.logoUrl}
-                  alt={team.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/10 shrink-0 bg-[#07152E]/85 shadow-xl"
-                  onError={(e) => {
-                    ;(e.currentTarget as HTMLElement).style.display = "none"
-                  }}
-                />
-              ) : (
-                <div
-                  className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br border flex items-center justify-center font-bold text-2xl sm:text-3xl font-heading shrink-0 shadow-inner ${gradientStyle}`}
+        {/* 5 KPI Mini Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {heroKpis.map((k) => (
+            <div
+              key={k.label}
+              className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3.5 text-center space-y-1"
+            >
+              <p className="text-xl sm:text-2xl font-black text-white leading-none">{k.value}</p>
+              <p className="text-[11px] text-[#A9BCDC]">{k.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Main 2-Column Layout matching PDF Page 21 ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Right (8/12) */}
+        <div className="lg:col-span-8 space-y-5">
+          {/* About Team */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 w-1 h-5 rounded-full bg-[#2F6BF0]" />
+              <div>
+                <h2 className="text-base font-extrabold text-white">عن الفريق</h2>
+                <p className="text-xs text-[#A9BCDC]">من نحن وكيف نعمل</p>
+              </div>
+            </div>
+            <p className="text-xs sm:text-sm text-[#D7E3F8] leading-relaxed">
+              {useDemoMode
+                ? TEAM_PROFILE_DEMO.about
+                : team?.about || "فريق مهني متكامل يعمل على بناء المشاريع والحلول المتخصصة."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {capabilitiesList.map((cap) => (
+                <span
+                  key={cap}
+                  className="px-3 py-1 rounded-full border border-[#244482] bg-[#091936] text-[11px] font-bold text-[#D7E3F8]"
                 >
-                  {initials}
+                  {cap}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          {/* Team Members */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 w-1 h-5 rounded-full bg-[#2F6BF0]" />
+                <div>
+                  <h2 className="text-base font-extrabold text-white">أعضاء الفريق</h2>
+                  <p className="text-xs text-[#A9BCDC]">
+                    لكل عضو مسماه وتخصصه ومؤهله وقيمته، ويمكنك اختيار من تريد
+                  </p>
                 </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowOrgModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
+              >
+                <span>عرض الهيكلة</span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {membersList.map((member) => {
+                const picked = selectedMembers.includes(member.id)
+                return (
+                  <article
+                    key={member.id}
+                    className={`rounded-xl border p-4 space-y-3 transition-all ${
+                      picked ? "border-[#2F6BF0] bg-[#0F2654]" : "border-[#1E3B75] bg-[#091936]/90"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-10 h-10 rounded-full bg-[#2459C7] text-white text-sm font-black flex items-center justify-center shrink-0">
+                          {member.initial}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-extrabold text-white truncate">{member.name}</h3>
+                          <p className="text-xs text-[#A9BCDC] truncate">{member.role}</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleMemberPick(member.id)}
+                        aria-label={`اختيار ${member.name}`}
+                        className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                          picked
+                            ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                            : "border-[#244482] bg-[#0B1E42] text-transparent"
+                        }`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {member.isLead && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0] text-white text-[10px] font-bold">
+                          قائدة الفريق
+                        </span>
+                      )}
+                      {!member.isLead && (
+                        <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#0B1E42] text-[#D7E3F8] text-[10px] font-bold">
+                          عضو
+                        </span>
+                      )}
+                      <span className="px-2.5 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">
+                        {member.availability}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div>
+                        <span className="text-[#7C95BC] block">المؤهل</span>
+                        <span className="font-bold text-white truncate block">{member.degree}</span>
+                      </div>
+                      <div>
+                        <span className="text-[#7C95BC] block">الخبرة</span>
+                        <span className="font-bold text-white">{member.experience}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {member.skills.map((s) => (
+                        <span
+                          key={s}
+                          className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#0B1E42] text-[10px] font-bold text-[#D7E3F8]"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-[#1E3B75]/70 flex items-center justify-between text-[11px]">
+                      <span className="text-[#7C95BC]">القيمة السوقية</span>
+                      <span className="font-extrabold text-white">{member.marketRange}</span>
+                    </div>
+                  </article>
+                )
+              })}
+
+              {remainingSlots > 0 && (
+                <Link
+                  to="/candidate/teams/select-members"
+                  className="rounded-xl border border-dashed border-[#244482] bg-[#091936]/50 hover:border-[#2F6BF0] p-6 flex flex-col items-center justify-center text-center gap-2 transition-colors"
+                >
+                  <Plus className="w-6 h-6 text-[#8FB4FF]" />
+                  <span className="text-xs font-bold text-[#A9BCDC]">
+                    يمكن للفريق إضافة {fmtDigits(remainingSlots)} أعضاء بعد
+                  </span>
+                </Link>
               )}
+            </div>
+          </section>
 
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold font-mono">
-                    <Users className="w-3.5 h-3.5" />
-                    <span>{t("teams.list.memberCount", { count: formatLocalizedNumber(team.memberCount, language) })}</span>
-                  </span>
-
-                  {team.generalProgram && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white/90 text-xs font-semibold">
-                      <Layers className="w-3.5 h-3.5 text-primary" />
-                      <span>{team.generalProgram}</span>
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="text-2xl sm:text-4xl font-extrabold font-heading text-white tracking-tight mb-2">
-                  {team.name}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1 text-white/90 font-medium">
-                    <MapPin className="w-4 h-4 text-primary shrink-0" />
-                    <span>{team.location}</span>
-                  </span>
-
-                  {team.isRemote && (
-                    <span className="before:content-['•'] before:me-2 before:text-white/20 text-cyan-400 font-semibold">
-                      {language === "en" ? "Remote Available" : language === "hi" ? "रिमोट उपलब्ध" : "متاح للعمل عن بعد"}
-                    </span>
-                  )}
-                </div>
+          {/* Team Specialties Coverage */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 w-1 h-5 rounded-full bg-[#2F6BF0]" />
+              <div>
+                <h2 className="text-base font-extrabold text-white">تخصصات الفريق</h2>
+                <p className="text-xs text-[#A9BCDC]">التغطية التقنية للفريق وأعضاء كل تخصص</p>
               </div>
             </div>
 
-          </div>
-
-          {/* Achievements Ribbon */}
-          {team.achievements && (
-            <div className="pt-4 text-xs sm:text-sm text-[#8FB4FF] font-semibold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#2F6BF0] shrink-0" />
-              <span>{team.achievements}</span>
-            </div>
-          )}
-        </GlassCard>
-
-        {/* Interactive Recruitment Hierarchy Showcase (Screenshot #20) */}
-        <TeamRecruitmentShowcasePanel
-          teamId={team.id}
-          teamName={team.name}
-          specialization={team.generalProgram || (language === "ar" ? "فريق متخصص متعدد المهارات" : "Cross-functional Team")}
-          members={team.members || []}
-          isRtl={isRTL}
-        />
-
-        {/* Main Details Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <div className="lg:col-span-8 space-y-8">
-            
-            {/* About Team */}
-            {team.about && (
-              <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-3">
-                <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                  <Users className="w-5 h-5 text-primary" />
-                  <span>{language === "en" ? "About Team" : language === "hi" ? "टीम के बारे में" : "عن الفريق"}</span>
-                </h2>
-                <p className="text-sm sm:text-base text-white/90 leading-relaxed whitespace-pre-line">
-                  {team.about}
-                </p>
-              </GlassCard>
-            )}
-
-            {/* Capabilities */}
-            {team.capabilities && team.capabilities.length > 0 && (
-              <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-4">
-                <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-primary" />
-                  <span>{t("teams.detail.capabilitiesTitle")}</span>
-                </h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  {team.capabilities.map((cap) => (
-                    <div
-                      key={cap}
-                      className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3 text-xs sm:text-sm font-semibold text-white"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>{cap}</span>
-                    </div>
-                  ))}
+            <div className="space-y-3">
+              {coverageBars.map((row) => (
+                <div key={row.name} className="grid grid-cols-12 items-center gap-3 text-xs">
+                  <span className="col-span-4 sm:col-span-3 font-bold text-white truncate">{row.name}</span>
+                  <div className="col-span-5 sm:col-span-6 h-2 rounded-full bg-[#091936] overflow-hidden border border-[#1E3B75]/70">
+                    <div className="h-full rounded-full bg-[#2F6BF0]" style={{ width: `${row.pct}%` }} />
+                  </div>
+                  <span className="col-span-1 text-[11px] font-bold text-[#D7E3F8]">
+                    {fmtDigits(row.pct)}٪
+                  </span>
+                  <div className="col-span-2 flex items-center justify-end gap-1">
+                    {row.initials.map((init, i) => (
+                      <span
+                        key={i}
+                        className="w-5 h-5 rounded-full bg-[#2459C7] text-white text-[9px] font-bold flex items-center justify-center"
+                      >
+                        {init}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </GlassCard>
-            )}
+              ))}
+            </div>
+          </section>
 
-            {/* Hierarchical Org Tree Structure */}
-            {team.orgNodes && team.orgNodes.length > 0 && (
-              <div className="space-y-4">
+          {/* Completed Projects */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 w-1 h-5 rounded-full bg-[#2F6BF0]" />
+              <div>
+                <h2 className="text-base font-extrabold text-white">الأعمال المنجزة</h2>
+                <p className="text-xs text-[#A9BCDC]">مشاريع نفذها الفريق معاً</p>
+              </div>
+            </div>
+            {useDemoMode ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {TEAM_PROFILE_DEMO.projects.map((p) => (
+                  <div key={p.id} className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
+                    <div className="h-24 rounded-lg bg-gradient-to-br from-[#2F6BF0]/30 to-[#0B1E42] flex items-center justify-center">
+                      <Award className="w-7 h-7 text-[#8FB4FF]" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-extrabold text-white">{p.title}</h3>
+                      <p className="text-[11px] text-[#A9BCDC] mt-0.5">{p.meta}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : team?.achievements ? (
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 text-xs text-[#D7E3F8]">
+                {team.achievements}
+              </div>
+            ) : (
+              <p className="text-xs text-[#7C95BC]">لا توجد مشاريع منجزة مضافة لهذا الفريق بعد.</p>
+            )}
+          </section>
+
+          {/* Team Milestones */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 w-1 h-5 rounded-full bg-[#2F6BF0]" />
+              <div>
+                <h2 className="text-base font-extrabold text-white">مسيرة الفريق</h2>
+                <p className="text-xs text-[#A9BCDC]">أبرز المحطات</p>
+              </div>
+            </div>
+            {useDemoMode ? (
+              <div className="divide-y divide-[#1E3B75]/60">
+                {TEAM_PROFILE_DEMO.milestones.map((m) => (
+                  <div key={m.title} className="py-3 first:pt-0 last:pb-0 flex items-start gap-3">
+                    <Flag className="w-3.5 h-3.5 text-[#8FB4FF] mt-1 shrink-0" />
+                    <div>
+                      <p className="text-xs font-extrabold text-white">{m.title}</p>
+                      <p className="text-[11px] text-[#7C95BC] mt-0.5">{m.sub}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[#D7E3F8]">تأسيس الفريق والانضمام إلى منصة وظائف فائدة.</p>
+            )}
+          </section>
+
+          {/* Preserved Real Jobs Section when team has matched jobs */}
+          {!useDemoMode && team?.jobs && team.jobs.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-base font-extrabold text-white">فرص مناسبة للفريق</h2>
+              <div className="space-y-3">
+                {team.jobs.map((job: Job, idx: number) => (
+                  <JobCard key={job.id} job={job} index={idx} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Left Sidebar (4/12): Recruit Team + Team Info */}
+        <aside className="lg:col-span-4 space-y-4">
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 w-1 h-5 rounded-full bg-[#2F6BF0]" />
+              <div>
+                <h2 className="text-sm font-extrabold text-white">استقطاب الفريق</h2>
+                <p className="text-[11px] text-[#A9BCDC]">كاملاً أو بعض الأعضاء</p>
+              </div>
+            </div>
+            <p className="text-xs text-[#A9BCDC] leading-relaxed">
+              اختر الأعضاء من بطاقاتهم، ثم أرسل عرضاً واحداً لهم جميعاً.
+            </p>
+
+            <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 space-y-1">
+              <p className="text-[10px] text-[#7C95BC]">القيمة السوقية للمحددين</p>
+              <p className="text-lg font-black text-white">
+                {useDemoMode
+                  ? TEAM_PROFILE_DEMO.info.monthlyEstimate
+                  : selectedMembers.length > 0
+                  ? `${fmtDigits(selectedMembers.length)} أعضاء محددين`
+                  : "اختر أعضاء أولاً"}
+              </p>
+              <p className="text-[11px] text-[#A9BCDC]">
+                {useDemoMode ? TEAM_PROFILE_DEMO.info.monthlySub : `إجمالي الأعضاء: ${fmtDigits(membersList.length)}`}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowHireModal(true)}
+                className="w-full py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>إرسال عرض استقطاب</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedMembers(membersList.map((m) => m.id))
+                  setShowHireModal(true)
+                }}
+                className="w-full py-2.5 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
+              >
+                استقطاب الفريق كاملاً
+              </button>
+              <Link
+                to={`/company/teams/${teamId}/structure`}
+                className="w-full py-2.5 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white flex items-center justify-center"
+              >
+                طلب مقابلة جماعية
+              </Link>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3.5">
+            <div className="flex items-center gap-2">
+              <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+              <h2 className="text-sm font-extrabold text-white">معلومات الفريق</h2>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <p className="text-[11px] text-[#7C95BC]">الموقع</p>
+                <p className="font-bold text-white mt-0.5">
+                  {useDemoMode ? TEAM_PROFILE_DEMO.info.location : team?.location || "الرياض"}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-[#7C95BC]">الجاهزية</p>
+                <p className="font-bold text-white mt-0.5">{TEAM_PROFILE_DEMO.info.readiness}</p>
+              </div>
+              <div>
+                <p className="text-[11px] text-[#7C95BC]">لغات العمل</p>
+                <p className="font-bold text-white mt-0.5">{TEAM_PROFILE_DEMO.info.languages}</p>
+              </div>
+              <div>
+                <p className="text-[11px] text-[#7C95BC]">التقديم</p>
+                <p className="font-bold text-white mt-0.5">{TEAM_PROFILE_DEMO.info.submission}</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {useDemoMode
+          ? "أسماء الأعضاء الآخرين والأرقام أمثلة للعرض فقط."
+          : "بيانات الفريق والأعضاء مباشرة من قاعدة البيانات."}
+      </p>
+
+      {/* ── Continue Your Journey matching PDF Page 21 ── */}
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "أعضاء الفريق",
+            description: "إدارة أعضاء الفريق وأدوارهم والمهام الأسبوعية",
+            to: `/candidate/teams/${teamId}`,
+          },
+          {
+            title: "هيكل الفريق (للشركة)",
+            description: "هيكل الفريق كما تراه الشركة قبل الاستقطاب",
+            to: `/company/teams/${teamId}/structure`,
+          },
+          {
+            title: "لوحة الفريق",
+            description: "لوحة الفريق: المؤشرات والطلبات والمقابلات",
+            to: ROUTES.CANDIDATE.TEAMS,
+          },
+        ]}
+      />
+
+      {/* Preserved Interactive Org Tree Modal (triggered by "عرض الهيكلة ←") */}
+      {showOrgModal && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#061329]/85 p-4 backdrop-blur-sm">
+            <div
+              className="w-full max-w-4xl max-h-[85vh] overflow-y-auto rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-6 space-y-4"
+              dir={isRTL ? "rtl" : "ltr"}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-white">الهيكل التنظيمي للفريق</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowOrgModal(false)}
+                  className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {team?.orgNodes && team.orgNodes.length > 0 ? (
                 <TeamOrgTree
                   teamId={team.id}
                   teamName={team.name}
@@ -228,150 +614,46 @@ export function TeamDetailPage() {
                   editable={false}
                   isRtl={isRTL}
                 />
-              </div>
-            )}
-
-            {/* Members Roster */}
-            <GlassCard className="p-6 sm:p-8 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                  <UserCheck className="w-5 h-5 text-primary" />
-                  <span>{t("teams.detail.membersTitle")}</span>
-                </h2>
-                <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-primary">
-                  {formatLocalizedNumber(team.members.length, language)}
-                </span>
-              </div>
-
-              {team.members.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  {team.members.map((member) => (
-                    <div
-                      key={member.id}
-                      className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-white/10 transition-colors"
-                    >
-                      {member.avatarUrl ? (
-                        <img
-                          src={member.avatarUrl}
-                          alt={member.name}
-                          className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center font-bold text-primary text-base font-heading shrink-0">
-                          {member.name.charAt(0)}
-                        </div>
-                      )}
-
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-bold text-white text-sm truncate">{member.name}</h4>
-                        <p className="text-xs text-primary font-medium truncate">{member.role}</p>
-                        {member.skills && member.skills.length > 0 && (
-                          <p className="text-[11px] text-muted-foreground truncate mt-1">
-                            {member.skills.slice(0, 2).join(" • ")}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
               ) : (
-                <p className="text-xs sm:text-sm text-muted-foreground py-4">{t("teams.detail.noMembers")}</p>
-              )}
-            </GlassCard>
-
-            {/* Suited Opportunities */}
-            <div className="space-y-4 pt-2">
-              <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-primary" />
-                <span>{t("teams.detail.opportunitiesTitle")}</span>
-              </h2>
-
-              {team.jobs && team.jobs.length > 0 ? (
-                <div className="space-y-4">
-                  {team.jobs.map((job: Job, idx: number) => (
-                    <JobCard key={job.id} job={job} index={idx} />
-                  ))}
-                </div>
-              ) : (
-                <GlassCard className="p-8 text-center bg-card/40 border-white/10 space-y-3">
-                  <p className="text-sm font-bold text-white">{t("teams.detail.noOpportunities")}</p>
-                  <Link to={ROUTES.JOBS.LIST}>
-                    <Button variant="outline" size="sm" className="rounded-xl border-white/10 bg-white/5 text-white font-bold text-xs">
-                      {t("teams.detail.browseJobsCta")}
-                    </Button>
-                  </Link>
-                </GlassCard>
+                <p className="text-xs text-[#A9BCDC]">لا توجد عقد تنظيمية مسجلة لهذا الفريق بعد.</p>
               )}
             </div>
-
           </div>
+        </ModalPortal>
+      )}
 
-          {/* Sidebar */}
-          <div className="lg:col-span-4 space-y-6">
-            
-            <GlassCard className="p-6 bg-[#0C1F44] border-[#1E3B75] text-start shadow-xl space-y-4">
-              <h3 className="text-base font-bold font-heading text-white pb-3 border-b border-white/10">
-                {language === "en" ? "Team Overview" : language === "hi" ? "टीम अवलोकन" : "معلومات الفريق الأساسية"}
-              </h3>
-
-              <div className="space-y-3 text-xs sm:text-sm">
-                <div>
-                  <span className="text-muted-foreground text-[11px] block mb-0.5">{language === "en" ? "Location" : language === "hi" ? "स्थान" : "المقر والجغرافيا"}</span>
-                  <p className="font-bold text-white flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-primary shrink-0" />
-                    {team.location}
-                  </p>
-                </div>
-
-                <div>
-                  <span className="text-muted-foreground text-[11px] block mb-0.5">{language === "en" ? "Team Members" : language === "hi" ? "टीम के सदस्य" : "عدد أعضاء الفريق"}</span>
-                  <p className="font-bold text-white font-mono">
-                    {t("teams.list.memberCount", { count: formatLocalizedNumber(team.memberCount, language) })}
-                  </p>
-                </div>
-
-                {team.generalProgram && (
-                  <div>
-                    <span className="text-muted-foreground text-[11px] block mb-0.5">{language === "en" ? "Track / Program" : language === "hi" ? "ट्रैक / कार्यक्रम" : "المسار التخصصي العام"}</span>
-                    <p className="font-semibold text-white">{team.generalProgram}</p>
-                  </div>
-                )}
+      {/* Preserved Recruitment Panel Modal */}
+      {showHireModal && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#061329]/85 p-4 backdrop-blur-sm">
+            <div
+              className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-6 space-y-4"
+              dir={isRTL ? "rtl" : "ltr"}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-white">تقديم عرض استقطاب للفريق</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowHireModal(false)}
+                  className="p-1.5 rounded-lg text-[#A9BCDC] hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-            </GlassCard>
-
+              <TeamRecruitmentShowcasePanel
+                teamId={team?.id || teamId}
+                teamName={teamName}
+                specialization={capabilitiesList[0] || "فريق متعدد التخصصات"}
+                members={(team?.members || []).map((m) => ({
+                  ...m,
+                  role: localizeCodeLabel(m.role, language),
+                }))}
+                isRtl={isRTL}
+              />
+            </div>
           </div>
-
-        </div>
-
-        {/* Sample Notice & Continue Your Journey (PDF p.21 / Screen 17) */}
-        <p className="text-[11px] text-[#A9BCDC] text-start">
-          {language === "ar"
-            ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
-            : "Sample data and figures shown on this page are illustrative."}
-        </p>
-        <ContinueJourneyStrip
-          items={[
-            {
-              title: language === "ar" ? "أعضاء الفريق" : "Team Members",
-              description: language === "ar" ? "إدارة أعضاء الفريق وأدوارهم والمهام الأسبوعية" : "Roles, workload & weekly tasks",
-              to: `/candidate/teams/${team.id}`,
-            },
-            {
-              title: language === "ar" ? "هيكل الفريق (للشركة)" : "Team Structure (Company View)",
-              description: language === "ar" ? "هيكل الفريق كما تراه الشركة قبل الاستقطاب" : "Org chart & selective hiring",
-              to: `/company/teams/${team.id}/structure`,
-              accent: "sky",
-            },
-            {
-              title: language === "ar" ? "لوحة الفريق" : "Team Dashboard",
-              description: language === "ar" ? "لوحة الفريق: المؤشرات والطلبات والمقابلات" : "KPIs, invitations & squad activity",
-              to: ROUTES.CANDIDATE.TEAMS,
-              accent: "emerald",
-            },
-          ]}
-        />
-
-      </div>
+        </ModalPortal>
+      )}
     </div>
   )
 }

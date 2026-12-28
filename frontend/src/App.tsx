@@ -16,6 +16,7 @@ import { ROUTES } from "./config/routes"
 
 // Layouts
 import { PublicLayout } from "./layouts/MainLayout"
+import { AdaptivePortalLayout } from "./layouts/AdaptivePortalLayout"
 import { CandidateLayout } from "./features/candidate/layouts/CandidateLayout"
 import { CandidateDashboardPage } from "./features/candidate/pages/CandidateDashboardPage"
 import { CandidateMarketValuePage } from "./features/candidate/pages/CandidateMarketValuePage"
@@ -197,7 +198,6 @@ function App() {
           <Route path="companies" element={<CompaniesPage />} />
           <Route path="companies/:id" element={<CompanyDetailPage />} />
           <Route path="teams" element={<TeamsPage />} />
-          <Route path="teams/:id" element={<TeamDetailPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="portfolio/:username" element={<CandidatePortfolioPage />} />
@@ -223,6 +223,11 @@ function App() {
           <Route path="language-region" element={<LanguageRegionPage />} />
           <Route path="global-jobs" element={<GlobalJobsPage />} />
           <Route path="global-universities" element={<GlobalUniversitiesPage />} />
+        </Route>
+
+        {/* ── Cross-Portal Routes with Adaptive Sidebar when signed in ─── */}
+        <Route element={<AdaptivePortalLayout />}>
+          <Route path="/teams/:id" element={<TeamDetailPage />} />
         </Route>
 
         {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}
