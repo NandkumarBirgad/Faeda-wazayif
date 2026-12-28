@@ -28,7 +28,7 @@ import {
   MessageSquare,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/i18n"
 import { useAuthStore } from "@/store/auth.store"
@@ -36,7 +36,15 @@ import { aiChatService, DEFAULT_QUICK_PROMPTS } from "../services/ai-chat.servic
 import type { AiChatMessage } from "../types/ai-chat.types"
 
 export function AiChatbotWidget() {
+  const location = useLocation()
   const { language, isRTL } = useTranslation()
+  const isAuthPage =
+    location.pathname.startsWith("/auth") ||
+    location.pathname === "/login" ||
+    location.pathname.startsWith("/login/") ||
+    location.pathname === "/register" ||
+    location.pathname === "/forgot-password" ||
+    location.pathname === "/reset-password"
   const { user, isAuthenticated } = useAuthStore()
   const directChatPath =
     !isAuthenticated
@@ -144,6 +152,10 @@ export function AiChatbotWidget() {
     } else {
       setIsOpen(false)
     }
+  }
+
+  if (isAuthPage) {
+    return null
   }
 
   return (
