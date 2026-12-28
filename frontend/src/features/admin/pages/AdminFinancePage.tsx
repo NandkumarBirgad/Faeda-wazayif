@@ -6,7 +6,8 @@
  * and structured Maker-Checker approval proposals for pricing and service changes.
  * Elevated with luxury dark-navy aesthetics, ambient telemetry cards, and ZATCA invoice inspection.
  */
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { motion } from "framer-motion"
 import { useTranslation } from "@/i18n"
@@ -14,6 +15,7 @@ import { adminService } from "../services/admin.service"
 import type { DetailedPaymentRecord } from "../types/admin.types"
 import { SUPPORTED_CURRENCIES } from "@/lib/currency"
 import { AccountingJournalPanel } from "../components/AccountingJournalPanel"
+import { AdminFinanceDepartmentPage } from "./AdminFinanceDepartmentPage"
 import {
   DollarSign,
   TrendingUp,
@@ -121,8 +123,21 @@ export function AdminFinancePage() {
   const L = (ar: string, en: string, hi?: string) =>
     language === "ar" ? ar : language === "hi" ? (hi || en) : en
   const queryClient = useQueryClient()
+  const [searchParams] = useSearchParams()
+  const tabParam = searchParams.get("tab")
 
-  const [activeTab, setActiveTab] = useState<"journal" | "ledger" | "trial" | "invoices" | "catalog">("journal")
+  const [activeTab, setActiveTab] = useState<"journal" | "ledger" | "trial" | "invoices" | "catalog">(() => {
+    if (tabParam === "journal" || tabParam === "ledger" || tabParam === "trial" || tabParam === "invoices" || tabParam === "catalog") {
+      return tabParam
+    }
+    return "journal"
+  })
+
+  useEffect(() => {
+    if (tabParam === "journal" || tabParam === "ledger" || tabParam === "trial" || tabParam === "invoices" || tabParam === "catalog") {
+      setActiveTab(tabParam)
+    }
+  }, [tabParam])
   const [searchPayer, setSearchPayer] = useState("")
   const [currencyFilter, setCurrencyFilter] = useState("ALL")
   const [localPlans, setLocalPlans] = useState<PricingPlan[]>(DEFAULT_PLANS)
@@ -208,6 +223,10 @@ export function AdminFinancePage() {
   const priceDiffPercent = selectedPlan && selectedPlan.price_sar > 0
     ? Math.round(((proposedPrice - selectedPlan.price_sar) / selectedPlan.price_sar) * 100)
     : 0
+
+  if (!tabParam) {
+    return <AdminFinanceDepartmentPage />
+  }
 
   return (
     <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
