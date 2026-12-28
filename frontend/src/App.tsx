@@ -98,6 +98,7 @@ import { AdminContentEditorPage } from "./features/admin/pages/AdminContentEdito
 import { AdminApprovalsPage } from "./features/admin/pages/AdminApprovalsPage"
 import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
 import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
+import { AdminMessageToClientsPage } from "./features/admin/pages/AdminMessageToClientsPage"
 import { AdminScientificResearchPage } from "./features/admin/pages/AdminScientificResearchPage"
 import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
 import { AdminItDepartmentPage } from "./features/admin/pages/AdminItDepartmentPage"
@@ -377,6 +378,7 @@ function App() {
               <Route path="approvals" element={<AdminApprovalsPage />} />
               <Route path="cards" element={<AdminCardsPage />} />
               <Route path="client-hall" element={<AdminClientHallPage />} />
+              <Route path="message-to-clients" element={<AdminMessageToClientsPage />} />
               <Route path="scientific-research" element={<AdminScientificResearchPage />} />
               <Route path="tasks" element={<AdminTasksPage />} />
               <Route path="it" element={<AdminItDepartmentPage />} />

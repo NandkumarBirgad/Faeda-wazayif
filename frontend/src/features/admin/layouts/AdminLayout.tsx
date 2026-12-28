@@ -110,7 +110,7 @@ export function AdminLayout() {
       title: L("التواصل", "COMMUNICATION", "संचार"),
       items: [
         { to: "/admin/mail", icon: Mail, label: L("البريد", "Mail", "मेल"), match: "/admin/mail" },
-        { to: "/admin/client-hall?tab=broadcast", icon: Send, label: L("رسالة للعملاء", "Client Broadcast", "संदेश"), match: "tab=broadcast" },
+        { to: "/admin/message-to-clients", icon: Send, label: L("رسالة للعملاء", "Client Broadcast", "संदेश"), match: "tab=broadcast" },
         {
           to: "/admin/chat",
           icon: MessageSquare,
@@ -149,7 +149,7 @@ export function AdminLayout() {
     if (match === "dept=hr") return full.includes("dept=hr")
     if (match === "tab=content") return location.pathname === "/admin/content-editor" || full.includes("tab=content")
     if (match === "/admin/mail") return location.pathname === "/admin/mail"
-    if (match === "tab=broadcast") return full.includes("tab=broadcast")
+    if (match === "tab=broadcast") return location.pathname === "/admin/message-to-clients" || full.includes("tab=broadcast")
     if (match === "tab=journal") return full.includes("tab=journal")
     if (match === "/admin/chat") return location.pathname === "/admin/chat"
     if (match === "/admin/client-hall") return location.pathname === "/admin/client-hall" && !location.search.includes("tab=broadcast")

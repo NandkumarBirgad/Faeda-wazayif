@@ -34,6 +34,7 @@ import {
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { ClientDirectoryBroadcastPanel } from "../components/ClientDirectoryBroadcastPanel"
+import { AdminMessageToClientsPage } from "./AdminMessageToClientsPage"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminClientHallPage() {
@@ -81,6 +82,10 @@ export function AdminClientHallPage() {
       return "bg-indigo-500/15 border-indigo-400/30 text-indigo-200"
     }
     return "bg-white/[0.06] border-white/10 text-slate-300"
+  }
+
+  if (searchParams.get("tab") === "broadcast") {
+    return <AdminMessageToClientsPage />
   }
 
   return (
