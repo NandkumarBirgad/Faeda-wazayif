@@ -75,38 +75,7 @@ class AuthService {
       }
     } catch (err: any) {
       if (err.name === "TypeError" && err.message.includes("fetch")) {
-        // Local offline / demo fallback when Python Flask backend is not running locally
-        const emailLower = credentials.email.trim().toLowerCase()
-        let role: "candidate" | "company" | "university" | "admin" = "candidate"
-        let name = "عزير محمد"
-
-        if (emailLower.includes("admin")) {
-          role = "admin"
-          name = "Super Admin"
-        } else if (emailLower.includes("deepvision") || emailLower.includes("fintech") || emailLower.includes("cloudscale")) {
-          role = "company"
-          name = "شركة معتمدة"
-        } else if (emailLower.includes("ksu") || emailLower.includes("kfupm")) {
-          role = "university"
-          name = "جامعة الملك سعود"
-        } else if (emailLower.includes("sarah")) {
-          role = "candidate"
-          name = "سارة العتيبي"
-        } else {
-          role = "candidate"
-          name = credentials.email.split("@")[0] || "مرشح فائدة"
-        }
-
-        return {
-          user: {
-            id: emailLower,
-            email: credentials.email.trim(),
-            role,
-            name,
-          },
-          token: "offline-demo-session-token",
-          message: "تم تسجيل الدخول بنجاح",
-        }
+        throw new Error("تعذر الاتصال بالخادم. يرجى التأكد من تشغيل الخادم والاتصال بالشبكة.")
       }
       throw err
     }

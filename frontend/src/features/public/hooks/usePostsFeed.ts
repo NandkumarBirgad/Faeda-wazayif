@@ -46,8 +46,9 @@ export function usePostsFeed() {
     }
   }
 
-  // Persona switcher for simulation
+  // Persona switcher for simulation (DEV only)
   const handleSwitchPersona = (role: "university" | "company" | "candidate") => {
+    if (!import.meta.env.DEV) return
     setActivePersonaRole(role)
     const personaCreds = {
       university: { email: "k.sulaiman@kfu.edu.sa", name: "د. خالد بن إبراهيم السليمان" },

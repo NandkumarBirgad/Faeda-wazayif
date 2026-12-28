@@ -23,8 +23,8 @@ export function Login() {
   const loginStore = useAuthStore((state) => state.login)
   const { t, language, isRTL } = useTranslation()
 
-  const [email, setEmail] = useState("ahmed.almansour@example.com")
-  const [password, setPassword] = useState("Password123!")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
   const [selectedRoleTab, setSelectedRoleTab] = useState<"candidate" | "company" | "university" | "team">("candidate")
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
@@ -90,6 +90,8 @@ export function Login() {
   }
 
   const handleQuickDemoLogin = (role: "candidate" | "company" | "university" | "professor" | "admin") => {
+    if (!import.meta.env.DEV) return
+
     if (role === "university") {
       const demoUser = {
         id: "univ-demo-kfu",
@@ -127,25 +129,7 @@ export function Login() {
     }
 
     if (role === "admin") {
-      setIsLoading(true)
-      setErrorMessage(null)
-      authService
-        .login({ email: "ali@faeda.com", password: "admin123" })
-        .then((res) => {
-          loginStore(res.user, res.token)
-          navigate(ROUTES.ADMIN.ROOT, { replace: true })
-        })
-        .catch(() => {
-          const demoUser = {
-            id: "1",
-            email: "ali@faeda.com",
-            name: "ali (Super Admin)",
-            role: "admin" as const,
-          }
-          loginStore(demoUser, "demo-admin-token")
-          navigate(ROUTES.ADMIN.ROOT, { replace: true })
-        })
-        .finally(() => setIsLoading(false))
+      navigate(ROUTES.AUTH.LOGIN)
       return
     }
 
@@ -208,18 +192,15 @@ export function Login() {
             {/* PDF Screen #01: 4-Role Unified Selector */}
             <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-[#1E3B75] bg-[#07152E] p-1 text-[11px]">
               {[
-                { key: "candidate" as const, email: "ahmed.almansour@example.com", label: language === "ar" ? "باحث عن عمل" : "Seeker" },
-                { key: "company" as const, email: "hr@aramco-digital.sa", label: language === "ar" ? "شركة" : "Company" },
-                { key: "university" as const, email: "careers@kfu.edu.sa", label: language === "ar" ? "جامعة" : "University" },
-                { key: "team" as const, email: "team@faeda.jobs", label: language === "ar" ? "فريق" : "Team" },
+                { key: "candidate" as const, label: language === "ar" ? "باحث عن عمل" : "Seeker" },
+                { key: "company" as const, label: language === "ar" ? "شركة" : "Company" },
+                { key: "university" as const, label: language === "ar" ? "جامعة" : "University" },
+                { key: "team" as const, label: language === "ar" ? "فريق" : "Team" },
               ].map((r) => (
                 <button
                   key={r.key}
                   type="button"
-                  onClick={() => {
-                    setSelectedRoleTab(r.key)
-                    setEmail(r.email)
-                  }}
+                  onClick={() => setSelectedRoleTab(r.key)}
                   className={`cursor-pointer rounded-lg px-2 py-1.5 font-bold transition whitespace-nowrap ${
                     selectedRoleTab === r.key
                       ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/30"
@@ -289,7 +270,13 @@ export function Login() {
             {/* PDF Screen #01: National Single Sign-On (Nafath) */}
             <button
               type="button"
-              onClick={() => handleQuickDemoLogin("candidate")}
+              onClick={() =>
+                setErrorMessage(
+                  language === "ar"
+                    ? "الدخول عبر النفاذ الوطني الموحد يتطلب ربطاً حكومياً مفعلاً. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور."
+                    : "Nafath SSO requires an active government integration. Please sign in with email and password."
+                )
+              }
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-2.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
             >
               <span>{language === "ar" ? "الدخول عبر النفاذ الوطني الموحد" : "Sign in via National Single Sign-On (Nafath)"}</span>
@@ -350,7 +337,8 @@ export function Login() {
             </Link>
           </div>
 
-          {/* Quick Demo Access Options */}
+          {/* Quick Demo Access Options — strictly DEV only (tree-shaken out of production bundle) */}
+          {import.meta.env.DEV && (
           <div className="pt-5 border-t border-white/10 mt-6 space-y-2">
             <span className="text-[11px] text-muted-foreground block text-center">
               {language === "ar" ? "دخول سريع وتجربة فورية للمنظومة:" : language === "hi" ? "त्वरित डेमो अनुभव:" : "Instant Quick Access Demo:"}
@@ -443,15 +431,16 @@ export function Login() {
               className="w-full rounded-xl border-amber-500/30 bg-amber-950/20 hover:bg-amber-900/40 text-amber-300 hover:text-white font-bold text-xs h-10 gap-2"
             >
               <Database className="w-3.5 h-3.5 text-amber-400" />
-              <span>
-                {language === "ar"
-                  ? "⚙️ لوحة إدارة المنصة والنظام (Admin Console)"
-                  : language === "hi"
-                  ? "⚙️ व्यवस्थापक कंसोल (Admin Console)"
-                  : "⚙️ Admin Console: Platform & User Governance"}
-              </span>
-            </Button>
-          </div>
+                <span>
+                  {language === "ar"
+                    ? "⚙️ لوحة إدارة المنصة والنظام (Admin Console)"
+                    : language === "hi"
+                    ? "⚙️ व्यवस्थापक कंसोल (Admin Console)"
+                    : "⚙️ Admin Console: Platform & User Governance"}
+                </span>
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Footer info */}
