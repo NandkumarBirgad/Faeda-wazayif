@@ -91,7 +91,7 @@ class Campaign(db.Model):
         """Derive author details from relationships or fallback stored fields."""
         if self.account_type == 'university' and self.university:
             return {
-                "name": self.university.name_ar or self.university.name_en or self.author_name or "الجامعة",
+                "name": self.author_name or self.university.name_ar or self.university.name_en or "الجامعة",
                 "title": self.university.institution_type or self.author_title or "صرح أكاديمي",
                 "avatar": f"/download_image/{self.university.logo}" if self.university.logo else (self.author_avatar or "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=150&h=150&fit=crop"),
                 "isVerified": bool(self.university.is_verified),

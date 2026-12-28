@@ -104,6 +104,18 @@ class Interview(db.Model):
                     code_part = raw_link.split('room=')[-1].split('&')[0] or code_part
                 normalized_meeting_link = f"/meeting/{code_part}"
 
+        is_past_due = bool(
+            self.status == 'scheduled'
+            and self.scheduled_at
+            and self.scheduled_at < datetime.utcnow()
+        )
+        effective_status = 'past_due' if is_past_due else self.status
+        resolved_label = (
+            {'ar': 'انتهى موعدها · بانتظار التقييم', 'en': 'Past Due · Pending Review'}
+            if is_past_due
+            else status_labels.get(self.status, {'ar': 'مجدولة', 'en': 'Scheduled'})
+        )
+
         return {
             'id': self.id,
             'title': self.title,
@@ -129,7 +141,9 @@ class Interview(db.Model):
             'interviewer_name': interviewer_display,
             'interviewer_title': self.interviewer_title or "مسؤول التوظيف والتقييم المهني",
             'status': self.status,
-            'status_label': status_labels.get(self.status, {'ar': 'مجدولة', 'en': 'Scheduled'}),
+            'effective_status': effective_status,
+            'is_past_due': is_past_due,
+            'status_label': resolved_label,
             'stage': self.stage,
             'rating': self.rating,
             'feedback_notes': self.feedback_notes,

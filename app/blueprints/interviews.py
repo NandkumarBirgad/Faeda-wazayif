@@ -362,19 +362,41 @@ def api_submit_interview_feedback(id):
 
 @interviews_bp.route('/api/v1/interviews/stats', methods=['GET'])
 def api_get_interview_stats():
-    """Aggregated interview telemetry across ecosystem."""
-    total = Interview.query.count()
-    scheduled = Interview.query.filter_by(status='scheduled').count()
-    completed = Interview.query.filter_by(status='completed').count()
-    technical = Interview.query.filter_by(interview_type='job_technical').count()
-    coop = Interview.query.filter_by(interview_type='coop_evaluation').count()
-    incubator = Interview.query.filter_by(interview_type='incubator_pitch').count()
+    """Aggregated interview telemetry scoped to caller role when authenticated."""
+    query = Interview.query
+    is_admin_caller = bool(session.get('admin_id'))
+    user_id = getattr(g, 'user_id', None)
+    user_type = getattr(g, 'user_type', None)
+
+    if not user_id and not is_admin_caller:
+        if session.get('session_customer') and session.get('user_id'):
+            user_type = 'candidate'
+            user_id = session.get('user_id')
+        elif session.get('session_company') and session.get('company_id'):
+            user_type = 'company'
+            user_id = session.get('company_id')
+
+    if user_type == 'candidate' and user_id:
+        query = query.filter_by(candidate_id=user_id)
+    elif user_type == 'company' and user_id:
+        query = query.filter_by(company_id=user_id)
+
+    now = datetime.utcnow()
+    rows = query.all()
+    total = len(rows)
+    scheduled = sum(1 for i in rows if i.status == 'scheduled' and (not i.scheduled_at or i.scheduled_at >= now))
+    past_due = sum(1 for i in rows if i.status == 'scheduled' and i.scheduled_at and i.scheduled_at < now)
+    completed = sum(1 for i in rows if i.status == 'completed')
+    technical = sum(1 for i in rows if i.interview_type == 'job_technical')
+    coop = sum(1 for i in rows if i.interview_type == 'coop_evaluation')
+    incubator = sum(1 for i in rows if i.interview_type == 'incubator_pitch')
 
     return jsonify({
         'success': True,
         'stats': {
             'total': total,
             'scheduled': scheduled,
+            'past_due': past_due,
             'completed': completed,
             'technical': technical,
             'coop_supervision': coop,

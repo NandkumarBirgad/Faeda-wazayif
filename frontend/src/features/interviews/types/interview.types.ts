@@ -56,6 +56,8 @@ export interface InterviewItem {
   interviewer_name: string
   interviewer_title: string
   status: InterviewStatus
+  effective_status?: string
+  is_past_due?: boolean
   status_label: LocalizedLabel
   stage: InterviewStage
   rating: number | null
@@ -92,6 +94,7 @@ export interface SubmitFeedbackPayload {
 export interface InterviewStats {
   total: number
   scheduled: number
+  past_due?: number
   completed: number
   technical: number
   coop_supervision: number

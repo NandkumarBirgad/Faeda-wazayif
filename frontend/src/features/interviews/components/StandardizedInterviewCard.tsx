@@ -58,7 +58,22 @@ export function StandardizedInterviewCard({
     }
   }
 
+  const isPastDue = Boolean(
+    interview.is_past_due ||
+      (interview.status === "scheduled" &&
+        interview.scheduled_at &&
+        new Date(interview.scheduled_at).getTime() < Date.now())
+  )
+
   const getStatusBadge = () => {
+    if (isPastDue) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/35 text-amber-300">
+          <Clock className="w-3.5 h-3.5" />
+          {L("انتهى موعدها · بانتظار التقييم", "Past Due · Pending Review")}
+        </span>
+      )
+    }
     switch (interview.status) {
       case "scheduled":
         return (
@@ -198,7 +213,7 @@ export function StandardizedInterviewCard({
 
       {/* Action Buttons Row */}
       <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/10">
-        {interview.meeting_type !== "in_person" && interview.status === "scheduled" && (
+        {interview.meeting_type !== "in_person" && interview.status === "scheduled" && !isPastDue && (
           <Link
             to={
               interview.meeting_link && interview.meeting_link.startsWith("/meeting/")
@@ -212,6 +227,13 @@ export function StandardizedInterviewCard({
           </Link>
         )}
 
+        <Link
+          to={`/${userRole === "company" ? "company" : "candidate"}/interviews/${interview.id}/report`}
+          className="px-3 py-2.5 rounded-xl bg-[#2F6BF0]/15 hover:bg-[#2F6BF0]/25 border border-[#2F6BF0]/35 text-[#8FB4FF] hover:text-white text-xs font-bold whitespace-nowrap transition-colors shrink-0"
+        >
+          {L("محضر المقابلة", "Report")}
+        </Link>
+
         <button
           onClick={() => onOpenDetails(interview)}
           className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-medium whitespace-nowrap transition-colors shrink-0"
@@ -219,7 +241,7 @@ export function StandardizedInterviewCard({
           {L("تفاصيل المقابلة", "Details")}
         </button>
 
-        {userRole !== "candidate" && interview.status === "scheduled" && onOpenFeedback && (
+        {userRole !== "candidate" && (interview.status === "scheduled" || isPastDue) && onOpenFeedback && (
           <button
             onClick={() => onOpenFeedback(interview)}
             className="px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold whitespace-nowrap transition-colors inline-flex items-center gap-1.5 shrink-0"

@@ -136,6 +136,7 @@ import { StandRedirectPage } from "./features/public/pages/StandRedirectPage"
 import { CandidateVideoInterviewPage } from "./features/video-interview/pages/CandidateVideoInterviewPage"
 import { OnSiteMeetingRoomPage } from "./features/interviews/pages/OnSiteMeetingRoomPage"
 import { StandardizedInterviewHub } from "./features/interviews/components/StandardizedInterviewHub"
+import { InterviewReportPage } from "./features/interviews/pages/InterviewReportPage"
 import { SeeratCardPublicPage } from "./features/smart-card/pages/SeeratCardPublicPage"
 import { CandidateMyCardPage } from "./features/smart-card/pages/CandidateMyCardPage"
 import { SeeratAttachCvPage } from "./features/smart-card/pages/SeeratAttachCvPage"
@@ -206,7 +207,6 @@ function App() {
           <Route path="plans" element={<PlansPaymentPage />} />
           <Route path="shop" element={<EcosystemShopPage />} />
           <Route path="universities/:id" element={<UniversityDetailPage />} />
-          <Route path="posts" element={<PostsPage />} />
           <Route path="posts/create" element={<PostCreatePage />} />
           <Route path="posts/:id" element={<PostDetailPage />} />
           <Route path="market-trends" element={<MarketTrendsPage />} />
@@ -214,8 +214,6 @@ function App() {
           <Route path="c/:cardId" element={<CardRedirectPage />} />
           <Route path="stand/:standId" element={<StandRedirectPage />} />
           <Route path="s/:standId" element={<StandRedirectPage />} />
-          <Route path="video-interview" element={<CandidateVideoInterviewPage />} />
-          <Route path="candidate/video-interview" element={<CandidateVideoInterviewPage />} />
           <Route path="org-chart" element={<OrgChartPage />} />
           <Route path="switch-accounts" element={<SwitchAccountsPage />} />
           <Route path="account-control" element={<AccountControlPanelPage />} />
@@ -228,6 +226,10 @@ function App() {
         {/* ── Cross-Portal Routes with Adaptive Sidebar when signed in ─── */}
         <Route element={<AdaptivePortalLayout />}>
           <Route path="/teams/:id" element={<TeamDetailPage />} />
+          <Route path="/posts" element={<PostsPage />} />
+          <Route path="/video-interview" element={<CandidateVideoInterviewPage />} />
+          <Route path="/candidate/video-interview" element={<CandidateVideoInterviewPage />} />
+          <Route path="/interviews/:id/report" element={<InterviewReportPage />} />
         </Route>
 
         {/* ── On-Site Independent Meeting Room (/meeting/*) ─── */}
@@ -267,6 +269,7 @@ function App() {
               <Route path="applications" element={<CandidateApplicationsPage />} />
               <Route path="applications/:id" element={<CandidateApplicationDetailPage />} />
               <Route path="interviews" element={<CandidateInterviewsPage />} />
+              <Route path="interviews/:id/report" element={<InterviewReportPage />} />
               <Route path="saved-jobs" element={<CandidateSavedJobsPage />} />
               <Route path="teams" element={<CandidateTeamsPage />} />
               <Route path="teams/create" element={<TeamCreateStudioPage />} />
@@ -312,6 +315,7 @@ function App() {
               <Route path="stand" element={<CompanyStandPage />} />
               <Route path="org-chart" element={<OrgChartPage />} />
               <Route path="interviews" element={<div className="py-2"><StandardizedInterviewHub userRole="company" allowScheduling={true} /></div>} />
+              <Route path="interviews/:id/report" element={<InterviewReportPage />} />
               <Route path="mail" element={<UserMailPage />} />
               <Route path="mail/compose" element={<MailComposePage />} />
               <Route path="chat" element={<ChatPage />} />
