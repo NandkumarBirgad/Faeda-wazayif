@@ -1,5 +1,6 @@
 import React from "react"
 import { Users, Layers, Sparkles, ArrowLeft, ArrowRight } from "lucide-react"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import type { CompanyTeamItem } from "../types/company.types"
 
 interface CompanyTeamCardProps {
@@ -36,7 +37,7 @@ export const CompanyTeamCard: React.FC<CompanyTeamCardProps> = ({
 
             <div>
               <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
-                {team.specialization}
+                {localizeCodeLabel(team.specialization, isRtl ? "ar" : "en")}
               </span>
               <h3 className="text-base font-bold text-white group-hover:text-emerald-400 transition-colors">
                 {team.name}
@@ -71,7 +72,7 @@ export const CompanyTeamCard: React.FC<CompanyTeamCardProps> = ({
                   key={idx}
                   className="px-2.5 py-0.5 rounded-lg bg-emerald-950/40 border border-emerald-500/20 text-emerald-300 text-[11px] font-medium"
                 >
-                  {cap}
+                  {localizeCodeLabel(cap, isRtl ? "ar" : "en")}
                 </span>
               ))}
               {team.capabilities.length > 6 && (

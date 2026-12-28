@@ -462,15 +462,31 @@ export function SeeratCardPublicPage() {
                 نشاط سيرتي
               </h3>
               <div className="space-y-2.5 text-xs">
-                {card.activity_log.slice(0, 5).map((act) => (
-                  <div key={act.id} className="flex items-start justify-between gap-2 rounded-lg bg-[#051814]/80 p-3">
-                    <div>
-                      <p className="font-semibold text-white">{act.entity}</p>
-                      <p className="text-[11px] text-emerald-400">{act.action}</p>
+                {(() => {
+                  const map = new Map<string, (typeof card.activity_log)[number] & { count: number }>()
+                  for (const act of card.activity_log) {
+                    const key = `${act.entity.trim()}|${act.action.trim()}`
+                    const existing = map.get(key)
+                    if (existing) existing.count += 1
+                    else map.set(key, { ...act, count: 1 })
+                  }
+                  return Array.from(map.values()).slice(0, 5).map((act) => (
+                    <div key={act.id} className="flex items-start justify-between gap-2 rounded-lg bg-[#051814]/80 p-3">
+                      <div>
+                        <p className="font-semibold text-white">
+                          {act.entity}
+                          {act.count > 1 && (
+                            <span className="ms-1.5 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                              ×{act.count}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-[11px] text-emerald-400">{act.action}</p>
+                      </div>
+                      <span className="shrink-0 text-[10px] text-slate-400">{act.time}</span>
                     </div>
-                    <span className="shrink-0 text-[10px] text-slate-400">{act.time}</span>
-                  </div>
-                ))}
+                  ))
+                })()}
               </div>
             </section>
 

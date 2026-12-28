@@ -131,6 +131,7 @@
   html {
     background-color: var(--faeda-canvas);
     color: var(--faeda-ink);
+    overflow-x: hidden;
   }
 
   body {

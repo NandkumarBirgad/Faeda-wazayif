@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { useCompanyTeams } from "../hooks/useCompanyTeams"
@@ -370,7 +371,7 @@ export function CompanyTeamsPage() {
 
                 <div className="space-y-1">
                   <span className="text-xs font-bold text-[#8FB4FF] uppercase tracking-wider">
-                    {selectedTeam.specialization}
+                    {localizeCodeLabel(selectedTeam.specialization, isRTL ? "ar" : "en")}
                   </span>
                   <h2 className="text-xl font-bold text-white">{selectedTeam.name}</h2>
                   <p className="text-xs text-[#A9BCDC]">
@@ -411,7 +412,7 @@ export function CompanyTeamsPage() {
                     key={idx}
                     className="px-3 py-1 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/40 text-[#8FB4FF] text-xs font-medium"
                   >
-                    {cap}
+                    {localizeCodeLabel(cap, isRTL ? "ar" : "en")}
                   </span>
                 ))}
               </div>

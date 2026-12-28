@@ -40,6 +40,17 @@ const CODE_TO_ARABIC: Record<string, string> = {
   "PRODUCT MANAGER": "مدير منتج",
   "QUALITY ASSURANCE": "مهندس جودة",
   "QA ENGINEER": "مهندس جودة واختبار",
+  BANKING: "الخدمات المصرفية",
+  BPO: "إسناد العمليات",
+  HEALTHCARE: "الرعاية الصحية",
+  CHEF: "الضيافة والطهي",
+  CONSTRUCTION: "البناء والإنشاءات",
+  FITNESS: "اللياقة البدنية",
+  DESIGNING: "التصميم والإبداع",
+  BUSINESS: "إدارة الأعمال",
+  EDUCATION: "التعليم والتدريب",
+  LOGISTICS: "اللوجستيات وسلاسل الإمداد",
+  RETAIL: "التجزئة",
 }
 
 export function localizeCodeLabel(raw?: string | null, lang: string = "ar"): string {

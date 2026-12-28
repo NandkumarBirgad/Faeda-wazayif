@@ -399,15 +399,31 @@ export function CandidateMyCardPage() {
               آخر استخدام
             </h3>
             <div className="space-y-2.5">
-              {(card?.activity_log || []).map((act) => (
-                <div key={act.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-[#061329]/80 px-4 py-3 text-xs">
-                  <div>
-                    <p className="font-bold text-white">{act.entity}</p>
-                    <p className="text-slate-400">{act.location} · {act.action}</p>
+              {(() => {
+                const map = new Map<string, (NonNullable<typeof card>["activity_log"])[number] & { count: number }>()
+                for (const act of card?.activity_log || []) {
+                  const key = `${act.entity.trim()}|${act.location.trim()}|${act.action.trim()}`
+                  const existing = map.get(key)
+                  if (existing) existing.count += 1
+                  else map.set(key, { ...act, count: 1 })
+                }
+                return Array.from(map.values()).map((act) => (
+                  <div key={act.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-[#061329]/80 px-4 py-3 text-xs">
+                    <div>
+                      <p className="font-bold text-white">
+                        {act.entity}
+                        {act.count > 1 && (
+                          <span className="ms-1.5 rounded-full bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-bold text-blue-300">
+                            ×{act.count}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-slate-400">{act.location} · {act.action}</p>
+                    </div>
+                    <span className="text-slate-400">{act.time}</span>
                   </div>
-                  <span className="text-slate-400">{act.time}</span>
-                </div>
-              ))}
+                ))
+              })()}
             </div>
           </section>
         </div>
