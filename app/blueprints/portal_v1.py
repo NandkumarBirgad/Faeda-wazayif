@@ -1675,6 +1675,10 @@ DEFAULT_GLOBAL_JOBS = [
     {"id": "gj-6", "title": "مهندس أمن سيبراني", "title_en": "Cybersecurity Engineer", "company": "درع الخليج الرقمي", "city": "الدوحة", "country": "قطر", "country_code": "QA", "mode": "onsite", "visa": True, "relocation": True, "salary_min": 17000, "salary_max": 24000, "orig_currency": "QAR", "match": 79},
     {"id": "gj-7", "title": "مدير منتج", "title_en": "Product Manager", "company": "Maple Labs", "city": "تورنتو", "country": "كندا", "country_code": "CA", "mode": "hybrid", "visa": True, "relocation": True, "salary_min": 7500, "salary_max": 10500, "orig_currency": "CAD", "match": 76},
     {"id": "gj-8", "title": "مطور تطبيقات جوال", "title_en": "Mobile App Developer", "company": "KL Digital Hub", "city": "كوالالمبور", "country": "ماليزيا", "country_code": "MY", "mode": "remote", "visa": False, "relocation": False, "salary_min": 9000, "salary_max": 14000, "orig_currency": "MYR", "match": 73},
+    {"id": "gj-9", "title": "مهندس أنظمة خلفية", "title_en": "Backend Engineer", "company": "منصة أعمال الخليج", "city": "أبوظبي", "country": "الإمارات", "country_code": "AE", "mode": "hybrid", "visa": True, "relocation": True, "salary_min": 16000, "salary_max": 23000, "orig_currency": "AED", "match": 86},
+    {"id": "gj-10", "title": "مصمم تجربة مستخدم", "title_en": "UX Designer", "company": "Studio Riyadh", "city": "الرياض", "country": "السعودية", "country_code": "SA", "mode": "remote", "visa": False, "relocation": False, "salary_min": 13000, "salary_max": 19000, "orig_currency": "SAR", "match": 83},
+    {"id": "gj-11", "title": "مهندس DevOps", "title_en": "DevOps Engineer", "company": "EuroCloud Systems", "city": "ميونخ", "country": "ألمانيا", "country_code": "DE", "mode": "hybrid", "visa": True, "relocation": True, "salary_min": 5000, "salary_max": 6800, "orig_currency": "EUR", "match": 80},
+    {"id": "gj-12", "title": "أخصائي بيانات ومشاريع", "title_en": "Data & Analytics Lead", "company": "FinTech London", "city": "لندن", "country": "المملكة المتحدة", "country_code": "GB", "mode": "hybrid", "visa": True, "relocation": True, "salary_min": 5400, "salary_max": 7200, "orig_currency": "GBP", "match": 77},
 ]
 
 DEFAULT_GLOBAL_UNIVERSITIES = [
@@ -1686,6 +1690,8 @@ DEFAULT_GLOBAL_UNIVERSITIES = [
     {"id": "gu-6", "name": "University of Toronto", "country": "كندا", "region": "na", "accreditations": ["EQUIS", "AMBA"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 33, "employment_rate": 87, "partner": True},
     {"id": "gu-7", "name": "Universiti Malaya", "country": "ماليزيا", "region": "asia", "accreditations": ["AACSB", "EQUIS"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 38, "employment_rate": 82, "partner": False},
     {"id": "gu-8", "name": "Arizona State University", "country": "الولايات المتحدة", "region": "na", "accreditations": ["ABET", "AACSB", "WASC"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 27, "employment_rate": 92, "partner": True},
+    {"id": "gu-9", "name": "جامعة الملك سعود", "country": "السعودية", "region": "gulf", "accreditations": ["ABET", "AACSB"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 22, "employment_rate": 88, "partner": True},
+    {"id": "gu-10", "name": "National University of Singapore", "country": "سنغافورة", "region": "asia", "accreditations": ["AACSB", "EQUIS", "ABET"], "levels": ["بكالوريوس", "ماجستير", "دكتوراه"], "intl_students": 44, "employment_rate": 93, "partner": False},
 ]
 
 
