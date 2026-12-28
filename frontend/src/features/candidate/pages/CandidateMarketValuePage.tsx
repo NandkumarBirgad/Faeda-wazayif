@@ -32,8 +32,6 @@ import {
   Share2,
   Zap,
   Target,
-  ChevronRight,
-  ChevronLeft,
   Compass,
   ShieldCheck,
 } from "lucide-react"
@@ -109,7 +107,6 @@ const AVAILABLE_SIM_CERTS: SimCert[] = [
 export function CandidateMarketValuePage() {
   const { language, isRTL } = useTranslation()
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
-  const ChevronIcon = isRTL ? ChevronLeft : ChevronRight
 
   const { dashboard, isLoading, refetch } = useCandidateDashboard()
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -349,111 +346,95 @@ export function CandidateMarketValuePage() {
     )
   }
 
+  const useDemoMode =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("demo") === "1"
+
   return (
-    <div className="space-y-8 pb-16">
-      {/* ── 1. Top Breadcrumbs & Page Header ── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 border-b border-white/5 pb-6">
-        <div className="space-y-2">
-          {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Link to={ROUTES.CANDIDATE.ROOT} className="hover:text-primary transition-colors">
-              {language === "ar" ? "لوحة التحكم" : language === "hi" ? "डैशबोर्ड" : "Dashboard"}
+    <div className="space-y-5 pb-16">
+      {/* ── 1. Top Breadcrumbs & Page Header matching PDF p.26 (#22) ── */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-[11px] text-[#A9BCDC]">
+            <Link to={ROUTES.CANDIDATE.ROOT} className="hover:text-white transition-colors">
+              {language === "ar" ? "الرئيسية" : "Dashboard"}
             </Link>
-            <ChevronIcon className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-white font-medium">
-              {language === "ar"
-                ? "القيمة السوقية والتطوير المهني"
-                : language === "hi"
-                ? "एआई बाजार मूल्य कैलकुलेटर"
-                : "Market Value & Career Development"}
+            <span>/</span>
+            <span className="text-white font-bold">
+              {language === "ar" ? "القيمة السوقية" : "Market Value"}
             </span>
           </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-white tracking-tight">
-              {language === "ar"
-                ? "القيمة السوقية والتطوير المهني"
-                : language === "hi"
-                ? "एआई बाजार मूल्य और वेतन बेंचमार्क"
-                : "Market Value & Career Development"}
-            </h1>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary border border-primary/30 flex items-center gap-1.5 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === "ar" ? "تقييم مهني قائم على البيانات" : language === "hi" ? "विज़न 2030 बेंचमार्क" : "Data-Driven Career Assessment"}</span>
-            </span>
-          </div>
-
-          <p className="text-sm text-slate-400 max-w-3xl leading-relaxed">
+          <span className="inline-flex rounded-full border border-[#244482] bg-[#0B1E42] px-3 py-0.5 text-[10px] font-bold text-[#8FB4FF]">
+            {language === "ar" ? "القيمة السوقية" : "Market Value"}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            {language === "ar" ? "قيمتك السوقية، مبنية على إثباتاتك" : "Your Market Value, Built on Proof"}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#A9BCDC] max-w-2xl leading-relaxed">
             {language === "ar"
-              ? "تقييم احترافي مستند إلى بيانات المؤهلات والخبرات المعتمدة، وسجل المشاريع المنجزة، والمسارات الوظيفية بسوق العمل السعودي والخليجي 2026."
-              : language === "hi"
-              ? "क्यूएस विश्व रैंकिंग, कार्य अनुभव, सत्यापित कौशल और सऊदी बाजार के वास्तविक डेटा पर आधारित पारदर्शी एआई मुआवजा विश्लेषण।"
-              : "Data-driven career valuation based on verified institutional qualifications, professional experience, enterprise projects, and Saudi 2026 market benchmarks."}
+              ? "أدخل شهاداتك وجامعتك وتخصصك، ومسارك الوظيفي ومشاريعك وبراءاتك وإنجازاتك. كل ما ترفق له إثبات يُحتسب كاملاً، وما بغير إثبات يُحتسب بنسبة ٥٥٪."
+              : "Add your degrees, career history, projects, IP, and awards. Verified entries count 100%; unverified count 55%."}
           </p>
         </div>
 
-        {/* Quick Actions */}
-        <div className="flex items-center gap-3 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsOptimizerModalOpen(true)}
-            className="rounded-xl border-[#1E3B75] bg-[#091936] hover:bg-[#102652] text-[#8FB4FF] hover:text-white gap-2 font-bold text-xs"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#8FB4FF]" />
-            <span>{language === "ar" ? "تحسين ملف فائدة" : language === "hi" ? "फायदा प्रोफाइल ऑप्टिमाइज़र" : "Faeda Profile Optimizer"}</span>
-          </Button>
+        <div className="grid grid-cols-3 gap-2.5 shrink-0">
+          {[
+            { top: language === "ar" ? "٨" : "8", label: language === "ar" ? "أقسام" : "Sections" },
+            { top: language === "ar" ? "٢٠" : "20", label: language === "ar" ? "نقاط" : "Points" },
+            { top: language === "ar" ? "فردي" : "Solo", label: language === "ar" ? "النتيجة" : "Mode" },
+          ].map((k) => (
+            <div key={k.label} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] px-4 py-3 text-center min-w-[78px]">
+              <p className="text-lg font-black text-white">{k.top}</p>
+              <p className="text-[10px] text-[#A9BCDC]">{k.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            className="rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white gap-2 font-medium text-xs"
+      {/* Mode Switcher + Compact Preserved Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-[#091936] border border-[#1E3B75] w-fit">
+          <button
+            type="button"
+            onClick={() => setMvTab("executive")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              mvTab === "executive" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+            }`}
           >
+            {language === "ar" ? "القيمة السوقية (الإثباتات)" : "Market Value (Proofs)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMvTab("simulator")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              mvTab === "simulator" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+            }`}
+          >
+            {language === "ar" ? "المحاكي المتقدم والتفاصيل" : "Deep Simulator & Benchmarks"}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setIsOptimizerModalOpen(true)} className="rounded-xl border-[#1E3B75] bg-[#091936] text-[#8FB4FF] hover:text-white gap-1.5 font-bold text-xs">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>{language === "ar" ? "تحسين ملف فائدة" : "Optimizer"}</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleShare} className="rounded-xl border-[#1E3B75] bg-[#091936] text-white gap-1.5 text-xs">
             <Share2 className="w-3.5 h-3.5" />
-            <span>{language === "ar" ? "مشاركة التقرير" : language === "hi" ? "साझा करें" : "Share"}</span>
+            <span>{language === "ar" ? "مشاركة" : "Share"}</span>
           </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={isRefreshing || isLoading}
-            className="rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white gap-2 font-medium text-xs"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
-            <span>{language === "ar" ? "تحديث الحساب" : language === "hi" ? "रीफ्रेश करें" : "Recalculate"}</span>
+          <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isRefreshing || isLoading} className="rounded-xl border-[#1E3B75] bg-[#091936] text-white gap-1.5 text-xs">
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+            <span>{language === "ar" ? "تحديث" : "Refresh"}</span>
           </Button>
-
           <Link to={ROUTES.CANDIDATE.PROFILE}>
             <Button size="sm" className="rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white gap-1.5 font-bold text-xs">
-              <span>{language === "ar" ? "تحديث ملفي" : language === "hi" ? "प्रोफ़ाइल सुधारें" : "Update Profile Factors"}</span>
+              <span>{language === "ar" ? "تحديث ملفي" : "Profile"}</span>
               <ArrowIcon className="w-3.5 h-3.5" />
             </Button>
           </Link>
         </div>
-      </div>
-
-      {/* Mode Switcher: Executive Clean UI (Screenshot #1) vs Full Simulator */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#091936] border border-[#1E3B75] w-fit">
-        <button
-          type="button"
-          onClick={() => setMvTab("executive")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-            mvTab === "executive" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
-          }`}
-        >
-          {language === "ar" ? "القيمة السوقية (الواجهة الرئيسية)" : "Market Value Overview"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setMvTab("simulator")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-            mvTab === "simulator" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
-          }`}
-        >
-          {language === "ar" ? "المحاكي المتقدم والتفاصيل" : "Deep Simulator & Benchmarks"}
-        </button>
       </div>
 
       {mvTab === "executive" ? (
@@ -461,6 +442,8 @@ export function CandidateMarketValuePage() {
           baseAvgSalary={baseAvgSalary}
           baseScore={baseScore}
           language={language}
+          useDemoMode={useDemoMode}
+          candidate={candidate}
           onOpenOptimizer={() => setIsOptimizerModalOpen(true)}
         />
       ) : (
