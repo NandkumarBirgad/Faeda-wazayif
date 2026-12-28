@@ -30,62 +30,10 @@ campaigns_v1_bp = Blueprint('campaigns_v1_bp', __name__)
 
 def get_current_user_identity():
     """
-    Resolves the current authenticated user context across all account types:
-    Company, University, Candidate, Admin.
-    Prioritizes explicit Bearer tokens and X-Persona-Role headers for robust test/switch support.
+    Resolves the current authenticated user context strictly from the verified Flask session
+    across all account types: Company, University, Candidate, Admin.
+    Never trusts client-sent role headers or demo tokens.
     """
-    # 0. Check explicit X-Persona-Role or Bearer demo token first
-    persona = request.headers.get('X-Persona-Role')
-    auth_header = request.headers.get('Authorization', '')
-    if not persona and auth_header.startswith('Bearer demo-'):
-        persona = auth_header.replace('Bearer demo-', '').replace('-token', '').strip()
-
-    if persona in ('company', 'university', 'candidate', 'admin'):
-        if persona == 'university':
-            univ = University.query.first()
-            return {
-                "user_type": "university",
-                "user_id": univ.id if univ else 1,
-                "name": univ.name_ar if univ else "جامعة الملك فيصل (جامعة)",
-                "avatar": f"/download_image/{univ.logo}" if (univ and univ.logo) else "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=150&h=150&fit=crop",
-                "title": univ.institution_type if univ else "وكالة الشؤون الأكاديمية والبحث العلمي",
-                "username": f"univ-{univ.id if univ else 1}",
-                "is_admin": False
-            }
-        elif persona == 'company':
-            comp = Company.query.first()
-            return {
-                "user_type": "company",
-                "user_id": comp.id if comp else 1,
-                "name": comp.company_arabic_name or comp.company_english_name if comp else "أرامكو الرقمية (شركة)",
-                "avatar": f"/download_image/{comp.company_logo}" if (comp and comp.company_logo) else "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&h=150&fit=crop",
-                "title": comp.company_field if comp else "إدارة استقطاب المواهب والتوظيف الوطني",
-                "username": f"company-{comp.id if comp else 1}",
-                "is_admin": False
-            }
-        elif persona == 'candidate':
-            cand_id = session.get('user_id') if (session.get('session_customer') or session.get('user_id')) else None
-            cand = Customers.query.get(cand_id) if cand_id else Customers.query.first()
-            return {
-                "user_type": "candidate",
-                "user_id": cand.id if cand else 1,
-                "name": cand.fullname if cand else "عمر المنصور (باحث عن عمل)",
-                "avatar": f"/download_image/{cand.img}" if (cand and cand.img) else "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
-                "title": cand.preferred_field_of_work if cand else "مهندس برمجيات وذكاء اصطناعي",
-                "username": cand.user_id if cand else f"candidate-{cand.id if cand else 1}",
-                "is_admin": False
-            }
-        elif persona == 'admin':
-            return {
-                "user_type": "admin",
-                "user_id": 1,
-                "name": "مدير النظام (Admin)",
-                "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop",
-                "title": "إدارة منصة فائدة وظائف",
-                "username": "admin",
-                "is_admin": True
-            }
-
     # 1. Candidate session
     if session.get('session_customer') or session.get('user_id'):
         cand_id = session.get('user_id')

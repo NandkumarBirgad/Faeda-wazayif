@@ -62,25 +62,23 @@ def decode_auth_token(token: str) -> dict | None:
     if not token or token in ('cookie-session-active', 'null', 'undefined'):
         return None
 
-    # Demo bypass tokens are strictly forbidden in production
+    # Demo bypass tokens are strictly rejected unless explicitly enabled for local dev via ALLOW_DEMO_TOKENS
     if token.startswith('demo-') or token == 'demo-token':
+        allow_demo = os.environ.get('ALLOW_DEMO_TOKENS', '').strip().lower() in ('1', 'true', 'yes')
         is_prod = False
         try:
             if current_app and not current_app.config.get('DEBUG', False) and not current_app.config.get('TESTING', False):
                 is_prod = True
         except Exception:
-            pass
-        if os.environ.get('FLASK_ENV') == 'production':
             is_prod = True
-        if is_prod:
+        if os.environ.get('FLASK_ENV') == 'production' or os.environ.get('ENV') == 'production':
+            is_prod = True
+        if not allow_demo or is_prod:
             return None
 
         role = token.replace('demo-', '').replace('-token', '').strip()
-        if not role or role == 'demo':
-            try:
-                role = request.headers.get('X-Persona-Role', 'candidate')
-            except Exception:
-                role = 'candidate'
+        if role not in ('candidate', 'company', 'university', 'admin'):
+            return None
         return {'role': role, 'user_id': 1}
 
     s = get_serializer()

@@ -1,15 +1,13 @@
 /**
  * shared/components/guards/RoleGuard.tsx
  *
- * Protects routes that require a specific user role.
- * Must be used inside AuthGuard (assumes user is authenticated).
- * Shows an access-denied state instead of redirecting — preserves URL.
+ * Strictly enforces role-based access control on authenticated routes.
+ * Never auto-logs in or switches roles. Shows an access-denied screen when mismatched.
  */
-import { Outlet } from "react-router-dom"
+import { Outlet, Link } from "react-router-dom"
 import { useAuthStore } from "@/store/auth.store"
 import { ShieldOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Link } from "react-router-dom"
 import { ROUTES } from "@/config/routes"
 
 type AllowedRole = "candidate" | "company" | "university" | "admin"
@@ -19,48 +17,13 @@ interface RoleGuardProps {
 }
 
 export function RoleGuard({ allowedRoles }: RoleGuardProps) {
-  const { user, login } = useAuthStore()
+  const { user } = useAuthStore()
 
   const userRole = user?.role
-  // Normalize sub-roles (e.g. super_admin, support_moderator, etc. -> admin)
   const normalizedRole =
     userRole && String(userRole).toLowerCase().includes("admin")
       ? ("admin" as AllowedRole)
       : (userRole as AllowedRole)
-
-  // Auto-heal persona if user navigated to a dedicated portal
-  const currentPath = typeof window !== "undefined" ? window.location.pathname : ""
-  if (currentPath.startsWith("/candidate") && allowedRoles.includes("candidate") && userRole !== "candidate") {
-    login(
-      { id: "cand-101", name: "أحمد المنصور (طالب متدرب تعاوني)", email: "ahmed.almansour@example.com", role: "candidate" },
-      "demo-candidate-token"
-    )
-    return <Outlet />
-  }
-
-  if (currentPath.startsWith("/company") && allowedRoles.includes("company") && userRole !== "company") {
-    login(
-      { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-      "demo-company-token"
-    )
-    return <Outlet />
-  }
-
-  if (currentPath.startsWith("/university") && allowedRoles.includes("university") && userRole !== "university") {
-    login(
-      { id: "uni-1", name: "جامعة الملك سعود (King Saud University)", email: "ksu@faeda.demo", role: "university" },
-      "demo-university-token"
-    )
-    return <Outlet />
-  }
-
-  if (currentPath.startsWith("/admin") && allowedRoles.includes("admin") && normalizedRole !== "admin") {
-    login(
-      { id: "adm-1", name: "المشرف العام (Super Admin)", email: "admin@faeda.demo", role: "admin" },
-      "demo-admin-token"
-    )
-    return <Outlet />
-  }
 
   const hasAccess =
     userRole != null &&
@@ -77,23 +40,12 @@ export function RoleGuard({ allowedRoles }: RoleGuardProps) {
           غير مصرح لك بالوصول (حساب غير مطابق)
         </h1>
         <p className="text-muted-foreground text-sm max-w-sm leading-relaxed mb-6">
-          أنت مسجل حالياً بحساب ({userRole || "غير محدد"}). للوصول إلى لوحة المنشآت والفوترة، يرجى التبديل إلى حساب منشأة.
+          أنت مسجل حالياً بحساب ({userRole || "غير محدد"}). لا تملك صلاحية الوصول إلى هذه الصفحة.
         </p>
         <div className="flex items-center gap-3 flex-wrap justify-center">
-          {allowedRoles.includes("company") && (
-            <Button
-              onClick={() => {
-                login(
-                  { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-                  "demo-company-token"
-                )
-                window.location.reload()
-              }}
-              className="rounded-xl bg-gradient-to-r from-primary to-accent font-bold"
-            >
-              التبديل إلى حساب منشأة (Company Mode)
-            </Button>
-          )}
+          <Button asChild className="rounded-xl">
+            <Link to={ROUTES.AUTH.LOGIN}>تسجيل الدخول بحساب آخر</Link>
+          </Button>
           <Button asChild variant="outline" className="rounded-xl">
             <Link to={ROUTES.PUBLIC.HOME}>العودة للرئيسية</Link>
           </Button>

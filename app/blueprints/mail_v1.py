@@ -17,7 +17,7 @@ mail_v1_bp = Blueprint("mail_v1", __name__)
 
 
 def _resolve_scope_identity():
-    """Return current actor email/name/scope cleanly without leaking sessions."""
+    """Return current actor identity strictly from the verified Flask session, or None."""
     if "admin_id" in session:
         return "admin", "إدارة المنصة", "ali@faeda.com"
     if "company_id" in session:
@@ -32,14 +32,23 @@ def _resolve_scope_identity():
         cand = Customers.query.get(session["user_id"])
         if cand:
             return f"candidate:{cand.id}", cand.fullname or "مرشح فائدة", cand.email or "candidate@faeda.jobs"
+    if "university_id" in session:
+        univ = University.query.get(session["university_id"])
+        if univ:
+            return (
+                f"university:{univ.id}",
+                univ.name_ar or univ.name_en or "حساب الجامعة",
+                univ.email or univ.career_center_email or "university@faeda.jobs",
+            )
+    return None
 
-    persona = (request.headers.get("X-Persona-Role") or "").strip().lower()
-    auth_header = (request.headers.get("Authorization") or "").lower()
-    if persona == "company" or "demo-company-token" in auth_header:
-        return "admin", "شركة — حساب تجريبي", "hr@aramco-digital.sa"
-    if persona == "candidate" or "demo-candidate-token" in auth_header:
-        return "admin", "أحمد المنصور", "ahmed.almansour@example.com"
-    return "admin", "إدارة المنصة", "ali@faeda.com"
+
+@mail_v1_bp.before_request
+def _require_mail_auth():
+    if request.method == "OPTIONS":
+        return None
+    if _resolve_scope_identity() is None:
+        return jsonify({"success": False, "message": "يجب تسجيل الدخول للوصول إلى البريد"}), 401
 
 
 def _build_mail_directory():

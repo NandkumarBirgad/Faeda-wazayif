@@ -45,28 +45,6 @@ def get_current_user_identity():
     if 'admin_id' in session:
         return 'admin', session['admin_id'], None, None
 
-    # Fallback for Quick Demo persona mode when testing without cookie session
-    persona = (request.headers.get('X-Persona-Role') or '').strip().lower()
-    auth_header = (request.headers.get('Authorization') or '').lower()
-    if not persona:
-        if 'demo-admin-token' in auth_header:
-            persona = 'admin'
-        elif 'demo-company-token' in auth_header:
-            persona = 'company'
-        elif 'demo-candidate-token' in auth_header:
-            persona = 'candidate'
-
-    if persona == 'admin':
-        return 'admin', 1, None, None
-    if persona == 'company':
-        comp = Company.query.first()
-        if comp:
-            return 'company', comp.id, comp, None
-    if persona == 'candidate':
-        cust = Customers.query.first()
-        if cust:
-            return 'candidate', cust.id, cust, None
-
     return None, None, None, (jsonify({"success": False, "message": "يجب تسجيل الدخول للوصول إلى المحادثات"}), 401)
 
 

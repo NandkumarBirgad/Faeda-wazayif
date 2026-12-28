@@ -1,9 +1,8 @@
 /**
  * shared/components/guards/AuthGuard.tsx
  *
- * Protects routes that require authentication.
- * Reads from useAuthStore — if checking session, shows a subtle loader.
- * If not authenticated, redirects to login, preserving intended destination.
+ * Strictly protects routes that require a verified authenticated session.
+ * Redirects logged-out users to /auth/login, preserving their intended URL.
  */
 import { Navigate, Outlet, useLocation } from "react-router-dom"
 import { useAuthStore } from "@/store/auth.store"
@@ -11,7 +10,7 @@ import { ROUTES } from "@/config/routes"
 import { Loader2 } from "lucide-react"
 
 export function AuthGuard() {
-  const { isAuthenticated, isCheckingSession, login } = useAuthStore()
+  const { isAuthenticated, isCheckingSession } = useAuthStore()
   const location = useLocation()
 
   if (isCheckingSession) {
@@ -24,28 +23,10 @@ export function AuthGuard() {
   }
 
   if (!isAuthenticated) {
-    // In dev / test environment, if navigating to candidate or company routes directly, auto-heal session
-    if (location.pathname.startsWith("/candidate")) {
-      login(
-        { id: "cand-101", name: "أحمد المنصور (طالب متدرب تعاوني)", email: "ahmed.almansour@example.com", role: "candidate" },
-        "demo-candidate-token"
-      )
-      return <Outlet />
-    }
-
-    if (location.pathname.startsWith("/company")) {
-      login(
-        { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-        "demo-company-token"
-      )
-      return <Outlet />
-    }
-
-    // Preserve the attempted URL so we can redirect back after login
     return (
       <Navigate
         to={ROUTES.AUTH.LOGIN}
-        state={{ from: location.pathname }}
+        state={{ from: `${location.pathname}${location.search}` }}
         replace
       />
     )

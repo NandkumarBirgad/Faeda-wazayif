@@ -1,3 +1,9 @@
+/**
+ * store/auth.store.ts
+ *
+ * Authentication store backed strictly by verified backend sessions.
+ * No auto-login, no fake demo tokens, and no ?role= query switching.
+ */
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { authService } from "@/features/auth/services/auth.service"
@@ -13,154 +19,68 @@ interface AuthStore {
   checkSession: () => Promise<void>
 }
 
-function getInitialDemoUser(): { user: AuthUser; token: string } {
-  if (typeof window !== "undefined") {
-    const p = window.location.pathname
-    if (p.startsWith("/company")) {
-      return {
-        user: { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-        token: "demo-company-token",
-      }
-    }
-    if (p.startsWith("/candidate")) {
-      return {
-        user: { id: "1", name: "عمر المنصور", email: "omar.mansoor@example.com", role: "candidate" },
-        token: "demo-candidate-token",
-      }
-    }
-    if (p.startsWith("/university")) {
-      return {
-        user: { id: "univ-demo-kfu", name: "جامعة الملك فيصل - الأحساء (د. خالد السليمان)", email: "careers@kfu.edu.sa", role: "university" },
-        token: "demo-university-token",
-      }
-    }
-    if (p.startsWith("/admin")) {
-      return {
-        user: { id: "1", name: "مدير النظام (Admin)", email: "admin@faeda.jobs", role: "admin" },
-        token: "demo-admin-token",
-      }
-    }
-  }
-  return {
-    user: { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-    token: "demo-company-token",
-  }
-}
-
 export const useAuthStore = create<AuthStore>()(
   persist(
-    (set, get) => {
-      const initial = getInitialDemoUser()
-      return {
-        user: initial.user,
-        token: initial.token,
-        isAuthenticated: true,
-        isCheckingSession: false,
+    (set, get) => ({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+      isCheckingSession: true,
 
-      login: (user, token) => set({ user, token, isAuthenticated: true, isCheckingSession: false }),
+      login: (user, token) =>
+        set({ user, token, isAuthenticated: true, isCheckingSession: false }),
 
       logout: async () => {
-        await authService.logout()
-        set({ user: null, token: null, isAuthenticated: false, isCheckingSession: false })
+        try {
+          await authService.logout()
+        } finally {
+          set({ user: null, token: null, isAuthenticated: false, isCheckingSession: false })
+        }
       },
 
       checkSession: async () => {
-        // Dev URL role switch or path-based auto-role support
-        if (typeof window !== "undefined") {
-          const params = new URLSearchParams(window.location.search)
-          const forcedRole = params.get("role")
-          if (forcedRole && ["candidate", "company", "university", "admin"].includes(forcedRole)) {
-            const roleUsers: Record<string, AuthUser> = {
-              candidate: { id: "1", name: "عمر المنصور", email: "omar.mansoor@example.com", role: "candidate" },
-              company: { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-              university: { id: "univ-demo-kfu", name: "جامعة الملك فيصل (د. خالد السليمان)", email: "careers@kfu.edu.sa", role: "university" },
-              admin: { id: "1", name: "مدير النظام (Admin)", email: "admin@faeda.jobs", role: "admin" },
-            }
-            set({ user: roleUsers[forcedRole], token: `demo-${forcedRole}-token`, isAuthenticated: true, isCheckingSession: false })
-            return
-          }
-
-          const path = window.location.pathname
-          if (path.startsWith("/university")) {
-            const current = get()
-            if (current.user?.role === "university" && current.isAuthenticated) {
-              return
-            }
-            set({
-              user: { id: "univ-demo-kfu", name: "جامعة الملك فيصل - الأحساء (د. خالد السليمان)", email: "careers@kfu.edu.sa", role: "university" },
-              token: "demo-university-token",
-              isAuthenticated: true,
-              isCheckingSession: false,
-            })
-            return
-          }
-
-          if (path.startsWith("/admin")) {
-            const current = get()
-            const hasSignedOrDemoToken =
-              !!current.token &&
-              (current.token === "demo-admin-token" || current.token.includes("."))
-            if (current.user?.role === "admin" && current.isAuthenticated && hasSignedOrDemoToken) {
-              return
-            }
-            // Verify cookie session if present; otherwise activate Super Admin demo token in local dev
-            if (current.token === "cookie-session-active") {
-              try {
-                const meRes = await fetch("/api/v1/admin/me", { credentials: "include" })
-                if (meRes.ok) {
-                  return
-                }
-              } catch {
-                // Fall back below
-              }
-            }
-            set({
-              user: { id: "1", name: "ali (Super Admin)", email: "ali@faeda.com", role: "admin" },
-              token: "demo-admin-token",
-              isAuthenticated: true,
-              isCheckingSession: false,
-            })
-            return
-          }
-
-          if (path.startsWith("/company")) {
-            const current = get()
-            if (current.user?.role === "company" && current.isAuthenticated) {
-              return
-            }
-            set({
-              user: { id: "1", name: "Aramco Digital Solutions", email: "info@aramco-digital.com", role: "company" },
-              token: "demo-company-token",
-              isAuthenticated: true,
-              isCheckingSession: false
-            })
-            return
-          }
-        }
-
-        const current = get()
-        if (current.isAuthenticated && current.token?.includes("demo") && current.user) {
+        const currentToken = get().token
+        // Reject any stale client-side demo tokens from older sessions
+        if (currentToken && (currentToken.startsWith("demo-") || currentToken === "demo-token")) {
+          set({ user: null, token: null, isAuthenticated: false, isCheckingSession: false })
           return
         }
 
         set({ isCheckingSession: true })
         try {
-          const restoredUser = await authService.checkSession()
-          if (restoredUser) {
-            set({ user: restoredUser, token: "cookie-session-active", isAuthenticated: true })
+          const verifiedUser = await authService.checkSession(currentToken || undefined)
+          if (verifiedUser) {
+            set({
+              user: verifiedUser,
+              token: currentToken || "cookie-session-active",
+              isAuthenticated: true,
+              isCheckingSession: false,
+            })
           } else {
-            set({ user: null, token: null, isAuthenticated: false })
+            set({
+              user: null,
+              token: null,
+              isAuthenticated: false,
+              isCheckingSession: false,
+            })
           }
         } catch {
-          set({ user: null, token: null, isAuthenticated: false })
-        } finally {
-          set({ isCheckingSession: false })
+          set({
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            isCheckingSession: false,
+          })
         }
       },
-    }
-  },
-  {
+    }),
+    {
       name: "auth-storage",
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
     }
   )
 )

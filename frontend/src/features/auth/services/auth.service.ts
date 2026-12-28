@@ -289,23 +289,14 @@ class AuthService {
           if (raw) {
             const parsed = JSON.parse(raw)
             activeToken = parsed?.state?.token
-            if (activeToken && activeToken.includes("demo") && parsed?.state?.user) {
-              return parsed.state.user
-            }
           }
         } catch {
           // Ignore
         }
-      } else if (activeToken.includes("demo")) {
-        try {
-          const raw = localStorage.getItem("auth-storage")
-          if (raw) {
-            const parsed = JSON.parse(raw)
-            if (parsed?.state?.user) return parsed.state.user
-          }
-        } catch {
-          // Ignore
-        }
+      }
+
+      if (activeToken && (activeToken.startsWith("demo-") || activeToken === "demo-token")) {
+        return null
       }
 
       const headers: Record<string, string> = {
