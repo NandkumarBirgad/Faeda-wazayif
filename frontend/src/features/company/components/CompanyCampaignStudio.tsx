@@ -1,9 +1,11 @@
 import { useState } from "react"
-import { Megaphone, Sparkles, Check, Loader2 } from "lucide-react"
+import { BarChart3, Clock, Eye, Loader2, Megaphone, Users } from "lucide-react"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
 
 interface CompanyCampaignStudioProps {
   language: string
   isSubmitting?: boolean
+  existingCampaigns?: any[]
   onLaunchCampaign: (payload: {
     title: string
     tagline: string
@@ -20,253 +22,280 @@ interface CompanyCampaignStudioProps {
 export function CompanyCampaignStudio({
   language,
   isSubmitting = false,
+  existingCampaigns = [],
   onLaunchCampaign,
 }: CompanyCampaignStudioProps) {
   const isAr = language === "ar"
-  const [goal, setGoal] = useState<"hiring" | "team" | "brand">("hiring")
+  const fmt = (v: string | number) => (isAr ? toArabicIndicDigits(String(v)) : String(v))
+
+  const [title, setTitle] = useState("")
   const [sector, setSector] = useState(isAr ? "تقنية المعلومات" : "Information Technology")
   const [city, setCity] = useState(isAr ? "الرياض" : "Riyadh")
-  const [title, setTitle] = useState(isAr ? "نبحث عن مطوري واجهات وبيانات" : "Hiring Full-Stack & Data Engineers")
-  const [body, setBody] = useState(
-    isAr
-      ? "انضم إلى فريق التطوير في بيئة تقنية متقدمة واستثمر مهاراتك في بناء أنظمة رقمية مؤثرة."
-      : "Join our engineering teams to build high-scale digital platforms across Saudi Vision 2030 initiatives."
-  )
-  const [budget, setBudget] = useState(1200)
-  const [durationDays, setDurationDays] = useState(14)
+  const [workType, setWorkType] = useState("دوام كامل")
+  const [minSalary, setMinSalary] = useState("8000")
+  const [maxSalary, setMaxSalary] = useState("12000")
+  const [body, setBody] = useState("")
+  const [requirements, setRequirements] = useState("")
+  const [benefits, setBenefits] = useState("")
+  const [deadline, setDeadline] = useState("")
+  const [budget, setBudget] = useState(500)
+  const [durationDays, setDurationDays] = useState(7)
+  const [audience, setAudience] = useState<"all" | "fresh" | "exp">("all")
 
-  const estimatedReachMin = Math.round(budget * 14)
-  const estimatedReachMax = Math.round(budget * 21)
-  const estimatedClicksMin = Math.round(estimatedReachMin * 0.032)
-  const estimatedClicksMax = Math.round(estimatedReachMax * 0.04)
+  const reachMin = Math.round(budget * 7.2)
+  const applicantsEst = Math.round((reachMin / 1000) * 18)
 
   const handleLaunch = () => {
     onLaunchCampaign({
-      title,
-      tagline:
-        goal === "team"
-          ? isAr ? "استقطاب فرق متكاملة" : "Team Hiring"
-          : goal === "brand"
-          ? isAr ? "تعريف بعلامة صاحب العمل" : "Employer Branding"
-          : isAr ? "توظيف مباشر للكفاءات" : "Direct Talent Hiring",
-      description: body,
+      title: title.trim() || "مطور تطبيقات ويب",
+      tagline: `${sector} · ${city} · ${workType}`,
+      description: `${body.trim() || "فرصة وظيفية جديدة عبر منصة فائدة."}\n${requirements ? `المتطلبات:\n${requirements}` : ""}\n${benefits ? `المزايا:\n${benefits}` : ""}`,
       target_roles: sector,
-      target_skills: "React, TypeScript, Cloud, SQL",
+      target_skills: requirements.split("\n").filter(Boolean).slice(0, 5).join(", ") || "React, TypeScript, Cloud",
       target_location: city,
-      experience_level: "mid_senior",
+      experience_level: audience === "fresh" ? "entry" : audience === "exp" ? "senior" : "mid",
       budget,
       duration_days: durationDays,
     })
   }
 
+  const inputCls = "w-full rounded-xl border border-[#1E3B75] bg-[#081530] px-3 py-2 text-xs text-white placeholder:text-[#6B86B8] focus:border-[#2F6BF0] focus:outline-none"
+  const activeCount = existingCampaigns.filter((c) => c.status === "active").length
+  const pausedCount = existingCampaigns.filter((c) => c.status === "paused").length
+  const totalReach = existingCampaigns.reduce((s, c) => s + Number(c.stats?.views || c.views || 0), 0)
+  const totalApplicants = existingCampaigns.reduce((s, c) => s + Number(c.stats?.total_talent || 0), 0)
+
   return (
-    <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-white font-heading flex items-center gap-2">
-            <Megaphone className="w-5 h-5 text-[#8FB4FF]" />
-            {isAr ? "منشئ حملات الشركات الذكي (4 خطوات)" : "Company Campaign Builder Studio"}
-          </h2>
-          <p className="text-xs text-[#A9BCDC] mt-0.5">
-            {isAr
-              ? "استقطب الكفاءات الفردية أو الفرق الجاهزة مع تقدير فوري للوصول والنقرات"
-              : "Target top Saudi talent and squads with real-time reach estimation"}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* 4-Step Builder Form (8 cols) */}
-        <div className="lg:col-span-8 space-y-4">
-          {/* Step 1: Goal */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
-            <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "1. هدف الحملة" : "1. Campaign Objective"}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {[
-                { id: "hiring" as const, ar: "توظيف كفاءات متخصصة", en: "Hire Specialists" },
-                { id: "team" as const, ar: "استقطاب فريق جاهز", en: "Recruit Full Squad" },
-                { id: "brand" as const, ar: "تعزيز علامة الشركة", en: "Employer Brand" },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setGoal(opt.id)}
-                  className={`rounded-xl border p-3 text-start text-xs font-bold transition-colors cursor-pointer ${
-                    goal === opt.id
-                      ? "border-[#2F6BF0] bg-[#2F6BF0] text-white"
-                      : "border-[#1E3B75] bg-[#0C1F44] text-[#D7E3F8]"
-                  }`}
-                >
-                  {isAr ? opt.ar : opt.en}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Step 2 & 3: Targeting & Creative */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
-            <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "2. الجمهور والمحتوى الإعلاني" : "2. Audience Targeting & Copy"}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                value={sector}
-                onChange={(e) => setSector(e.target.value)}
-                placeholder={isAr ? "القطاع والتخصص" : "Sector"}
-                className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
-              />
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder={isAr ? "المدينة المستهدفة" : "Target City"}
-                className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
-              />
-            </div>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={isAr ? "عنوان الإعلان الجاذب" : "Campaign headline"}
-              className="w-full rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
-            />
-            <textarea
-              rows={2}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className="w-full rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
-            />
-          </div>
-
-          {/* Step 4: Budget & Duration */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] font-bold text-[#A9BCDC] block mb-1">
-                {isAr ? "الميزانية التقديرية (ر.س)" : "Budget (SAR)"}
-              </label>
-              <select
-                value={budget}
-                onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
-              >
-                <option value={500}>500 {isAr ? "ريال" : "SAR"}</option>
-                <option value={1200}>1,200 {isAr ? "ريال" : "SAR"}</option>
-                <option value={2500}>2,500 {isAr ? "ريال" : "SAR"}</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-[#A9BCDC] block mb-1">
-                {isAr ? "مدة الحملة" : "Campaign Duration"}
-              </label>
-              <select
-                value={durationDays}
-                onChange={(e) => setDurationDays(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
-              >
-                <option value={7}>{isAr ? "7 أيام" : "7 Days"}</option>
-                <option value={14}>{isAr ? "14 يوماً" : "14 Days"}</option>
-                <option value={30}>{isAr ? "30 يوماً" : "30 Days"}</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Live Ad Preview + Reach Estimator (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
-            <div className="text-[11px] font-bold text-[#8FB4FF] flex items-center justify-between">
-              <span>{isAr ? "معاينة الإعلان" : "Ad Preview"}</span>
-              <span className="rounded bg-[#2F6BF0]/20 px-2 py-0.5 text-[10px]">
-                {isAr ? "مموّل • يظهر للكفاءات" : "Sponsored"}
+    <div className="space-y-5 text-start" dir={isAr ? "rtl" : "ltr"}>
+      {/* 4 KPI Strip matching PDF p.69 (#65) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {[
+          { label: "إعلانات نشطة", value: fmt(activeCount), sub: "قيد العرض الآن", icon: Megaphone },
+          { label: "إجمالي الوصول", value: fmt(totalReach), sub: "لكل الحملات", icon: Eye },
+          { label: "المتقدمون", value: fmt(totalApplicants), sub: "عبر الإعلانات", icon: Users },
+          { label: "موقوفة", value: fmt(pausedCount), sub: "يمكن استئنافها", icon: Clock },
+        ].map((k) => {
+          const Icon = k.icon
+          return (
+            <div key={k.label} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/95 p-4 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] text-[#A9BCDC]">{k.label}</p>
+                <p className="text-2xl font-black text-white mt-0.5 tabular-nums">{k.value}</p>
+                <p className="text-[10px] text-[#7C95BC]">{k.sub}</p>
+              </div>
+              <span className="w-10 h-10 rounded-full bg-[#091936] border border-[#244482] flex items-center justify-center text-[#8FB4FF] shrink-0">
+                <Icon className="w-4 h-4" />
               </span>
             </div>
-            <div className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3.5 space-y-2">
-              <div className="text-xs font-bold text-white">{title}</div>
-              <div className="text-[11px] text-[#8FB4FF]">{sector} • {city}</div>
-              <p className="text-[11px] text-[#D7E3F8] leading-relaxed">{body}</p>
-              <div className="pt-1">
-                <span className="inline-flex items-center gap-1 rounded-lg bg-[#2F6BF0] px-3 py-1 text-[11px] font-bold text-white">
-                  <Sparkles className="w-3 h-3" />
-                  {isAr ? "عرض الفرصة والتقديم" : "Apply Now"}
-                </span>
-              </div>
+          )
+        })}
+      </div>
+
+      {/* 2-Column PDF p.69 Builder */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Right (8/12): Job & Ad Form */}
+        <section className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/95 p-5 space-y-4">
+          <div className="flex items-start gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-[#091936] border border-[#244482] flex items-center justify-center text-[#8FB4FF] shrink-0">
+              <Megaphone className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">كتابة الشاغر والإعلان الوظيفي</h2>
+              <p className="text-[11px] text-[#A9BCDC]">اكتب الوظيفة كما ستظهر للباحثين.</p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
-            <h3 className="text-xs font-bold text-white">{isAr ? "التقدير المبدئي للأداء" : "Estimated Reach"}</h3>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[#A9BCDC]">{isAr ? "الوصول المتوقع" : "Est. Impressions"}</span>
-                <span className="font-bold text-white tabular-nums">
-                  {estimatedReachMin.toLocaleString()} – {estimatedReachMax.toLocaleString()}
-                </span>
+          <div className="space-y-3 text-xs">
+            <div>
+              <label className="block text-[11px] text-[#A9BCDC] mb-1">المسمى الوظيفي</label>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثال: مطور تطبيقات ويب" className={inputCls} />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] text-[#A9BCDC] mb-1">المجال</label>
+                <select value={sector} onChange={(e) => setSector(e.target.value)} className={inputCls}>
+                  <option>تقنية المعلومات</option>
+                  <option>الأمن السيبراني</option>
+                  <option>الذكاء الاصطناعي والبيانات</option>
+                  <option>المالية والمحاسبة</option>
+                  <option>الموارد البشرية</option>
+                </select>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#A9BCDC]">{isAr ? "النقرات المتوقعة" : "Est. Clicks"}</span>
-                <span className="font-bold text-[#8FB4FF] tabular-nums">
-                  {estimatedClicksMin.toLocaleString()} – {estimatedClicksMax.toLocaleString()}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#A9BCDC]">{isAr ? "المدة" : "Duration"}</span>
-                <span className="font-bold text-white">{durationDays} {isAr ? "يوماً" : "days"}</span>
+              <div>
+                <label className="block text-[11px] text-[#A9BCDC] mb-1">المدينة</label>
+                <select value={city} onChange={(e) => setCity(e.target.value)} className={inputCls}>
+                  <option>الرياض</option>
+                  <option>جدة</option>
+                  <option>الدمام والخبر</option>
+                  <option>عن بُعد</option>
+                </select>
               </div>
             </div>
 
+            <div>
+              <label className="block text-[11px] text-[#A9BCDC] mb-1">نوع الدوام</label>
+              <div className="flex flex-wrap gap-2">
+                {["دوام كامل", "دوام جزئي", "عقد مؤقت"].map((wt) => (
+                  <button
+                    key={wt}
+                    type="button"
+                    onClick={() => setWorkType(wt)}
+                    className={`rounded-full border px-3.5 py-1 text-[11px] font-bold cursor-pointer ${
+                      workType === wt ? "border-[#2F6BF0] bg-[#2F6BF0] text-white" : "border-[#244482] bg-[#081530] text-[#D7E3F8]"
+                    }`}
+                  >
+                    {wt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label className="block text-[11px] text-[#A9BCDC] mb-1">الراتب من (ريال)</label><input value={minSalary} onChange={(e) => setMinSalary(e.target.value)} className={inputCls} /></div>
+              <div><label className="block text-[11px] text-[#A9BCDC] mb-1">الراتب إلى (ريال)</label><input value={maxSalary} onChange={(e) => setMaxSalary(e.target.value)} className={inputCls} /></div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-[#A9BCDC] mb-1">وصف الوظيفة</label>
+              <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} placeholder="اكتب المهام الرئيسية والفريق الذي سينضم إليه المتقدم" className={inputCls} />
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-[#A9BCDC] mb-1">المتطلبات</label>
+              <textarea value={requirements} onChange={(e) => setRequirements(e.target.value)} rows={3} placeholder="كل متطلب في سطر لتسهيل تحديد المهارات" className={inputCls} />
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-[#A9BCDC] mb-1">المزايا</label>
+              <textarea value={benefits} onChange={(e) => setBenefits(e.target.value)} rows={2} placeholder="مثال: تأمين طبي، بدل سكن، تدريب مستمر" className={inputCls} />
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-[#A9BCDC] mb-1">آخر موعد للتقديم</label>
+              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className={inputCls} />
+            </div>
+          </div>
+        </section>
+
+        {/* Left (4/12): Preview + Settings */}
+        <div className="lg:col-span-4 space-y-4">
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/95 p-5 space-y-3">
+            <div>
+              <h3 className="text-sm font-extrabold text-white">معاينة الإعلان</h3>
+              <p className="text-[10px] text-[#A9BCDC]">هكذا يراه الباحث عن عمل.</p>
+            </div>
+            <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-xl bg-[#2459C7] text-white text-xs font-black flex items-center justify-center">ش</span>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-white truncate">{title || "المسمى الوظيفي"}</p>
+                  <p className="text-[10px] text-[#A9BCDC] truncate">{city} · {workType}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[10px]">
+                <span className="rounded-full bg-[#0B1E42] border border-[#244482] px-2.5 py-0.5 text-[#8FB4FF]">{sector}</span>
+                <span className="rounded-full bg-[#0B1E42] border border-[#244482] px-2.5 py-0.5 text-[#D7E3F8]">{workType}</span>
+                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2.5 py-0.5 text-emerald-300">
+                  {minSalary && maxSalary ? `${fmt(minSalary)} – ${fmt(maxSalary)} ر.س` : "الراتب غير محدد"}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#A9BCDC] line-clamp-3">{body || "سيظهر وصف الوظيفة هنا أثناء الكتابة."}</p>
+              <p className="text-[10px] text-[#7C95BC]">آخر موعد: {deadline ? fmt(deadline) : "غير محدد"}</p>
+            </div>
             <button
               type="button"
-              onClick={handleLaunch}
               disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] py-2.5 text-xs font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
+              onClick={handleLaunch}
+              className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] py-2.5 text-xs font-bold text-white flex items-center justify-center gap-2 cursor-pointer"
             >
-              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-              <span>{isAr ? "إطلاق الحملة الآن" : "Launch Campaign"}</span>
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>نشر الإعلان</span>
             </button>
-          </div>
+          </section>
+
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/95 p-5 space-y-3">
+            <div>
+              <h3 className="text-sm font-extrabold text-white">إعدادات الحملة</h3>
+              <p className="text-[10px] text-[#A9BCDC]">الميزانية والمدة تحددان وصول الإعلان.</p>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <div>
+                <label className="block text-[11px] text-[#A9BCDC] mb-1">الميزانية</label>
+                <select value={budget} onChange={(e) => setBudget(Number(e.target.value))} className={inputCls}>
+                  <option value={500}>٥٠٠ ريال</option>
+                  <option value={1200}>١٬٢٠٠ ريال</option>
+                  <option value={2500}>٢٬٥٠٠ ريال</option>
+                  <option value={5000}>٥٬٠٠٠ ريال</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-[#A9BCDC] mb-1">مدة الحملة</label>
+                <select value={durationDays} onChange={(e) => setDurationDays(Number(e.target.value))} className={inputCls}>
+                  <option value={7}>٧ أيام</option>
+                  <option value={14}>١٤ يوماً</option>
+                  <option value={30}>٣٠ يوماً</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-[#A9BCDC] mb-1">الجمهور المستهدف</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: "all" as const, label: "كل الباحثين" },
+                    { id: "fresh" as const, label: "الخريجون الجدد" },
+                    { id: "exp" as const, label: "أصحاب الخبرة" },
+                  ].map((a) => (
+                    <button key={a.id} type="button" onClick={() => setAudience(a.id)} className={`rounded-full border px-2.5 py-1 text-[10px] font-bold cursor-pointer ${audience === a.id ? "border-[#2F6BF0] bg-[#2F6BF0] text-white" : "border-[#244482] bg-[#081530] text-[#D7E3F8]"}`}>{a.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 grid grid-cols-2 gap-2 text-center">
+                <div><p className="text-[10px] text-[#A9BCDC]">الوصول المتوقع</p><p className="text-base font-black text-white">{fmt(reachMin)}</p></div>
+                <div><p className="text-[10px] text-[#A9BCDC]">متقدمون متوقعون</p><p className="text-base font-black text-[#8FB4FF]">{fmt(applicantsEst)}</p></div>
+              </div>
+              <p className="text-[10px] text-[#7C95BC]">تقدير توضيحي مبني على الميزانية والمدة.</p>
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Bottom Clean "حملاتي" Table matching Screenshot #9 */}
-      <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
-        <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <span className="h-4 w-1 rounded-full bg-[#2F6BF0]" />
-          {isAr ? "حملاتي" : "My Campaigns"}
-        </h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-start">
-            <thead className="text-[#A9BCDC] border-b border-[#1E3B75]">
-              <tr>
-                <th className="py-2 font-semibold">{isAr ? "الحملة" : "Campaign"}</th>
-                <th className="py-2 font-semibold">{isAr ? "الحالة" : "Status"}</th>
-                <th className="py-2 font-semibold">{isAr ? "المشاهدات" : "Views"}</th>
-                <th className="py-2 font-semibold">{isAr ? "النقرات" : "Clicks"}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1E3B75]/60">
-              <tr>
-                <td className="py-2.5 font-bold text-white">{isAr ? "حملة وظيفة مطور مواقع" : "Web Developer Hiring Campaign"}</td>
-                <td className="py-2.5">
-                  <span className="rounded-md bg-[#2F6BF0] px-2 py-0.5 text-[10px] font-bold text-white">{isAr ? "نشطة" : "Active"}</span>
-                </td>
-                <td className="py-2.5 text-[#D7E3F8] tabular-nums">14 {isAr ? "ألف" : "K"}</td>
-                <td className="py-2.5 text-[#8FB4FF] font-bold tabular-nums">480</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 font-bold text-white">{isAr ? "حملة التعريف بالشركة" : "Employer Brand Awareness"}</td>
-                <td className="py-2.5">
-                  <span className="rounded-md border border-[#1E3B75] bg-[#0C1F44] px-2 py-0.5 text-[10px] font-bold text-[#A9BCDC]">{isAr ? "مسودة" : "Draft"}</span>
-                </td>
-                <td className="py-2.5 text-[#A9BCDC]">—</td>
-                <td className="py-2.5 text-[#A9BCDC]">—</td>
-              </tr>
-            </tbody>
-          </table>
+      {/* إعلاناتي Table */}
+      <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/95 p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <BarChart3 className="w-4 h-4 text-[#8FB4FF]" />
+          <h3 className="text-sm font-extrabold text-white">إعلاناتي</h3>
         </div>
-      </div>
+        {existingCampaigns.length === 0 ? (
+          <p className="text-xs text-[#7C95BC]">لا توجد إعلانات أو حملات منشورة بعد.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-[#1E3B75] text-[#A9BCDC]">
+                  <th className="py-2.5 px-3 text-start">الوظيفة</th>
+                  <th className="py-2.5 px-3 text-start">رقم الحملة</th>
+                  <th className="py-2.5 px-3 text-start">المتقدمون</th>
+                  <th className="py-2.5 px-3 text-start">الحالة</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1E3B75]/60">
+                {existingCampaigns.map((c: any) => (
+                  <tr key={c.id}>
+                    <td className="py-3 px-3 font-bold text-white">{c.title}</td>
+                    <td className="py-3 px-3 text-[#A9BCDC] font-mono">AD-{fmt(c.id)}</td>
+                    <td className="py-3 px-3 text-[#D7E3F8]">{fmt(c.stats?.total_talent || 0)}</td>
+                    <td className="py-3 px-3">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.status === "active" ? "bg-emerald-500/15 text-emerald-300" : "bg-[#132B59] text-[#A9BCDC]"}`}>
+                        {c.status === "active" ? "نشطة" : c.status === "paused" ? "موقوفة" : c.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

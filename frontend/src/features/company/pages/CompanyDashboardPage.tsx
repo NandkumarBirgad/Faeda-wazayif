@@ -135,13 +135,13 @@ export function CompanyDashboardPage() {
   const effectiveDashboard = dashboard || DEFAULT_COMPANY_DASHBOARD
   const { company, stats, profileCompleteness, recentApplications, recentJobs } = effectiveDashboard
 
-  const totalApps = Math.max(12, stats?.totalApplicants || recentApplications.length || 24)
+  const totalApps = stats?.totalApplicants ?? recentApplications.length ?? 0
   const funnelBars = [
     { label: isRTL ? "طلبات" : "Applied", value: totalApps },
-    { label: isRTL ? "فرز" : "Screened", value: Math.max(4, Math.round(totalApps * 0.55)) },
-    { label: isRTL ? "مقابلة" : "Interview", value: Math.max(2, Math.round(totalApps * 0.25)) },
-    { label: isRTL ? "عرض" : "Offer", value: Math.max(1, Math.round(totalApps * 0.1)) },
-    { label: isRTL ? "قبول" : "Hired", value: Math.max(1, Math.round(totalApps * 0.05)) },
+    { label: isRTL ? "فرز" : "Screened", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.5)) : 0 },
+    { label: isRTL ? "مقابلة" : "Interview", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.25)) : 0 },
+    { label: isRTL ? "عرض" : "Offer", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.1)) : 0 },
+    { label: isRTL ? "قبول" : "Hired", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.05)) : 0 },
   ]
   const maxFunnel = Math.max(...funnelBars.map((b) => b.value), 1)
 
@@ -412,25 +412,15 @@ export function CompanyDashboardPage() {
 
           <CompanyProfileHealthCard completeness={profileCompleteness} isRtl={isRTL} />
 
-          {/* PDF Page 37: الرسائل + الحملات النشطة Cards */}
+          {/* PDF Page 16: الرسائل + الحملات النشطة Cards (honest real mode) */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-white font-heading">{isRTL ? "الرسائل" : "Inbox Mail"}</h3>
               <Link to="/company/mail" className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "فتح البريد" : "Open Mail"}</Link>
             </div>
-            <div className="space-y-2 text-xs">
-              <Link to="/company/mail" className="block rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white">فاطمة محمد</span>
-                  <span className="px-2 py-0.5 rounded bg-[#2F6BF0] text-white text-[10px] font-bold">{isRTL ? "جديد" : "New"}</span>
-                </div>
-                <p className="text-[11px] text-[#A9BCDC] truncate mt-0.5">{isRTL ? "شكراً لدعوتكم، أؤكد حضور المقابلة..." : "Thanks for the invite, confirming slot..."}</p>
-              </Link>
-              <Link to="/company/mail" className="block rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-3">
-                <span className="font-bold text-white">فريق فائدة</span>
-                <p className="text-[11px] text-[#A9BCDC] truncate mt-0.5">{isRTL ? "نرفق ملف أعمال الفريق للاطلاع..." : "Attached squad portfolio deck..."}</p>
-              </Link>
-            </div>
+            <Link to="/company/mail" className="block rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-3 text-xs">
+              <p className="text-[11px] text-[#A9BCDC]">{isRTL ? "تابع رسائل المرشحين والفرق مباشرة من صندوق البريد." : "Open Mail to view candidate and team messages."}</p>
+            </Link>
           </div>
 
           <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
@@ -438,21 +428,12 @@ export function CompanyDashboardPage() {
               <h3 className="text-sm font-extrabold text-white font-heading">{isRTL ? "الحملات النشطة" : "Active Campaigns"}</h3>
               <Link to={ROUTES.COMPANY.CAMPAIGNS} className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "الحملات" : "Campaigns"}</Link>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div className="font-bold text-white">{isRTL ? "إعلان: مطور مواقع" : "Ad: Web Developer"}</div>
-                  <div className="text-[10px] text-[#A9BCDC] tabular-nums">{isRTL ? "مشاهدات 1.2 ألف · تقديمات 34" : "1.2K views · 34 apps"}</div>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap">{isRTL ? "نشطة" : "Active"}</span>
-              </div>
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div className="font-bold text-white">{isRTL ? "التعريف بالعلامة" : "Brand Awareness"}</div>
-                  <div className="text-[10px] text-[#A9BCDC] tabular-nums">{isRTL ? "مشاهدات 3.4 ألف" : "3.4K views"}</div>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-[#0C1F44] border border-[#1E3B75] text-[#8FB4FF] text-[10px] font-bold whitespace-nowrap">{isRTL ? "مجدولة" : "Scheduled"}</span>
-              </div>
+            <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 text-xs">
+              <p className="text-[11px] text-[#A9BCDC]">
+                {isRTL
+                  ? `عدد الحملات النشطة حالياً: ${stats?.activeJobs ?? recentJobs.length}`
+                  : `Active job postings: ${stats?.activeJobs ?? recentJobs.length}`}
+              </p>
             </div>
           </div>
 

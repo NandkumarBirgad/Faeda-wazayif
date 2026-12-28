@@ -111,7 +111,18 @@ export function CompanyStandPage() {
     loadData()
   }
 
-  const filtered = cvs.filter((c) => filter === "all" || c.status === filter)
+  const filteredRaw = cvs.filter((c) => filter === "all" || c.status === filter)
+  const dedupMap = new Map<string, IncomingCv & { repeatCount: number }>()
+  for (const row of filteredRaw) {
+    const key = row.name.trim() || row.crn
+    const existing = dedupMap.get(key)
+    if (existing) {
+      existing.repeatCount += 1
+    } else {
+      dedupMap.set(key, { ...row, repeatCount: 1 })
+    }
+  }
+  const filtered = Array.from(dedupMap.values())
 
   return (
     <div dir="rtl" className="mx-auto max-w-7xl space-y-6 pb-8">
@@ -216,6 +227,11 @@ export function CompanyStandPage() {
                       >
                         {cv.name}
                       </Link>
+                      {cv.repeatCount > 1 && (
+                        <span className="rounded-full bg-[#132B59] border border-[#244482] px-2 py-0.5 text-[10px] font-bold text-[#8FB4FF]">
+                          ×{cv.repeatCount} زيارات
+                        </span>
+                      )}
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           cv.status === "new"

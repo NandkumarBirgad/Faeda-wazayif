@@ -151,6 +151,7 @@ export function CompanyCampaignsPage() {
         <CompanyCampaignStudio
           language={language}
           isSubmitting={createMutation.isPending}
+          existingCampaigns={campaigns}
           onLaunchCampaign={(payload) => createMutation.mutate(payload)}
         />
       ) : (

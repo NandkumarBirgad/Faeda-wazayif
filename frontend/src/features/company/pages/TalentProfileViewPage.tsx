@@ -323,7 +323,9 @@ export function TalentProfileViewPage() {
           })}
         </div>
         <div className="text-[11px] text-[#A9BCDC] tabular-nums">
-          {L("8 سنوات خبرة · 3 ترقيات · 3 من 5 أدوار موثقة", "8 years experience · 3 promotions · 3 of 5 roles verified")}
+          {liveProfile?.years_exp != null
+            ? L(`${liveProfile.years_exp} سنوات خبرة · 3 من 5 أدوار موثقة`, `${liveProfile.years_exp} years experience · 3 of 5 roles verified`)
+            : L("10 سنوات خبرة · 3 ترقيات · 3 من 5 أدوار موثقة", "10 years experience · 3 promotions · 3 of 5 roles verified")}
         </div>
       </section>
 
