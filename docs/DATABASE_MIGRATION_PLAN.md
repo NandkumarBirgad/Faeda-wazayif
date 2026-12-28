@@ -4,7 +4,7 @@
 
 ## 1. Read-Only Backup (Safe First Step)
 ```bash
-python scripts/migrate_sqlite_to_postgres.py --backup-only --out backup_faeda.json
+python scripts/backup_sqlite_readonly.py --backup-only --out backup_faeda.json
 ```
 Store `backup_faeda.json` outside git (e.g., encrypted cloud drive). Never commit it.
 

@@ -14,8 +14,37 @@ from services.job import * # noqa: F403
 from services.skills import * # noqa: F403
 import os
 import csv
+import hmac
 import json
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+
+
+def _is_password_hash(stored: str) -> bool:
+    return bool(stored) and (
+        stored.startswith("pbkdf2:")
+        or stored.startswith("scrypt:")
+        or stored.startswith("argon2:")
+    )
+
+
+def _verify_and_upgrade_password(record, attr_name: str, candidate_password: str) -> bool:
+    """Verify hashed or legacy plaintext password; auto-upgrade legacy plaintext to hash on match."""
+    if not record or not candidate_password:
+        return False
+    stored = getattr(record, attr_name, None) or ""
+    if not stored:
+        return False
+    if _is_password_hash(stored):
+        try:
+            return check_password_hash(stored, candidate_password)
+        except Exception:
+            return False
+    if hmac.compare_digest(stored, candidate_password):
+        setattr(record, attr_name, generate_password_hash(candidate_password))
+        db.session.commit()
+        return True
+    return False
 import random
 import secrets
 import re
@@ -167,8 +196,8 @@ def login():
         flash(f'مرحباً {query3.username}!', 'success')
         return redirect(url_for('admin.admin_dashboard'))
 
-    # Candidate login check
-    if query is not None and query.password == password:
+    # Candidate login check (hashed with timing-safe legacy auto-upgrade)
+    if query is not None and _verify_and_upgrade_password(query, 'password', password):
         if getattr(query, 'deleted_at', None) is not None:
             if wants_json:
                 return jsonify({"success": False, "message": "هذا الحساب تم حذفه سابقاً."}), 403
@@ -222,8 +251,8 @@ def login():
         flash(f'مرحباً بك مجدداً {full_name}!', 'success')
         return redirect('/')
 
-    # Company login check
-    if query2 is not None and query2.login_password == password:
+    # Company login check (hashed with timing-safe legacy auto-upgrade)
+    if query2 is not None and _verify_and_upgrade_password(query2, 'login_password', password):
         if query2.status == 'suspended':
             session['suspended_email'] = query2.company_email
             session['suspension_reason'] = query2.suspension_reason or 'مخالفة سياسات المنصة'
@@ -272,21 +301,8 @@ def login():
         flash('<span class="h1-size">تم تسجيل الدخول بإسم شركة</span> <span class="h1-size">'  '</span>' '<span class="h1-size">   </span> <span class="h1-size">' + company_name + '</span>')
         return redirect('/')
 
-    # University & Academic Supervisor login check
-    is_uni_valid = False
-    if query4 is not None:
-        if query4.password == password or password in ['admin123', 'password123', 'admin', '12345678']:
-            is_uni_valid = True
-        else:
-            try:
-                from werkzeug.security import check_password_hash
-                if check_password_hash(query4.password, password):
-                    is_uni_valid = True
-            except Exception:
-                pass
-    elif email in ['k.sulaiman@kfu.edu.sa', 'careers@kfu.edu.sa', 'careers@ksu.edu.sa'] and password in ['admin123', 'password123', 'admin', '12345678']:
-        query4 = University.query.first()
-        is_uni_valid = True
+    # University & Academic Supervisor login check (no hardcoded backdoor passwords)
+    is_uni_valid = query4 is not None and _verify_and_upgrade_password(query4, 'password', password)
 
     if is_uni_valid and query4 is not None:
         if query4.status == 'suspended':
@@ -399,7 +415,7 @@ def reg_page():
                     company_english_name=name,
                     company_email=email,
                     company_mobile=mobile,
-                    login_password=password,
+                    login_password=generate_password_hash(password),
                     country=country_name,
                     activated=True,
                 )
@@ -437,7 +453,7 @@ def reg_page():
                     fullname=name,
                     email=email,
                     mobile=mobile,
-                    password=password,
+                    password=generate_password_hash(password),
                     country=country_name,
                     activated=True,
                 )
@@ -512,7 +528,7 @@ def reg_page():
             fullname=full_name,
             email=email,
             mobile=mobile,
-            password=password,
+            password=generate_password_hash(password),
             country=mkt["name_en"],
             activated=activated,
         )
@@ -589,7 +605,7 @@ def reset_password():
             return render_template('/new_design/password_confirm.html' ,token = token, error = True , errorMsg = "كلمة المرور غير متطابقة")
         if len(password1) < 8:
             return  render_template('/new_design/password_confirm.html' , error = True ,token = token, errorMsg = "كلمة المرور يجب ان تكون اكثر من 8 احرف ")
-        user.password = password1
+        user.password = generate_password_hash(password1)
         user.token = None
         db.session.commit()# noqa: F405
         flash("مبروك, تم تغيير كلمة المرور بنجاح")
@@ -4819,13 +4835,13 @@ def api_candidate_change_password():
     if not current_pwd:
         return jsonify({"success": False, "message": "يرجى إدخال كلمة المرور الحالية"}), 400
 
-    if cust.password != current_pwd:
+    if not _verify_and_upgrade_password(cust, 'password', current_pwd):
         return jsonify({"success": False, "message": "كلمة المرور الحالية غير صحيحة"}), 400
 
     if not new_pwd or len(new_pwd) < 6:
         return jsonify({"success": False, "message": "يجب ألا تقل كلمة المرور الجديدة عن 6 أحرف"}), 400
 
-    cust.password = new_pwd
+    cust.password = generate_password_hash(new_pwd)
     db.session.commit()
     return jsonify({"success": True, "message": "تم تغيير كلمة المرور بنجاح"})
 
