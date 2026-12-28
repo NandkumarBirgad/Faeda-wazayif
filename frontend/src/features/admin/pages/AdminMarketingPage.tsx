@@ -38,6 +38,7 @@ import {
 } from "lucide-react"
 import { CMS_ICON_MAP } from "@/components/shared/CmsTargetHighlights"
 import { MarketingDesignStudioPanel } from "../components/MarketingDesignStudioPanel"
+import { AdminContentEditorPage } from "./AdminContentEditorPage"
 import toast from "react-hot-toast"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
@@ -648,6 +649,11 @@ export function AdminMarketingPage() {
   const totalBudget = campaigns.reduce((acc, c) => acc + c.budget_sar, 0)
   const totalDownloads = designs.reduce((acc, d) => acc + d.downloads_count, 0)
 
+  const isDedicatedContentEditor = searchParams.get("tab") === "content"
+  if (isDedicatedContentEditor) {
+    return <AdminContentEditorPage />
+  }
+
   return (
     <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
       {activeTab === "studio" ? (
@@ -668,13 +674,12 @@ export function AdminMarketingPage() {
               <Eye className="w-3.5 h-3.5" />
               <span>{L("معاينة وتعديل الموقع مباشرة", "Live Preview & Edit Site")}</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => setActiveTab("content")}
-              className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-white cursor-pointer"
+            <Link
+              to="/admin/content-editor"
+              className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-white"
             >
               {L("محرر المحتوى", "Content Editor")}
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => setIsDesignModalOpen(true)}

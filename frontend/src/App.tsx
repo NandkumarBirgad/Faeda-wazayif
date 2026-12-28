@@ -94,6 +94,7 @@ import { AdminHiredCandidatesPage } from "./features/admin/pages/AdminHiredCandi
 import { AdminCompaniesPage } from "./features/admin/pages/AdminCompaniesPage"
 import { AdminFinancePage } from "./features/admin/pages/AdminFinancePage"
 import { AdminMarketingPage } from "./features/admin/pages/AdminMarketingPage"
+import { AdminContentEditorPage } from "./features/admin/pages/AdminContentEditorPage"
 import { AdminApprovalsPage } from "./features/admin/pages/AdminApprovalsPage"
 import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
 import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
@@ -372,6 +373,7 @@ function App() {
               <Route path="placements" element={<AdminHiredCandidatesPage />} />
               <Route path="finance" element={<AdminFinancePage />} />
               <Route path="marketing" element={<AdminMarketingPage />} />
+              <Route path="content-editor" element={<AdminContentEditorPage />} />
               <Route path="approvals" element={<AdminApprovalsPage />} />
               <Route path="cards" element={<AdminCardsPage />} />
               <Route path="client-hall" element={<AdminClientHallPage />} />

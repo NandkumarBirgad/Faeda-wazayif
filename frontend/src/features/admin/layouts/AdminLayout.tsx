@@ -103,7 +103,7 @@ export function AdminLayout() {
         { to: "/admin/it", icon: Cpu, label: L("تقنية المعلومات", "IT Department", "आईटी"), match: "dept=it" },
         { to: "/admin/tasks?dept=hr", icon: Users, label: L("الموارد البشرية", "Human Resources", "एचआर"), match: "dept=hr" },
         { to: ROUTES.ADMIN.FINANCE, icon: Wallet, label: L("المالية والمحاسبة", "Finance & Accounting", "वित्त"), perm: "billing", match: "/admin/finance" },
-        { to: `${ROUTES.ADMIN.MARKETING}?tab=content`, icon: PenTool, label: L("التسويق • المحتوى", "Marketing • Content", "सामग्री"), perm: "marketing", match: "tab=content" },
+        { to: "/admin/content-editor", icon: PenTool, label: L("التسويق • المحتوى", "Marketing • Content", "सामग्री"), perm: "marketing", match: "tab=content" },
       ],
     },
     {
@@ -147,7 +147,7 @@ export function AdminLayout() {
     if (match === "plans") return full.includes("tab=plans")
     if (match === "dept=it") return location.pathname === "/admin/it" || full.includes("dept=it")
     if (match === "dept=hr") return full.includes("dept=hr")
-    if (match === "tab=content") return full.includes("tab=content")
+    if (match === "tab=content") return location.pathname === "/admin/content-editor" || full.includes("tab=content")
     if (match === "/admin/mail") return location.pathname === "/admin/mail"
     if (match === "tab=broadcast") return full.includes("tab=broadcast")
     if (match === "tab=journal") return full.includes("tab=journal")
