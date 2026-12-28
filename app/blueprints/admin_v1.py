@@ -149,14 +149,16 @@ def get_dashboard_stats(admin):
         pending_reports = Report.query.filter_by(status='pending').count()
         total_subs = Subscription.query.count() if hasattr(Subscription, 'query') else 0
 
-        # Recent pending jobs for quick approval
+        # Batch company & admin lookups to eliminate N+1 queries (#68 slow load fix)
         recent_pending_jobs = Jobs.query.filter_by(status='pending').order_by(
             desc(Jobs.date_posted)
         ).limit(5).all()
+        comp_ids = {j.company_id for j in recent_pending_jobs if j.company_id}
+        comp_map = {c.id: c for c in Company.query.filter(Company.id.in_(comp_ids)).all()} if comp_ids else {}
 
         pending_jobs_list = []
         for j in recent_pending_jobs:
-            comp = Company.query.get(j.company_id) if j.company_id else None
+            comp = comp_map.get(j.company_id)
             pending_jobs_list.append({
                 "id": j.id,
                 "title": j.title,
@@ -168,11 +170,13 @@ def get_dashboard_stats(admin):
                 "created_at": j.date_posted.isoformat() if j.date_posted else None
             })
 
-        # Recent audit logs
+        # Recent audit logs with batched admin lookup
         recent_logs = AuditLog.query.order_by(desc(AuditLog.created_at)).limit(10).all()
+        adm_ids = {log.admin_id for log in recent_logs if log.admin_id}
+        adm_map = {a.id: a for a in Admin.query.filter(Admin.id.in_(adm_ids)).all()} if adm_ids else {}
         logs_list = []
         for log in recent_logs:
-            adm = Admin.query.get(log.admin_id) if log.admin_id else None
+            adm = adm_map.get(log.admin_id)
             logs_list.append({
                 "id": log.id,
                 "admin_name": adm.username if adm else "Admin",

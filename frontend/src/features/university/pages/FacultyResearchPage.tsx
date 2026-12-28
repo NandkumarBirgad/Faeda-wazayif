@@ -30,7 +30,15 @@ export function FacultyResearchPage() {
   const [notice, setNotice] = useState("")
 
   useEffect(() => {
-    portalService.getResearch().then(setItems).catch(() => {})
+    portalService
+      .getResearch()
+      .then((rows: ResearchItem[]) => {
+        const clean = Array.isArray(rows)
+          ? rows.filter((r) => !String(r.title || "").includes("بحث تجريبي"))
+          : []
+        setItems(clean)
+      })
+      .catch(() => {})
   }, [])
 
   const flash = (msg: string) => {

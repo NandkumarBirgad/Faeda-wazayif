@@ -68,12 +68,17 @@ export function UniversityCollegePage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: L("خريجون أنهوا التدريب", "Completed Training"), value: liveCollege?.coop_students || 240, icon: GraduationCap },
-          { label: L("وظفوا في تخصصاتهم", "In-Major Employed"), value: liveCollege?.graduates || 168, icon: Briefcase },
-          { label: L("نسبة التوظيف (%)", "Employment Rate (%)"), value: liveCollege?.employment_rate || 91, icon: Users },
-          { label: L("الابتكارات المعتمدة", "Innovations"), value: liveCollege?.innovations || 34, icon: Clock },
-        ].map((k, i) => (
+        {(() => {
+          const totalGrads = Number(liveCollege?.graduates ?? 240)
+          const empRate = Number(liveCollege?.employment_rate ?? 91)
+          const inFieldEmployed = Math.min(totalGrads, Math.round((totalGrads * empRate) / 100))
+          return [
+            { label: L("خريجون أنهوا التدريب", "Completed Training"), value: totalGrads, icon: GraduationCap },
+            { label: L("وظفوا في تخصصاتهم", "In-Major Employed"), value: inFieldEmployed, icon: Briefcase },
+            { label: L("نسبة التوظيف (%)", "Employment Rate (%)"), value: empRate, icon: Users },
+            { label: L("الابتكارات المعتمدة", "Innovations"), value: liveCollege?.innovations || 34, icon: Clock },
+          ]
+        })().map((k, i) => (
           <div key={i} className="faeda-card p-5 space-y-2">
             <div className="flex items-center justify-between text-xs text-[#A9BCDC] font-bold">
               <span>{k.label}</span>

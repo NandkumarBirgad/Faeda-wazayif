@@ -50,14 +50,19 @@ export function UniversityKpisPage() {
         ))}
       </div>
 
-      {/* Top KPIs */}
+      {/* Top KPIs — computed consistently from deptRows so header matches tables below */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: L("مؤشر التوظيف", "Employment Index"), value: liveKpis ? `${liveKpis.employment_rate}%` : "51%" },
-          { label: L("نسبة إتمام التدريب", "Co-op Completion"), value: liveKpis ? `${liveKpis.coop_completion}%` : "67%" },
-          { label: L("الشركات الشريكة", "Partner Companies"), value: liveKpis ? String(liveKpis.partner_companies) : "58" },
-          { label: L("الوظائف النشطة", "Active Jobs"), value: liveKpis ? String(liveKpis.active_jobs) : "516" },
-        ].map((k, i) => (
+        {(() => {
+          const totalGrads = deptRows.reduce((s, r) => s + r.grads, 0)
+          const employedGrads = deptRows.reduce((s, r) => s + Math.round((r.grads * r.rate) / 100), 0)
+          const tableRate = totalGrads > 0 ? Math.round((employedGrads / totalGrads) * 1000) / 10 : 0
+          return [
+            { label: L("مؤشر التوظيف", "Employment Index"), value: `${tableRate}%` },
+            { label: L("نسبة إتمام التدريب", "Co-op Completion"), value: liveKpis ? `${liveKpis.coop_completion}%` : "67%" },
+            { label: L("الشركات الشريكة", "Partner Companies"), value: liveKpis ? String(liveKpis.partner_companies) : "58" },
+            { label: L("الوظائف النشطة", "Active Jobs"), value: liveKpis ? String(liveKpis.active_jobs) : "516" },
+          ]
+        })().map((k, i) => (
           <div key={i} className="faeda-card p-5 space-y-1">
             <div className="text-xs font-bold text-[#A9BCDC]">{k.label}</div>
             <div className="text-3xl font-black text-white">{k.value}</div>

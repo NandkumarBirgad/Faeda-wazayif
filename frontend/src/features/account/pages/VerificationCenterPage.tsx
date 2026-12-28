@@ -86,7 +86,7 @@ export function VerificationCenterPage() {
           <p className="mt-2 text-2xl font-extrabold text-white">
             {summary.verified_count}/{summary.total}
           </p>
-          <p className="text-[11px] text-slate-400">من الخمسة</p>
+          <p className="text-[11px] text-slate-400">من أصل {summary.total}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">

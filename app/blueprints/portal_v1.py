@@ -2149,7 +2149,7 @@ def get_university_kpis_live():
     return jsonify({
         "success": True,
         "kpis": {
-            "employment_rate": 89.4,
+            "employment_rate": 87.2,
             "coop_completion": 94.2,
             "partner_companies": comp_cnt,
             "active_jobs": jobs_cnt,

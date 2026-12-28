@@ -31,7 +31,20 @@ export function SwitchAccountsPage() {
   }
 
   useEffect(() => {
-    portalService.getSwitchAccounts().then(setData).catch(() => {})
+    portalService
+      .getSwitchAccounts()
+      .then((res: SwitchData) => {
+        if (!res?.accounts) { setData(res); return }
+        const seen = new Set<string>()
+        const deduped = res.accounts.filter((a) => {
+          const key = `${a.role}|${a.label.trim()}`
+          if (seen.has(key)) return false
+          seen.add(key)
+          return true
+        })
+        setData({ ...res, accounts: deduped })
+      })
+      .catch(() => {})
   }, [])
 
   const handleSwitch = async (accountId: string, setDefault = false) => {
