@@ -10,6 +10,7 @@
 import React from "react"
 import { Building2, Users, User, Check, CheckCheck, ShieldCheck } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import { UnreadBadge } from "./UnreadBadge"
 import type { ConversationSummary } from "../types/chat.types"
 
@@ -24,7 +25,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
   isActive,
   onClick,
 }) => {
-  const { t, isRTL } = useTranslation()
+  const { t, isRTL, language } = useTranslation()
   const counterpart = conversation.counterpart
   const lastMsg = conversation.lastMessage
 
@@ -128,7 +129,9 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
             <span className="truncate">
               {lastMsg?.isDeleted
                 ? t("chat.message.deleted")
-                : lastMsg?.body || conversation.subject || "بدء محادثة جديدة..."}
+                : (lastMsg?.body || conversation.subject)
+                ? localizeCodeLabel(lastMsg?.body || conversation.subject, language)
+                : "بدء محادثة جديدة..."}
             </span>
           </p>
 

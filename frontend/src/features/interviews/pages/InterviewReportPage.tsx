@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 import {
   CheckCircle2,
   Download,
@@ -18,6 +18,8 @@ import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function InterviewReportPage() {
   const { id } = useParams<{ id: string }>()
+  const { pathname } = useLocation()
+  const isCompanyRoute = pathname.startsWith("/company")
   const { language, isRTL } = useTranslation()
   const isAr = language === "ar"
   const fmt = (v: string | number) => (isAr ? toArabicIndicDigits(String(v)) : String(v))
@@ -297,11 +299,19 @@ export function InterviewReportPage() {
       </p>
 
       <ContinueJourneyStrip
-        items={[
-          { title: "التقديم كفريق", description: "التقديم على الوظائف كفريق واحد", to: "/candidate/opportunities" },
-          { title: "استقطاب الفرق", description: "استقطاب الفرق للشركات", to: "/company/teams", accent: "sky" },
-          { title: "نشر وظيفة جماعية", description: "نشر وظيفة جماعية موجهة للفرق", to: "/company/jobs/publish-team", accent: "emerald" },
-        ]}
+        items={
+          isCompanyRoute
+            ? [
+                { title: "لوحة الشركة", description: "مؤشرات التوظيف والطلبات والمقابلات", to: "/company/dashboard" },
+                { title: "استقطاب الفرق", description: "استقطاب الفرق للشركات", to: "/company/teams", accent: "sky" },
+                { title: "نشر وظيفة جماعية", description: "نشر وظيفة جماعية موجهة للفرق", to: "/company/jobs/publish-team", accent: "emerald" },
+              ]
+            : [
+                { title: "التقديم كفريق", description: "التقديم على الوظائف كفريق واحد", to: "/candidate/jobs" },
+                { title: "فرق العمل", description: "إدارة فريقك وأعضائه ومهامه", to: "/candidate/teams", accent: "sky" },
+                { title: "لوحة الباحث", description: "العودة إلى لوحة الباحث عن عمل", to: "/candidate/dashboard", accent: "emerald" },
+              ]
+        }
       />
     </div>
   )

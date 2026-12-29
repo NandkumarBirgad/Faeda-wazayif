@@ -357,9 +357,9 @@ export function StandardizedInterviewHub({
         <ContinueJourneyStrip
           items={[
             {
-              title: L("التقديم كفريق", "Apply as a Team"),
-              description: L("التقديم على الوظائف كفريق واحد", "Team-friendly jobs hub"),
-              to: "/candidate/jobs",
+              title: L("لوحة الشركة", "Company Dashboard"),
+              description: L("مؤشرات التوظيف والطلبات والمقابلات", "Hiring KPIs, applications and interviews"),
+              to: "/company/dashboard",
             },
             {
               title: L("استقطاب الفرق", "Team Sourcing"),

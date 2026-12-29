@@ -29,6 +29,7 @@ import {
   Search,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import { ROUTES } from "@/config/routes"
 import type { ConversationSummary } from "../types/chat.types"
 import toast from "react-hot-toast"
@@ -147,7 +148,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75] shrink-0">
                   <ShieldCheck className="w-3 h-3 text-[#2F6BF0]" />
                   <span>
-                    {isRTL ? counterpart.badge : counterpart.badgeEn || counterpart.badge}
+                    {isRTL ? localizeCodeLabel(counterpart.badge, language) : counterpart.badgeEn || counterpart.badge}
                   </span>
                 </span>
               )}
@@ -164,7 +165,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 )}
               </span>
               <span className="shrink-0">•</span>
-              <span dir="auto" className="truncate">{conversation.subject}</span>
+              <span dir="auto" className="truncate">{localizeCodeLabel(conversation.subject, language)}</span>
             </div>
           </div>
         </div>
@@ -368,7 +369,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <div>
                 <h4 className="font-extrabold text-base text-white">{counterpart.name}</h4>
                 <p className="text-xs text-[#8FB4FF] font-semibold">
-                  {counterpart.roleTitle || counterpart.department || L("حساب مهني موثق", "Verified Account")}
+                  {(counterpart.roleTitle || counterpart.department)
+                    ? localizeCodeLabel(counterpart.roleTitle || counterpart.department, language)
+                    : L("حساب مهني موثق", "Verified Account")}
                 </p>
               </div>
 

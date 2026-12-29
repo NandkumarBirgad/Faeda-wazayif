@@ -7,7 +7,6 @@
  *   - "دورة الحملة" 4-step lifecycle strip (الإنشاء / المراجعة / النشر / القياس)
  * Added as a dedicated tab on /university/campaigns while preserving all Thesis/Patent marketing tools.
  */
-import { Link } from "react-router-dom"
 import { Building2, Users, GraduationCap, Plus, ShieldCheck, Send, BarChart3 } from "lucide-react"
 
 interface Props {
@@ -62,12 +61,9 @@ export function CampaignsOverviewHubPanel({ isRTL, onOpenThesisCampaigns }: Prop
               ))}
             </ol>
           </div>
-          <Link
-            to="/company/campaigns"
-            className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2.5 text-xs font-extrabold text-white text-center transition-colors"
-          >
-            إنشاء حملة شركة
-          </Link>
+          <div className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-2.5 text-xs font-bold text-[#A9BCDC] text-center">
+            متاح داخل بوابة الشركة (يتطلب حساب شركة)
+          </div>
         </section>
 
         {/* الباحثون عن عمل */}
@@ -105,12 +101,9 @@ export function CampaignsOverviewHubPanel({ isRTL, onOpenThesisCampaigns }: Prop
               ))}
             </ol>
           </div>
-          <Link
-            to="/candidate/campaigns"
-            className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2.5 text-xs font-extrabold text-white text-center transition-colors"
-          >
-            إنشاء حملة باحث
-          </Link>
+          <div className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-2.5 text-xs font-bold text-[#A9BCDC] text-center">
+            متاح داخل بوابة الباحث (يتطلب حساب باحث)
+          </div>
         </section>
       </div>
 
@@ -172,13 +165,13 @@ export function CampaignsOverviewHubPanel({ isRTL, onOpenThesisCampaigns }: Prop
                 <td className="py-2.5 px-3 font-bold text-white">الشركات</td>
                 <td className="py-2.5 px-3 text-[#D7E3F8]">الباحثين عن عمل والفرق</td>
                 <td className="py-2.5 px-3 text-[#A9BCDC]">وظيفة، أو تعريف بالعلامة</td>
-                <td className="py-2.5 px-3"><Link to="/company/campaigns" className="text-[#8FB4FF] hover:text-white font-bold">حملات الشركات</Link></td>
+                <td className="py-2.5 px-3"><span className="text-[#A9BCDC] font-semibold">حملات الشركات (بوابة الشركة)</span></td>
               </tr>
               <tr>
                 <td className="py-2.5 px-3 font-bold text-white">الباحثون عن عمل</td>
                 <td className="py-2.5 px-3 text-[#D7E3F8]">الشركات</td>
                 <td className="py-2.5 px-3 text-[#A9BCDC]">علامة شخصية، بحث عن وظيفة، عرض خدمات</td>
-                <td className="py-2.5 px-3"><Link to="/candidate/campaigns" className="text-[#8FB4FF] hover:text-white font-bold">حملات الباحث</Link></td>
+                <td className="py-2.5 px-3"><span className="text-[#A9BCDC] font-semibold">حملات الباحث (بوابة الباحث)</span></td>
               </tr>
               <tr>
                 <td className="py-2.5 px-3 font-bold text-white">الجهات التعليمية</td>

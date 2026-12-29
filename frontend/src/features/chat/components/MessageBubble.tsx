@@ -29,6 +29,7 @@ import {
   Forward,
 } from "lucide-react"
 import { useTranslation } from "@/i18n"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import type { ChatMessage } from "../types/chat.types"
 import toast from "react-hot-toast"
 import { PURPOSEFUL_CHAT_REACTIONS, resolvePurposefulReaction } from "../constants/purposefulReactions"
@@ -335,7 +336,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                         isSearchMatch ? "ring-2 ring-amber-400/70 bg-amber-500/10 rounded-lg p-1.5" : ""
                       }`}
                     >
-                      {mainText}
+                      {localizeCodeLabel(mainText, language)}
                     </div>
                   </>
                 )

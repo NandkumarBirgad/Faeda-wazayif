@@ -313,9 +313,9 @@ export function TeamStructureViewPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: L("لوحة الفريق", "Team Dashboard"),
-            description: L("لوحة الفريق: المؤشرات والطلبات والمقابلات", "KPIs, invitations & squad activity"),
-            to: "/candidate/teams",
+            title: L("استقطاب الفرق", "Team Sourcing"),
+            description: L("استعراض واستقطاب الفرق الجاهزة للتوظيف", "Discover & shortlist ready-made squads"),
+            to: "/company/teams",
           },
           {
             title: L("إنشاء منشور", "Create a Post"),
