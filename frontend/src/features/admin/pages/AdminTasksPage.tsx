@@ -385,7 +385,7 @@ export function AdminTasksPage() {
                       key={idx}
                       className="px-2 py-0.5 rounded-md bg-[#091936] border border-[#1E3B75] text-[10px] text-[#D7E3F8]"
                     >
-                      {preset}
+                      {localizeDeptOrTask(preset)}
                     </span>
                   ))}
                 </div>

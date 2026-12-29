@@ -5,9 +5,12 @@
  */
 import { useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { Link } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
 import type { AdminUser } from "../types/admin.types"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
+import toast from "react-hot-toast"
 import {
   Users,
   Search,
@@ -25,11 +28,16 @@ import {
   MapPin,
   Calendar,
   X,
+  Download,
+  Clock,
+  BarChart3,
 } from "lucide-react"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminUsersPage() {
-  const { language } = useTranslation()
+  const { language, isRTL } = useTranslation()
+  const fmt = (v: string | number | null | undefined) =>
+    isRTL ? toArabicIndicDigits(v) : String(v ?? "")
   const queryClient = useQueryClient()
 
   const [activeTab, setActiveTab] = useState<string>("all")
@@ -37,6 +45,42 @@ export function AdminUsersPage() {
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [page, setPage] = useState<number>(1)
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null)
+
+  // Fetch dashboard stats for PDF p.73 KPI strip & breakdown (shares query cache with AdminLayout)
+  const { data: dashData } = useQuery({
+    queryKey: ["admin", "dashboard"],
+    queryFn: () => adminService.getDashboard(),
+    staleTime: 60000,
+  })
+  const dashStats = dashData?.stats
+
+  const handleExportCsv = () => {
+    const rows = data?.users || []
+    if (rows.length === 0) {
+      toast.error(language === "ar" ? "لا توجد حسابات لتصديرها." : "No users to export.")
+      return
+    }
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`
+    const header = ["الاسم", "النوع", "البريد", "الهاتف", "الموقع", "التوثيق", "الحالة"]
+    const lines = [
+      header.map(esc).join(","),
+      ...rows.map((u) =>
+        [u.name, u.type, u.email, u.mobile || "", u.location || "", u.is_verified ? "موثق" : "غير موثق", u.status]
+          .map(esc)
+          .join(",")
+      ),
+    ]
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "faeda_users_export.csv"
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    toast.success(language === "ar" ? `تم تصدير ${fmt(rows.length)} مستخدم.` : `Exported ${rows.length} users.`)
+  }
 
   // Fetch users query
   const { data, isLoading, isError, error } = useQuery({
@@ -148,17 +192,132 @@ export function AdminUsersPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* ── Page Header ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6">
+      {/* ── Page Header (PDF p.73) ─────────────────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E3B75]/60 pb-5">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white">
-            {language === "ar" ? "إدارة المستخدمين والحسابات" : "User Governance"}
+            {language === "ar" ? "إدارة المستخدمين" : "User Management"}
           </h1>
-          <p className="text-muted-foreground text-sm mt-1">
+          <p className="text-[#A9BCDC] text-xs sm:text-sm mt-1">
             {language === "ar"
-              ? "متابعة جميع الكفاءات، الشركات، والجامعات، وإدارة الصلاحيات والتوثيق وحالات الإيقاف."
+              ? "كل من في المنصة: الكفاءات والشركات والجامعات، مع التوثيق والحالة والإجراء."
               : "Manage candidate identities, employer verifications, educational partners, and account statuses."}
           </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>{language === "ar" ? "تصدير" : "Export"}</span>
+        </button>
+      </div>
+
+      {/* ── 4 Equal KPI Cards (PDF p.73) ───────────────────────── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {[
+          {
+            label: language === "ar" ? "إجمالي المستخدمين" : "Total Users",
+            value: dashStats ? fmt(dashStats.total_users) : "—",
+            sub: dashStats ? `${fmt(dashStats.total_candidates)} كفاءة · ${fmt(dashStats.total_companies)} شركة` : "",
+            icon: Users,
+          },
+          {
+            label: language === "ar" ? "شركات موثقة" : "Verified Companies",
+            value: dashStats ? fmt(dashStats.verified_companies) : "—",
+            sub: dashStats ? `من أصل ${fmt(dashStats.total_companies)} شركة` : "",
+            icon: ShieldCheck,
+          },
+          {
+            label: language === "ar" ? "بانتظار التوثيق" : "Pending Verification",
+            value: dashStats ? fmt((dashStats.pending_companies || 0) + (dashStats.pending_jobs || 0)) : "—",
+            sub: language === "ar" ? "يحتاج مراجعة" : "Needs review",
+            icon: Clock,
+          },
+          {
+            label: language === "ar" ? "كفاءات موقوفة" : "Suspended Candidates",
+            value: dashStats ? fmt(dashStats.suspended_candidates || 0) : "—",
+            sub: language === "ar" ? "حسابات معلقة" : "Suspended accounts",
+            icon: Ban,
+          },
+        ].map((kpi) => {
+          const Icon = kpi.icon
+          return (
+            <div key={kpi.label} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 flex items-center justify-between gap-2.5">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[11px] font-medium text-[#A9BCDC] truncate">{kpi.label}</p>
+                <p className="text-2xl font-black text-white leading-none">{kpi.value}</p>
+                {kpi.sub && <p className="text-[10px] text-[#7C95BC] truncate">{kpi.sub}</p>}
+              </div>
+              <div className="w-9 h-9 rounded-xl border border-[#1E3B75] bg-[#091936] flex items-center justify-center text-[#8FB4FF] shrink-0">
+                <Icon className="w-4 h-4" />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* ── 2-Column Overview Row (PDF p.73) ───────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#8FB4FF]" />
+              <h2 className="text-sm font-extrabold text-white">
+                {language === "ar" ? "توزيع المستخدمين حسب الفئة" : "Users by Category"}
+              </h2>
+            </div>
+            <span className="text-[11px] text-[#A9BCDC]">
+              {language === "ar" ? "بيانات مباشرة" : "Live counts"}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-4 items-end h-28 pt-3">
+            {[
+              { label: language === "ar" ? "كفاءات" : "Candidates", val: dashStats?.total_candidates || 0, color: "#2F6BF0" },
+              { label: language === "ar" ? "شركات" : "Companies", val: dashStats?.total_companies || 0, color: "#60A5FA" },
+              { label: language === "ar" ? "جامعات" : "Universities", val: dashStats?.total_universities || 0, color: "#F59E0B" },
+            ].map((bar) => {
+              const max = Math.max(dashStats?.total_candidates || 1, dashStats?.total_companies || 1, dashStats?.total_universities || 1, 1)
+              const pct = Math.max(10, Math.round((bar.val / max) * 100))
+              return (
+                <div key={bar.label} className="flex flex-col items-center justify-end h-full gap-1.5">
+                  <span className="text-xs font-black text-white">{fmt(bar.val)}</span>
+                  <div className="w-full max-w-[84px] flex-1 flex items-end">
+                    <div className="w-full rounded-t-xl transition-all" style={{ height: `${pct}%`, backgroundColor: bar.color }} />
+                  </div>
+                  <span className="text-[11px] text-[#A9BCDC] font-semibold">{bar.label}</span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-extrabold text-white">
+              {language === "ar" ? "طلبات بانتظار المراجعة" : "Pending Review Queue"}
+            </h2>
+            <p className="text-3xl font-black text-white mt-2">
+              {dashStats ? fmt((dashStats.pending_companies || 0) + (dashStats.pending_jobs || 0)) : "—"}
+            </p>
+            <div className="space-y-2 mt-3 text-xs">
+              <div className="flex items-center justify-between border-b border-[#1E3B75]/60 pb-1.5">
+                <span className="text-[#A9BCDC]">{language === "ar" ? "شركات قيد التدقيق" : "Companies"}</span>
+                <span className="font-bold text-white">{dashStats ? fmt(dashStats.pending_companies || 0) : "—"}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#A9BCDC]">{language === "ar" ? "وظائف بانتظار الاعتماد" : "Jobs"}</span>
+                <span className="font-bold text-white">{dashStats ? fmt(dashStats.pending_jobs || 0) : "—"}</span>
+              </div>
+            </div>
+          </div>
+          <Link
+            to="/admin/approvals"
+            className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-bold text-white text-center"
+          >
+            {language === "ar" ? "ابدأ المراجعة" : "Start Review"}
+          </Link>
         </div>
       </div>
 
