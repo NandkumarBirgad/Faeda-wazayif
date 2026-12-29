@@ -213,7 +213,6 @@ function App() {
           <Route path="c/:cardId" element={<CardRedirectPage />} />
           <Route path="stand/:standId" element={<StandRedirectPage />} />
           <Route path="s/:standId" element={<StandRedirectPage />} />
-          <Route path="language-region" element={<LanguageRegionPage />} />
           <Route path="global-jobs" element={<GlobalJobsPage />} />
           <Route path="global-universities" element={<GlobalUniversitiesPage />} />
         </Route>
@@ -222,14 +221,17 @@ function App() {
         <Route element={<AuthGuard />}>
           <Route path="/" element={<PublicLayout />}>
             <Route path="posts/create" element={<PostCreatePage />} />
-            <Route path="switch-accounts" element={<SwitchAccountsPage />} />
-            <Route path="account-control" element={<AccountControlPanelPage />} />
-            <Route path="verification" element={<VerificationCenterPage />} />
+          </Route>
+          <Route element={<AdaptivePortalLayout />}>
+            <Route path="/switch-accounts" element={<SwitchAccountsPage />} />
+            <Route path="/account-control" element={<AccountControlPanelPage />} />
+            <Route path="/verification" element={<VerificationCenterPage />} />
           </Route>
         </Route>
 
         {/* ── Cross-Portal Routes with Adaptive Sidebar when signed in ─── */}
         <Route element={<AdaptivePortalLayout />}>
+          <Route path="/language-region" element={<LanguageRegionPage />} />
           <Route path="/teams/:id" element={<TeamDetailPage />} />
           <Route path="/posts" element={<PostsPage />} />
           <Route path="/video-interview" element={<CandidateVideoInterviewPage />} />

@@ -90,108 +90,195 @@ export function GlobalUniversitiesPage() {
         ))}
       </div>
 
-      {/* Filters */}
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4 text-xs">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="ml-2 text-slate-400">المنطقة:</span>
-          {[
-            { key: "all", label: "الكل" },
-            { key: "gulf", label: "الخليج" },
-            { key: "europe", label: "أوروبا" },
-            { key: "asia", label: "آسيا" },
-            { key: "na", label: "أمريكا الشمالية" },
-          ].map((r) => (
-            <button
-              key={r.key}
-              type="button"
-              onClick={() => setRegion(r.key)}
-              className={`rounded-full px-3 py-1 font-semibold ${region === r.key ? "bg-[#2F6BF0] text-white" : "border border-white/10 bg-[#061329] text-slate-300"}`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
+      {/* PDF p.13 Layout: Right Filters & Comparison Rail + Left 2-Col Universities Grid */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        {/* Right Column (4 cols in RTL start): Filters + Compare */}
+        <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-20">
+          <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 text-xs">
+            <h2 className="text-sm font-extrabold text-white">التصفية</h2>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="ml-2 text-slate-400">الاعتماد:</span>
-          {["all", "ABET", "AACSB", "EQUIS", "AMBA", "WASC"].map((a) => (
-            <button
-              key={a}
-              type="button"
-              onClick={() => setAccred(a)}
-              className={`rounded-full px-3 py-1 font-mono font-semibold ${accred === a ? "bg-emerald-600 text-white" : "border border-white/10 bg-[#061329] text-slate-300"}`}
-            >
-              {a === "all" ? "الكل" : a}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Universities Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((u) => {
-          const isCompared = compareIds.includes(u.id)
-          const isRequested = requestedIds.includes(u.id)
-          return (
-            <div key={u.id} className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 transition hover:border-blue-400/50">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-white">{u.name}</h3>
-                    <p className="text-xs text-slate-400">{u.country}</p>
-                  </div>
-                  {u.partner && (
-                    <span className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">شريكة</span>
-                  )}
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {u.accreditations.map((ac) => (
-                    <span key={ac} className="rounded-md bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-300">{ac}</span>
-                  ))}
-                </div>
-
-                <p className="mt-2.5 text-[11px] text-slate-400">
-                  {u.levels.join(" · ")} · طلاب دوليون {u.intl_students}%
-                </p>
-
-                <div className="mt-3">
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span className="text-slate-400">توظيف الخريجين</span>
-                    <span className="font-mono font-bold text-emerald-300">{u.employment_rate}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-emerald-400" style={{ width: `${u.employment_rate}%` }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleCompare(u.id)}
-                  className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                    isCompared ? "border-amber-400/50 bg-amber-500/15 text-amber-300" : "border-white/15 bg-white/5 text-slate-200"
-                  }`}
-                >
-                  <Scale className="h-3.5 w-3.5" />
-                  {isCompared ? "مختارة" : "مقارنة"}
-                </button>
-                <button
-                  type="button"
-                  disabled={isRequested}
-                  onClick={() => handleRequest(u.id, u.name)}
-                  className="flex-1 rounded-xl bg-[#2F6BF0] py-2 text-xs font-bold text-white transition hover:bg-blue-500 disabled:bg-emerald-700"
-                >
-                  {isRequested ? "تم إرسال الطلب" : u.partner ? "اطلب تبادلاً" : "طلب شراكة"}
-                </button>
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold text-slate-400">المنطقة</p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { key: "all", label: "الكل" },
+                  { key: "gulf", label: "الخليج" },
+                  { key: "europe", label: "أوروبا" },
+                  { key: "asia", label: "آسيا" },
+                  { key: "na", label: "أمريكا الشمالية" },
+                ].map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => setRegion(r.key)}
+                    className={`rounded-full px-3 py-1 font-semibold transition ${
+                      region === r.key
+                        ? "bg-[#2F6BF0] text-white"
+                        : "border border-white/10 bg-[#061329] text-slate-300 hover:border-blue-400/50"
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
               </div>
             </div>
-          )
-        })}
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold text-slate-400">الاعتماد الدولي</p>
+              <div className="flex flex-wrap gap-1.5">
+                {["all", "ABET", "AACSB", "EQUIS", "AMBA", "WASC"].map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() => setAccred(a)}
+                    className={`rounded-full px-3 py-1 font-mono font-semibold transition ${
+                      accred === a
+                        ? "bg-emerald-600 text-white"
+                        : "border border-white/10 bg-[#061329] text-slate-300 hover:border-emerald-400/50"
+                    }`}
+                  >
+                    {a === "all" ? "الكل" : a}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-blue-500/25 bg-[#0A1D3D]/85 p-5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
+                <Scale className="h-4 w-4 text-amber-400" />
+                للمقارنة ({compared.length} / 3)
+              </h2>
+              {compared.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCompareIds([])}
+                  className="text-[11px] text-slate-400 hover:text-white"
+                >
+                  مسح
+                </button>
+              )}
+            </div>
+            {compared.length === 0 ? (
+              <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">
+                اختر حتى ثلاث جامعات من القائمة لمقارنتها جنباً إلى جنب.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {compared.map((u) => (
+                  <li
+                    key={u.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#061329] px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-white">{u.name}</p>
+                      <p className="text-[10px] text-emerald-300">
+                        {u.country} · توظيف {u.employment_rate}%
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(u.id)}
+                      className="text-[10px] text-slate-400 hover:text-rose-300"
+                    >
+                      إزالة
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </aside>
+
+        {/* Left Column (8 cols in RTL end): Balanced 2-Col Grid */}
+        <section className="space-y-4 lg:col-span-8">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-extrabold text-white">الجامعات</h2>
+            <span className="text-xs font-semibold text-slate-400">{filtered.length} جامعة</span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {filtered.map((u) => {
+              const isCompared = compareIds.includes(u.id)
+              const isRequested = requestedIds.includes(u.id)
+              return (
+                <div
+                  key={u.id}
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 transition hover:border-blue-400/50"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-extrabold text-white">{u.name}</h3>
+                        <p className="text-xs text-slate-400">{u.country}</p>
+                      </div>
+                      {u.partner && (
+                        <span className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                          شريكة
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {u.accreditations.map((ac) => (
+                        <span
+                          key={ac}
+                          className="rounded-md bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-300"
+                        >
+                          {ac}
+                        </span>
+                      ))}
+                    </div>
+
+                    <p className="mt-2.5 text-[11px] text-slate-400">
+                      {u.levels.join(" · ")} · طلاب دوليون {u.intl_students}%
+                    </p>
+
+                    <div className="mt-3">
+                      <div className="mb-1 flex justify-between text-xs">
+                        <span className="text-slate-400">توظيف الخريجين</span>
+                        <span className="font-mono font-bold text-emerald-300">{u.employment_rate}%</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-emerald-400"
+                          style={{ width: `${u.employment_rate}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(u.id)}
+                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                        isCompared
+                          ? "border-amber-400/50 bg-amber-500/15 text-amber-300"
+                          : "border-white/15 bg-white/5 text-slate-200"
+                      }`}
+                    >
+                      <Scale className="h-3.5 w-3.5" />
+                      {isCompared ? "مختارة" : "مقارنة"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isRequested}
+                      onClick={() => handleRequest(u.id, u.name)}
+                      className="flex-1 rounded-xl bg-[#2F6BF0] py-2 text-xs font-bold text-white transition hover:bg-blue-500 disabled:bg-emerald-700"
+                    >
+                      {isRequested ? "تم إرسال الطلب" : u.partner ? "اطلب تبادلاً" : "طلب شراكة"}
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
       </div>
 
-      {/* Comparison Panel */}
+      {/* Full Comparison Table (appears when 1+ selected) */}
       {compared.length > 0 && (
         <section className="overflow-x-auto rounded-2xl border border-blue-500/30 bg-[#0A1D3D]/85 p-5">
           <div className="mb-3 flex items-center justify-between">
@@ -199,7 +286,11 @@ export function GlobalUniversitiesPage() {
               <Scale className="h-4 w-4 text-amber-400" />
               مقارنة الجامعات ({compared.length} / 3)
             </h2>
-            <button type="button" onClick={() => setCompareIds([])} className="text-xs text-slate-400 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setCompareIds([])}
+              className="text-xs text-slate-400 hover:text-white"
+            >
               مسح الكل
             </button>
           </div>

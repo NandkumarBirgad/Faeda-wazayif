@@ -31,6 +31,7 @@ import { NetworkSidebarsShell } from "../components/posts/NetworkSidebarsShell"
 import { EditableRegion } from "@/components/shared/EditableRegion"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
+import { useAuthStore } from "@/store/auth.store"
 import toast from "react-hot-toast"
 
 const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
@@ -211,6 +212,8 @@ const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
 
 export function PostsPage() {
   const { tl } = useTrilingual()
+  const { isAuthenticated, user } = useAuthStore()
+  const userRole = user?.role
   const [searchParams] = useSearchParams()
   const initialTeamId = searchParams.get("teamId") || undefined
   const getCopy = useSitePreviewStore((s) => s.getCopy)
@@ -340,7 +343,7 @@ export function PostsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-foreground pt-24 pb-20 relative selection:bg-[#2F6BF0]/30 font-sans">
+    <div className={`min-h-screen bg-transparent text-foreground ${isAuthenticated ? "pt-4 pb-16" : "pt-24 pb-20"} relative selection:bg-[#2F6BF0]/30 font-sans`}>
       {/* Subtle Cobalt Ambient Glow */}
       <div className="fixed top-0 left-0 w-[650px] h-[550px] bg-[#2F6BF0]/10 rounded-full blur-[150px] pointer-events-none" />
       <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-[#1E3B75]/15 rounded-full blur-[150px] pointer-events-none" />
@@ -595,10 +598,10 @@ export function PostsPage() {
               )}
             </div>
 
-            {/* PDF Page 2 — 3-Column Network Workspace (Right Team Identity + Center Feed + Left Suggestions) */}
+            {/* PDF Page 18 — 3-Column Network Workspace (Right Team Identity + Center Feed + Left Suggestions) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Right Column (3 cols in RTL start): Team Summary, Groups, Market Skills, Weekly Activity, Shortcuts */}
-              <aside className="hidden lg:block lg:col-span-3 space-y-4">
+              {/* Right Column (3 cols in RTL start): Team Summary, Activity, Profile Completion, Market Skills, Role-Safe Shortcuts */}
+              <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20 space-y-4">
                 <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3 text-center">
                   <div className="w-12 h-12 rounded-2xl bg-[#2F6BF0] mx-auto flex items-center justify-center text-white font-black text-lg">ف</div>
                   <div>
@@ -625,13 +628,64 @@ export function PostsPage() {
                   ))}
                 </div>
 
+                {/* PDF p.18 — Weekly Activity & Profile Completion */}
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
+                  <div className="font-extrabold text-white">{tl("نشاطك هذا الأسبوع", "Activity This Week")}</div>
+                  {[
+                    { label: tl("مشاهدات الملف", "Profile views"), value: "384" },
+                    { label: tl("طلبات متابعة", "Follow requests"), value: "23" },
+                    { label: tl("رسائل جديدة", "New messages"), value: "9" },
+                    { label: tl("طلبات استقطاب", "Invites"), value: "4" },
+                  ].map((stat) => (
+                    <div key={stat.label} className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#A9BCDC]">{stat.label}</span>
+                      <span className="font-bold text-white">{stat.value}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-white">{tl("اكتمال ملف الفريق", "Profile Completion")}</span>
+                    <span className="rounded-full bg-[#2F6BF0]/20 px-2 py-0.5 font-bold text-[#8FB4FF]">92%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#091936] overflow-hidden">
+                    <div className="h-full w-[92%] bg-[#2F6BF0]" />
+                  </div>
+                  <p className="text-[10px] leading-relaxed text-[#A9BCDC]">
+                    {tl("بيانات البطاقات الجانبية توضيحية للعرض فقط.", "Sidebar figures are illustrative sample data.")}
+                  </p>
+                </div>
+
                 <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
                   <div className="font-extrabold text-white">{tl("اختصارات سريعة", "Quick Actions")}</div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <Link to="/posts/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-white">+ {tl("منشور", "Post")}</Link>
-                    <Link to="/candidate/teams/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("فريق جديد", "New Team")}</Link>
-                    <Link to="/candidate/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("حملة", "Campaign")}</Link>
-                    <Link to="/candidate/reports" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("تقاريري", "Reports")}</Link>
+                    {userRole === "company" ? (
+                      <>
+                        <Link to="/company/teams" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("استقطاب الفرق", "Teams")}</Link>
+                        <Link to="/company/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("الحملات", "Campaigns")}</Link>
+                        <Link to="/company/dashboard" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("لوحة الشركة", "Dashboard")}</Link>
+                      </>
+                    ) : userRole === "university" ? (
+                      <>
+                        <Link to="/university/students" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("الخريجون", "Graduates")}</Link>
+                        <Link to="/university/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("الحملات", "Campaigns")}</Link>
+                        <Link to="/university/dashboard" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("لوحة الجامعة", "Dashboard")}</Link>
+                      </>
+                    ) : userRole === "admin" ? (
+                      <>
+                        <Link to="/admin/marketing" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("التسويق", "Marketing")}</Link>
+                        <Link to="/admin/reports" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("التقارير", "Reports")}</Link>
+                        <Link to="/admin/dashboard" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("لوحة التحكم", "Dashboard")}</Link>
+                      </>
+                    ) : (
+                      <>
+                        <Link to="/candidate/teams/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("فريق جديد", "New Team")}</Link>
+                        <Link to="/candidate/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("حملة", "Campaign")}</Link>
+                        <Link to="/candidate/reports" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("تقاريري", "Reports")}</Link>
+                      </>
+                    )}
                   </div>
                 </div>
               </aside>
@@ -721,7 +775,7 @@ export function PostsPage() {
               </div>
 
               {/* Left Column (3 cols in RTL end): Network Sidebar (Jobs Accepting Teams, Invitations & Suggested Teams) */}
-              <div className="lg:col-span-3">
+              <div className="lg:col-span-3 lg:sticky lg:top-20">
                 <NetworkSidebarsShell isRtl={tl("1", "0") === "1"} />
               </div>
             </div>
