@@ -224,7 +224,7 @@ export function UniversityStudentReportReviewPage() {
           <FaedaCard className="space-y-4">
             <div className="flex items-center justify-between">
               <FaedaSectionTitle title={L("تقييم الدكتور", "Advisor Rubric Evaluation")} />
-              <FaedaStatusBadge tone="primary">{totalScore} / 20</FaedaStatusBadge>
+              <FaedaStatusBadge tone="primary"><span dir="ltr">{totalScore} / 20</span></FaedaStatusBadge>
             </div>
 
             <div className="space-y-3">

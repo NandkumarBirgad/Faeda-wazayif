@@ -6,6 +6,7 @@
  * customize module permissions, and toggle active status.
  */
 import { useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
@@ -29,6 +30,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { OrgChartModelsPanel } from "../components/OrgChartModelsPanel"
+import { AdminHrKanbanPanel } from "../components/AdminHrKanbanPanel"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 const PERMISSION_LABELS: Record<string, { ar: string; en: string }> = {
@@ -57,10 +59,14 @@ const PERMISSION_LABELS: Record<string, { ar: string; en: string }> = {
 
 export function AdminEmployeesPage() {
   const { language, isRTL } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const queryClient = useQueryClient()
 
-  const [viewMode, setViewMode] = useState<"org" | "rbac">("org")
+  const [viewMode, setViewMode] = useState<"hr" | "org" | "rbac">(
+    searchParams.get("tab") === "org" ? "org" : searchParams.get("tab") === "rbac" ? "rbac" : "hr"
+  )
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [editingEmp, setEditingEmp] = useState<AdminEmployeeItem | null>(null)
   const [selectedPerms, setSelectedPerms] = useState<string[]>([])
@@ -169,6 +175,16 @@ export function AdminEmployeesPage() {
           <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#091936] border border-[#1E3B75]">
             <button
               type="button"
+              onClick={() => setViewMode("hr")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                viewMode === "hr" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>{L("مسار التوظيف (HR)", "HR Kanban")}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setViewMode("org")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === "org" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
@@ -199,6 +215,14 @@ export function AdminEmployeesPage() {
           </button>
         </div>
       </div>
+
+      {viewMode === "hr" && (
+        <AdminHrKanbanPanel
+          isRTL={isRTL}
+          staffCount={data?.employees?.length || 0}
+          useDemoMode={useDemoMode}
+        />
+      )}
 
       {viewMode === "org" && <OrgChartModelsPanel />}
 
