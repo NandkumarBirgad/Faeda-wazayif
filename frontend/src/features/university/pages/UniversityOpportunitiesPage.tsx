@@ -49,7 +49,7 @@ export function UniversityOpportunitiesPage() {
       </div>
 
       {/* Filter and Search */}
-      <div className="rounded-3xl border border-border bg-card/85 p-4 md:p-6 backdrop-blur-xl shadow-xl">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 md:p-6 backdrop-blur-xl shadow-xl">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search
@@ -69,14 +69,14 @@ export function UniversityOpportunitiesPage() {
               )}
               className={`w-full ${
                 isRTL ? "pr-10 pl-4" : "pl-10 pr-4"
-              } py-2.5 rounded-2xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors`}
+              } py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors`}
             />
           </div>
 
           <select
             value={workTypeFilter}
             onChange={(e) => setWorkTypeFilter(e.target.value)}
-            className="w-full md:w-52 px-3 py-2.5 rounded-2xl border border-border bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
+            className="w-full md:w-52 px-3 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
           >
             <option value="">
               {tl(language, "جميع أنماط العمل", "All Work Types", "सभी कार्य प्रकार")}
@@ -112,12 +112,12 @@ export function UniversityOpportunitiesPage() {
           {opportunities.map((opp) => (
             <div
               key={opp.id}
-              className="flex flex-col justify-between rounded-3xl border border-border bg-card/85 p-5 backdrop-blur-xl shadow-xl transition-all hover:border-primary/40"
+              className="flex flex-col justify-between rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 backdrop-blur-xl shadow-xl transition-all hover:border-primary/40"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-background text-white font-bold text-xs">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#1E3B75] bg-background text-white font-bold text-xs">
                       {opp.company_logo ? (
                         <img
                           src={
@@ -145,19 +145,19 @@ export function UniversityOpportunitiesPage() {
 
                 <div className="flex flex-wrap gap-2 text-xs text-slate-300">
                   {opp.location && (
-                    <span className="flex items-center gap-1 rounded-lg border border-border bg-background/60 px-2 py-1">
+                    <span className="flex items-center gap-1 rounded-lg border border-[#1E3B75] bg-background/60 px-2 py-1">
                       <MapPin className="w-3 h-3 text-secondary" />
                       <span>{opp.location}</span>
                     </span>
                   )}
                   {opp.work_type && (
-                    <span className="flex items-center gap-1 rounded-lg border border-border bg-background/60 px-2 py-1">
+                    <span className="flex items-center gap-1 rounded-lg border border-[#1E3B75] bg-background/60 px-2 py-1">
                       <Clock className="w-3 h-3 text-secondary" />
                       <span>{opp.work_type}</span>
                     </span>
                   )}
                   {opp.salary_range && (
-                    <span className="flex items-center gap-1 rounded-lg border border-border bg-background/60 px-2 py-1 text-emerald-400 font-semibold">
+                    <span className="flex items-center gap-1 rounded-lg border border-[#1E3B75] bg-background/60 px-2 py-1 text-emerald-400 font-semibold">
                       <DollarSign className="w-3 h-3" />
                       <span>{opp.salary_range}</span>
                     </span>
@@ -178,7 +178,7 @@ export function UniversityOpportunitiesPage() {
                 )}
               </div>
 
-              <div className="mt-5 pt-4 border-t border-border flex items-center justify-between">
+              <div className="mt-5 pt-4 border-t border-[#1E3B75] flex items-center justify-between">
                 <span className="text-[11px] text-muted-foreground font-mono">
                   {opp.date_posted ? opp.date_posted.split("T")[0] : ""}
                 </span>
@@ -204,7 +204,7 @@ export function UniversityOpportunitiesPage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-border bg-card/85 p-12 text-center backdrop-blur-xl shadow-xl">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center backdrop-blur-xl shadow-xl">
           <Briefcase className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
           <h3 className="text-base font-bold text-white">
             {tl(

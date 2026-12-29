@@ -933,9 +933,9 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
         {isDoctorView && isComposingAnn && (
           <form
             onSubmit={handlePublishAnnouncement}
-            className="rounded-3xl border border-emerald-500/40 bg-card/95 p-6 backdrop-blur-xl shadow-2xl space-y-4 animate-in fade-in"
+            className="rounded-3xl border border-emerald-500/40 bg-[#0B1E42]/95 p-6 backdrop-blur-xl shadow-2xl space-y-4 animate-in fade-in"
           >
-            <div className="flex items-center justify-between border-b border-border/80 pb-3">
+            <div className="flex items-center justify-between border-b border-[#1E3B75]/80 pb-3">
               <div className="flex items-center gap-2">
                 <Megaphone className="w-5 h-5 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white font-heading">
@@ -962,7 +962,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   value={newAnnTitle}
                   onChange={(e) => setNewAnnTitle(e.target.value)}
                   placeholder={tl(language, "مثال: موعد تسليم تقرير الأسبوع السادس لجميع جهات التدريب", "E.g. Week 6 Report Submission Deadline", "शीर्षक दर्ज करें")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400"
                 />
               </div>
 
@@ -1006,7 +1006,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   "Detail requirements, deadlines, mentor signature steps...",
                   "विस्तृत निर्देश लिखें..."
                 )}
-                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400 resize-none"
+                className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400 resize-none"
               />
             </div>
 
@@ -1021,7 +1021,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={newAnnAttachment}
                     onChange={(e) => setNewAnnAttachment(e.target.value)}
                     placeholder="Midterm_Coop_Report_Template_2026.pdf"
-                    className="w-full px-4 py-2.5 ps-10 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400 font-mono"
+                    className="w-full px-4 py-2.5 ps-10 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400 font-mono"
                   />
                   <Paperclip className="w-4 h-4 text-muted-foreground absolute start-3 top-3" />
                 </div>
@@ -1066,7 +1066,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                         ? "bg-rose-950/20 border-rose-500/35 hover:border-rose-500/50 shadow-md shadow-rose-950/30"
                         : isForm
                         ? "bg-amber-950/20 border-amber-500/35 hover:border-amber-500/50 shadow-md shadow-amber-950/30"
-                        : "bg-card/75 border-border hover:border-primary/40"
+                        : "bg-[#0B1E42]/90 border-[#1E3B75] hover:border-primary/40"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -1140,9 +1140,9 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           </div>
 
           {/* Right Column: Live Interactive Cohort Discussion Stream (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col rounded-3xl border border-border bg-card/85 backdrop-blur-xl shadow-xl overflow-hidden min-h-[580px]">
+          <div className="lg:col-span-7 flex flex-col rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-xl shadow-xl overflow-hidden min-h-[580px]">
             {/* Chat Room Top Bar */}
-            <div className="p-4 border-b border-border/80 bg-background/60 flex items-center justify-between gap-4">
+            <div className="p-4 border-b border-[#1E3B75]/80 bg-background/60 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-primary/30 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold">
                   <MessageSquare className="w-5 h-5" />
@@ -1212,7 +1212,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </div>
 
             {/* Chat Input Bar */}
-            <form onSubmit={handleSendGroupMessage} className="p-3 md:p-4 border-t border-border/80 bg-background/80 space-y-2">
+            <form onSubmit={handleSendGroupMessage} className="p-3 md:p-4 border-t border-[#1E3B75]/80 bg-background/80 space-y-2">
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -1223,7 +1223,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                       ? tl(language, "اكتب توجيهاً أو رداً لكافة الطلاب المتدربين بالشعبة...", "Type guidance or reply to all trainees...", "सभी छात्रों को निर्देश लिखें...")
                       : tl(language, `اطرح سؤالاً أو استفساراً بصفتك (${activeStudent.student_name})...`, `Ask a question as (${activeStudent.student_name})...`, "प्रश्न पूछें...")
                   }
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-card border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-emerald-400"
                 />
 
                 <button
@@ -1236,7 +1236,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                     chatAttachmentName
                       ? "bg-amber-500/25 border-amber-500/40 text-amber-300"
-                      : "bg-card border-border text-muted-foreground hover:text-white"
+                      : "bg-[#0B1E42] border-[#1E3B75] text-muted-foreground hover:text-white"
                   }`}
                 >
                   <Paperclip className="w-4 h-4" />
@@ -1342,7 +1342,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               className="bg-background text-xs text-white px-3 py-1.5 rounded-xl border border-secondary/40 focus:outline-none focus:border-secondary font-bold cursor-pointer"
             >
               {students.map((st) => (
-                <option key={st.id} value={st.id} className="bg-[#0b162c] text-white">
+                <option key={st.id} value={st.id} className="bg-[#0B1E42]/90 text-white">
                   {st.student_name} ({st.student_major})
                 </option>
               ))}
@@ -1372,7 +1372,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     {activeStudent.status}
                   </span>
-                  <span className="text-[11px] font-mono text-muted-foreground px-2 py-0.5 rounded-md bg-background/60 border border-border">
+                  <span className="text-[11px] font-mono text-muted-foreground px-2 py-0.5 rounded-md bg-background/60 border border-[#1E3B75]">
                     ID: {activeStudent.student_id_number}
                   </span>
                 </div>
@@ -1393,7 +1393,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
                 {/* Sub-grid of Academic Doctor & Workplace Mentor */}
                 <div className="grid gap-3 sm:grid-cols-2 pt-2 text-xs">
-                  <div className="p-3 rounded-2xl bg-card/70 border border-border/80 flex items-start gap-2.5">
+                  <div className="p-3 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75]/80 flex items-start gap-2.5">
                     <GraduationCap className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <div>
                       <span className="text-[10px] text-muted-foreground block font-bold">{tl(language, "المشرف الأكاديمي للجامعة (الدكتور):", "University Supervisor (Doctor):", "विश्वविद्यालय पर्यवेक्षक (डॉक्टर):")}</span>
@@ -1402,7 +1402,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-2xl bg-card/70 border border-border/80 flex items-start gap-2.5">
+                  <div className="p-3 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75]/80 flex items-start gap-2.5">
                     <Building className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                     <div>
                       <span className="text-[10px] text-muted-foreground block font-bold">{tl(language, "جهة التدريب والمدرب الميداني:", "Host Company & Industry Mentor:", "कंपनी और ट्रेनर:")}</span>
@@ -1435,7 +1435,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                 <button
                   type="button"
                   onClick={() => setPersona("doctor")}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card/80 hover:bg-card text-slate-300 hover:text-white text-xs font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 hover:bg-[#0B1E42] text-slate-300 hover:text-white text-xs font-bold transition-all"
                 >
                   <UserCheck className="w-4 h-4 text-secondary" />
                   <span>{tl(language, "العودة لوضع الدكتور المشرف", "Back to Doctor View", "पर्यवेक्षक दृश्य पर लौटें")}</span>
@@ -1446,7 +1446,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
           {/* Student Co-op KPIs Bar */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="p-4 rounded-2xl border border-secondary/30 bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-secondary/30 bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-secondary">
                 <span>{tl(language, "الساعات المنجزة", "Logged Hours", "पूरे किए गए घंटे")}</span>
                 <Clock className="w-4 h-4 text-secondary" />
@@ -1455,7 +1455,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <p className="text-[10px] text-secondary font-bold">({activeStudent.progress_percentage}% {tl(language, "من متطلب الـ 400 ساعة", "of 400h Target", "400 घंटे का")})</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-amber-400">
                 <span>{tl(language, "التقييم النصفي", "Midterm Score", "मिडटर्म स्कोर")}</span>
                 <Award className="w-4 h-4 text-amber-400" />
@@ -1464,7 +1464,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <p className="text-[10px] text-muted-foreground">{tl(language, "تقييم المشرف الميداني بالشركة", "Workplace Mentor Score", "ट्रेनर स्कोर")}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
                 <span>{tl(language, "التقييم النهائي", "Final Score", "अंतिम स्कोर")}</span>
                 <FileCheck className="w-4 h-4 text-emerald-400" />
@@ -1473,7 +1473,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <p className="text-[10px] text-muted-foreground">{tl(language, "لجنة المناقشة الأكاديمية", "Capstone Committee", "समिति")}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-primary">
                 <span>{tl(language, "مواعيد دوام العمل", "Daily Shift", "कार्य समय")}</span>
                 <Clock className="w-4 h-4 text-primary" />
@@ -1482,7 +1482,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <p className="text-[10px] text-muted-foreground">{tl(language, "دوام كامل 8 ساعات يومياً", "Full-time 8h daily", "8 घंटे प्रतिदिन")}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-sky-400">
                 <span>{tl(language, "الزيارات الميدانية", "Supervisor Visits", "पर्यवेक्षक विज़िट")}</span>
                 <Calendar className="w-4 h-4 text-sky-400" />
@@ -1497,7 +1497,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           {/* Dual Mentorship & Field Placement Hub */}
           <div className="grid gap-4 md:grid-cols-2">
             {/* Academic Doctor Supervisor Card */}
-            <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-md shadow-xl space-y-4 relative overflow-hidden">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 backdrop-blur-md shadow-xl space-y-4 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -1521,7 +1521,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-background/50 border border-border text-xs space-y-2">
+              <div className="p-3.5 rounded-2xl bg-background/50 border border-[#1E3B75] text-xs space-y-2">
                 <div className="flex items-center justify-between text-slate-300">
                   <span className="text-muted-foreground">{tl(language, "القسم الأكاديمي:", "Department:", "विभाग:")}</span>
                   <span className="font-bold text-white">{activeStudent.professor_department || "علوم الحاسب ونظم المعلومات"}</span>
@@ -1555,7 +1555,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </div>
 
             {/* Workplace Industry Mentor Card */}
-            <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-md shadow-xl space-y-4 relative overflow-hidden">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 backdrop-blur-md shadow-xl space-y-4 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-full blur-2xl pointer-events-none" />
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -1579,7 +1579,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-background/50 border border-border text-xs space-y-2">
+              <div className="p-3.5 rounded-2xl bg-background/50 border border-[#1E3B75] text-xs space-y-2">
                 <div className="flex items-center justify-between text-slate-300">
                   <span className="text-muted-foreground">{tl(language, "مقر التدريب والفرع:", "Location:", "स्थान:")}</span>
                   <span className="font-bold text-white truncate max-w-[200px]" title={activeStudent.partnership_location || activeStudent.company_location}>
@@ -1610,8 +1610,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           </div>
 
           {/* 12-Week Structured Training Logbook Section */}
-          <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-md shadow-xl space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
+          <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 backdrop-blur-md shadow-xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3B75]/80 pb-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-secondary" />
@@ -1654,13 +1654,13 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               ].map((w) => (
                 <div
                   key={w.week}
-                  className="p-4 rounded-2xl bg-background/50 border border-border/80 hover:border-primary/40 transition-all space-y-2"
+                  className="p-4 rounded-2xl bg-background/50 border border-[#1E3B75]/80 hover:border-primary/40 transition-all space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg bg-primary/20 text-secondary border border-primary/30">
                       {tl(language, `الأسبوع ${w.week}`, `Week ${w.week}`, `सप्ताह ${w.week}`)}
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-white bg-card px-2 py-0.5 rounded-md border border-border">
+                    <span className="text-[10px] font-mono font-bold text-white bg-[#0B1E42] px-2 py-0.5 rounded-md border border-[#1E3B75]">
                       {w.hours} {tl(language, "ساعة", "hrs", "घंटे")}
                     </span>
                   </div>
@@ -1671,13 +1671,13 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
                   <div className="flex flex-wrap items-center gap-1 pt-1">
                     {w.tech.map((t) => (
-                      <span key={t} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-background/80 text-muted-foreground border border-border">
+                      <span key={t} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-background/80 text-muted-foreground border border-[#1E3B75]">
                         {t}
                       </span>
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[10px]">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#1E3B75]/60 text-[10px]">
                     <span className="text-emerald-400 font-bold flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>{w.status_ar}</span>
@@ -1721,7 +1721,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <button
                 type="button"
                 onClick={() => setPersona("doctor")}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card/80 hover:bg-card text-slate-300 hover:text-white text-xs font-bold transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 hover:bg-[#0B1E42] text-slate-300 hover:text-white text-xs font-bold transition-all"
               >
                 <UserCheck className="w-4 h-4 text-secondary" />
                 <span>{tl(language, "عرض المشرف الأكاديمي (الدكتور)", "Switch to Doctor View", "पर्यवेक्षक दृश्य")}</span>
@@ -1740,7 +1740,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {persona === "doctor" && (
         <>
           {/* Professor Identity & Header Card */}
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/20 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+          <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/20 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
             {/* Signature Faeda Top Accent Gradient Bar */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-90" />
 
@@ -1751,7 +1751,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     <UserCheck className="w-3.5 h-3.5" />
                     <span>{tl(language, "بوابة الأستاذ المشرف الأكاديمي", "Academic Supervisor Command Center", "शैक्षणिक पर्यवेक्षक कमांड सेंटर")}</span>
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-card/80 text-muted-foreground border border-border">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0B1E42]/90 text-muted-foreground border border-[#1E3B75]">
                     {tl(language, "التدريب التعاوني للطلاب المتوقع تخرجهم", "Graduating Seniors Co-op Program", "स्नातक छात्रों का सहकारी प्रशिक्षण कार्यक्रम")}
                   </span>
                 </div>
@@ -1785,7 +1785,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                 <button
                   type="button"
                   onClick={() => setIsScheduleOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card/80 hover:bg-card text-white text-xs font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 hover:bg-[#0B1E42] text-white text-xs font-bold transition-all"
                 >
                   <Calendar className="w-4 h-4 text-secondary" />
                   <span>{tl(language, "جدولة موعد / زيارة ميدانية", "Schedule Visit", "विज़िट शेड्यूल करें")}</span>
@@ -1806,7 +1806,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           {/* 5 Main Professor KPIs (Step 13) */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {/* 1. Assigned Students */}
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-secondary">
                 <span>{tl(language, "الطلاب المسندين", "Assigned Students", "नामांकित छात्र")}</span>
                 <Users className="w-4 h-4 text-secondary" />
@@ -1816,7 +1816,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </div>
 
             {/* 2. Active Training */}
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-primary">
                 <span>{tl(language, "تدريب نشط حالياً", "Active Training", "सक्रिय प्रशिक्षण")}</span>
                 <Building className="w-4 h-4 text-primary" />
@@ -1826,7 +1826,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </div>
 
             {/* 3. Completed Training */}
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
                 <span>{tl(language, "أكملوا التدريب", "Completed Training", "प्रशिक्षण पूरा")}</span>
                 <Award className="w-4 h-4 text-emerald-400" />
@@ -1836,7 +1836,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </div>
 
             {/* 4. Pending Evaluations */}
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-amber-400">
                 <span>{tl(language, "تقييمات معلقة", "Pending Evals", "लंबित मूल्यांकन")}</span>
                 <FileCheck className="w-4 h-4 text-amber-400" />
@@ -1846,7 +1846,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </div>
 
             {/* 5. Upcoming Visits */}
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1 relative overflow-hidden backdrop-blur-sm shadow-md">
               <div className="flex items-center justify-between text-xs font-bold text-secondary">
                 <span>{tl(language, "زيارات قادمة", "Upcoming Visits", "आगामी विज़िट")}</span>
                 <Calendar className="w-4 h-4 text-secondary" />
@@ -1860,11 +1860,11 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           <UniversityCoopGeoMapBand language={language} />
 
       {/* ── EXPANDABLE FIELD CLARIFICATION & GUIDANCE BAR ── */}
-      <div className="rounded-3xl border border-border bg-card/70 backdrop-blur-md overflow-hidden shadow-lg">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md overflow-hidden shadow-lg">
         <button
           type="button"
           onClick={() => setShowLegend(!showLegend)}
-          className="w-full p-4 md:px-6 flex items-center justify-between text-start hover:bg-card/90 transition-colors"
+          className="w-full p-4 md:px-6 flex items-center justify-between text-start hover:bg-[#0B1E42]/95 transition-colors"
         >
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary">
@@ -1897,8 +1897,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
         </button>
 
         {showLegend && (
-          <div className="p-4 md:p-6 border-t border-border/70 bg-background/50 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+          <div className="p-4 md:p-6 border-t border-[#1E3B75]/70 bg-background/50 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-secondary flex items-center gap-1.5 text-[11px]">
                 <GraduationCap className="w-3.5 h-3.5" />
                 <span>{tl(language, "طالب التدريب والرقم الجامعي", "Trainee Student & ID", "छात्र और आईडी")}</span>
@@ -1908,7 +1908,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-primary flex items-center gap-1.5 text-[11px]">
                 <Building className="w-3.5 h-3.5" />
                 <span>{tl(language, "جهة التدريب المعتمدة", "Host Company Placement", "प्रशिक्षण कंपनी")}</span>
@@ -1918,7 +1918,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-emerald-400 flex items-center gap-1.5 text-[11px]">
                 <UserCheck className="w-3.5 h-3.5" />
                 <span>{tl(language, "المشرف المهني (مدرب المنشأة)", "Workplace Industry Trainer", "कार्यस्थल ट्रेनर")}</span>
@@ -1928,7 +1928,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-amber-400 flex items-center gap-1.5 text-[11px]">
                 <GraduationCap className="w-3.5 h-3.5" />
                 <span>{tl(language, "المشرف الأكاديمي (دكتور الجامعة)", "University Academic Doctor", "विश्वविद्यालय डॉक्टर")}</span>
@@ -1938,7 +1938,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-sky-400 flex items-center gap-1.5 text-[11px]">
                 <Briefcase className="w-3.5 h-3.5" />
                 <span>{tl(language, "المسمى الوظيفي الميداني", "Job Title / Role", "कार्य पद")}</span>
@@ -1948,7 +1948,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-rose-400 flex items-center gap-1.5 text-[11px]">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{tl(language, "مقر الشراكة والتدريب", "Partnership Location", "साझेदारी स्थान")}</span>
@@ -1958,7 +1958,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-amber-300 flex items-center gap-1.5 text-[11px]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{tl(language, "مواعيد وساعات الدوام", "Shift Hours (8h/Day)", "दैनिक कार्य समय")}</span>
@@ -1968,7 +1968,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-card border border-border/80 space-y-1">
+            <div className="p-3 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]/80 space-y-1">
               <span className="font-bold text-emerald-300 flex items-center gap-1.5 text-[11px]">
                 <Award className="w-3.5 h-3.5" />
                 <span>{tl(language, "متطلب الـ 400 ساعة للتخرج", "400-Hour Degree Target", "400 घंटे की आवश्यकता")}</span>
@@ -1982,8 +1982,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       </div>
 
       {/* Tabs Switcher: Students Roster vs. Supervision Schedule */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-card/80 border border-border">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3B75] pb-4">
+        <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75]">
           <button
             type="button"
             onClick={() => setActiveTab("table")}
@@ -2043,18 +2043,18 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
         {/* Search & Filter Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Company Filter Dropdown */}
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card/80 border border-border text-xs text-slate-300">
+          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B1E42]/90 border border-[#1E3B75] text-xs text-slate-300">
             <Filter className="w-3.5 h-3.5 text-primary shrink-0" />
             <select
               value={companyFilter}
               onChange={(e) => setCompanyFilter(e.target.value)}
               className="bg-transparent text-xs text-white focus:outline-none cursor-pointer max-w-[140px]"
             >
-              <option value="all" className="bg-[#0b162c] text-white">
+              <option value="all" className="bg-[#0B1E42]/90 text-white">
                 {tl(language, "جميع الشركات", "All Companies", "सभी कंपनियां")}
               </option>
               {uniqueCompanies.map((comp) => (
-                <option key={comp} value={comp} className="bg-[#0b162c] text-white">
+                <option key={comp} value={comp} className="bg-[#0B1E42]/90 text-white">
                   {comp}
                 </option>
               ))}
@@ -2062,18 +2062,18 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           </div>
 
           {/* Specialization Filter Dropdown */}
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card/80 border border-border text-xs text-slate-300">
+          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B1E42]/90 border border-[#1E3B75] text-xs text-slate-300">
             <GraduationCap className="w-3.5 h-3.5 text-secondary shrink-0" />
             <select
               value={specializationFilter}
               onChange={(e) => setSpecializationFilter(e.target.value)}
               className="bg-transparent text-xs text-white focus:outline-none cursor-pointer max-w-[140px]"
             >
-              <option value="all" className="bg-[#0b162c] text-white">
+              <option value="all" className="bg-[#0B1E42]/90 text-white">
                 {tl(language, "جميع التخصصات", "All Majors", "सभी विशेषज्ञता")}
               </option>
               {uniqueSpecializations.map((spec) => (
-                <option key={spec} value={spec} className="bg-[#0b162c] text-white">
+                <option key={spec} value={spec} className="bg-[#0B1E42]/90 text-white">
                   {spec}
                 </option>
               ))}
@@ -2103,7 +2103,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tl(language, "بحث باسم الطالب، الشركة، التخصص، المدرب...", "Search student, company, trainer...", "छात्र, कंपनी, ट्रेनर खोजें...")}
-              className="w-full pl-4 pr-10 py-2 rounded-xl bg-card/80 border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full pl-4 pr-10 py-2 rounded-xl bg-[#0B1E42]/90 border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
             />
           </div>
         </div>
@@ -2113,7 +2113,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {activeTab === "table" && (
         <div className="space-y-4 min-w-0 max-w-full overflow-x-hidden">
           {/* Section Header & Subtitle */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-5 rounded-2xl bg-card/70 border border-border backdrop-blur-sm shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-5 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] backdrop-blur-sm shadow-md">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Table className="w-4 h-4 text-secondary" />
@@ -2152,10 +2152,10 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : filteredStudents.length > 0 ? (
-            <div className="w-full max-w-full overflow-x-auto rounded-3xl border border-border bg-card/85 shadow-2xl backdrop-blur-md">
+            <div className="w-full max-w-full overflow-x-auto rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 shadow-2xl backdrop-blur-md">
               <table className="w-full min-w-[780px] text-start text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-border/80 bg-background/80 text-muted-foreground text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
+                  <tr className="border-b border-[#1E3B75]/80 bg-background/80 text-muted-foreground text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
                     {/* 1. Index */}
                     <th className="px-3.5 py-4 text-center font-bold">
                       <span className="block text-white">#</span>
@@ -2295,7 +2295,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
                       {/* 3. Specialization */}
                       <td className="px-4 py-4">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background/60 border border-border text-[11px] font-medium text-slate-200">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background/60 border border-[#1E3B75] text-[11px] font-medium text-slate-200">
                           <GraduationCap className="w-3 h-3 text-secondary shrink-0" />
                           <span>{student.student_major}</span>
                         </span>
@@ -2363,7 +2363,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
                       {/* 9. Work Shift Hours */}
                       <td className="px-3 py-4 text-center">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background/80 text-slate-200 border border-border text-[11px] font-mono font-bold whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background/80 text-slate-200 border border-[#1E3B75] text-[11px] font-mono font-bold whitespace-nowrap">
                           <Clock className="w-3 h-3 text-secondary shrink-0" />
                           <span>{student.work_start_time || "08:00 ص"} - {student.work_end_time || "04:00 م"}</span>
                         </span>
@@ -2376,7 +2376,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                             <span>{student.completed_hours}h</span>
                             <span className="text-secondary">{student.progress_percentage}%</span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-background border border-border/60 overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-background border border-[#1E3B75]/60 overflow-hidden">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all"
                               style={{ width: `${Math.min(100, student.progress_percentage)}%` }}
@@ -2438,7 +2438,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                               e.stopPropagation()
                               setStudentDetailTarget(student)
                             }}
-                            className="p-1.5 rounded-lg border border-border bg-card hover:bg-white/10 text-slate-300 hover:text-white transition-all shadow-sm"
+                            className="p-1.5 rounded-lg border border-[#1E3B75] bg-[#0B1E42] hover:bg-white/10 text-slate-300 hover:text-white transition-all shadow-sm"
                             title={tl(language, "عرض التفاصيل الكاملة", "View Student Details", "छात्र विवरण देखें")}
                           >
                             <Eye className="w-3.5 h-3.5 text-secondary" />
@@ -2482,7 +2482,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               </table>
             </div>
           ) : (
-            <div className="rounded-3xl border border-border bg-card/40 p-12 text-center space-y-3">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#091936]/80 p-12 text-center space-y-3">
               <Users className="w-10 h-10 text-muted-foreground mx-auto" />
               <h3 className="text-sm font-bold text-white">
                 {tl(language, "لم يتم العثور على طلاب مطابقين للبحث أو الفلتر", "No students match current filters", "कोई छात्र फ़िल्टर से मेल नहीं खाता")}
@@ -2498,7 +2498,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     setCompanyFilter("all")
                     setSpecializationFilter("all")
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-card border border-border text-white text-xs font-bold hover:bg-white/5 transition-all mt-2"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-white text-xs font-bold hover:bg-white/5 transition-all mt-2"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-secondary" />
                   <span>{tl(language, "مسح الفلاتر وإعادة التعيين", "Reset Filters", "फ़िल्टर रीसेट करें")}</span>
@@ -2524,14 +2524,14 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   key={student.id}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-border bg-card/85 p-6 shadow-xl hover:border-primary/50 transition-all space-y-4"
+                  className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 shadow-xl hover:border-primary/50 transition-all space-y-4"
                 >
                   {/* Student Name & Major (Items 1 & 2) */}
-                  <div className="flex items-start justify-between gap-4 border-b border-border/80 pb-4">
+                  <div className="flex items-start justify-between gap-4 border-b border-[#1E3B75]/80 pb-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <h3 className="text-base font-black text-white font-heading">{student.student_name}</h3>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-background/80 text-muted-foreground border border-border">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-background/80 text-muted-foreground border border-[#1E3B75]">
                           {student.student_id_number}
                         </span>
                       </div>
@@ -2553,7 +2553,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   </div>
 
                   {/* Company Name & Location (Items 3 & 6) */}
-                  <div className="p-3.5 rounded-2xl bg-background/50 border border-border space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-background/50 border border-[#1E3B75] space-y-2">
                     <div className="flex items-center gap-2 text-xs font-bold text-white">
                       <Building className="w-4 h-4 text-primary shrink-0" />
                       <span>{student.company_name}</span>
@@ -2580,7 +2580,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   </div>
 
                   {/* Workplace Trainer Name & Specialization (Items 4 & 5) */}
-                  <div className="p-3.5 rounded-2xl bg-background/30 border border-border/80 space-y-1.5">
+                  <div className="p-3.5 rounded-2xl bg-background/30 border border-[#1E3B75]/80 space-y-1.5">
                     <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                       {tl(language, "المدرب الميداني بالشركة:", "Workplace Industry Trainer:", "कार्यस्थल ट्रेनर:")}
                     </div>
@@ -2606,7 +2606,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                         {student.completed_hours} / {student.total_required_hours} {tl(language, "ساعة", "hrs", "घंटे")} ({student.progress_percentage}%)
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-background/80 overflow-hidden border border-border/50">
+                    <div className="h-2 rounded-full bg-background/80 overflow-hidden border border-[#1E3B75]/50">
                       <div
                         className="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all duration-700"
                         style={{ width: `${student.progress_percentage}%` }}
@@ -2615,7 +2615,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   </div>
 
                   {/* Action Buttons: View, Schedule Visit, Evaluation (Step 13) */}
-                  <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-[#1E3B75] flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -2632,7 +2632,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     <button
                       type="button"
                       onClick={() => setStudentDetailTarget(student)}
-                      className="px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-white/5 text-white text-xs font-bold transition-all flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:bg-white/5 text-white text-xs font-bold transition-all flex items-center gap-1.5"
                     >
                       <Eye className="w-3.5 h-3.5 text-secondary" />
                       <span>{tl(language, "عرض السجل", "View Record", "रिकॉर्ड देखें")}</span>
@@ -2677,7 +2677,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border border-border bg-card/40 p-12 text-center space-y-3">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#091936]/80 p-12 text-center space-y-3">
               <Users className="w-10 h-10 text-muted-foreground mx-auto" />
               <h3 className="text-sm font-bold text-white">
                 {tl(language, "لم يتم العثور على طلاب مطابقين للبحث", "No supervised students match search", "खोज से मेल खाने वाले कोई छात्र नहीं मिले")}
@@ -2692,7 +2692,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
             {/* 3 Status Filter Tabs (Step 15) */}
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-card border border-border">
+            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]">
               {[
                 { id: "all", label_ar: "جميع المواعيد", label_en: "All Visits", label_hi: "सभी विज़िट" },
                 { id: "upcoming", label_ar: "زيارات قادمة", label_en: "Upcoming Visits", label_hi: "आगामी विज़िट" },
@@ -2724,7 +2724,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
             </button>
           </div>
 
-          <div className="divide-y divide-border rounded-3xl border border-border bg-card/60 overflow-hidden">
+          <div className="divide-y divide-border rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 overflow-hidden">
             {localizedSchedules
               .filter((sch) => {
                 if (scheduleSubFilter === "all") return true
@@ -2736,7 +2736,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               .map((sch) => (
               <div
                 key={sch.id}
-                className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-card/90 transition-colors"
+                className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#0B1E42]/95 transition-colors"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -2755,7 +2755,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-background/60 border border-border text-end">
+                  <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75] text-end">
                     <div className="text-xs font-bold text-secondary flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" />
                       <span>{sch.date_time}</span>
@@ -2776,8 +2776,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {/* MODAL 1: Enroll Senior Student */}
       {isEnrollOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
               <div className="flex items-center gap-2">
                 <UserCheck className="w-5 h-5 text-secondary" />
                 <h3 className="text-base font-bold text-white font-heading">
@@ -2787,7 +2787,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <button
                 type="button"
                 onClick={() => setIsEnrollOpen(false)}
-                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80"
+                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-[#0B1E42]/90"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2805,7 +2805,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.student_name}
                     onChange={(e) => setEnrollForm({ ...enrollForm, student_name: e.target.value })}
                     placeholder={tl(language, "مثال: عمر بن خالد المنصور", "e.g. Omar Al-Mansour", "उदा. उमर अल-मंसूर")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -2818,7 +2818,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.student_id_number}
                     onChange={(e) => setEnrollForm({ ...enrollForm, student_id_number: e.target.value })}
                     placeholder="220108342"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -2833,7 +2833,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   value={enrollForm.student_major}
                   onChange={(e) => setEnrollForm({ ...enrollForm, student_major: e.target.value })}
                   placeholder={tl(language, "هندسة البرمجيات والأنظمة الموزعة", "Software Engineering", "सॉफ्टवेयर इंजीनियरिंग")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -2848,7 +2848,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.company_name}
                     onChange={(e) => setEnrollForm({ ...enrollForm, company_name: e.target.value })}
                     placeholder={tl(language, "شركة أرامكو السعودية - مركز الابتكار", "Saudi Aramco / Elm", "सऊदी अरामको / इल्म")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -2862,7 +2862,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.company_location}
                     onChange={(e) => setEnrollForm({ ...enrollForm, company_location: e.target.value })}
                     placeholder={tl(language, "الأحساء - طريق الظهران، مجمع التقنية", "Al-Ahsa - Dhahran Road", "अल-अहसा - धहरान रोड")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -2878,7 +2878,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.trainer_name}
                     onChange={(e) => setEnrollForm({ ...enrollForm, trainer_name: e.target.value })}
                     placeholder={tl(language, "م. فيصل بن طارق الشمري", "Eng. Faisal Al-Shammari", "इंजी. फैसल अल-शम्मरी")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -2892,7 +2892,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.trainer_specialization}
                     onChange={(e) => setEnrollForm({ ...enrollForm, trainer_specialization: e.target.value })}
                     placeholder={tl(language, "كبير مهندسي السحابة والحلول الموزعة", "Lead Cloud Architect", "प्रमुख क्लाउड आर्किटेक्ट")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -2908,7 +2908,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.job_title || ""}
                     onChange={(e) => setEnrollForm({ ...enrollForm, job_title: e.target.value })}
                     placeholder={tl(language, "مثال: مهندس برمجيات سحابية متدرب", "e.g. Cloud Software Intern", "सॉफ्टवेयर इंटर्न")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -2921,7 +2921,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.partnership_location || ""}
                     onChange={(e) => setEnrollForm({ ...enrollForm, partnership_location: e.target.value })}
                     placeholder={tl(language, "الظهران - مركز الأبحاث والابتكار", "Dhahran - R&D Center", "धहरान")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -2936,7 +2936,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.work_start_time || "08:00 ص"}
                     onChange={(e) => setEnrollForm({ ...enrollForm, work_start_time: e.target.value })}
                     placeholder="08:00 ص"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -2949,12 +2949,12 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={enrollForm.work_end_time || "04:00 م"}
                     onChange={(e) => setEnrollForm({ ...enrollForm, work_end_time: e.target.value })}
                     placeholder="04:00 م"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-border">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => setIsEnrollOpen(false)}
@@ -2980,8 +2980,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {/* MODAL: Edit Student Information */}
       {isEditOpen && editStudentTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
               <div className="flex items-center gap-2">
                 <Edit2 className="w-5 h-5 text-secondary" />
                 <h3 className="text-base font-bold text-white font-heading">
@@ -2994,7 +2994,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   setIsEditOpen(false)
                   setEditStudentTarget(null)
                 }}
-                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80"
+                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-[#0B1E42]/90"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3011,7 +3011,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     required
                     value={editForm.student_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, student_name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -3023,7 +3023,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     type="text"
                     value={editForm.student_id_number || ""}
                     onChange={(e) => setEditForm({ ...editForm, student_id_number: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3037,7 +3037,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   required
                   value={editForm.student_major || ""}
                   onChange={(e) => setEditForm({ ...editForm, student_major: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -3051,7 +3051,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     required
                     value={editForm.company_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, company_name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -3064,7 +3064,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={editForm.job_title || ""}
                     onChange={(e) => setEditForm({ ...editForm, job_title: e.target.value })}
                     placeholder={tl(language, "مثال: مهندس برمجيات متدرب", "e.g. Software Engineer Intern", "सॉफ्टवेयर इंजीनियर")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3084,7 +3084,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                       company_location: e.target.value,
                     })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -3098,7 +3098,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     required
                     value={editForm.trainer_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, trainer_name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -3110,7 +3110,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     type="text"
                     value={editForm.trainer_specialization || ""}
                     onChange={(e) => setEditForm({ ...editForm, trainer_specialization: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3125,7 +3125,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={editForm.work_start_time || "08:00 ص"}
                     onChange={(e) => setEditForm({ ...editForm, work_start_time: e.target.value })}
                     placeholder="08:00 ص"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -3138,7 +3138,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={editForm.work_end_time || "04:00 م"}
                     onChange={(e) => setEditForm({ ...editForm, work_end_time: e.target.value })}
                     placeholder="04:00 م"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3151,7 +3151,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   <select
                     value={editForm.status || "تدريب نشط"}
                     onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   >
                     <option value="تدريب نشط">{tl(language, "تدريب نشط", "Active Training", "सक्रिय प्रशिक्षण")}</option>
                     <option value="مكتمل معتمد">{tl(language, "مكتمل معتمد", "Completed & Certified", "पूर्ण और प्रमाणित")}</option>
@@ -3167,7 +3167,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     type="number"
                     value={editForm.completed_hours ?? 0}
                     onChange={(e) => setEditForm({ ...editForm, completed_hours: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3180,11 +3180,11 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   rows={2}
                   value={editForm.notes || ""}
                   onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-border">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => {
@@ -3212,8 +3212,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {/* MODAL: Schedule Field Visit Modal */}
       {isScheduleOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-lg rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
               <span className="text-xs font-bold text-secondary flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
                 <span>{tl(language, "جدولة زيارة إشرافية ميدانية", "Schedule Supervision Visit", "पर्यवेक्षण विज़िट शेड्यूल करें")}</span>
@@ -3221,7 +3221,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <button
                 type="button"
                 onClick={() => setIsScheduleOpen(false)}
-                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80"
+                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-[#0B1E42]/90"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3238,7 +3238,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   value={scheduleForm.student_name}
                   onChange={(e) => setScheduleForm({ ...scheduleForm, student_name: e.target.value })}
                   placeholder={tl(language, "عمر بن خالد المنصور", "Student Name", "छात्र का नाम")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -3253,7 +3253,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={scheduleForm.company_name}
                     onChange={(e) => setScheduleForm({ ...scheduleForm, company_name: e.target.value })}
                     placeholder={tl(language, "أرامكو السعودية", "Company Name", "कंपनी का नाम")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -3267,7 +3267,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     value={scheduleForm.location}
                     onChange={(e) => setScheduleForm({ ...scheduleForm, location: e.target.value })}
                     placeholder={tl(language, "مركز الابتكار والتقنية", "Innovation Hub", "स्थान")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3282,11 +3282,11 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   value={scheduleForm.date_time}
                   onChange={(e) => setScheduleForm({ ...scheduleForm, date_time: e.target.value })}
                   placeholder="2026-10-25 10:00 ص"
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => setIsScheduleOpen(false)}
@@ -3311,8 +3311,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
       {/* MODAL 2: Evaluation Scoring Dialog */}
       {evalTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-lg rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
               <span className="text-xs font-bold text-secondary flex items-center gap-1.5">
                 <FileCheck className="w-4 h-4" />
                 <span>{tl(language, "رصد تقييم التدريب التعاوني", "Log Academic Evaluation", "शैक्षणिक मूल्यांकन दर्ज करें")}</span>
@@ -3320,13 +3320,13 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
               <button
                 type="button"
                 onClick={() => setEvalTarget(null)}
-                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80"
+                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-[#0B1E42]/90"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-3 rounded-2xl bg-background/60 border border-border">
+            <div className="p-3 rounded-2xl bg-background/60 border border-[#1E3B75]">
               <div className="text-xs font-bold text-white">{evalTarget.student_name}</div>
               <div className="text-[11px] text-muted-foreground">
                 {evalTarget.student_major} | {evalTarget.company_name}
@@ -3348,7 +3348,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     min={0}
                     value={evalForm.midterm_score || 0}
                     onChange={(e) => setEvalForm({ ...evalForm, midterm_score: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -3362,7 +3362,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                     min={0}
                     value={evalForm.final_score || 0}
                     onChange={(e) => setEvalForm({ ...evalForm, final_score: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -3375,7 +3375,7 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   type="number"
                   value={evalForm.completed_hours || 0}
                   onChange={(e) => setEvalForm({ ...evalForm, completed_hours: Number(e.target.value) })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -3387,11 +3387,11 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
                   rows={3}
                   value={evalForm.notes || ""}
                   onChange={(e) => setEvalForm({ ...evalForm, notes: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-border">
+              <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => setEvalTarget(null)}

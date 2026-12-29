@@ -124,7 +124,7 @@ export function UniversityVerificationsPage() {
       </div>
 
       {/* Quick Token Verification */}
-      <div className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-md">
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 backdrop-blur-md">
         <div className="flex flex-col md:flex-row gap-3 items-start md:items-center">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-300 shrink-0">
             <ShieldCheck className="w-4 h-4 text-secondary" />
@@ -135,11 +135,11 @@ export function UniversityVerificationsPage() {
             value={tokenSearch}
             onChange={(e) => setTokenSearch(e.target.value)}
             placeholder={tl(language, "أدخل رمز التحقق مثال: FAEDA-VERIF-KSU-8392", "Enter token e.g. FAEDA-VERIF-KSU-8392", "टोकन दर्ज करें जैसे FAEDA-VERIF-KSU-8392")}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-background border border-border text-white text-xs font-mono placeholder:text-muted-foreground focus:border-secondary focus:outline-none"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-white text-xs font-mono placeholder:text-muted-foreground focus:border-secondary focus:outline-none"
           />
         </div>
         {tokenSearch.trim() && (
-          <div className="mt-3 p-3 rounded-xl border border-border bg-background/60">
+          <div className="mt-3 p-3 rounded-xl border border-[#1E3B75] bg-background/60">
             {tokenResult ? (
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
@@ -162,7 +162,7 @@ export function UniversityVerificationsPage() {
 
 
       {/* Filter and Search Bar */}
-      <div className="rounded-3xl border border-border bg-card/85 p-4 md:p-6 backdrop-blur-xl shadow-xl">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 md:p-6 backdrop-blur-xl shadow-xl">
         <div className="flex flex-col md:flex-row gap-3">
           {/* Search */}
           <div className="relative flex-1">
@@ -183,7 +183,7 @@ export function UniversityVerificationsPage() {
               )}
               className={`w-full ${
                 isRTL ? "pr-10 pl-4" : "pl-10 pr-4"
-              } py-2.5 rounded-2xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors`}
+              } py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors`}
             />
           </div>
 
@@ -191,7 +191,7 @@ export function UniversityVerificationsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full md:w-44 px-3 py-2.5 rounded-2xl border border-border bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
+            className="w-full md:w-44 px-3 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
           >
             <option value="">
               {tl(language, "جميع الحالات", "All Status", "सभी स्थितियां")}
@@ -219,7 +219,7 @@ export function UniversityVerificationsPage() {
                 "Filter department...",
                 "विभाग फ़िल्टर करें..."
               )}
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors"
             />
           </div>
         </div>
@@ -231,10 +231,10 @@ export function UniversityVerificationsPage() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : data?.verifications && data.verifications.length > 0 ? (
-        <div className="overflow-hidden rounded-3xl border border-border bg-card/85 backdrop-blur-xl shadow-xl">
+        <div className="overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-xl shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
-              <thead className="border-b border-border bg-background/60 text-muted-foreground">
+              <thead className="border-b border-[#1E3B75] bg-background/60 text-muted-foreground">
                 <tr>
                   <th className="p-4 text-start font-semibold">
                     {tl(language, "الطالب / الخريج", "Student", "छात्र / स्नातक")}
@@ -272,11 +272,11 @@ export function UniversityVerificationsPage() {
                   return (
                     <tr
                       key={v.id}
-                      className="hover:bg-card/40 transition-colors"
+                      className="hover:bg-[#091936]/80 transition-colors"
                     >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-white font-bold text-xs border border-border">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-white font-bold text-xs border border-[#1E3B75]">
                             {v.student_name.charAt(0)}
                           </div>
                           <div>
@@ -385,7 +385,7 @@ export function UniversityVerificationsPage() {
                                   isVerified ? "rejected" : "verified"
                                 )
                               }
-                              className="px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-white hover:bg-card/80 transition-colors"
+                              className="px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-white hover:bg-[#0B1E42]/90 transition-colors"
                             >
                               {tl(
                                 language,
@@ -405,7 +405,7 @@ export function UniversityVerificationsPage() {
           </div>
         </div>
       ) : (
-        <div className="rounded-3xl border border-border bg-card/85 p-12 text-center backdrop-blur-xl shadow-xl">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center backdrop-blur-xl shadow-xl">
           <ShieldCheck className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
           <h3 className="text-base font-bold text-white">
             {tl(

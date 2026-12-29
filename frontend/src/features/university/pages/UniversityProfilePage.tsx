@@ -157,7 +157,7 @@ export function UniversityProfilePage() {
   return (
     <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-80" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
@@ -181,7 +181,7 @@ export function UniversityProfilePage() {
             className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-lg ${
               showPublicPreview
                 ? "bg-secondary text-white shadow-secondary/25"
-                : "border border-border bg-card/80 text-white hover:bg-card"
+                : "border border-[#1E3B75] bg-[#0B1E42]/90 text-white hover:bg-[#0B1E42]"
             }`}
           >
             <Eye className="w-4 h-4" />
@@ -202,7 +202,7 @@ export function UniversityProfilePage() {
       {showPublicPreview ? (
         <div className="space-y-6">
           {/* Public Identity Card */}
-          <div className="rounded-3xl border border-border bg-card/85 p-8 backdrop-blur-xl shadow-xl">
+          <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-8 backdrop-blur-xl shadow-xl">
             <div className="flex flex-col md:flex-row items-start gap-6">
               <div className="w-24 h-24 rounded-3xl bg-background border-2 border-primary/40 p-3 flex items-center justify-center shrink-0 shadow-lg shadow-black/20">
                 {profile?.logo ? (
@@ -276,7 +276,7 @@ export function UniversityProfilePage() {
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-3xl border border-border bg-card/80 backdrop-blur-md hover:border-primary/40 transition-all space-y-3"
+                  className="p-5 rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md hover:border-primary/40 transition-all space-y-3"
                 >
                   <div className="flex items-center gap-3">
                     <div className={`p-2.5 rounded-2xl border ${colorMap[section.color]}`}>
@@ -296,13 +296,13 @@ export function UniversityProfilePage() {
           <UniversityShowcaseTabsBand language={language} />
 
           {/* Logo & Identity Card */}
-          <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-xl shadow-xl">
+          <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 backdrop-blur-xl shadow-xl">
             <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4">
               {tl(language, "شعار المؤسسة التعليمية", "Institution Official Logo", "संस्थान का आधिकारिक लोगो")}
             </h3>
 
             <div className="flex flex-wrap items-center gap-6">
-              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-border bg-background text-white font-bold text-2xl shadow-inner overflow-hidden">
+              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-[#1E3B75] bg-background text-white font-bold text-2xl shadow-inner overflow-hidden">
                 {profile?.logo ? (
                   <img
                     src={profile.logo.startsWith("http") ? profile.logo : `/${profile.logo}`}
@@ -315,7 +315,7 @@ export function UniversityProfilePage() {
               </div>
 
               <div className="space-y-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 px-4 py-2 rounded-xl bg-background hover:bg-card border border-border text-xs font-bold text-white transition-all">
+                <label className="inline-flex cursor-pointer items-center gap-2 px-4 py-2 rounded-xl bg-background hover:bg-[#0B1E42] border border-[#1E3B75] text-xs font-bold text-white transition-all">
                   {isUploadingLogo ? (
                     <Loader2 className="h-4 w-4 animate-spin text-secondary" />
                   ) : (
@@ -339,7 +339,7 @@ export function UniversityProfilePage() {
 
           {/* Main Profile Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="rounded-3xl border border-border bg-card/85 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-6">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-6">
               <h3 className="text-xs font-bold text-secondary uppercase tracking-wider">
                 {tl(language, "البيانات الأساسية والاعتماد", "General & Accreditation Info", "सामान्य और मान्यता जानकारी")}
               </h3>
@@ -350,21 +350,21 @@ export function UniversityProfilePage() {
                     <Building className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "اسم الصرح الأكاديمي (بالعربية) *", "Institution Name (Arabic) *", "संस्थान का नाम (अरबी) *")}</span>
                   </label>
-                  <input type="text" required value={nameAr} onChange={(e) => setNameAr(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="text" required value={nameAr} onChange={(e) => setNameAr(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
                     <Building className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "اسم الصرح الأكاديمي (بالإنجليزية)", "Institution Name (English)", "संस्थान का नाम (अंग्रेज़ी)")}</span>
                   </label>
-                  <input type="text" value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder="e.g. King Saud University" className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="text" value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder="e.g. King Saud University" className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
               </div>
 
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">{tl(language, "نوع المؤسسة التعليمية", "Institution Type", "संस्थान का प्रकार")}</label>
-                  <select value={institutionType} onChange={(e) => setInstitutionType(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors">
+                  <select value={institutionType} onChange={(e) => setInstitutionType(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors">
                     <option value="جامعة حكومية">{tl(language, "جامعة حكومية", "Public University", "सार्वजनिक विश्वविद्यालय")}</option>
                     <option value="جامعة أهلية">{tl(language, "جامعة أهلية / خاصة", "Private University", "निजी विश्वविद्यालय")}</option>
                     <option value="كلية تطبيقية">{tl(language, "كلية تطبيقية / تقنية", "Applied College", "एप्लाइड कॉलेज")}</option>
@@ -376,30 +376,30 @@ export function UniversityProfilePage() {
                     <MapPin className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "المدينة / المقر الرئيسي", "City / Main Campus", "शहर / मुख्य परिसर")}</span>
                   </label>
-                  <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder={tl(language, "الرياض", "Riyadh", "रियाद")} className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder={tl(language, "الرياض", "Riyadh", "रियाद")} className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "الموقع الإلكتروني الرسمي", "Official Website", "आधिकारिक वेबसाइट")}</span>
                   </label>
-                  <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://ksu.edu.sa" className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://ksu.edu.sa" className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">{tl(language, "التصنيف الأكاديمي والاعتمادات (مثل QS World Ranking)", "Academic Ranking & Accreditations", "शैक्षणिक रैंकिंग और मान्यता (उदा. QS)")}</label>
-                <input type="text" value={qsRank} onChange={(e) => setQsRank(e.target.value)} placeholder="e.g. #203 QS World University Rankings" className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                <input type="text" value={qsRank} onChange={(e) => setQsRank(e.target.value)} placeholder="e.g. #203 QS World University Rankings" className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">{tl(language, "نبذة عن الصرح الأكاديمي والرؤية التعليمية", "Institution Overview & Vision", "संस्थान का विवरण और विज़न")}</label>
-                <textarea rows={4} value={descriptionAr} onChange={(e) => setDescriptionAr(e.target.value)} placeholder={tl(language, "اكتب نبذة عن تاريخ الجامعة، الأهداف الاستراتيجية، ومخرجات البرامج الأكاديمية...", "Describe institution mission and outcomes...", "विश्वविद्यालय के इतिहास, रणनीतिक लक्ष्यों और परिणामों का विवरण दें...")} className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                <textarea rows={4} value={descriptionAr} onChange={(e) => setDescriptionAr(e.target.value)} placeholder={tl(language, "اكتب نبذة عن تاريخ الجامعة، الأهداف الاستراتيجية، ومخرجات البرامج الأكاديمية...", "Describe institution mission and outcomes...", "विश्वविद्यालय के इतिहास, रणनीतिक लक्ष्यों और परिणामों का विवरण दें...")} className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
               </div>
             </div>
 
             {/* Contact & Career Center Info */}
-            <div className="rounded-3xl border border-border bg-card/85 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-6">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-6">
               <h3 className="text-xs font-bold text-secondary uppercase tracking-wider">{tl(language, "إدارة القبول والتسجيل ومركز الخريجين", "Admissions, Registry & Career Center", "प्रवेश, रजिस्ट्री और कैरियर केंद्र")}</h3>
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
@@ -407,21 +407,21 @@ export function UniversityProfilePage() {
                     <User className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "عميد القبول / المشرف على التوثيق", "Dean / Registry Head", "डीन / रजिस्ट्री प्रमुख")}</span>
                   </label>
-                  <input type="text" value={deanName} onChange={(e) => setDeanName(e.target.value)} placeholder={tl(language, "د. محمد التميمي", "Dr. Name", "डॉ. नाम")} className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="text" value={deanName} onChange={(e) => setDeanName(e.target.value)} placeholder={tl(language, "د. محمد التميمي", "Dr. Name", "डॉ. नाम")} className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "بريد مركز التوظيف والخريجين", "Career Center Email", "कैरियर केंद्र ईमेल")}</span>
                   </label>
-                  <input type="email" value={careerCenterEmail} onChange={(e) => setCareerCenterEmail(e.target.value)} placeholder="careers@university.edu.sa" className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="email" value={careerCenterEmail} onChange={(e) => setCareerCenterEmail(e.target.value)} placeholder="careers@university.edu.sa" className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-secondary" />
                     <span>{tl(language, "هاتف التواصل المباشر", "Direct Phone Line", "सीधा संपर्क फ़ोन")}</span>
                   </label>
-                  <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+966114670000" className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
+                  <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+966114670000" className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors" />
                 </div>
               </div>
             </div>

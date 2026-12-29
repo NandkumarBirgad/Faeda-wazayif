@@ -113,20 +113,7 @@ export function UniversityObservatoryBand({ language }: { language: string }) {
 
           <FaedaCard className="space-y-3">
             <FaedaSectionTitle title={L("القطاعات التي توظف خريجيك", "Top Hiring Sectors")} />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-              <FaedaDonutChart segments={MOCK_UNIV_SECTORS} centerLabel={L("موظف", "Hired")} centerValue="74%" />
-              <div className="space-y-2">
-                {MOCK_UNIV_SECTORS.map((sec) => (
-                  <div key={sec.label} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: sec.color }} />
-                      <span className="font-bold text-white">{sec.label}</span>
-                    </div>
-                    <span className="font-extrabold text-[#8FB4FF] tabular-nums">{sec.value}٪</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <FaedaDonutChart segments={MOCK_UNIV_SECTORS} centerLabel={L("موظف", "Hired")} centerValue="74%" />
           </FaedaCard>
         </div>
       </div>

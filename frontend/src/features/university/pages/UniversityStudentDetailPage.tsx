@@ -117,10 +117,10 @@ export function UniversityStudentDetailPage() {
       </Link>
 
       {/* Header Profile Dossier Card */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/20 via-card to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/20 via-card to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-border bg-background text-white font-bold text-2xl shadow-inner overflow-hidden">
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-[#1E3B75] bg-background text-white font-bold text-2xl shadow-inner overflow-hidden">
               {student.img ? (
                 <img
                   src={student.img.startsWith("http") ? student.img : `/${student.img}`}
@@ -223,7 +223,7 @@ export function UniversityStudentDetailPage() {
         {/* Left Column: Academic & Professional Details (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Academic Profile Details Card */}
-          <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-xl shadow-xl space-y-4">
+          <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 backdrop-blur-xl shadow-xl space-y-4">
             <h3 className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-2">
               <GraduationCap className="w-4 h-4" />
               <span>
@@ -237,7 +237,7 @@ export function UniversityStudentDetailPage() {
             </h3>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="p-3.5 rounded-2xl border border-border bg-background/60">
+              <div className="p-3.5 rounded-2xl border border-[#1E3B75] bg-background/60">
                 <span className="text-[11px] text-muted-foreground">
                   {tl(language, "الدرجة العلمية", "Degree", "डिग्री")}
                 </span>
@@ -246,7 +246,7 @@ export function UniversityStudentDetailPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-border bg-background/60">
+              <div className="p-3.5 rounded-2xl border border-[#1E3B75] bg-background/60">
                 <span className="text-[11px] text-muted-foreground">
                   {tl(language, "التخصص الدقيق", "Department", "विभाग / विशेषज्ञता")}
                 </span>
@@ -255,7 +255,7 @@ export function UniversityStudentDetailPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-border bg-background/60">
+              <div className="p-3.5 rounded-2xl border border-[#1E3B75] bg-background/60">
                 <span className="text-[11px] text-muted-foreground">
                   {tl(language, "سنة التخرج", "Graduation Year", "स्नातक वर्ष")}
                 </span>
@@ -264,7 +264,7 @@ export function UniversityStudentDetailPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-border bg-background/60">
+              <div className="p-3.5 rounded-2xl border border-[#1E3B75] bg-background/60">
                 <span className="text-[11px] text-muted-foreground">
                   {tl(language, "المعدل التراكمي (GPA)", "Cumulative GPA", "संचयी जीपीए")}
                 </span>
@@ -273,7 +273,7 @@ export function UniversityStudentDetailPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-border bg-background/60">
+              <div className="p-3.5 rounded-2xl border border-[#1E3B75] bg-background/60">
                 <span className="text-[11px] text-muted-foreground">
                   {tl(language, "الحالة الأكاديمية", "Academic Status", "अकादमिक स्थिति")}
                 </span>
@@ -282,7 +282,7 @@ export function UniversityStudentDetailPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-border bg-background/60">
+              <div className="p-3.5 rounded-2xl border border-[#1E3B75] bg-background/60">
                 <span className="text-[11px] text-muted-foreground">
                   {tl(language, "نمط العمل المفضل", "Work Preference", "पसंदीदा कार्य मोड")}
                 </span>
@@ -295,7 +295,7 @@ export function UniversityStudentDetailPage() {
           </div>
 
           {/* Academic Projects & Thesis */}
-          <div className="rounded-3xl border border-border bg-card/85 p-6 backdrop-blur-xl shadow-xl space-y-4">
+          <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 backdrop-blur-xl shadow-xl space-y-4">
             <h3 className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-2">
               <FolderGit2 className="w-4 h-4" />
               <span>
@@ -313,7 +313,7 @@ export function UniversityStudentDetailPage() {
                 {student.projects.map((p) => (
                   <div
                     key={p.id}
-                    className="p-4 rounded-2xl border border-border bg-background/60 space-y-2"
+                    className="p-4 rounded-2xl border border-[#1E3B75] bg-background/60 space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-white">
@@ -366,7 +366,7 @@ export function UniversityStudentDetailPage() {
           {/* Technical Skills & Certifications */}
           <div className="grid gap-6 sm:grid-cols-2">
             {/* Skills */}
-            <div className="rounded-3xl border border-border bg-card/85 p-5 backdrop-blur-xl shadow-xl space-y-3">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 backdrop-blur-xl shadow-xl space-y-3">
               <h3 className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-2">
                 <Briefcase className="w-4 h-4" />
                 <span>
@@ -403,7 +403,7 @@ export function UniversityStudentDetailPage() {
             </div>
 
             {/* Certifications */}
-            <div className="rounded-3xl border border-border bg-card/85 p-5 backdrop-blur-xl shadow-xl space-y-3">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 backdrop-blur-xl shadow-xl space-y-3">
               <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
                 <Award className="w-4 h-4" />
                 <span>
@@ -421,7 +421,7 @@ export function UniversityStudentDetailPage() {
                   {student.certifications.map((c) => (
                     <div
                       key={c.id}
-                      className="p-2.5 rounded-xl border border-border bg-background/60 flex items-center justify-between text-xs"
+                      className="p-2.5 rounded-xl border border-[#1E3B75] bg-background/60 flex items-center justify-between text-xs"
                     >
                       <div className="min-w-0">
                         <span className="font-bold text-white block truncate">
@@ -473,7 +473,7 @@ export function UniversityStudentDetailPage() {
 
           {/* Market Benchmark Card (Informational only) */}
           {student.market_benchmark && (
-            <div className="rounded-3xl border border-border bg-card/85 p-5 backdrop-blur-xl shadow-xl space-y-3">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 backdrop-blur-xl shadow-xl space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-primary/10 text-secondary border border-primary/20">
@@ -504,7 +504,7 @@ export function UniversityStudentDetailPage() {
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-border bg-background/60 p-3 text-xs space-y-1.5">
+              <div className="rounded-2xl border border-[#1E3B75] bg-background/60 p-3 text-xs space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">
                     {tl(language, "التخصص المالي:", "Specialization:", "विशेषज्ञता:")}

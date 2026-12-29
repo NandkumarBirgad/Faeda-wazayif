@@ -468,27 +468,27 @@ export function UniversityIncubatorPage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-[10px]">
-          <div className="p-2.5 rounded-xl bg-background/60 border border-border/80">
+          <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75]/80">
             <div className="font-bold text-white font-heading">1. {tl(language, "الجامعة", "University", "विश्वविद्यालय")}</div>
             <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "بيئة البحث والتعليم", "Research & Ed", "अनुसंधान")}</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-background/60 border border-border/80">
+          <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75]/80">
             <div className="font-bold text-secondary font-heading">2. {tl(language, "حاضنة منشآت", "Incubator", "इनक्यूबेटर")}</div>
             <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "الاحتضان والتمكين", "Monsha'at Hub", "मनशाआत हब")}</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-background/60 border border-border/80">
+          <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75]/80">
             <div className="font-bold text-white font-heading">3. {tl(language, "رائد الأعمال", "Entrepreneur", "उद्यमी")}</div>
             <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "الخريج المبتكر", "Grad Innovator", "स्नातक")}</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-background/60 border border-border/80">
+          <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75]/80">
             <div className="font-bold text-primary font-heading">4. {tl(language, "الشركة الناشئة", "Startup", "स्टार्टअप")}</div>
             <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "كيان تجاري مسجل", "Venture Entity", "पंजीकृत इकाई")}</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-background/60 border border-border/80">
+          <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75]/80">
             <div className="font-bold text-white font-heading">5. {tl(language, "منتجات وخدمات", "Products", "उत्पाद")}</div>
             <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "حلول نوعية بالسوق", "Market Solutions", "समाधान")}</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-background/60 border border-border/80">
+          <div className="p-2.5 rounded-xl bg-background/60 border border-[#1E3B75]/80">
             <div className="font-bold text-emerald-400 font-heading">6. {tl(language, "خلق وظائف", "Jobs Created", "नौकरियाँ")}</div>
             <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "توظيف محلي", "Local Employment", "रोजगार")}</div>
           </div>
@@ -650,7 +650,7 @@ export function UniversityIncubatorPage() {
 
           <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* KPI 1: Targeted Companies */}
-            <div className="p-5 rounded-3xl bg-slate-900/80 border border-sky-500/30 space-y-3 backdrop-blur-xl">
+            <div className="p-5 rounded-3xl bg-[#091936] border border-sky-500/30 space-y-3 backdrop-blur-xl">
               <div className="flex items-center justify-between text-xs font-bold text-sky-400">
                 <span className="font-heading">{tl(language, "الشركات المستهدفة للشراكة", "Targeted Partner Companies", "लक्षित भागीदार कंपनियाँ")}</span>
                 <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono font-bold">
@@ -670,7 +670,7 @@ export function UniversityIncubatorPage() {
             </div>
 
             {/* KPI 2: Employment Continuity Hires */}
-            <div className="p-5 rounded-3xl bg-slate-900/80 border border-emerald-500/30 space-y-3 backdrop-blur-xl">
+            <div className="p-5 rounded-3xl bg-[#091936] border border-emerald-500/30 space-y-3 backdrop-blur-xl">
               <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
                 <span className="font-heading">{tl(language, "استمرارية التوظيف (عقود مستمرة)", "Employment Continuity Hires", "रोजगार सातत्य (कायमस्वरूपी भरती)")}</span>
                 <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold">
@@ -690,7 +690,7 @@ export function UniversityIncubatorPage() {
             </div>
 
             {/* KPI 3: Average Retention Duration */}
-            <div className="p-5 rounded-3xl bg-slate-900/80 border border-amber-500/30 space-y-3 backdrop-blur-xl">
+            <div className="p-5 rounded-3xl bg-[#091936] border border-amber-500/30 space-y-3 backdrop-blur-xl">
               <div className="flex items-center justify-between text-xs font-bold text-amber-400">
                 <span className="font-heading">{tl(language, "متوسط مدة الاستبقاء والاستمرارية", "Average Retention Duration", "सरासरी टिकून राहण्याचा कालावधी")}</span>
                 <TrendingUp className="w-4 h-4 text-amber-400" />
@@ -728,7 +728,7 @@ export function UniversityIncubatorPage() {
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   sectorFilter === pill.id
                     ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 font-black"
-                    : "bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white hover:bg-white/5"
+                    : "bg-[#091936] border border-[#1E3B75] text-slate-400 hover:text-white hover:bg-white/5"
                 }`}
               >
                 {tl(language, pill.label_ar, pill.label_en, pill.label_hi)}
@@ -744,7 +744,7 @@ export function UniversityIncubatorPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tl(language, "بحث بالشركة، المؤسس، الموقع الجغرافي...", "Search company, founder, location...", "कंपनी, संस्थापक किंवा पत्ता शोधा...")}
-              className="w-full pl-4 pr-10 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-all shadow-inner"
+              className="w-full pl-4 pr-10 py-2.5 rounded-2xl bg-[#091936] border border-[#1E3B75] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-all shadow-inner"
             />
           </div>
         </div>
@@ -906,7 +906,7 @@ export function UniversityIncubatorPage() {
           ))}
         </div>
       ) : activeMainTab !== "theses" ? (
-        <div className="rounded-3xl border border-white/10 bg-slate-900/60 p-12 text-center space-y-3">
+        <div className="rounded-3xl border border-white/10 bg-[#091936]/90 p-12 text-center space-y-3">
           <Lightbulb className="w-10 h-10 text-slate-500 mx-auto" />
           <h3 className="text-sm font-bold text-white">
             {tl(language, "لم يتم العثور على شركات تطابق البحث", "No ventures match search criteria", "खोज मानदंड से मेल खाने वाली कोई कंपनी नहीं मिली")}
@@ -1030,8 +1030,8 @@ export function UniversityIncubatorPage() {
       {/* CREATE VENTURE MODAL */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-4">
               <div className="flex items-center gap-2">
                 <Lightbulb className="w-5 h-5 text-secondary" />
                 <h3 className="text-base font-bold text-white font-heading">
@@ -1041,7 +1041,7 @@ export function UniversityIncubatorPage() {
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(false)}
-                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-card/80"
+                className="p-1 rounded-xl text-muted-foreground hover:text-white hover:bg-[#0B1E42]/90"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1059,7 +1059,7 @@ export function UniversityIncubatorPage() {
                     value={formData.company_name_ar}
                     onChange={(e) => setFormData({ ...formData, company_name_ar: e.target.value })}
                     placeholder={tl(language, "مثال: شركة نخيل وهكتار للتقنية الزراعية", "Hectare AgTech", "हेक्टेयर एगटेक")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1072,7 +1072,7 @@ export function UniversityIncubatorPage() {
                     value={formData.company_name_en}
                     onChange={(e) => setFormData({ ...formData, company_name_en: e.target.value })}
                     placeholder="Hectare AgTech Solutions"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -1088,7 +1088,7 @@ export function UniversityIncubatorPage() {
                     value={formData.founder_name}
                     onChange={(e) => setFormData({ ...formData, founder_name: e.target.value })}
                     placeholder={tl(language, "م. عبد العزيز بن سعد الحليبي", "Eng. Abdulaziz Al-Hulaibi", "इंजी. अब्दुलअज़ीज़ अल-हुलैबी")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1101,7 +1101,7 @@ export function UniversityIncubatorPage() {
                     value={formData.founder_major}
                     onChange={(e) => setFormData({ ...formData, founder_major: e.target.value })}
                     placeholder={tl(language, "نظم المعلومات الإدارية", "Management Information Systems", "प्रबंधन सूचना प्रणाली")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1114,7 +1114,7 @@ export function UniversityIncubatorPage() {
                     value={formData.graduation_cohort}
                     onChange={(e) => setFormData({ ...formData, graduation_cohort: e.target.value })}
                     placeholder={tl(language, "الدفعة الرابعة - حاضنة منشآت 2024", "Cohort 4 - Monsha'at 2024", "बैच 4 - मनशाआत 2024")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -1129,7 +1129,7 @@ export function UniversityIncubatorPage() {
                   value={formData.business_activity}
                   onChange={(e) => setFormData({ ...formData, business_activity: e.target.value })}
                   placeholder={tl(language, "مثال: التقنية الزراعية المتقدمة وإنترنت الأشياء (AgTech)", "AgTech, Smart IoT, AI", "कृषि तकनीक, स्मार्ट आईओटी")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -1143,7 +1143,7 @@ export function UniversityIncubatorPage() {
                   value={formData.products_and_services}
                   onChange={(e) => setFormData({ ...formData, products_and_services: e.target.value })}
                   placeholder={tl(language, "اذكر تفاصيل المنتجات الرقمية، الأجهزة، والحلول التي تبيعها الشركة...", "Describe core products, hardware and services...", "उत्पादों, हार्डवेयर और सेवाओं का विवरण दें...")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -1156,7 +1156,7 @@ export function UniversityIncubatorPage() {
                     type="number"
                     value={formData.jobs_created}
                     onChange={(e) => setFormData({ ...formData, jobs_created: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1168,7 +1168,7 @@ export function UniversityIncubatorPage() {
                     type="number"
                     value={formData.funding_raised_sar}
                     onChange={(e) => setFormData({ ...formData, funding_raised_sar: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -1182,7 +1182,7 @@ export function UniversityIncubatorPage() {
                   value={formData.university_criteria_connection}
                   onChange={(e) => setFormData({ ...formData, university_criteria_connection: e.target.value })}
                   placeholder={tl(language, "معيار الاعتماد 7.4: مساهمة الابتكار في استدامة واحة الأحساء", "Accreditation criterion 7.4", "मान्यता मानदंड 7.4")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -1195,11 +1195,11 @@ export function UniversityIncubatorPage() {
                   value={formData.academic_material_updates}
                   onChange={(e) => setFormData({ ...formData, academic_material_updates: e.target.value })}
                   placeholder={tl(language, "إدراج دراسة حالة عن الشركة في مقرر ريادة الأعمال ENT-302", "Case study in ENT-302", "उद्यमिता पाठ्यक्रम ईएनटी-302 में केस स्टडी")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-border">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
@@ -1224,9 +1224,9 @@ export function UniversityIncubatorPage() {
       {/* ACADEMIC CONNECTION & CASE STUDY MODAL (Step 10) */}
       {academicConnectionTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-[#0b162c] p-6 md:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 md:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-start justify-between border-b border-border pb-4">
+            <div className="flex items-start justify-between border-b border-[#1E3B75] pb-4">
               <div className="flex items-center gap-3">
                 <img
                   src={academicConnectionTarget.logo || "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=150&h=150&fit=crop"}
@@ -1258,20 +1258,20 @@ export function UniversityIncubatorPage() {
             </div>
 
             {/* Academic Link Flow (Step 10) */}
-            <div className="p-4 rounded-2xl bg-[#081628] border border-border space-y-2">
+            <div className="p-4 rounded-2xl bg-[#081628] border border-[#1E3B75] space-y-2">
               <div className="text-xs font-bold text-secondary font-heading">
                 {tl(language, "مسار الارتباط الأكاديمي وانتقال المعرفة من الحاضنة للمقررات:", "Academic Feedback & Knowledge Transfer Pipeline:", "अकादमिक फीडबैक और ज्ञान हस्तांतरण पाइपलाइन:")}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px]">
-                <div className="p-2 rounded-xl bg-card border border-border">
+                <div className="p-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75]">
                   <div className="font-bold text-emerald-400">1. {tl(language, "نجاح تجاري", "Startup Success", "स्टार्टअप सफलता")}</div>
                   <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "توليد إيرادات ووظائف", "Market Impact", "बाजार प्रभाव")}</div>
                 </div>
-                <div className="p-2 rounded-xl bg-card border border-border">
+                <div className="p-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75]">
                   <div className="font-bold text-secondary">2. {tl(language, "دراسة حالة", "Case Study", "केस स्टडी")}</div>
                   <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "صياغة تجربة واقعية", "Documenting Model", "मॉडल दस्तावेज़ीकरण")}</div>
                 </div>
-                <div className="p-2 rounded-xl bg-card border border-border">
+                <div className="p-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75]">
                   <div className="font-bold text-primary">3. {tl(language, "مقرر جامعي", "University Course", "विश्वविद्यालय पाठ्यक्रम")}</div>
                   <div className="text-[9px] text-muted-foreground mt-0.5">{tl(language, "تدريسها للطلاب", "Lecture Curriculum", "व्याख्यान पाठ्यक्रम")}</div>
                 </div>
@@ -1285,14 +1285,14 @@ export function UniversityIncubatorPage() {
             {/* Academic Connection Details (Step 10) */}
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="p-3.5 rounded-2xl bg-card border border-border space-y-1">
+                <div className="p-3.5 rounded-2xl bg-[#0B1E42] border border-[#1E3B75] space-y-1">
                   <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                     {tl(language, "الكلية التابعة:", "College / Faculty:", "संकाय:")}
                   </div>
                   <div className="text-xs font-bold text-white">كلية إدارة الأعمال / كلية علوم الحاسب</div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-card border border-border space-y-1">
+                <div className="p-3.5 rounded-2xl bg-[#0B1E42] border border-[#1E3B75] space-y-1">
                   <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                     {tl(language, "القسم الأكاديمي:", "Department:", "विभाग:")}
                   </div>
@@ -1300,7 +1300,7 @@ export function UniversityIncubatorPage() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-card border border-border space-y-1.5">
+              <div className="p-4 rounded-2xl bg-[#0B1E42] border border-[#1E3B75] space-y-1.5">
                 <div className="text-[10px] text-secondary font-bold uppercase tracking-wider flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-secondary" />
                   <span>{tl(language, "المقرر الجامعي المرتبط بدراسة الحالة:", "Connected University Course:", "संबंधित विश्वविद्यालय पाठ्यक्रम:")}</span>
@@ -1310,7 +1310,7 @@ export function UniversityIncubatorPage() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
+              <div className="p-4 rounded-2xl bg-[#0B1E42] border border-[#1E3B75] space-y-2">
                 <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{tl(language, "دراسة الحالة التطبيقية المعتمدة:", "Official Academic Case Study:", "आधिकारिक शैक्षणिक केस स्टडी:")}</span>
@@ -1347,7 +1347,7 @@ export function UniversityIncubatorPage() {
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end border-t border-border">
+            <div className="pt-2 flex justify-end border-t border-[#1E3B75]">
               <button
                 type="button"
                 onClick={() => setAcademicConnectionTarget(null)}
@@ -1363,8 +1363,8 @@ export function UniversityIncubatorPage() {
       {/* CREATE THESIS MODAL */}
       {isCreateThesisOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-3xl border border-secondary/40 bg-card p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="w-full max-w-2xl rounded-3xl border border-secondary/40 bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary/20 text-secondary">
                   <FileText className="w-5 h-5" />
@@ -1396,7 +1396,7 @@ export function UniversityIncubatorPage() {
                   <select
                     value={thesisFormData.degree}
                     onChange={(e) => setThesisFormData({ ...thesisFormData, degree: e.target.value as any })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-secondary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-secondary"
                   >
                     <option value="phd">{tl(language, "أطروحة دكتوراه (PhD)", "PhD Dissertation", "पीएचडी प्रबंध")}</option>
                     <option value="masters">{tl(language, "رسالة ماجستير (Master's)", "Master's Thesis", "मास्टर प्रबंध")}</option>
@@ -1412,7 +1412,7 @@ export function UniversityIncubatorPage() {
                     required
                     value={thesisFormData.doctor_name}
                     onChange={(e) => setThesisFormData({ ...thesisFormData, doctor_name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-secondary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-secondary"
                   />
                 </div>
               </div>
@@ -1427,7 +1427,7 @@ export function UniversityIncubatorPage() {
                   value={thesisFormData.title_ar}
                   onChange={(e) => setThesisFormData({ ...thesisFormData, title_ar: e.target.value })}
                   placeholder={tl(language, "مثال: تطبيقات الذكاء الاصطناعي في إدارة سلاسل التبريد والتوزيع", "e.g. AI Applications in Cold Chain Logistics", "उदा. कोल्ड चेन लॉजिस्टिक्समधील एआई")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
                 />
               </div>
 
@@ -1440,7 +1440,7 @@ export function UniversityIncubatorPage() {
                   value={thesisFormData.title_en}
                   onChange={(e) => setThesisFormData({ ...thesisFormData, title_en: e.target.value })}
                   placeholder="AI Applications in Smart Supply Chain Management"
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
                 />
               </div>
 
@@ -1453,7 +1453,7 @@ export function UniversityIncubatorPage() {
                     type="text"
                     value={thesisFormData.field_of_study}
                     onChange={(e) => setThesisFormData({ ...thesisFormData, field_of_study: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-secondary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-secondary"
                   />
                 </div>
 
@@ -1465,7 +1465,7 @@ export function UniversityIncubatorPage() {
                     type="text"
                     value={thesisFormData.year}
                     onChange={(e) => setThesisFormData({ ...thesisFormData, year: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-secondary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-secondary"
                   />
                 </div>
               </div>
@@ -1480,7 +1480,7 @@ export function UniversityIncubatorPage() {
                   value={thesisFormData.abstract}
                   onChange={(e) => setThesisFormData({ ...thesisFormData, abstract: e.target.value })}
                   placeholder={tl(language, "اكتب ملخصاً موجزاً يوضح القيمة التطبيقية للبحث والحلول التي يقدمها لسوق العمل...", "Briefly describe practical solutions for industry...", "उद्योगासाठी व्यावहारिक उपायांचा सारांश...")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
                 />
               </div>
 
@@ -1494,7 +1494,7 @@ export function UniversityIncubatorPage() {
                     value={thesisFormData.linked_company_name}
                     onChange={(e) => setThesisFormData({ ...thesisFormData, linked_company_name: e.target.value })}
                     placeholder={tl(language, "اسم الشركة المستفيدة من نتائج البحث", "Partner Company Name", "कंपनीचे नाव")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
                   />
                 </div>
 
@@ -1507,7 +1507,7 @@ export function UniversityIncubatorPage() {
                     value={thesisFormData.company_location}
                     onChange={(e) => setThesisFormData({ ...thesisFormData, company_location: e.target.value })}
                     placeholder={tl(language, "مثال: الأحساء - الهفوف طريق الملك عبدالله", "e.g. Al-Ahsa - King Abdullah Road", "उदा. अल-अहसा, किंग अब्दुल्ला रोड")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
                   />
                 </div>
               </div>
@@ -1521,11 +1521,11 @@ export function UniversityIncubatorPage() {
                   value={thesisFormData.coop_relevance}
                   onChange={(e) => setThesisFormData({ ...thesisFormData, coop_relevance: e.target.value })}
                   placeholder={tl(language, "كيف يستفيد طلاب التدريب التعاوني من مخرجات هذه الأطروحة...", "How co-op students benefit from this thesis...", "इंटर्न विद्यार्थ्यांना या प्रबंधाचा कसा फायदा होईल...")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-secondary"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-border">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => setIsCreateThesisOpen(false)}

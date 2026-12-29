@@ -341,7 +341,7 @@ export function UniversityCampaignsPage() {
   return (
     <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
       {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/20 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/20 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-90" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
@@ -382,8 +382,8 @@ export function UniversityCampaignsPage() {
       </div>
 
       {/* Top Tab Bar: Campaigns vs. Analytics */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-card border border-border">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3B75] pb-4">
+        <div className="flex items-center gap-2 p-1 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]">
           <button
             type="button"
             onClick={() => setActiveMainTab("campaigns")}
@@ -417,7 +417,7 @@ export function UniversityCampaignsPage() {
             <select
               value={approvalFilter}
               onChange={(e) => setApprovalFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-card border border-border text-xs text-white focus:outline-none focus:border-primary"
+              className="px-3 py-1.5 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
             >
               <option value="all">{tl(language, "جميع الحالات", "All Statuses", "सभी स्थितियाँ")}</option>
               <option value="published">{tl(language, "منشور ونشط", "Published / Active", "प्रकाशित / सक्रिय")}</option>
@@ -450,7 +450,7 @@ export function UniversityCampaignsPage() {
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     activeFilter === pill.id
                       ? "bg-primary text-white shadow-md shadow-primary/25"
-                      : "bg-card/90 border border-border text-muted-foreground hover:text-white hover:border-primary/40"
+                      : "bg-[#0B1E42]/95 border border-[#1E3B75] text-muted-foreground hover:text-white hover:border-primary/40"
                   }`}
                 >
                   {tl(language, pill.label_ar, pill.label_en, pill.label_hi)}
@@ -466,7 +466,7 @@ export function UniversityCampaignsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tl(language, "بحث بعنوان الرسالة، الباحث، التخصص...", "Search thesis, researcher, department...", "थीसिस, शोधकर्ता, विभाग खोजें...")}
-                className="w-full pl-4 pr-10 py-2 rounded-xl bg-card border border-border text-xs text-white placeholder-slate-400 focus:outline-none focus:border-primary"
+                className="w-full pl-4 pr-10 py-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-xs text-white placeholder-slate-400 focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -489,10 +489,10 @@ export function UniversityCampaignsPage() {
                     key={camp.id}
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-col justify-between rounded-3xl border border-border bg-card/85 overflow-hidden hover:border-primary/50 transition-all shadow-xl group"
+                    className="flex flex-col justify-between rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 overflow-hidden hover:border-primary/50 transition-all shadow-xl group"
                   >
                     {/* Co-branding Header with University Logo and Seal */}
-                    <div className="p-4 border-b border-border/80 bg-[#0A1A32] flex items-center justify-between">
+                    <div className="p-4 border-b border-[#1E3B75]/80 bg-[#0A1A32] flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         {camp.university_logo ? (
                           <img src={camp.university_logo} alt={camp.university_name_ar} className="w-8 h-8 object-contain rounded-lg bg-white/10 p-1" />
@@ -525,7 +525,7 @@ export function UniversityCampaignsPage() {
                             : isPending
                             ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
                             : isDraft
-                            ? "bg-slate-500/10 text-slate-300 border-slate-500/20"
+                            ? "bg-[#091936] text-slate-300 border-[#1E3B75]"
                             : "bg-rose-500/10 text-rose-400 border-rose-500/20"
                         }`}
                       >
@@ -585,7 +585,7 @@ export function UniversityCampaignsPage() {
                       </p>
 
                       {/* Patent & TRL Badges */}
-                      <div className="p-2.5 rounded-xl bg-background/50 border border-border/80 flex items-center justify-between text-[10px]">
+                      <div className="p-2.5 rounded-xl bg-background/50 border border-[#1E3B75]/80 flex items-center justify-between text-[10px]">
                         <span className="text-slate-300 font-semibold flex items-center gap-1">
                           <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
                           <span>{tl(language, "براءة اختراع مسجلة", "Patent Registered", "पेटेंट पंजीकृत")}</span>
@@ -595,7 +595,7 @@ export function UniversityCampaignsPage() {
                     </div>
 
                     {/* Performance Indicator Bar */}
-                    <div className="p-4 border-t border-border/80 bg-card/90 space-y-3">
+                    <div className="p-4 border-t border-[#1E3B75]/80 bg-[#0B1E42]/95 space-y-3">
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="p-2 rounded-xl bg-background/60 border border-white/5">
                           <div className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground">
@@ -623,7 +623,7 @@ export function UniversityCampaignsPage() {
                       </div>
 
                       {/* Admin Workflow Quick Actions */}
-                      <div className="p-2 rounded-xl bg-[#081628] border border-border/60 flex items-center justify-between text-[11px]">
+                      <div className="p-2 rounded-xl bg-[#081628] border border-[#1E3B75]/60 flex items-center justify-between text-[11px]">
                         <span className="text-muted-foreground font-semibold">
                           {tl(language, "إجراء الجامعة:", "University Action:", "विश्वविद्यालय कार्रवाई:")}
                         </span>
@@ -663,7 +663,7 @@ export function UniversityCampaignsPage() {
                               type="button"
                               disabled={statusActionLoading === camp.id}
                               onClick={() => handleUpdateStatus(camp.id, "approved")}
-                              className="px-2 py-0.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-[10px] transition-all"
+                              className="px-2 py-0.5 rounded-lg bg-[#1E3B75] hover:bg-[#1E3B75] text-slate-200 font-bold text-[10px] transition-all"
                             >
                               {tl(language, "إلغاء النشر", "Unpublish", "अप्रकाशित करें")}
                             </button>
@@ -686,7 +686,7 @@ export function UniversityCampaignsPage() {
                         <button
                           type="button"
                           onClick={() => setShareTarget(camp)}
-                          className="py-2 px-3 rounded-xl border border-border bg-card hover:bg-white/5 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                          className="py-2 px-3 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:bg-white/5 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                         >
                           <Share2 className="w-3.5 h-3.5 text-secondary" />
                           <span>{tl(language, "مشاركة", "Share", "शेयर")}</span>
@@ -707,7 +707,7 @@ export function UniversityCampaignsPage() {
               })}
             </div>
           ) : (
-            <div className="rounded-3xl border border-border bg-card/85 p-12 text-center space-y-3">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center space-y-3">
               <Rocket className="w-10 h-10 text-muted-foreground mx-auto" />
               <h3 className="text-sm font-bold text-white">
                 {tl(language, "لم يتم العثور على حملات تسويقية تطابق معايير البحث", "No campaigns match your search", "कोई अभियान आपके खोज मानदंड से मेल नहीं खाता")}
@@ -725,25 +725,25 @@ export function UniversityCampaignsPage() {
         <div className="space-y-6">
           {/* Top 7 KPIs */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
               <div className="text-xs font-bold text-secondary">{tl(language, "إجمالي الحملات الأكاديمية", "Total Campaigns", "कुल अभियान")}</div>
               <div className="text-2xl font-black text-white">{totalCampaignsCount}</div>
               <p className="text-[10px] text-muted-foreground">{tl(language, "أطروحات وابتكارات مسجلة", "Theses & innovations", "थीसिस और नवाचार")}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
               <div className="text-xs font-bold text-emerald-400">{tl(language, "الحملات المنشورة للشركات", "Published Campaigns", "प्रकाशित अभियान")}</div>
               <div className="text-2xl font-black text-white">{publishedCampaignsCount}</div>
               <p className="text-[10px] text-muted-foreground">{tl(language, "حملات نشطة ومتاحة للشراكات", "Active for corporate partnerships", "सक्रिय कॉर्पोरेट अभियान")}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
               <div className="text-xs font-bold text-primary">{tl(language, "مشاهدات قطاع الأعمال", "Corporate Views", "कॉर्पोरेट दृश्य")}</div>
               <div className="text-2xl font-black text-white">{totalViews.toLocaleString()}</div>
               <p className="text-[10px] text-muted-foreground">{tl(language, "زيارات من مسؤولين ومستثمرين", "Industry executives visits", "उद्योग अधिकारियों के दौरे")}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border bg-card/85 space-y-1">
+            <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
               <div className="text-xs font-bold text-amber-400">{tl(language, "عروض الشراكة والرعاية", "Partnership & Leads", "साझेदारी लीड्स")}</div>
               <div className="text-2xl font-black text-white">{totalLeads}</div>
               <p className="text-[10px] text-muted-foreground">{tl(language, `معدل تحويل ${conversionRate}%`, `Conversion rate ${conversionRate}%`, `रूपांतरण दर ${conversionRate}%`)}</p>
@@ -753,7 +753,7 @@ export function UniversityCampaignsPage() {
           {/* Analytics Visual Breakdown */}
           <div className="grid gap-6 md:grid-cols-2">
             {/* 1. Leads by Campaign */}
-            <div className="rounded-3xl border border-border bg-card/85 p-6 space-y-4">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2 font-heading">
                 <Award className="w-4 h-4 text-primary" />
                 <span>{tl(language, "عروض واهتمامات الشركات حسب الأطروحة", "Corporate Leads by Campaign", "अभियान द्वारा कॉर्पोरेट लीड्स")}</span>
@@ -767,7 +767,7 @@ export function UniversityCampaignsPage() {
                         <span className="font-semibold text-slate-200 truncate max-w-[280px]">{c.thesis_title}</span>
                         <span className="font-bold text-secondary font-mono">{c.sponsorship_leads || 1} {tl(language, "عروض", "leads", "लीड्स")}</span>
                       </div>
-                      <div className="h-2 rounded-full bg-background overflow-hidden border border-border/50">
+                      <div className="h-2 rounded-full bg-background overflow-hidden border border-[#1E3B75]/50">
                         <div className="h-full bg-gradient-to-r from-primary to-secondary rounded-full" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
@@ -777,23 +777,23 @@ export function UniversityCampaignsPage() {
             </div>
 
             {/* 2. TRL Distribution & Corporate Requests */}
-            <div className="rounded-3xl border border-border bg-card/85 p-6 space-y-4">
+            <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2 font-heading">
                 <ShieldCheck className="w-4 h-4 text-secondary" />
                 <span>{tl(language, "توزيع مستويات الجاهزية الصناعية (TRL)", "Industrial Readiness (TRL) Breakdown", "औद्योगिक तत्परता (TRL) वितरण")}</span>
               </h3>
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="p-3.5 rounded-2xl bg-background/60 border border-border">
+                <div className="p-3.5 rounded-2xl bg-background/60 border border-[#1E3B75]">
                   <div className="text-[10px] text-muted-foreground font-bold">TRL 1 - 3</div>
                   <div className="text-lg font-black text-white mt-1">1</div>
                   <div className="text-[9px] text-slate-400 mt-0.5">{tl(language, "أبحاث نظرية ومخبرية", "Basic Research", "बुनियादी शोध")}</div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-background/60 border border-border">
+                <div className="p-3.5 rounded-2xl bg-background/60 border border-[#1E3B75]">
                   <div className="text-[10px] text-secondary font-bold">TRL 4 - 6</div>
                   <div className="text-lg font-black text-white mt-1">3</div>
                   <div className="text-[9px] text-slate-400 mt-0.5">{tl(language, "نماذج أولية ومجربة", "Prototypes", "प्रोटोटाइप")}</div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-background/60 border border-border">
+                <div className="p-3.5 rounded-2xl bg-background/60 border border-[#1E3B75]">
                   <div className="text-[10px] text-emerald-400 font-bold">TRL 7 - 9</div>
                   <div className="text-lg font-black text-white mt-1">2</div>
                   <div className="text-[9px] text-slate-400 mt-0.5">{tl(language, "جاهزة للترخيص الصناعي", "Market Ready", "बाजार के लिए तैयार")}</div>
@@ -803,19 +803,19 @@ export function UniversityCampaignsPage() {
               <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 space-y-2">
                 <div className="text-xs font-bold text-primary">{tl(language, "توزيع الطلبات الواردة من الشركات:", "Inbound Requests Breakdown:", "प्राप्त अनुरोधों का विवरण:")}</div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2 rounded-xl bg-background/50 border border-border flex justify-between">
+                  <div className="p-2 rounded-xl bg-background/50 border border-[#1E3B75] flex justify-between">
                     <span className="text-slate-300">{tl(language, "عقود ترخيص تجاري:", "Licensing:", "लाइसेंसिंग:")}</span>
                     <span className="font-bold text-white">12</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-background/50 border border-border flex justify-between">
+                  <div className="p-2 rounded-xl bg-background/50 border border-[#1E3B75] flex justify-between">
                     <span className="text-slate-300">{tl(language, "استثمار ورعاية مالية:", "Sponsorship:", "प्रायोजन:")}</span>
                     <span className="font-bold text-white">9</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-background/50 border border-border flex justify-between">
+                  <div className="p-2 rounded-xl bg-background/50 border border-[#1E3B75] flex justify-between">
                     <span className="text-slate-300">{tl(language, "تجارب واختبارات ميدانية:", "Pilot Trials:", "पायलट परीक्षण:")}</span>
                     <span className="font-bold text-white">5</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-background/50 border border-border flex justify-between">
+                  <div className="p-2 rounded-xl bg-background/50 border border-[#1E3B75] flex justify-between">
                     <span className="text-slate-300">{tl(language, "شراكات R&D استراتيجية:", "R&D Strategic:", "रणनीतिक R&D:")}</span>
                     <span className="font-bold text-white">3</span>
                   </div>
@@ -825,15 +825,15 @@ export function UniversityCampaignsPage() {
           </div>
 
           {/* Full Campaigns Performance Table (Step 8) */}
-          <div className="overflow-hidden rounded-3xl border border-border bg-card/85 shadow-xl">
-            <div className="p-4 border-b border-border bg-background/40">
+          <div className="overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 shadow-xl">
+            <div className="p-4 border-b border-[#1E3B75] bg-background/40">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider font-heading">
                 {tl(language, "جدول مؤشرات أداء الحملات التسويقية والشراكات", "Campaigns Marketing Performance Table", "विपणन अभियान प्रदर्शन तालिका")}
               </h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-start text-xs">
-                <thead className="border-b border-border bg-background/60 text-muted-foreground">
+                <thead className="border-b border-[#1E3B75] bg-background/60 text-muted-foreground">
                   <tr>
                     <th className="p-3 text-start">{tl(language, "عنوان الأطروحة / الابتكار", "Campaign Title", "अभियान शीर्षक")}</th>
                     <th className="p-3 text-start">{tl(language, "المشاهدات", "Views", "दृश्य")}</th>
@@ -848,7 +848,7 @@ export function UniversityCampaignsPage() {
                   {campaigns.map((c) => {
                     const conv = c.views_count > 0 ? (((c.inquiries_count || 1) / c.views_count) * 100).toFixed(1) : "3.5"
                     return (
-                      <tr key={c.id} className="hover:bg-card/40 transition-colors">
+                      <tr key={c.id} className="hover:bg-[#091936]/80 transition-colors">
                         <td className="p-3 font-semibold text-white">
                           <div className="font-bold">{c.thesis_title}</div>
                           <div className="text-[10px] text-muted-foreground">{c.researcher_name} — {c.department}</div>
@@ -876,8 +876,8 @@ export function UniversityCampaignsPage() {
       {/* MODAL 1: Create New Campaign (Step 5) */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-4">
               <div className="flex items-center gap-2">
                 <Rocket className="w-5 h-5 text-primary" />
                 <h3 className="text-base font-bold text-white font-heading">
@@ -902,7 +902,7 @@ export function UniversityCampaignsPage() {
                 <select
                   value={formData.thesis_type}
                   onChange={(e) => setFormData({ ...formData, thesis_type: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                 >
                   <option value="رسالة ماجستير">{tl(language, "رسالة ماجستير", "Master's Thesis", "मास्टर थीसिस")}</option>
                   <option value="أطروحة دكتوراه">{tl(language, "أطروحة دكتوراه", "PhD Thesis", "पीएचडी थीसिस")}</option>
@@ -921,7 +921,7 @@ export function UniversityCampaignsPage() {
                   value={formData.thesis_title}
                   onChange={(e) => setFormData({ ...formData, thesis_title: e.target.value })}
                   placeholder={tl(language, "مثال: خوارزمية ذكية لترشيد الري الزراعي بواحات الأحساء...", "e.g. Smart algorithm for precision irrigation...", "उदा. सटीक सिंचाई के लिए स्मार्ट एल्गोरिदम...")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -936,7 +936,7 @@ export function UniversityCampaignsPage() {
                     value={formData.researcher_name}
                     onChange={(e) => setFormData({ ...formData, researcher_name: e.target.value })}
                     placeholder={tl(language, "م. سارة بنت عبد العزيز العتيبي", "Eng. Sarah Al-Otaibi", "इंजी. सारा अल-ओतैबी")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -949,7 +949,7 @@ export function UniversityCampaignsPage() {
                     value={formData.researcher_title}
                     onChange={(e) => setFormData({ ...formData, researcher_title: e.target.value })}
                     placeholder={tl(language, "باحثة ماجستير في الذكاء الاصطناعي", "Master's Researcher in AI", "एआई में मास्टर शोधकर्ता")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -964,7 +964,7 @@ export function UniversityCampaignsPage() {
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                     placeholder={tl(language, "كلية علوم الحاسب وتقنية المعلومات", "Computer Science & IT", "कंप्यूटर साइंस और आईटी")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -977,7 +977,7 @@ export function UniversityCampaignsPage() {
                     value={formData.supervisor_name}
                     onChange={(e) => setFormData({ ...formData, supervisor_name: e.target.value, supervisor: e.target.value })}
                     placeholder="أ.د. عبد الله بن خالد الدوسري"
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -992,7 +992,7 @@ export function UniversityCampaignsPage() {
                   value={formData.summary}
                   onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                   placeholder={tl(language, "اشرح المشكلة، الحل، القيمة التجارية، والنتائج الميدانية...", "Describe problem, solution, commercial value, impact...", "समस्या, समाधान और प्रभाव का वर्णन करें...")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -1005,7 +1005,7 @@ export function UniversityCampaignsPage() {
                   <select
                     value={formData.commercial_readiness_level}
                     onChange={(e) => setFormData({ ...formData, commercial_readiness_level: e.target.value, trl_level: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   >
                     <option value="TRL 1 - مبادئ أساسية مرصودة">TRL 1 - Basic principles observed</option>
                     <option value="TRL 2 - صياغة المفهوم التقني">TRL 2 - Technology concept formulated</option>
@@ -1026,7 +1026,7 @@ export function UniversityCampaignsPage() {
                   <select
                     value={formData.patent_status || "براءة اختراع مسجلة وموثقة"}
                     onChange={(e) => setFormData({ ...formData, patent_status: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   >
                     <option value="براءة اختراع مسجلة وموثقة">{tl(language, "براءة اختراع مسجلة وموثقة", "Patent Registered", "पेटेंट पंजीकृत")}</option>
                     <option value="طلب براءة اختراع قيد الفحص">{tl(language, "طلب براءة اختراع قيد الفحص", "Patent Pending", "पेटेंट लंबित")}</option>
@@ -1046,7 +1046,7 @@ export function UniversityCampaignsPage() {
                     value={formData.target_industry || ""}
                     onChange={(e) => setFormData({ ...formData, target_industry: e.target.value })}
                     placeholder={tl(language, "التقنية الزراعية، الصناعة 4.0...", "AgTech, Industry 4.0...", "कृषि, उद्योग...")}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1058,13 +1058,13 @@ export function UniversityCampaignsPage() {
                     type="number"
                     value={formData.funding_goal_sar || 350000}
                     onChange={(e) => setFormData({ ...formData, funding_goal_sar: Number(e.target.value) })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Action Buttons: Save Draft vs Submit for University Approval (Step 5) */}
-              <div className="pt-4 flex items-center justify-between border-t border-border">
+              <div className="pt-4 flex items-center justify-between border-t border-[#1E3B75]">
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
@@ -1078,7 +1078,7 @@ export function UniversityCampaignsPage() {
                     type="button"
                     disabled={isSubmitting}
                     onClick={(e) => handleCreateSubmit(e, "draft")}
-                    className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-white/5 text-white text-xs font-bold transition-colors"
+                    className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:bg-white/5 text-white text-xs font-bold transition-colors"
                   >
                     {tl(language, "حفظ كمسودة", "Save Draft", "प्रारूप सहेजें")}
                   </button>
@@ -1102,9 +1102,9 @@ export function UniversityCampaignsPage() {
       {/* MODAL 2: CAMPAIGN DETAIL PAGE / MODAL (Step 7) */}
       {detailTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-3xl rounded-3xl border border-border bg-[#0b162c] p-6 md:p-8 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto">
+          <div className="w-full max-w-3xl rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 md:p-8 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto">
             {/* Top Bar: University Co-Branding & Seal */}
-            <div className="flex items-start justify-between border-b border-border/80 pb-4">
+            <div className="flex items-start justify-between border-b border-[#1E3B75]/80 pb-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 border border-primary/30 text-primary font-bold">
                   <GraduationCap className="w-7 h-7" />
@@ -1148,7 +1148,7 @@ export function UniversityCampaignsPage() {
                 {detailTarget.thesis_title}
               </h1>
 
-              <div className="p-4 rounded-2xl bg-card border border-border flex flex-wrap items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl bg-[#0B1E42] border border-[#1E3B75] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <img
                     src={detailTarget.researcher_img || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=400&fit=crop"}
@@ -1173,7 +1173,7 @@ export function UniversityCampaignsPage() {
             {/* 6 Formal Sections (Step 7) */}
             <div className="space-y-4">
               {/* 1. Research Overview */}
-              <div className="p-4 rounded-2xl bg-card/70 border border-border space-y-1">
+              <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] space-y-1">
                 <h4 className="text-xs font-bold text-secondary uppercase tracking-wider font-heading">
                   1. {tl(language, "نظرة عامة على البحث العلمي", "Research Overview", "अनुसंधान अवलोकन")}
                 </h4>
@@ -1181,7 +1181,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* 2. Problem */}
-              <div className="p-4 rounded-2xl bg-card/70 border border-border space-y-1">
+              <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] space-y-1">
                 <h4 className="text-xs font-bold text-rose-400 uppercase tracking-wider font-heading">
                   2. {tl(language, "المشكلة الواقعية والصناعية المعالجة", "The Problem", "समस्या")}
                 </h4>
@@ -1196,7 +1196,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* 3. Solution */}
-              <div className="p-4 rounded-2xl bg-card/70 border border-border space-y-1">
+              <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] space-y-1">
                 <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider font-heading">
                   3. {tl(language, "الحل الابتكاري والتقنية المطورة", "The Solution", "समाधान")}
                 </h4>
@@ -1211,7 +1211,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* 4. Technology */}
-              <div className="p-4 rounded-2xl bg-card/70 border border-border space-y-1">
+              <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] space-y-1">
                 <h4 className="text-xs font-bold text-primary uppercase tracking-wider font-heading">
                   4. {tl(language, "التقنيات ومنهجية التنفيذ", "Technology & Methodology", "प्रौद्योगिकी और कार्यप्रणाली")}
                 </h4>
@@ -1226,7 +1226,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* 5. Commercial Application */}
-              <div className="p-4 rounded-2xl bg-card/70 border border-border space-y-1">
+              <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] space-y-1">
                 <h4 className="text-xs font-bold text-secondary uppercase tracking-wider font-heading">
                   5. {tl(language, "التطبيقات والفرص التجارية المتاحة", "Commercial Application", "वाणिज्यिक अनुप्रयोग")}
                 </h4>
@@ -1241,7 +1241,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* 6. Expected Impact */}
-              <div className="p-4 rounded-2xl bg-card/70 border border-border space-y-1">
+              <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] space-y-1">
                 <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider font-heading">
                   6. {tl(language, "الأثر الاقتصادي والمحلي المتوقع", "Expected Economic Impact", "अपेक्षित आर्थिक प्रभाव")}
                 </h4>
@@ -1257,7 +1257,7 @@ export function UniversityCampaignsPage() {
             </div>
 
             {/* 4 Working Corporate CTA Buttons (Step 7) */}
-            <div className="pt-4 border-t border-border space-y-3">
+            <div className="pt-4 border-t border-[#1E3B75] space-y-3">
               <div className="text-xs font-bold text-white font-heading">
                 {tl(language, "عروض وطلبات الشركات والمستثمرين الرسمية:", "Official Corporate Collaboration Requests:", "आधिकारिक कॉर्पोरेट सहयोग अनुरोध:")}
               </div>
@@ -1307,8 +1307,8 @@ export function UniversityCampaignsPage() {
       {/* MODAL 3: WORKING CORPORATE PROPOSAL / CTA FORM (Step 7) */}
       {partnerModalTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-lg rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
               <span className="text-xs font-bold text-secondary flex items-center gap-1.5 font-heading">
                 <Building className="w-4 h-4 text-secondary" />
                 <span>
@@ -1365,7 +1365,7 @@ export function UniversityCampaignsPage() {
                     value={partnerFormData.company_name}
                     onChange={(e) => setPartnerFormData({ ...partnerFormData, company_name: e.target.value })}
                     placeholder={tl(language, "مثال: شركة أرامكو السعودية للابتكار", "e.g. Saudi Aramco Ventures", "उदा. सऊदी अरामको इनोवेशन")}
-                    className="w-full px-4 py-2 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1380,7 +1380,7 @@ export function UniversityCampaignsPage() {
                       value={partnerFormData.contact_person}
                       onChange={(e) => setPartnerFormData({ ...partnerFormData, contact_person: e.target.value })}
                       placeholder={tl(language, "م. طارق القحطاني", "Tariq Al-Qahtani", "तारिक अल-कहतानी")}
-                      className="w-full px-4 py-2 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                     />
                   </div>
 
@@ -1394,7 +1394,7 @@ export function UniversityCampaignsPage() {
                       value={partnerFormData.email}
                       onChange={(e) => setPartnerFormData({ ...partnerFormData, email: e.target.value })}
                       placeholder="ventures@company.sa"
-                      className="w-full px-4 py-2 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                     />
                   </div>
                 </div>
@@ -1408,7 +1408,7 @@ export function UniversityCampaignsPage() {
                     value={partnerFormData.proposed_investment_sar}
                     onChange={(e) => setPartnerFormData({ ...partnerFormData, proposed_investment_sar: e.target.value })}
                     placeholder="300000"
-                    className="w-full px-4 py-2 rounded-xl bg-background border border-border text-xs text-white focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1421,11 +1421,11 @@ export function UniversityCampaignsPage() {
                     value={partnerFormData.notes}
                     onChange={(e) => setPartnerFormData({ ...partnerFormData, notes: e.target.value })}
                     placeholder={tl(language, "وضح نطاق الشراكة أو متطلبات الترخيص...", "Outline collaboration scope...", "सहयोग के दायरे को रेखांकित करें...")}
-                    className="w-full px-4 py-2 rounded-xl bg-background border border-border text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-xs text-white placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
                   />
                 </div>
 
-                <div className="pt-2 flex items-center justify-end gap-3 border-t border-border">
+                <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#1E3B75]">
                   <button
                     type="button"
                     onClick={() => setPartnerModalTarget(null)}
@@ -1452,8 +1452,8 @@ export function UniversityCampaignsPage() {
       {/* MODAL 4: Shareable Social / Press Card with University Co-Branding */}
       {shareTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-lg rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 shadow-2xl space-y-6">
+            <div className="flex items-center justify-between border-b border-[#1E3B75] pb-3">
               <span className="text-xs font-bold text-secondary flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-secondary" />
                 <span>{tl(language, "بطاقة المشاركة الرقمية المعتمدة", "Official Endorsed Share Card", "आधिकारिक अनुमोदित शेयर कार्ड")}</span>
@@ -1471,7 +1471,7 @@ export function UniversityCampaignsPage() {
             <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-[#0b162c] via-[#0F2247] to-[#070b14] p-6 shadow-2xl space-y-4">
               <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-90" />
               {/* Co-Branding Seal */}
-              <div className="flex items-center justify-between border-b border-border/80 pb-3">
+              <div className="flex items-center justify-between border-b border-[#1E3B75]/80 pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/20 border border-primary/30 text-primary font-bold">
                     <GraduationCap className="w-5 h-5" />
@@ -1497,7 +1497,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* Readiness & Tags */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/80">
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1E3B75]/80">
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300">
                   {shareTarget.commercial_readiness_level}
                 </span>
@@ -1507,7 +1507,7 @@ export function UniversityCampaignsPage() {
               </div>
 
               {/* Watermark Verification Badge */}
-              <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-2 border-t border-border/80">
+              <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-2 border-t border-[#1E3B75]/80">
                 <div className="flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{tl(language, "موثق رسمياً برقم أطروحة معتمد", "Verified Academic Credential", "सत्यापित शैक्षणिक प्रमाण पत्र")}</span>
@@ -1521,7 +1521,7 @@ export function UniversityCampaignsPage() {
               <button
                 type="button"
                 onClick={() => handleCopyShareLink(shareTarget)}
-                className="flex-1 py-2.5 rounded-xl border border-border bg-card hover:bg-white/5 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 py-2.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:bg-white/5 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedLink ? tl(language, "تم نسخ الرابط!", "Copied!", "कॉपी हो गया!") : tl(language, "نسخ رابط الحملة", "Copy Link", "लिंक कॉपी करें")}</span>

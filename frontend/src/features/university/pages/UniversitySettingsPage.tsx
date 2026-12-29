@@ -7,6 +7,7 @@
 import { useState, useEffect } from "react"
 import { useTranslation } from "@/i18n"
 import { universityService } from "../services/university.service"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   Bell, Shield, Eye, Globe, Lock, Save,
   Loader2, AlertCircle, MessageSquare, Clock,
@@ -17,8 +18,8 @@ function SectionCard({ icon: Icon, title, subtitle, children }: {
   icon: React.ElementType; title: string; subtitle: string; children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card/60 backdrop-blur-md shadow-xl overflow-hidden">
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-card/40">
+    <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md shadow-xl overflow-hidden">
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-[#1E3B75] bg-[#091936]/80">
         <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
           <Icon className="w-4 h-4 text-primary" />
         </div>
@@ -63,7 +64,7 @@ function SelectRow({ icon: Icon, label, value, options, onChange }: {
         <p className="text-xs font-semibold text-foreground">{label}</p>
       </div>
       <select value={value} onChange={(e) => onChange(e.target.value)}
-        className="bg-card border border-border text-foreground text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-primary/60 transition-colors">
+        className="bg-[#0B1E42] border border-[#1E3B75] text-foreground text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-primary/60 transition-colors">
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
@@ -71,7 +72,7 @@ function SelectRow({ icon: Icon, label, value, options, onChange }: {
 }
 
 export function UniversitySettingsPage() {
-  const { language } = useTranslation()
+  const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => language === "ar" ? ar : en
 
   const [notif, setNotif] = useState({
@@ -153,7 +154,7 @@ export function UniversitySettingsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-xl font-bold text-white font-heading flex items-center gap-2">
@@ -186,13 +187,13 @@ export function UniversitySettingsPage() {
       {/* Notifications */}
       <SectionCard icon={Bell} title={L("الإشعارات", "Notifications")} subtitle={L("تحكم في تنبيهات مؤسستك", "Manage institutional notifications")}>
         <ToggleRow icon={CheckCircle2} label={L("طلبات التوثيق الأكاديمي", "Academic Verification Requests")} description={L("إشعار عند ورود طلبات توثيق الشهادات", "Alert when degree verification requests arrive")} checked={notif.studentVerifications} onChange={(v) => setNotif(p => ({ ...p, studentVerifications: v }))} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={BookOpen} label={L("التدريب التعاوني والإشراف", "Co-op Supervision & Training")} description={L("تحديثات إشراف الأساتذة والطلاب", "Professor supervision and student updates")} checked={notif.coopSupervision} onChange={(v) => setNotif(p => ({ ...p, coopSupervision: v }))} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={Rocket} label={L("نشاط الحملات البحثية", "Research Campaign Activity")} description={L("تفاعل مع حملات الأطروحات والابتكار", "Engagement on thesis and innovation campaigns")} checked={notif.campaignActivity} onChange={(v) => setNotif(p => ({ ...p, campaignActivity: v }))} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={MessageSquare} label={L("رسائل الشركاء والمستثمرين", "Partner & Investor Messages")} checked={notif.messageAlerts} onChange={(v) => setNotif(p => ({ ...p, messageAlerts: v }))} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={BarChart3} label={L("تحديثات التصنيفات الدولية", "International Rankings Updates")} description={L("تنبيهات تصنيفات QS و THE", "QS and THE rankings alerts")} checked={notif.rankingUpdates} onChange={(v) => setNotif(p => ({ ...p, rankingUpdates: v }))} />
       </SectionCard>
 
@@ -204,16 +205,16 @@ export function UniversitySettingsPage() {
             { value: "registered", label: L("للمستخدمين المسجلين", "Registered Users") },
             { value: "private", label: L("خاص", "Private") },
           ]} onChange={(v) => setPrivacy(p => ({ ...p, profileVisibility: v }))} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={MessageSquare} label={L("السماح بالتواصل المباشر مع الباحثين", "Allow Direct Contact with Researchers")} checked={privacy.allowDirectContact} onChange={(v) => setPrivacy(p => ({ ...p, allowDirectContact: v }))} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={BarChart3} label={L("مشاركة بيانات الأبحاث (مجهول)", "Share Research Data Anonymously")} checked={privacy.shareResearchData} onChange={(v) => setPrivacy(p => ({ ...p, shareResearchData: v }))} />
       </SectionCard>
 
       {/* Security */}
       <SectionCard icon={Shield} title={L("الأمان", "Security")} subtitle={L("حافظ على أمان حساب مؤسستك", "Keep your institution account secure")}>
         <ToggleRow icon={Shield} label={L("التحقق بخطوتين", "Two-Step Verification")} description={L("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)")} checked={false} disabled onChange={() => {}} />
-        <div className="border-t border-border" />
+        <div className="border-t border-[#1E3B75]" />
         <SelectRow icon={Clock} label={L("مهلة انتهاء الجلسة", "Session Timeout")} value={security.sessionTimeout}
           options={[
             { value: 30, label: L("30 دقيقة", "30 min") },
@@ -221,7 +222,7 @@ export function UniversitySettingsPage() {
             { value: 120, label: L("ساعتان", "2 hours") },
             { value: 480, label: L("8 ساعات", "8 hours") },
           ]} onChange={(v) => setSecurity(p => ({ ...p, sessionTimeout: parseInt(v) }))} />
-        <div className="border-t border-border pt-5">
+        <div className="border-t border-[#1E3B75] pt-5">
           <div className="flex items-center gap-2 mb-4">
             <Lock className="w-4 h-4 text-muted-foreground" />
             <p className="text-xs font-bold text-foreground">{L("تغيير كلمة المرور", "Change Password")}</p>
@@ -229,20 +230,20 @@ export function UniversitySettingsPage() {
           <form onSubmit={handlePwd} className="space-y-3">
             <input type="password" placeholder={L("كلمة المرور الحالية", "Current password")} value={pwdForm.current}
               onChange={(e) => setPwdForm(p => ({ ...p, current: e.target.value }))} required
-              className="w-full bg-background border border-border text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
+              className="w-full bg-background border border-[#1E3B75] text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
             <input type="password" placeholder={L("كلمة المرور الجديدة", "New password")} value={pwdForm.next}
               onChange={(e) => setPwdForm(p => ({ ...p, next: e.target.value }))} required
-              className="w-full bg-background border border-border text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
+              className="w-full bg-background border border-[#1E3B75] text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
             <input type="password" placeholder={L("تأكيد كلمة المرور", "Confirm new password")} value={pwdForm.confirm}
               onChange={(e) => setPwdForm(p => ({ ...p, confirm: e.target.value }))} required
-              className="w-full bg-background border border-border text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
+              className="w-full bg-background border border-[#1E3B75] text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
             {pwdMsg && (
               <div className={`flex items-center gap-2 text-xs ${pwdMsg.ok ? "text-emerald-400" : "text-rose-400"}`}>
                 {pwdMsg.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}{pwdMsg.text}
               </div>
             )}
             <button type="submit" disabled={pwdSaving}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-card hover:bg-card/80 text-foreground text-xs font-semibold border border-border transition-colors disabled:opacity-60">
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1E42] hover:bg-[#0B1E42]/90 text-foreground text-xs font-semibold border border-[#1E3B75] transition-colors disabled:opacity-60">
               {pwdSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
               {L("تحديث كلمة المرور", "Update Password")}
             </button>
@@ -264,6 +265,29 @@ export function UniversitySettingsPage() {
           {L("حفظ جميع الإعدادات", "Save All Settings")}
         </button>
       </div>
+
+      <ContinueJourneyStrip
+        items={[
+          {
+            title: "متابعة الخريجين",
+            description: "لوحة متابعة توظيف الخريجين بحسب التخصص",
+            to: "/university/students",
+            accent: "cobalt",
+          },
+          {
+            title: "التدريب التعاوني",
+            description: "جهات التدريب والمشرفون وساعات الحضور",
+            to: "/university/coop-supervision",
+            accent: "sky",
+          },
+          {
+            title: "الابتكارات",
+            description: "ابتكارات الجامعة ومراحلها وربطها بالجهات",
+            to: "/university/incubator",
+            accent: "emerald",
+          },
+        ]}
+      />
     </div>
   )
 }

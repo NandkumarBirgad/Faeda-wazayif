@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { useUniversityDashboard } from "../hooks/useUniversityDashboard"
 import { useUniversityActions } from "../hooks/useUniversityActions"
@@ -8,6 +8,7 @@ import { StudentAcademicCard } from "../components/StudentAcademicCard"
 import { VerificationModal } from "../components/VerificationModal"
 import { EmploymentKPIsCard } from "../components/EmploymentKPIsCard"
 import { UniversityObservatoryBand } from "../components/UniversityPdfBands"
+import { UniversityDashboardPdfView } from "../components/UniversityDashboardPdfView"
 import { GraduateEmploymentInsightsSection } from "../../market-insights/components/GraduateEmploymentInsightsSection"
 import { ROUTES } from "@/config/routes"
 import {
@@ -266,6 +267,8 @@ const DEFAULT_KPIS: GraduateEmploymentKPIs = {
 
 export function UniversityDashboardPage() {
   const { isRTL, language } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
   const { data, isLoading } = useUniversityDashboard()
   const { directVerifyStudent, isDirectVerifying } = useUniversityActions()
 
@@ -338,7 +341,7 @@ export function UniversityDashboardPage() {
     setVerifyTarget(null)
   }
 
-  if (isLoading) {
+  if (!useDemoMode && isLoading) {
     return (
       <div className="flex h-96 items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -369,7 +372,30 @@ export function UniversityDashboardPage() {
 
   return (
     <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
-      {/* 1. Executive Header Card matching the 27 Reference Screenshots */}
+      {/* Primary PDF Page 42 View (Screen #38 — University Dashboard) */}
+      <UniversityDashboardPdfView
+        useDemoMode={useDemoMode}
+        isRTL={isRTL}
+        kpis={activeKpis}
+        dashboardData={effectiveData}
+      />
+
+      {/* Collapse toggle preserving all pre-existing University analytics, ads, campaigns, updates & modals */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setShowExtendedAnalytics((v) => !v)}
+          className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] cursor-pointer transition-all"
+        >
+          {showExtendedAnalytics
+            ? tl(language, "إخفاء الأدوات والتحليلات الإضافية", "Hide Extended Tools & Analytics")
+            : tl(language, "عرض الأدوات والتحليلات الإضافية (الوظائف، الحملات، التحديثات)", "Show Extended Tools & Analytics (Jobs, Campaigns, Updates)")}
+        </button>
+      </div>
+
+      {showExtendedAnalytics && (
+      <>
+      {/* 1. Executive Header Card (preserved under toggle) */}
       <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 md:p-7 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
@@ -691,20 +717,6 @@ export function UniversityDashboardPage() {
       {/* Observatory Band matching PDF Page 42 */}
       <UniversityObservatoryBand language={language} />
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => setShowExtendedAnalytics((v) => !v)}
-          className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] cursor-pointer transition-all"
-        >
-          {showExtendedAnalytics
-            ? tl(language, "إخفاء التحليلات التفصيلية الإضافية", "Hide Extended Analytics")
-            : tl(language, "عرض تحليلات السوق والوظائف والتفاصيل الموسعة", "Show Extended Market & Placement Details")}
-        </button>
-      </div>
-
-      {showExtendedAnalytics && (
-      <>
       {/* 3. Detailed Graduate Employment KPIs Card */}
       <EmploymentKPIsCard kpis={activeKpis} isRtl={isRTL} />
 
@@ -1742,7 +1754,7 @@ export function UniversityDashboardPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: "تتبع الخريجين",
+            title: "متابعة الخريجين",
             description: "لوحة متابعة توظيف الخريجين بحسب التخصص",
             to: "/university/students",
             accent: "cobalt",
@@ -1754,8 +1766,8 @@ export function UniversityDashboardPage() {
             accent: "sky",
           },
           {
-            title: "الابتكارات الطلابية",
-            description: "مشاريع التخرج الجاهزة للتبني والشراكات",
+            title: "الابتكارات",
+            description: "ابتكارات الجامعة ومراحلها وربطها بالجهات",
             to: "/university/incubator",
             accent: "emerald",
           },

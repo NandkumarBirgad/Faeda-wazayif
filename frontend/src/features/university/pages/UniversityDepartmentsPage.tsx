@@ -74,7 +74,7 @@ export function UniversityDepartmentsPage() {
   return (
     <div className="space-y-6" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-80" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
@@ -105,14 +105,14 @@ export function UniversityDepartmentsPage() {
 
       {/* KPI Stats */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <div className="p-4 rounded-2xl border border-border bg-card/80 space-y-1">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
             <span>{tl(language, "إجمالي الأقسام", "Total Departments", "कुल विभाग")}</span>
             <Layers className="w-4 h-4 text-primary" />
           </div>
           <div className="text-2xl font-black text-white">{totalDepts}</div>
         </div>
-        <div className="p-4 rounded-2xl border border-border bg-card/80 space-y-1">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
             <span>{tl(language, "إجمالي الطلاب", "Total Students", "कुल छात्र")}</span>
             <Users className="w-4 h-4 text-secondary" />
@@ -126,7 +126,7 @@ export function UniversityDepartmentsPage() {
           </div>
           <div className="text-2xl font-black text-white">{totalVerified}</div>
         </div>
-        <div className="p-4 rounded-2xl border border-border bg-card/80 space-y-1">
+        <div className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
             <span>{tl(language, "البرامج الدراسية", "Degree Programs", "डिग्री प्रोग्राम")}</span>
             <Layers className="w-4 h-4 text-amber-400" />
@@ -145,7 +145,7 @@ export function UniversityDepartmentsPage() {
           {departments.map((dept) => (
             <div
               key={dept.id}
-              className="flex flex-col justify-between rounded-3xl border border-border bg-card/85 p-5 backdrop-blur-xl shadow-xl transition-all hover:border-primary/40"
+              className="flex flex-col justify-between rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 backdrop-blur-xl shadow-xl transition-all hover:border-primary/40"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
@@ -157,7 +157,7 @@ export function UniversityDepartmentsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(dept)}
-                      className="p-1.5 rounded-lg text-muted-foreground hover:text-white hover:bg-card transition-colors"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-white hover:bg-[#0B1E42] transition-colors"
                       title={tl(language, "تعديل", "Edit", "संपादित करें")}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -205,7 +205,7 @@ export function UniversityDepartmentsPage() {
               </div>
 
               {/* Department Metrics Footer */}
-              <div className="mt-5 pt-4 border-t border-border grid grid-cols-2 gap-2 text-xs">
+              <div className="mt-5 pt-4 border-t border-[#1E3B75] grid grid-cols-2 gap-2 text-xs">
                 <div className="flex items-center gap-1.5 text-slate-300">
                   <Users className="w-3.5 h-3.5 text-secondary shrink-0" />
                   <span className="truncate">
@@ -226,7 +226,7 @@ export function UniversityDepartmentsPage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-border bg-card/85 p-12 text-center backdrop-blur-xl shadow-xl">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center backdrop-blur-xl shadow-xl">
           <Layers className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
           <h3 className="text-base font-bold text-white">
             {tl(

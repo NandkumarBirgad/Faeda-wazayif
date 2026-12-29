@@ -101,7 +101,7 @@ export function UniversityStudentsPage() {
   return (
     <div className="space-y-6" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-80" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
@@ -127,7 +127,7 @@ export function UniversityStudentsPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card/80 text-white text-xs font-bold hover:bg-card transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 text-white text-xs font-bold hover:bg-[#0B1E42] transition-all"
             >
               <Download className="w-4 h-4 text-secondary" />
               <span>{tl(language, "تصدير البيانات", "Export", "निर्यात")}</span>
@@ -143,7 +143,7 @@ export function UniversityStudentsPage() {
           return (
             <div
               key={idx}
-              className="p-4 rounded-2xl border border-border bg-card/80 backdrop-blur-md space-y-2"
+              className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md space-y-2"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-300">{kpi.label}</span>
@@ -161,7 +161,7 @@ export function UniversityStudentsPage() {
       <StandLeadsFeed mode="university" />
 
       {/* Filter and Search Bar */}
-      <div className="rounded-3xl border border-border bg-card/85 p-4 md:p-6 backdrop-blur-xl shadow-xl space-y-4">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 md:p-6 backdrop-blur-xl shadow-xl space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
@@ -182,7 +182,7 @@ export function UniversityStudentsPage() {
               )}
               className={`w-full ${
                 isRTL ? "pr-10 pl-4" : "pl-10 pr-4"
-              } py-2.5 rounded-2xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors`}
+              } py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors`}
             />
           </div>
 
@@ -198,7 +198,7 @@ export function UniversityStudentsPage() {
                 "Filter by major...",
                 "मेजर द्वारा फ़िल्टर करें..."
               )}
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-border bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs placeholder:text-muted-foreground focus:border-secondary focus:outline-none transition-colors"
             />
           </div>
 
@@ -206,7 +206,7 @@ export function UniversityStudentsPage() {
           <select
             value={qualificationFilter}
             onChange={(e) => setQualificationFilter(e.target.value)}
-            className="w-full md:w-36 px-3 py-2.5 rounded-2xl border border-border bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
+            className="w-full md:w-36 px-3 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
           >
             <option value="">
               {tl(language, "جميع المؤهلات", "All Degrees", "सभी डिग्रियां")}
@@ -229,7 +229,7 @@ export function UniversityStudentsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full md:w-36 px-3 py-2.5 rounded-2xl border border-border bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
+            className="w-full md:w-36 px-3 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
           >
             <option value="">
               {tl(language, "جميع الحالات", "All Status", "सभी स्थितियां")}
@@ -246,7 +246,7 @@ export function UniversityStudentsPage() {
           <select
             value={verificationFilter}
             onChange={(e) => setVerificationFilter(e.target.value)}
-            className="w-full md:w-36 px-3 py-2.5 rounded-2xl border border-border bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
+            className="w-full md:w-36 px-3 py-2.5 rounded-2xl border border-[#1E3B75] bg-background text-white text-xs focus:border-secondary focus:outline-none transition-colors"
           >
             <option value="">
               {tl(language, "حالة التوثيق", "Verification", "सत्यापन स्थिति")}
@@ -263,7 +263,7 @@ export function UniversityStudentsPage() {
           </select>
 
           {/* View mode toggle */}
-          <div className="flex items-center gap-1 bg-background rounded-2xl border border-border p-1">
+          <div className="flex items-center gap-1 bg-background rounded-2xl border border-[#1E3B75] p-1">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
@@ -324,7 +324,7 @@ export function UniversityStudentsPage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-border bg-card/85 p-12 text-center backdrop-blur-xl shadow-xl">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center backdrop-blur-xl shadow-xl">
           <Users className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
           <h3 className="text-base font-bold text-white">
             {tl(

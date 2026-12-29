@@ -165,14 +165,12 @@ export function UniversityLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <NotificationsPopover />
-            <LanguageSelector variant="compact" dropdownAlign="end" />
             <Link
               to={ROUTES.UNIVERSITY.PROFILE}
-              className="flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
+              className="flex items-center gap-2 rounded-full border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
               title={user?.name || L("حساب جهة تعليمية", "University Profile")}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2F6BF0] text-xs font-extrabold text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E2ECFF] text-xs font-black text-[#07152E]">
                 ج
               </span>
               <span className="hidden sm:block text-start leading-tight max-w-[140px]">
@@ -186,6 +184,8 @@ export function UniversityLayout() {
                 </span>
               </span>
             </Link>
+            <NotificationsPopover />
+            <LanguageSelector variant="compact" dropdownAlign="end" showCurrency />
           </div>
         </header>
 

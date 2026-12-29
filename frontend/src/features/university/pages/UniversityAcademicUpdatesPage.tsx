@@ -261,7 +261,7 @@ export function UniversityAcademicUpdatesPage() {
       </AnimatePresence>
 
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-primary/20 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/20 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-90" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
@@ -311,7 +311,7 @@ export function UniversityAcademicUpdatesPage() {
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap border ${
                   isSelected
                     ? "bg-primary text-white border-primary shadow-lg shadow-primary/25"
-                    : "bg-card/80 text-muted-foreground border-border hover:border-primary/40 hover:text-white"
+                    : "bg-[#0B1E42]/90 text-muted-foreground border-[#1E3B75] hover:border-primary/40 hover:text-white"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -329,7 +329,7 @@ export function UniversityAcademicUpdatesPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tl(language, "بحث في التحديثات الأكاديمية...", "Search academic updates...", "अकादमिक अपडेट खोजें...")}
-            className="w-full ps-9 pe-4 py-2.5 rounded-2xl bg-card/90 border border-border text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
+            className="w-full ps-9 pe-4 py-2.5 rounded-2xl bg-[#0B1E42]/95 border border-[#1E3B75] text-xs text-white placeholder-muted-foreground focus:outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -344,12 +344,12 @@ export function UniversityAcademicUpdatesPage() {
             <motion.div
               key={item.id}
               layout
-              className="group relative overflow-hidden rounded-3xl border border-border bg-card/85 backdrop-blur-xl p-5 hover:border-primary/50 transition-all duration-300 shadow-xl flex flex-col justify-between"
+              className="group relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-xl p-5 hover:border-primary/50 transition-all duration-300 shadow-xl flex flex-col justify-between"
             >
               <div className="space-y-4">
                 {/* Optional Image */}
                 {item.image && (
-                  <div className="h-44 w-full rounded-2xl overflow-hidden border border-border/60 relative">
+                  <div className="h-44 w-full rounded-2xl overflow-hidden border border-[#1E3B75]/60 relative">
                     <img
                       src={item.image}
                       alt={title}
@@ -385,7 +385,7 @@ export function UniversityAcademicUpdatesPage() {
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-border/80 flex items-center justify-between text-[11px] text-primary font-bold">
+              <div className="mt-5 pt-4 border-t border-[#1E3B75]/80 flex items-center justify-between text-[11px] text-primary font-bold">
                 <span className="group-hover:text-accent transition-colors">
                   {tl(language, "التفاصيل وتعميم الكلية", "View Full Dossier", "विस्तृत विवरण देखें")}
                 </span>
@@ -399,7 +399,7 @@ export function UniversityAcademicUpdatesPage() {
       </div>
 
       {filteredUpdates.length === 0 && (
-        <div className="p-12 text-center rounded-3xl border border-border bg-card/40">
+        <div className="p-12 text-center rounded-3xl border border-[#1E3B75] bg-[#091936]/80">
           <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
           <h4 className="text-sm font-bold text-white">
             {tl(language, "لا توجد تحديثات أكاديمية مطابقة", "No matching academic updates found", "कोई मेल खाता अपडेट नहीं मिला")}
@@ -416,9 +416,9 @@ export function UniversityAcademicUpdatesPage() {
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="relative w-full max-w-lg rounded-3xl border border-border bg-[#0F2247] p-6 shadow-2xl space-y-5"
+            className="relative w-full max-w-lg rounded-3xl border border-[#1E3B75] bg-[#0F2247] p-6 shadow-2xl space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-border/80 pb-4">
+            <div className="flex items-center justify-between border-b border-[#1E3B75]/80 pb-4">
               <div className="flex items-center gap-2 text-primary">
                 <BookOpen className="w-5 h-5" />
                 <h3 className="text-base font-bold text-white font-heading">
@@ -445,7 +445,7 @@ export function UniversityAcademicUpdatesPage() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder={tl(language, "مثال: تحديث الخطة الدراسية لقسم هندسة البرمجيات", "e.g. Software Engineering Curriculum Update", "उदा. सॉफ्टवेयर इंजीनियरिंग पाठ्यक्रम अपडेट")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-white focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-white focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -457,7 +457,7 @@ export function UniversityAcademicUpdatesPage() {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded-xl bg-background border border-border text-white focus:outline-none focus:border-primary"
+                    className="w-full px-3 py-2 rounded-xl bg-background border border-[#1E3B75] text-white focus:outline-none focus:border-primary"
                   >
                     <option value="curriculum">{tl(language, "تحديث مناهج", "Curriculum", "पाठ्यक्रम")}</option>
                     <option value="new_programs">{tl(language, "برنامج جديد", "New Program", "नया कार्यक्रम")}</option>
@@ -476,7 +476,7 @@ export function UniversityAcademicUpdatesPage() {
                     type="text"
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-background border border-border text-white focus:outline-none focus:border-primary"
+                    className="w-full px-3 py-2 rounded-xl bg-background border border-[#1E3B75] text-white focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -491,7 +491,7 @@ export function UniversityAcademicUpdatesPage() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder={tl(language, "اكتب تفاصيل التحديث وقرار المجلس العلمي...", "Details of the curriculum revision or achievement...", "विवरण यहाँ लिखें...")}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border text-white focus:outline-none focus:border-primary resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-[#1E3B75] text-white focus:outline-none focus:border-primary resize-none"
                 />
               </div>
 
@@ -504,15 +504,15 @@ export function UniversityAcademicUpdatesPage() {
                   value={formData.image}
                   onChange={(e) => setFormData({ ...formData, image: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full px-4 py-2 rounded-xl bg-background border border-border text-white focus:outline-none focus:border-primary"
+                  className="w-full px-4 py-2 rounded-xl bg-background border border-[#1E3B75] text-white focus:outline-none focus:border-primary"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-border/80">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1E3B75]/80">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-border text-muted-foreground hover:text-white"
+                  className="px-4 py-2 rounded-xl border border-[#1E3B75] text-muted-foreground hover:text-white"
                 >
                   {tl(language, "إلغاء", "Cancel", "रद्द करें")}
                 </button>
