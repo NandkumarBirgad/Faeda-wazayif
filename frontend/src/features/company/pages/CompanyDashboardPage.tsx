@@ -818,12 +818,12 @@ export function CompanyDashboardPage() {
           : "Live metrics reflect your company's actual records."}
       </p>
 
-      {/* ── Continue Your Journey matching PDF Page 16 ── */}
+      {/* ── Continue Your Journey matching PDF Page 16 (company-safe links only) ── */}
       <ContinueJourneyStrip
         items={[
-          { title: isRTL ? "تقاريري" : "My Reports", description: isRTL ? "تقارير المستخدم" : "Analytics & PDF exports", to: "/candidate/reports" },
+          { title: isRTL ? "إدارة المتقدمين" : "Applications Pipeline", description: isRTL ? "متابعة الطلبات ومراحل الفرز" : "Track applicants & stages", to: ROUTES.COMPANY.APPLICATIONS },
           { title: isRTL ? "الرئيسية" : "Home", description: isRTL ? "الصفحة الرئيسية" : "Platform overview", to: "/" },
-          { title: isRTL ? "لوحتي · باحث عن عمل" : "My Dashboard · Job Seeker", description: isRTL ? "لوحة الباحث عن عمل" : "Job seeker command center", to: ROUTES.CANDIDATE.DASHBOARD },
+          { title: isRTL ? "تحويل الحسابات" : "Switch Accounts", description: isRTL ? "التبديل بين أدوارك وحساباتك" : "Switch between your accounts", to: "/switch-accounts" },
         ]}
       />
 

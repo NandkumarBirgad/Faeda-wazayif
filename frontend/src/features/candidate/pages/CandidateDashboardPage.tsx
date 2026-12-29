@@ -92,6 +92,7 @@ export function CandidateDashboardPage() {
   const [realExperiences, setRealExperiences] = useState<any[]>([])
   const [realApplications, setRealApplications] = useState<CandidateApplicationItem[]>([])
   const [dismissedDemoInvites, setDismissedDemoInvites] = useState<string[]>([])
+  const [inviteNotice, setInviteNotice] = useState<string>("")
   const [showExtendedTools, setShowExtendedTools] = useState(false)
 
   const fmtDigits = (v: string | number | null | undefined) =>
@@ -386,6 +387,12 @@ export function CandidateDashboardPage() {
               </Link>
             </div>
 
+            {inviteNotice && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-[11px] font-semibold text-amber-200">
+                {inviteNotice}
+              </div>
+            )}
+
             {useDemoMode ? (
               visibleDemoInvites.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-5 text-center text-xs text-[#A9BCDC]">
@@ -410,17 +417,22 @@ export function CandidateDashboardPage() {
                       <div className="flex items-center gap-2 shrink-0">
                         {inv.hasDecision ? (
                           <>
-                            <Link
-                              to="/candidate/interviews"
-                              className="px-3.5 py-1.5 rounded-lg bg-[#2F6BF0] text-white text-[11px] font-bold"
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInviteNotice("قبول دعوات الشركات غير متاح حالياً لعدم توفر واجهة API للقبول. هذا عرض تجريبي فقط ولم يُقبل أي عرض.")
+                                toast("قبول دعوات الشركات غير متاح حالياً (عرض تجريبي فقط)")
+                              }}
+                              className="px-3.5 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold cursor-pointer"
                             >
                               قبول
-                            </Link>
+                            </button>
                             <button
                               type="button"
                               onClick={() => {
                                 setDismissedDemoInvites((prev) => [...prev, inv.id])
-                                toast.success("تم رفض الدعوة (وضع العرض)")
+                                setInviteNotice("تم إخفاء البطاقة في العرض التجريبي فقط — لم يُرفض أي عرض فعلي.")
+                                toast("إخفاء تجريبي فقط — لم يُحفظ أي تغيير")
                               }}
                               className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
                             >
@@ -798,10 +810,10 @@ export function CandidateDashboardPage() {
         )}
       </div>
 
-      {/* ── Continue Your Journey matching PDF Page 15 ── */}
+      {/* ── Continue Your Journey matching PDF Page 15 (candidate-safe links only) ── */}
       <ContinueJourneyStrip
         items={[
-          { title: "لوحة الشركة", description: "لوحة الشركة", to: ROUTES.COMPANY.DASHBOARD },
+          { title: "تحويل الحسابات", description: "التبديل بين أدوارك وحساباتك", to: "/switch-accounts" },
           { title: "تقاريري", description: "تقارير المستخدم", to: "/candidate/reports" },
           { title: "الرئيسية", description: "الصفحة الرئيسية", to: "/" },
         ]}
