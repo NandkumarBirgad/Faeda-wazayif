@@ -211,61 +211,75 @@ def migrate_data(sqlite_path: str, pg_url: str, batch_size: int = 500) -> Dict[s
 
     cursor = sqlite_conn.cursor()
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;")
-    src_tables = [r[0] for r in cursor.fetchall()]
+    src_tables_set = {r[0] for r in cursor.fetchall()}
+
+    # Topologically sort tables by PostgreSQL foreign keys so parents always load before children
+    # (Managed PostgreSQL like Render/Neon does not grant superuser for session_replication_role='replica').
+    ordered_tables: List[str] = []
+    try:
+        sorted_pg = inspector.get_sorted_table_and_fkc_names()
+        for tbl_name, _ in sorted_pg:
+            if tbl_name and tbl_name in src_tables_set:
+                ordered_tables.append(tbl_name)
+    except Exception as sort_err:
+        logger.warning("Could not topologically sort tables via inspector: %s", sort_err)
+    for t in sorted(src_tables_set):
+        if t not in ordered_tables:
+            ordered_tables.append(t)
+    src_tables = ordered_tables
 
     results: Dict[str, Dict[str, Any]] = {}
 
-    # Disable constraints & triggers during migration
+    # Track whether FK bypass actually works on this Postgres instance
+    replica_ok = False
     with pg_engine.begin() as conn:
         try:
             conn.execute(text("SET session_replication_role = 'replica';"))
-            logger.info("[+] Temporarily set session_replication_role = 'replica' (bypassing FK constraints for bulk load).")
+            replica_ok = True
+            logger.info("[+] Temporarily set session_replication_role = 'replica'.")
         except Exception as e:
-            logger.warning("Could not set session_replication_role: %s", e)
+            logger.warning("Non-superuser Postgres (using FK-sorted load order instead): %s", e)
 
-    for table in src_tables:
-        if table not in pg_tables:
-            logger.warning("[-] Table '%s' does not exist in target PostgreSQL. Skipping.", table)
-            results[table] = {"sqlite": 0, "postgres": 0, "status": "SKIPPED_NOT_IN_TARGET"}
-            continue
+    # First pass + retry passes for any self-referential / circular foreign keys
+    remaining_tables = list(src_tables)
+    deferred_errors: Dict[str, str] = {}
+    for attempt in range(3):
+        next_remaining: List[str] = []
+        if attempt > 0 and remaining_tables:
+            logger.info("[*] Retry pass %d for %d deferred table(s)...", attempt, len(remaining_tables))
+        for table in remaining_tables:
+            if table not in pg_tables:
+                logger.warning("[-] Table '%s' does not exist in target PostgreSQL. Skipping.", table)
+                results[table] = {"sqlite": 0, "postgres": 0, "status": "SKIPPED_NOT_IN_TARGET"}
+                continue
 
-        # Get column definitions in target PostgreSQL
-        pg_cols_info = {col["name"]: col for col in inspector.get_columns(table)}
-        
-        # Read from SQLite
-        cursor.execute(f'SELECT * FROM "{table}";')
-        rows = cursor.fetchall()
-        src_count = len(rows)
+            pg_cols_info = {col["name"]: col for col in inspector.get_columns(table)}
+            cursor.execute(f'SELECT * FROM "{table}";')
+            rows = cursor.fetchall()
+            src_count = len(rows)
 
-        if src_count == 0:
-            results[table] = {"sqlite": 0, "postgres": 0, "status": "EMPTY"}
-            continue
+            if src_count == 0:
+                results[table] = {"sqlite": 0, "postgres": 0, "status": "EMPTY"}
+                continue
 
-        logger.info("[*] Migrating '%s' (%d rows)...", table, src_count)
-        sqlite_col_names = [d[0] for d in cursor.description]
+            logger.info("[*] Migrating '%s' (%d rows)...", table, src_count)
+            sqlite_col_names = [d[0] for d in cursor.description]
+            common_cols = [c for c in sqlite_col_names if c in pg_cols_info]
+            if not common_cols:
+                logger.warning("[-] No common columns found for '%s'. Skipping.", table)
+                results[table] = {"sqlite": src_count, "postgres": 0, "status": "NO_COMMON_COLS"}
+                continue
 
-        # Filter columns to only those that exist in target PostgreSQL
-        common_cols = [c for c in sqlite_col_names if c in pg_cols_info]
-        if not common_cols:
-            logger.warning("[-] No common columns found for '%s'. Skipping.", table)
-            results[table] = {"sqlite": src_count, "postgres": 0, "status": "NO_COMMON_COLS"}
-            continue
+            col_clause = ", ".join([f'"{c}"' for c in common_cols])
+            val_placeholders = ", ".join([f':{c}' for c in common_cols])
+            insert_sql = text(f'INSERT INTO "{table}" ({col_clause}) VALUES ({val_placeholders}) ON CONFLICT DO NOTHING;')
 
-        col_clause = ", ".join([f'"{c}"' for c in common_cols])
-        val_placeholders = ", ".join([f':{c}' for c in common_cols])
-        insert_sql = text(f'INSERT INTO "{table}" ({col_clause}) VALUES ({val_placeholders}) ON CONFLICT DO NOTHING;')
-
-        # Process and cast rows
-        migrated_count = 0
-        with pg_engine.begin() as conn:
-            batch = []
+            batch_rows = []
             for row in rows:
                 row_dict = {}
                 for col in common_cols:
                     val = row[col]
                     col_type = pg_cols_info[col]["type"]
-                    
-                    # Handle Boolean casting
                     if isinstance(col_type, Boolean):
                         if val is None:
                             row_dict[col] = None
@@ -275,13 +289,10 @@ def migrate_data(sqlite_path: str, pg_url: str, batch_size: int = 500) -> Dict[s
                             row_dict[col] = val.strip().lower() in ("1", "true", "yes", "t")
                         else:
                             row_dict[col] = bool(val)
-
-                    # Handle DateTime / Timestamp casting
                     elif isinstance(col_type, DateTime):
                         if val is None or val == "":
                             row_dict[col] = None
                         elif isinstance(val, str):
-                            # Clean string format
                             val_clean = val.replace("T", " ").replace("Z", "")
                             try:
                                 row_dict[col] = datetime.fromisoformat(val_clean.strip())
@@ -294,35 +305,60 @@ def migrate_data(sqlite_path: str, pg_url: str, batch_size: int = 500) -> Dict[s
                             row_dict[col] = val
                     else:
                         row_dict[col] = val
+                batch_rows.append(row_dict)
 
-                batch.append(row_dict)
-                if len(batch) >= batch_size:
-                    conn.execute(insert_sql, batch)
-                    migrated_count += len(batch)
-                    batch = []
+            try:
+                with pg_engine.begin() as conn:
+                    for i in range(0, len(batch_rows), batch_size):
+                        conn.execute(insert_sql, batch_rows[i:i + batch_size])
+                with pg_engine.connect() as conn:
+                    pg_count = conn.execute(text(f'SELECT COUNT(*) FROM "{table}";')).scalar()
+                results[table] = {
+                    "sqlite": src_count,
+                    "postgres": pg_count,
+                    "status": "MATCH" if pg_count >= src_count else "PARTIAL",
+                }
+                deferred_errors.pop(table, None)
+                logger.info("[+] Completed '%s': SQLite=%d -> PostgreSQL=%d", table, src_count, pg_count)
+            except Exception as tbl_err:
+                if attempt < 2:
+                    logger.warning("[!] Deferring '%s' to retry pass (FK order): %s", table, str(tbl_err).splitlines()[0])
+                    deferred_errors[table] = str(tbl_err).splitlines()[0]
+                    next_remaining.append(table)
+                else:
+                    # Fallback row-by-row with SAVEPOINT so valid rows load and orphan rows are counted honestly
+                    inserted_ok = 0
+                    skipped_fk = 0
+                    with pg_engine.begin() as conn:
+                        for single in batch_rows:
+                            sp = conn.begin_nested()
+                            try:
+                                conn.execute(insert_sql, single)
+                                sp.commit()
+                                inserted_ok += 1
+                            except Exception:
+                                sp.rollback()
+                                skipped_fk += 1
+                    with pg_engine.connect() as conn:
+                        pg_count = conn.execute(text(f'SELECT COUNT(*) FROM "{table}";')).scalar()
+                    results[table] = {
+                        "sqlite": src_count,
+                        "postgres": pg_count,
+                        "status": "MATCH" if pg_count >= src_count else f"PARTIAL(-{skipped_fk})",
+                    }
+                    logger.warning("[!] Row-by-row fallback '%s': pg=%d / sqlite=%d (skipped=%d)", table, pg_count, src_count, skipped_fk)
+        if not next_remaining:
+            break
+        remaining_tables = next_remaining
 
-            if batch:
-                conn.execute(insert_sql, batch)
-                migrated_count += len(batch)
-
-        # Count in target PostgreSQL
-        with pg_engine.connect() as conn:
-            pg_count = conn.execute(text(f'SELECT COUNT(*) FROM "{table}";')).scalar()
-
-        results[table] = {
-            "sqlite": src_count,
-            "postgres": pg_count,
-            "status": "MATCH" if pg_count >= src_count else "PARTIAL"
-        }
-        logger.info("[+] Completed '%s': SQLite=%d -> PostgreSQL=%d", table, src_count, pg_count)
-
-    # Re-enable triggers and foreign key checks
-    with pg_engine.begin() as conn:
-        try:
-            conn.execute(text("SET session_replication_role = 'origin';"))
-            logger.info("[+] Restored session_replication_role = 'origin'.")
-        except Exception as e:
-            logger.warning("Could not restore session_replication_role: %s", e)
+    # Re-enable triggers and foreign key checks if previously changed
+    if replica_ok:
+        with pg_engine.begin() as conn:
+            try:
+                conn.execute(text("SET session_replication_role = 'origin';"))
+                logger.info("[+] Restored session_replication_role = 'origin'.")
+            except Exception as e:
+                logger.warning("Could not restore session_replication_role: %s", e)
 
     # Align PostgreSQL Sequences for all tables with serial / identity primary keys
     logger.info("[*] Synchronizing PostgreSQL sequence values (setval on serial primary keys)...")

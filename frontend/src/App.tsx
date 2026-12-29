@@ -207,19 +207,25 @@ function App() {
           <Route path="plans" element={<PlansPaymentPage />} />
           <Route path="shop" element={<EcosystemShopPage />} />
           <Route path="universities/:id" element={<UniversityDetailPage />} />
-          <Route path="posts/create" element={<PostCreatePage />} />
           <Route path="posts/:id" element={<PostDetailPage />} />
           <Route path="market-trends" element={<MarketTrendsPage />} />
           <Route path="card/:cardId" element={<CardRedirectPage />} />
           <Route path="c/:cardId" element={<CardRedirectPage />} />
           <Route path="stand/:standId" element={<StandRedirectPage />} />
           <Route path="s/:standId" element={<StandRedirectPage />} />
-          <Route path="switch-accounts" element={<SwitchAccountsPage />} />
-          <Route path="account-control" element={<AccountControlPanelPage />} />
-          <Route path="verification" element={<VerificationCenterPage />} />
           <Route path="language-region" element={<LanguageRegionPage />} />
           <Route path="global-jobs" element={<GlobalJobsPage />} />
           <Route path="global-universities" element={<GlobalUniversitiesPage />} />
+        </Route>
+
+        {/* ── Protected Shared Routes (require login) ───────── */}
+        <Route element={<AuthGuard />}>
+          <Route path="/" element={<PublicLayout />}>
+            <Route path="posts/create" element={<PostCreatePage />} />
+            <Route path="switch-accounts" element={<SwitchAccountsPage />} />
+            <Route path="account-control" element={<AccountControlPanelPage />} />
+            <Route path="verification" element={<VerificationCenterPage />} />
+          </Route>
         </Route>
 
         {/* ── Cross-Portal Routes with Adaptive Sidebar when signed in ─── */}

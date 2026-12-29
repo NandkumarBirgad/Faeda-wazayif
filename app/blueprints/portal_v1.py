@@ -44,6 +44,21 @@ def _resolve_owner_key(fallback: str = "default") -> str:
     return fallback
 
 
+def _require_portal_auth():
+    """Return authenticated owner key strictly from verified Flask session, or None."""
+    for key, prefix in [
+        ("customer_id", "cand"),
+        ("user_id", "user"),
+        ("company_id", "comp"),
+        ("university_id", "univ"),
+        ("admin_id", "admin"),
+    ]:
+        val = session.get(key)
+        if val is not None and str(val).strip():
+            return f"{prefix}:{val}"
+    return None
+
+
 @portal_v1_bp.route("/portal/upload", methods=["POST"])
 def upload_portal_file():
     """Real file upload endpoint (CV PDF/Word, Innovation decks, Research PDFs)."""
@@ -360,8 +375,10 @@ def get_access_users():
     security = get_portal_data(
         "uni_access_security",
         "default",
-        {"twoFactor": True, "timeout": True, "domainLock": True, "nafath": False},
+        {"twoFactor": False, "timeout": True, "domainLock": True, "nafath": False},
     )
+    if isinstance(security, dict):
+        security = {**security, "twoFactor": False}
     return jsonify({"success": True, "users": users, "security": security})
 
 
@@ -1483,7 +1500,7 @@ DEFAULT_ACCOUNT_CONTROL = {
         "allow_recruiter_dm": True,
     },
     "security": {
-        "two_factor": True,
+        "two_factor": False,
         "login_alerts": True,
         "active_sessions": 3,
     },
@@ -1507,6 +1524,8 @@ DEFAULT_VERIFICATIONS = [
 
 @portal_v1_bp.route("/portal/accounts/switch", methods=["GET"])
 def get_switch_accounts():
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     data = get_portal_data("switch_accounts", "default", copy.deepcopy(DEFAULT_SWITCH_ACCOUNTS))
     return jsonify({"success": True, "data": data})
@@ -1514,6 +1533,8 @@ def get_switch_accounts():
 
 @portal_v1_bp.route("/portal/accounts/switch", methods=["POST"])
 def perform_account_switch():
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     body = request.get_json(silent=True) or {}
     account_id = str(body.get("account_id", "")).strip()
@@ -1538,6 +1559,8 @@ def perform_account_switch():
 
 @portal_v1_bp.route("/portal/accounts/link-invite", methods=["POST"])
 def link_account_by_invite():
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     body = request.get_json(silent=True) or {}
     code = str(body.get("code", "")).strip().upper()
@@ -1559,25 +1582,35 @@ def link_account_by_invite():
 
 @portal_v1_bp.route("/portal/account/control", methods=["GET"])
 def get_account_control():
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     data = get_portal_data("account_control", "default", copy.deepcopy(DEFAULT_ACCOUNT_CONTROL))
+    if isinstance(data, dict):
+        data.setdefault("security", {})["two_factor"] = False
     return jsonify({"success": True, "data": data})
 
 
 @portal_v1_bp.route("/portal/account/control", methods=["PUT"])
 def update_account_control():
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     body = request.get_json(silent=True) or {}
     data = get_portal_data("account_control", "default", copy.deepcopy(DEFAULT_ACCOUNT_CONTROL))
     for section in ["profile", "privacy", "security", "notifications"]:
         if section in body and isinstance(body[section], dict):
             data.setdefault(section, {}).update(body[section])
+    # Two-factor authentication is not implemented yet; never persist it as enabled.
+    data.setdefault("security", {})["two_factor"] = False
     save_portal_data("account_control", data, "default")
     return jsonify({"success": True, "data": data})
 
 
 @portal_v1_bp.route("/portal/verification", methods=["GET"])
 def get_verification_center():
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     items = get_portal_data("verification_items", "default", copy.deepcopy(DEFAULT_VERIFICATIONS))
     if not any(i.get("id") == "intl_attestation" for i in items):
@@ -1607,6 +1640,8 @@ def get_verification_center():
 
 @portal_v1_bp.route("/portal/verification/<item_id>", methods=["PATCH"])
 def update_verification_item(item_id):
+    if not _require_portal_auth():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
     import copy
     body = request.get_json(silent=True) or {}
     status = str(body.get("status", "in_review")).strip()
@@ -2163,4 +2198,34 @@ def get_university_kpis_live():
             "employer_satisfaction": 4.7,
         },
     })
+
+
+@portal_v1_bp.route("/public/stats", methods=["GET"])
+def get_public_stats():
+    """Real read-only aggregate counts for the public Home page (no PII)."""
+    from sqlalchemy import text
+    try:
+        candidates = db.session.execute(
+            text("SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL")
+        ).scalar() or 0
+        teams = db.session.execute(
+            text("SELECT COUNT(*) FROM teams")
+        ).scalar() or 0
+        companies = db.session.execute(
+            text("SELECT COUNT(*) FROM company WHERE deleted_at IS NULL")
+        ).scalar() or 0
+        jobs = db.session.execute(
+            text("SELECT COUNT(*) FROM jobs WHERE status = 'approved'")
+        ).scalar() or 0
+        return jsonify({
+            "success": True,
+            "stats": {
+                "candidates": int(candidates),
+                "teams": int(teams),
+                "companies": int(companies),
+                "jobs": int(jobs),
+            },
+        })
+    except Exception:
+        return jsonify({"success": False, "error": "Unable to load stats"}), 500
 

@@ -31,11 +31,11 @@ function SectionCard({ icon: Icon, title, subtitle, children }: {
   )
 }
 
-function ToggleRow({ icon: Icon, label, description, checked, onChange }: {
-  icon: React.ElementType; label: string; description?: string; checked: boolean; onChange: (v: boolean) => void
+function ToggleRow({ icon: Icon, label, description, checked, onChange, disabled = false }: {
+  icon: React.ElementType; label: string; description?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-1">
+    <div className={`flex items-center justify-between gap-4 py-1 ${disabled ? "opacity-60" : ""}`}>
       <div className="flex items-start gap-3 min-w-0">
         <Icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
         <div className="min-w-0">
@@ -44,10 +44,10 @@ function ToggleRow({ icon: Icon, label, description, checked, onChange }: {
         </div>
       </div>
       <button
-        type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-        className={`relative shrink-0 w-11 h-6 rounded-full transition-all duration-200 focus:outline-none ${checked ? "bg-primary shadow-lg shadow-primary/30" : "bg-muted"}`}
+        type="button" role="switch" aria-checked={disabled ? false : checked} disabled={disabled} onClick={() => !disabled && onChange(!checked)}
+        className={`relative shrink-0 w-11 h-6 rounded-full transition-all duration-200 focus:outline-none ${disabled ? "bg-muted cursor-not-allowed" : checked ? "bg-primary shadow-lg shadow-primary/30" : "bg-muted"}`}
       >
-        <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${checked ? "translate-x-5" : "translate-x-0"}`} />
+        <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${!disabled && checked ? "translate-x-5" : "translate-x-0"}`} />
       </button>
     </div>
   )
@@ -227,7 +227,7 @@ export function CompanySettingsPage() {
 
       {/* Security */}
       <SectionCard icon={Shield} title={L("الأمان", "Security")} subtitle={L("حافظ على أمان حساب منشأتك", "Keep your company account secure")}>
-        <ToggleRow icon={Shield} label={L("المصادقة الثنائية (2FA)", "Two-Factor Authentication")} description={L("حماية إضافية لحساب المنشأة", "Extra protection for your company account")} checked={security.twoFactor} onChange={(v) => setSecurity(p => ({ ...p, twoFactor: v }))} />
+        <ToggleRow icon={Shield} label={L("التحقق بخطوتين", "Two-Step Verification")} description={L("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)")} checked={false} disabled onChange={() => {}} />
         <div className="border-t border-border" />
         <SelectRow icon={Clock} label={L("مهلة انتهاء الجلسة", "Session Timeout")} value={security.sessionTimeout}
           options={[

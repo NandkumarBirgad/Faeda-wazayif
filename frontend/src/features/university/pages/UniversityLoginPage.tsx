@@ -136,7 +136,6 @@ export function UniversityLoginPage() {
                 {L("وصول آمن بحسب الدور", "Role-Based Security")}
               </div>
               {[
-                { t: L("تحقق من خطوتين", "Two-Factor Auth"), d: L("رمز يصل إلى بريدك المؤسسي عند كل دخول من جهاز جديد.", "OTP sent to institutional email on new devices.") },
                 { t: L("صلاحيات محددة", "Scoped Permissions"), d: L("يرى كل دور بيانات قسمه أو كليته فقط.", "Each role accesses only its department or college.") },
                 { t: L("سجل دخول كامل", "Full Audit Log"), d: L("تُسجل كل عملية دخول وتغيير في الصلاحيات.", "Every login and permission change is logged.") },
                 { t: L("انتهاء الجلسة", "Session Timeout"), d: L("تنتهي الجلسة تلقائياً بعد فترة عدم نشاط.", "Auto-logout after inactivity period.") },

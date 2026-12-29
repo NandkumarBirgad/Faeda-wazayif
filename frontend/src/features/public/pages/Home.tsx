@@ -8,9 +8,9 @@
  * - "كيف تعمل المنصة" 4 numbered steps
  * - Bottom Cobalt Gradient CTA Banner ("ابدأ ببناء فريقك اليوم") + Sample Notice
  */
-import { useState, useEffect, useRef, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Link } from "react-router-dom"
-import { motion, AnimatePresence, useInView, useScroll, useSpring } from "motion/react"
+import { motion, AnimatePresence, useScroll, useSpring } from "motion/react"
 import {
   Users,
   TrendingUp,
@@ -40,29 +40,10 @@ import {
 
 type PersonaTab = "candidates" | "companies" | "universities"
 
-function AnimatedCounter({ target, suffix = "", duration = 1200 }: { target: number; suffix?: string; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.4 })
-  const [value, setValue] = useState(0)
-
-  useEffect(() => {
-    if (!inView) return
-    let start: number | null = null
-    let frame = 0
-    const tick = (ts: number) => {
-      if (start === null) start = ts
-      const progress = Math.min(1, (ts - start) / duration)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setValue(Math.round(target * eased))
-      if (progress < 1) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [inView, target, duration])
-
+function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: string }) {
   return (
-    <span ref={ref}>
-      {value.toLocaleString()}
+    <span>
+      {Math.max(0, Math.round(target)).toLocaleString()}
       {suffix}
     </span>
   )
@@ -87,6 +68,12 @@ export function Home() {
     high: number
     annualK: number
     percentile: number
+  } | null>(null)
+  const [publicStats, setPublicStats] = useState<{
+    candidates: number
+    teams: number
+    companies: number
+    jobs: number
   } | null>(null)
   const getCopy = useSitePreviewStore((s) => s.getCopy)
   const setManualPillar = useEcosystemStore((s) => s.setManualPillar)
@@ -122,6 +109,21 @@ export function Home() {
     }, 180)
     return () => window.clearTimeout(timer)
   }, [estDomainId, estYears, estCerts])
+
+  useEffect(() => {
+    let cancelled = false
+    portalService
+      .getPublicStats()
+      .then((stats) => {
+        if (!cancelled && stats) setPublicStats(stats)
+      })
+      .catch(() => {
+        if (!cancelled) setPublicStats(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const livePulseItems = [
@@ -328,28 +330,31 @@ export function Home() {
           </motion.div>
         </section>
 
-        {/* ── Live Animated Ecosystem KPI Strip ── */}
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.55 }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4"
-        >
-          {[
-            { label: L("كفاءة مسجلة", "Verified Talents"), target: 12450, suffix: "+", accent: "text-[#8FB4FF]" },
-            { label: L("فريق مهني جاهز", "Ready Teams"), target: 640, suffix: "+", accent: "text-emerald-400" },
-            { label: L("جهة وشركة شريكة", "Partner Companies"), target: 312, suffix: "+", accent: "text-sky-400" },
-            { label: L("دقة مطابقة الفرص", "Avg. Match Score"), target: 94, suffix: "%", accent: "text-amber-300" },
-          ].map((stat, idx) => (
-            <div key={idx} className="faeda-card p-5 text-center space-y-1">
-              <div className={`text-2xl sm:text-3xl font-black ${stat.accent}`}>
-                <AnimatedCounter target={stat.target} suffix={stat.suffix} />
-              </div>
-              <div className="text-xs font-bold text-[var(--faeda-ink-muted)]">{stat.label}</div>
-            </div>
-          ))}
-        </motion.section>
+        {/* ── Live Ecosystem KPI Strip (real DB counts; hidden if unavailable) ── */}
+        {publicStats && (
+          <motion.section
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            {[
+              { label: L("كفاءة مسجلة", "Registered Talents"), target: publicStats.candidates, accent: "text-[#8FB4FF]" },
+              { label: L("فريق مهني مسجل", "Registered Teams"), target: publicStats.teams, accent: "text-emerald-400" },
+              { label: L("جهة وشركة مسجلة", "Registered Companies"), target: publicStats.companies, accent: "text-sky-400" },
+              { label: L("فرصة وظيفية معتمدة", "Approved Jobs"), target: publicStats.jobs, accent: "text-amber-300" },
+            ]
+              .filter((stat) => stat.target > 0)
+              .map((stat, idx) => (
+                <div key={idx} className="faeda-card p-5 text-center space-y-1">
+                  <div className={`text-2xl sm:text-3xl font-black ${stat.accent}`}>
+                    <AnimatedCounter target={stat.target} />
+                  </div>
+                  <div className="text-xs font-bold text-[var(--faeda-ink-muted)]">{stat.label}</div>
+                </div>
+              ))}
+          </motion.section>
+        )}
 
         {/* ── Live Ecosystem Activity Marquee (pauses on hover) ── */}
         <div

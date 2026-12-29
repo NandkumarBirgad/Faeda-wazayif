@@ -343,6 +343,10 @@ export const portalService = {
     const res = await apiClient.get("/api/v1/portal/region-settings")
     return res.data
   },
+  async getPublicStats(): Promise<{ candidates: number; teams: number; companies: number; jobs: number } | null> {
+    const res = await apiClient.get("/api/v1/public/stats")
+    return res.data?.stats || null
+  },
   async updateRegionSettings(payload: Record<string, string>) {
     const res = await apiClient.put("/api/v1/portal/region-settings", payload)
     return res.data

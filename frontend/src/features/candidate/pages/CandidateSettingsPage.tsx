@@ -64,15 +64,17 @@ function ToggleRow({
   description,
   checked,
   onChange,
+  disabled = false,
 }: {
   icon: React.ElementType
   label: string
   description?: string
   checked: boolean
   onChange: (v: boolean) => void
+  disabled?: boolean
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-1">
+    <div className={`flex items-center justify-between gap-4 py-1 ${disabled ? "opacity-60" : ""}`}>
       <div className="flex items-start gap-3 min-w-0">
         <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
         <div className="min-w-0">
@@ -83,15 +85,16 @@ function ToggleRow({
       <button
         type="button"
         role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
+        aria-checked={disabled ? false : checked}
+        disabled={disabled}
+        onClick={() => !disabled && onChange(!checked)}
         className={`relative shrink-0 w-11 h-6 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
-          checked ? "bg-primary shadow-lg shadow-primary/30" : "bg-slate-700"
+          disabled ? "bg-slate-800 cursor-not-allowed" : checked ? "bg-primary shadow-lg shadow-primary/30" : "bg-slate-700"
         }`}
       >
         <span
           className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${
-            checked ? "translate-x-5" : "translate-x-0"
+            !disabled && checked ? "translate-x-5" : "translate-x-0"
           }`}
         />
       </button>
@@ -275,7 +278,7 @@ export function CandidateSettingsPage() {
       </SectionCard>
 
       <SectionCard icon={Shield} title={L("الأمان", "Security")} subtitle={L("حافظ على أمان حسابك", "Keep your account secure")}>
-        <ToggleRow icon={Shield} label={L("المصادقة الثنائية (2FA)", "Two-Factor Authentication")} description={L("حماية إضافية لحسابك", "Extra account protection")} checked={settings.security.twoFactorEnabled} onChange={(v) => setSecurity("twoFactorEnabled", v)} />
+        <ToggleRow icon={Shield} label={L("التحقق بخطوتين", "Two-Step Verification")} description={L("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)")} checked={false} disabled onChange={() => {}} />
         <div className="border-t border-slate-800/60" />
         <SelectRow icon={Clock} label={L("مهلة انتهاء الجلسة", "Session Timeout")} value={settings.security.sessionTimeoutMinutes}
           options={[

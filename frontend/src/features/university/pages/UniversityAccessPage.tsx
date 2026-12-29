@@ -31,7 +31,7 @@ export function UniversityAccessPage() {
   ])
 
   const [security, setSecurity] = useState({
-    twoFactor: true,
+    twoFactor: false,
     timeout: true,
     domainLock: true,
     nafath: false,
@@ -168,33 +168,44 @@ export function UniversityAccessPage() {
         <aside className="lg:col-span-4 faeda-card p-6 space-y-4 sticky top-20">
           <h2 className="text-base font-extrabold text-white faeda-section-title">{L("إعدادات الأمان", "Security Settings")}</h2>
           {[
-            { key: "twoFactor" as const, t: L("التحقق من خطوتين إلزامي", "Mandatory 2FA"), d: L("يطلب رمزاً عند كل دخول من جهاز جديد", "Require OTP on new devices") },
-            { key: "timeout" as const, t: L("انتهاء الجلسة بعد 30 دقيقة", "30-min Session Timeout"), d: L("تسجيل خروج تلقائي عند عدم النشاط", "Auto logout when idle") },
-            { key: "domainLock" as const, t: L("حصر الدخول بنطاق البريد المؤسسي", "Restrict to .edu.sa Domain"), d: L("يقبل البريد الجامعي الرسمي فقط", "Allow institutional emails only") },
-            { key: "nafath" as const, t: L("الدخول عبر النفاذ الوطني", "Nafath National SSO"), d: L("يتيح الدخول بالهوية الوطنية", "Enable national ID login") },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                setSecurity((p) => {
-                  const next = { ...p, [item.key]: !p[item.key] }
-                  portalService.updateAccessSecurity(next).catch(() => {})
-                  return next
-                })
-                toast.success(L("تم تحديث إعداد الأمان", "Security setting updated"))
-              }}
-              className="w-full text-start p-3 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-between gap-3 cursor-pointer"
-            >
-              <div>
-                <div className="text-xs font-bold text-white">{item.t}</div>
-                <div className="text-[11px] text-[#A9BCDC]">{item.d}</div>
-              </div>
-              <span className={`w-10 h-5 rounded-full p-0.5 transition-colors shrink-0 ${security[item.key] ? "bg-[#2F6BF0]" : "bg-[#1E3B75]"}`}>
-                <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${security[item.key] ? "translate-x-0" : isRTL ? "-translate-x-5" : "translate-x-5"}`} />
-              </span>
-            </button>
-          ))}
+            { key: "twoFactor" as const, t: L("التحقق بخطوتين", "Two-Factor Auth"), d: L("غير متاح حالياً — قيد التطوير", "Currently unavailable — in development"), disabled: true },
+            { key: "timeout" as const, t: L("انتهاء الجلسة بعد 30 دقيقة", "30-min Session Timeout"), d: L("تسجيل خروج تلقائي عند عدم النشاط", "Auto logout when idle"), disabled: false },
+            { key: "domainLock" as const, t: L("حصر الدخول بنطاق البريد المؤسسي", "Restrict to .edu.sa Domain"), d: L("يقبل البريد الجامعي الرسمي فقط", "Allow institutional emails only"), disabled: false },
+            { key: "nafath" as const, t: L("الدخول عبر النفاذ الوطني", "Nafath National SSO"), d: L("غير متاح حالياً — يتطلب ربطاً حكومياً", "Currently unavailable — requires government SSO"), disabled: true },
+          ].map((item) => {
+            const isOn = !item.disabled && security[item.key]
+            return (
+              <button
+                key={item.key}
+                type="button"
+                disabled={item.disabled}
+                onClick={() => {
+                  if (item.disabled) return
+                  setSecurity((p) => {
+                    const next = { ...p, [item.key]: !p[item.key] }
+                    portalService.updateAccessSecurity(next).catch(() => {})
+                    return next
+                  })
+                  toast.success(L("تم تحديث إعداد الأمان", "Security setting updated"))
+                }}
+                className={`w-full text-start p-3 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-between gap-3 ${item.disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
+              >
+                <div>
+                  <div className="text-xs font-bold text-white">{item.t}</div>
+                  <div className="text-[11px] text-[#A9BCDC]">{item.d}</div>
+                </div>
+                {item.disabled ? (
+                  <span className="shrink-0 rounded-full border border-slate-600/60 bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-300">
+                    {L("غير متاح", "Unavailable")}
+                  </span>
+                ) : (
+                  <span className={`w-10 h-5 rounded-full p-0.5 transition-colors shrink-0 ${isOn ? "bg-[#2F6BF0]" : "bg-[#1E3B75]"}`}>
+                    <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${isOn ? "translate-x-0" : isRTL ? "-translate-x-5" : "translate-x-5"}`} />
+                  </span>
+                )}
+              </button>
+            )
+          })}
         </aside>
       </div>
       <ContinueJourneyStrip

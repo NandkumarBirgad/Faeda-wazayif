@@ -42,7 +42,7 @@ export function AccountControlPanelPage() {
   }
 
   const completion = data?.profile?.name && data?.profile?.bio ? 85 : 40
-  const securityLevel = data?.security?.two_factor ? "مرتفع" : "متوسط"
+  const securityLevel = data?.security?.login_alerts ? "متوسط" : "أساسي"
 
   return (
     <div dir="rtl" className="mx-auto max-w-7xl space-y-6 pb-10">
@@ -192,24 +192,28 @@ export function AccountControlPanelPage() {
         {tab === "security" && data && (
           <div className="space-y-3 text-xs">
             <h2 className="text-base font-bold text-white">الأمان والجلسات</h2>
-            {[
-              { key: "two_factor", label: "التحقق بخطوتين (2FA)", desc: "رمز تحقق إضافي عند الدخول من جهاز جديد" },
-              { key: "login_alerts", label: "تنبيهات تسجيل الدخول", desc: "إشعار فوري عند أي دخول جديد لحسابك" },
-            ].map((item) => (
-              <label key={item.key} className="flex cursor-pointer items-center justify-between rounded-xl bg-[#061329]/80 px-4 py-3.5">
-                <div>
-                  <p className="font-bold text-white">{item.label}</p>
-                  <p className="text-[11px] text-slate-400">{item.desc}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => toggleBool("security", item.key)}
-                  className={`relative h-5 w-10 rounded-full transition ${(data.security as any)[item.key] ? "bg-emerald-500" : "bg-slate-600"}`}
-                >
-                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${(data.security as any)[item.key] ? "left-0.5" : "right-0.5"}`} />
-                </button>
-              </label>
-            ))}
+            <div className="flex items-center justify-between rounded-xl bg-[#061329]/50 px-4 py-3.5 opacity-75">
+              <div>
+                <p className="font-bold text-slate-300">التحقق بخطوتين</p>
+                <p className="text-[11px] text-slate-500">غير متاح حالياً — هذه الميزة قيد التطوير وغير مفعّلة.</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-slate-600/60 bg-slate-800/80 px-2.5 py-1 text-[10px] font-bold text-slate-300">
+                غير متاح
+              </span>
+            </div>
+            <label className="flex cursor-pointer items-center justify-between rounded-xl bg-[#061329]/80 px-4 py-3.5">
+              <div>
+                <p className="font-bold text-white">تنبيهات تسجيل الدخول</p>
+                <p className="text-[11px] text-slate-400">إشعار فوري عند أي دخول جديد لحسابك</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleBool("security", "login_alerts")}
+                className={`relative h-5 w-10 rounded-full transition ${data.security.login_alerts ? "bg-emerald-500" : "bg-slate-600"}`}
+              >
+                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${data.security.login_alerts ? "left-0.5" : "right-0.5"}`} />
+              </button>
+            </label>
           </div>
         )}
 
