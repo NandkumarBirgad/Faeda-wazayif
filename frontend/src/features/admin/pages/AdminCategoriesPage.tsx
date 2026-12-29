@@ -183,7 +183,7 @@ export function AdminCategoriesPage() {
           <button
             onClick={() => fetchData()}
             disabled={loading}
-            className="p-2.5 rounded-xl border border-white/10 bg-card hover:bg-card/80 text-muted-foreground hover:text-white transition-colors"
+            className="p-2.5 rounded-xl border border-white/10 bg-[#0B1E42] hover:bg-[#0B1E42]/90 text-muted-foreground hover:text-white transition-colors"
             title={language === "ar" ? "تحديث" : "Refresh"}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-primary" : ""}`} />
@@ -228,7 +228,7 @@ export function AdminCategoriesPage() {
       )}
 
       {/* Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card/70 p-1.5 rounded-2xl border border-white/10 backdrop-blur-xl shadow-lg">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0B1E42]/90 p-1.5 rounded-2xl border border-white/10 backdrop-blur-xl shadow-lg">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <button
             onClick={() => setActiveTab("categories")}

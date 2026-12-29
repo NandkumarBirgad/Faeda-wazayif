@@ -976,7 +976,7 @@ export function AdminMarketingPage() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.08 }}
-              className="group rounded-[2.5rem] border border-white/10 bg-slate-900/90 overflow-hidden shadow-xl hover:border-purple-500/40 transition-all duration-300 flex flex-col justify-between p-5 backdrop-blur-2xl hover:shadow-2xl"
+              className="group rounded-[2.5rem] border border-white/10 bg-[#0B1E42]/95 overflow-hidden shadow-xl hover:border-purple-500/40 transition-all duration-300 flex flex-col justify-between p-5 backdrop-blur-2xl hover:shadow-2xl"
             >
               <div className="space-y-4">
                 <div className="relative h-48 rounded-2xl overflow-hidden border border-white/10 group-hover:border-purple-500/30 transition-all">
@@ -1089,7 +1089,7 @@ export function AdminMarketingPage() {
                         <div className="font-mono text-slate-300 font-semibold">
                           {camp.spent_sar.toLocaleString()} SAR
                         </div>
-                        <div className="w-24 mx-auto mt-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="w-24 mx-auto mt-1 h-1.5 rounded-full bg-[#091936] overflow-hidden">
                           <div
                             className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
                             style={{ width: `${percentSpent}%` }}
@@ -1213,7 +1213,7 @@ export function AdminMarketingPage() {
                   className={`rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all ${
                     block.is_active
                       ? "border-white/15 bg-[#0F2247]/80"
-                      : "border-white/5 bg-slate-900/40 opacity-60"
+                      : "border-white/5 bg-[#091936]/70 opacity-60"
                   }`}
                 >
                   <div className="space-y-3">
@@ -1253,7 +1253,7 @@ export function AdminMarketingPage() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${
                         block.is_active
                           ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                          : "bg-slate-800 text-slate-300 border border-white/10"
+                          : "bg-[#091936] text-slate-300 border border-white/10"
                       }`}
                     >
                       {block.is_active ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -1292,7 +1292,7 @@ export function AdminMarketingPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-lg rounded-3xl border border-indigo-500/40 bg-slate-900 p-6 sm:p-8 shadow-2xl space-y-5"
+            className="w-full max-w-lg rounded-3xl border border-indigo-500/40 bg-[#0B1E42] p-6 sm:p-8 shadow-2xl space-y-5"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">
@@ -1334,7 +1334,7 @@ export function AdminMarketingPage() {
                   value={articleForm.title_ar}
                   onChange={(e) => setArticleForm({ ...articleForm, title_ar: e.target.value })}
                   placeholder={L("عنوان المقال التسويقي...", "Title in Arabic...", "शीर्षक...")}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -1347,7 +1347,7 @@ export function AdminMarketingPage() {
                   value={articleForm.title_en}
                   onChange={(e) => setArticleForm({ ...articleForm, title_en: e.target.value })}
                   placeholder="English title..."
-                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -1360,7 +1360,7 @@ export function AdminMarketingPage() {
                   value={articleForm.content_ar}
                   onChange={(e) => setArticleForm({ ...articleForm, content_ar: e.target.value })}
                   placeholder={L("أضف تفاصيل أو نص المقال الذي سيظهر للزوار...", "Write article body...")}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
 
@@ -1372,7 +1372,7 @@ export function AdminMarketingPage() {
                   <select
                     value={articleForm.category}
                     onChange={(e) => setArticleForm({ ...articleForm, category: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                   >
                     <option value="أدلة أصحاب الأعمال">{L("أدلة أصحاب الأعمال", "Employer Guides", "गाइड")}</option>
                     <option value="إرشاد مهني وأكاديمي">{L("إرشاد مهني وأكاديمي", "Career & Academic", "मार्गदर्शन")}</option>
@@ -1388,7 +1388,7 @@ export function AdminMarketingPage() {
                     type="text"
                     value={articleForm.read_time}
                     onChange={(e) => setArticleForm({ ...articleForm, read_time: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-indigo-500 transition-all"
                   />
                 </div>
               </div>
@@ -1487,7 +1487,7 @@ export function AdminMarketingPage() {
                   <select
                     value={designForm.format}
                     onChange={(e) => setDesignForm({ ...designForm, format: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0B1E42] border border-white/10 focus:border-purple-500 text-white text-xs"
                   >
                     <option value="PNG / WebP">PNG / WebP</option>
                     <option value="SVG / AI">SVG / AI Vector</option>
@@ -1502,7 +1502,7 @@ export function AdminMarketingPage() {
                   <select
                     value={designForm.target_site}
                     onChange={(e) => setDesignForm({ ...designForm, target_site: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 focus:border-purple-500 text-white text-xs"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0B1E42] border border-white/10 focus:border-purple-500 text-white text-xs"
                   >
                     <option value="both">{L("كلا المنصتين (وظائف + الحاضنة)", "Both (Wazayif + Incubator)")}</option>
                     <option value="wazayif">{L("فائدة وظائف فقط", "Faeda Wazayif Only")}</option>

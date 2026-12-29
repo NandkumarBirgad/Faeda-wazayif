@@ -620,7 +620,7 @@ export function AdminTasksPage() {
               return (
                 <GlassCard
                   key={`${group.department}-${group.employeeName}`}
-                  className="p-5 bg-card/70 border-white/10 space-y-4 shadow-xl"
+                  className="p-5 bg-[#0B1E42]/90 border-white/10 space-y-4 shadow-xl"
                 >
                   {/* Employee Header (NO Job Title — strictly Name + Department + Task count) */}
                   <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
@@ -799,7 +799,7 @@ export function AdminTasksPage() {
       {/* Assign Task Modal (NO Job Title Field!) */}
       {isAddTaskOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="relative w-full max-w-xl bg-card border border-white/15 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-xl bg-[#0B1E42] border border-white/15 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -839,7 +839,7 @@ export function AdminTasksPage() {
                     className="w-full bg-white/5 border border-white/10 rounded-2xl px-3.5 py-2.5 text-white focus:outline-none focus:border-primary/50"
                   >
                     {departments.map((d) => (
-                      <option key={d.id} value={d.nameEn} className="bg-card text-white">
+                      <option key={d.id} value={d.nameEn} className="bg-[#0B1E42] text-white">
                         {language === "ar" ? `${d.nameAr} (${d.nameEn})` : d.nameEn}
                       </option>
                     ))}
@@ -932,10 +932,10 @@ export function AdminTasksPage() {
                     onChange={(e) => setTaskForm({ ...taskForm, priority: e.target.value as any })}
                     className="w-full bg-white/5 border border-white/10 rounded-2xl px-3 py-2.5 text-white"
                   >
-                    <option value="urgent" className="bg-card">{L("عاجل", "Urgent")}</option>
-                    <option value="high" className="bg-card">{L("مهم", "High")}</option>
-                    <option value="normal" className="bg-card">{L("عادي", "Normal")}</option>
-                    <option value="low" className="bg-card">{L("منخفض", "Low")}</option>
+                    <option value="urgent" className="bg-[#0B1E42]">{L("عاجل", "Urgent")}</option>
+                    <option value="high" className="bg-[#0B1E42]">{L("مهم", "High")}</option>
+                    <option value="normal" className="bg-[#0B1E42]">{L("عادي", "Normal")}</option>
+                    <option value="low" className="bg-[#0B1E42]">{L("منخفض", "Low")}</option>
                   </select>
                 </div>
 
@@ -977,7 +977,7 @@ export function AdminTasksPage() {
       {/* Add Department Modal */}
       {isAddDeptOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="relative w-full max-w-md bg-card border border-white/15 rounded-3xl p-6 space-y-5 shadow-2xl">
+          <div className="relative w-full max-w-md bg-[#0B1E42] border border-white/15 rounded-3xl p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <FolderPlus className="w-5 h-5 text-emerald-400" />

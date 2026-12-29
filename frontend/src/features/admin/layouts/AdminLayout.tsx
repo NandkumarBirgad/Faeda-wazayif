@@ -363,7 +363,7 @@ export function AdminLayout() {
               <span>{L("الموقع", "Site")}</span>
             </Link>
             <NotificationsPopover />
-            <LanguageSelector variant="compact" dropdownAlign="end" />
+            <LanguageSelector variant="compact" dropdownAlign="end" showCurrency />
           </div>
         </header>
 

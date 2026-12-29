@@ -315,7 +315,7 @@ export function AdminReportsPage() {
             </p>
           </div>
         ) : !reportsData?.reports || reportsData.reports.length === 0 ? (
-          <div className="p-16 text-center bg-card/40 rounded-2xl border border-white/5">
+          <div className="p-16 text-center bg-[#091936]/70 rounded-2xl border border-white/5">
             <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-400 mb-3 opacity-60" />
             <h3 className="text-base font-bold text-white mb-1">
               {language === "ar" ? "لا توجد بلاغات حالياً" : "Queue is Clean"}
@@ -401,7 +401,7 @@ export function AdminReportsPage() {
             </p>
           </div>
         ) : !ticketsData?.tickets || ticketsData.tickets.length === 0 ? (
-          <div className="p-16 text-center bg-card/40 rounded-2xl border border-white/5">
+          <div className="p-16 text-center bg-[#091936]/70 rounded-2xl border border-white/5">
             <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-400 mb-3 opacity-60" />
             <h3 className="text-base font-bold text-white mb-1">
               {language === "ar" ? "لا توجد تذاكر دعم" : "No Support Tickets"}

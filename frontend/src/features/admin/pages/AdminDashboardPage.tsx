@@ -7,11 +7,12 @@
  */
 import { useState, useMemo } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { adminService } from "../services/admin.service"
 import { ROUTES } from "@/config/routes"
 import type { AdminPendingJob } from "../types/admin.types"
+import { AdminDashboardPdfView } from "../components/AdminDashboardPdfView"
 import toast from "react-hot-toast"
 import {
   Users,
@@ -47,12 +48,15 @@ import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function AdminDashboardPage() {
   const { language, isRTL } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
   const L = (ar: string, en: string, hi?: string) =>
     language === "ar" ? ar : language === "hi" ? (hi || en) : en
   const queryClient = useQueryClient()
   const Chevron = isRTL ? ChevronLeft : ChevronRight
 
   // UI States
+  const [showLegacyGovernance, setShowLegacyGovernance] = useState(false)
   const [activeTab, setActiveTab] = useState<"pending_jobs" | "audit_logs" | "reports">("pending_jobs")
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedJob, setSelectedJob] = useState<AdminPendingJob | null>(null)
@@ -67,6 +71,14 @@ export function AdminDashboardPage() {
     queryKey: ["admin", "dashboard"],
     queryFn: () => adminService.getDashboard(),
     refetchInterval: 30000, // auto-refresh every 30s for live telemetry
+  })
+
+  // Fetch Latest 4 Registered Users for PDF p.72 "آخر المسجلين" card
+  const { data: recentUsersData, isLoading: isLoadingRecentUsers } = useQuery({
+    queryKey: ["admin", "recent-users-68"],
+    queryFn: () => adminService.getUsers({ page: 1, per_page: 4 }),
+    enabled: !useDemoMode,
+    staleTime: 60000,
   })
 
   // Approve / Reject Job Mutation
@@ -182,8 +194,8 @@ export function AdminDashboardPage() {
     )
   }, [data?.recent_reports, searchQuery])
 
-  // Loading State
-  if (isLoading) {
+  // Loading State (skip spinner in dev ?demo=1 preview)
+  if (!useDemoMode && isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[65vh] gap-4">
         <div className="relative">
@@ -200,140 +212,60 @@ export function AdminDashboardPage() {
     )
   }
 
-  // PDF Page 9 Snapshot (rendered cleanly when live telemetry requires login or as quick executive command band)
+  // Demo mode preview (DEV ?demo=1) renders verbatim PDF p.72 without depending on live API
+  if (useDemoMode) {
+    return (
+      <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+        <AdminDashboardPdfView
+          useDemoMode
+          isRTL={isRTL}
+          stats={null}
+          pendingJobs={[]}
+          recentUsers={[]}
+          isLoadingUsers={false}
+        />
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: "إدارة • المستخدمون",
+              description: "إدارة المستخدمين: التبويبات والبحث وحالات التوثيق والإجراءات",
+              to: "/admin/users",
+              accent: "cobalt",
+            },
+            {
+              title: "إدارة • الأقسام",
+              description: "أقسام الإدارة",
+              to: "/admin/tasks",
+              accent: "sky",
+            },
+            {
+              title: "إدارة • استوديو التسويق",
+              description: "استوديو التسويق",
+              to: "/admin/marketing",
+              accent: "emerald",
+            },
+          ]}
+        />
+      </div>
+    )
+  }
+
+  // Honest error state (never fabricate mock KPIs in real mode)
   if (isError || !data || !data.success) {
     return (
       <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">{L("لوحة التحكم", "Executive Dashboard")}</h1>
-            <p className="text-xs sm:text-sm text-[#A9BCDC]">
-              {L("مركز إدارة وظائف فائدة: الأقسام والمهام والتواصل والمالية في مكان واحد", "Faeda Management Hub: departments, tasks, client comms & finance in one console.")}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link to={ROUTES.ADMIN.TASKS} className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-white">
-              {L("الأقسام", "Departments")}
-            </Link>
-            <Link to={ROUTES.ADMIN.CLIENT_HALL} className="px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-xs font-extrabold text-white">
-              {L("رسالة جديدة", "New Message")}
-            </Link>
-            <button onClick={() => refetch()} className="p-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] text-[#8FB4FF] hover:text-white cursor-pointer" title={L("تحديث", "Refresh")}>
-              <RefreshCw className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Page 9 4-KPI Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { title: L("مهام تتطلب إجراء", "Open Tasks"), val: "38", sub: L("في 4 أقسام", "Across 4 depts") },
-            { title: L("رسائل واردة اليوم", "Inbox Today"), val: "14", sub: L("داخلية ومن العملاء", "Internal & clients") },
-            { title: L("عملاء نشطون", "Active Clients"), val: "27", sub: L("3 فئات", "3 segments") },
-            { title: L("قيود بانتظار الاعتماد", "Pending Entries"), val: "6", sub: L("المحاسبة", "Finance") },
-          ].map((k) => (
-            <div key={k.title} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-1">
-              <div className="text-xs font-bold text-[#A9BCDC]">{k.title}</div>
-              <div className="text-2xl font-black text-white tabular-nums">{k.val}</div>
-              <div className="text-[11px] text-[#8FB4FF]">{k.sub}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Page 9 Main Grid: مهام تتطلب إجراء + تقدم الأقسام */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-white">{L("مهام تتطلب إجراء", "Actionable Tasks")}</h2>
-              <Link to={ROUTES.ADMIN.TASKS} className="text-xs font-bold text-[#8FB4FF] hover:underline">{L("كل المهام", "All Tasks")}</Link>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-start">
-                <thead>
-                  <tr className="border-b border-[#1E3B75] text-[#8FB4FF]">
-                    <th className="py-2 px-2">المهمة</th>
-                    <th className="py-2 px-2">القسم</th>
-                    <th className="py-2 px-2">المسؤول</th>
-                    <th className="py-2 px-2">الاستحقاق</th>
-                    <th className="py-2 px-2">الأولوية</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#1E3B75]/40">
-                  {[
-                    ["تحديث صفحة الخدمات في الموقع الإلكتروني", "التسويق", "مصممة واجهات", "اليوم", "عالية"],
-                    ["مراجعة صلاحيات الأعضاء الجدد", "تقنية المعلومات", "مسؤول الصلاحيات", "غداً", "عالية"],
-                    ["اعتماد قيد رواتب الموظفين", "المالية والمحاسبة", "المحاسب", "غداً", "عالية"],
-                    ["فتح وظيفة مصمم تجربة مستخدم", "الموارد البشرية", "أخصائي توظيف", "خلال 5 أيام", "منخفضة"],
-                  ].map(([t, d, r, due, p]) => (
-                    <tr key={t}>
-                      <td className="py-2.5 px-2 font-bold text-white">{t}</td>
-                      <td className="py-2.5 px-2 text-[#A9BCDC]">{d}</td>
-                      <td className="py-2.5 px-2 text-[#D7E3F8]">{r}</td>
-                      <td className="py-2.5 px-2 text-[#A9BCDC]">{due}</td>
-                      <td className="py-2.5 px-2"><span className="px-2 py-0.5 rounded bg-[#2F6BF0] text-white text-[10px] font-bold">{p}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3.5">
-            <h2 className="text-sm font-extrabold text-white">{L("تقدم الأقسام", "Department Progress")}</h2>
-            {[
-              { name: "التسويق", sub: "9 من 13 مهمة", pct: 68 },
-              { name: "تقنية المعلومات", sub: "6 من 11 مهمة", pct: 52 },
-              { name: "الموارد البشرية", sub: "4 من 10 مهام", pct: 40 },
-              { name: "المالية والمحاسبة", sub: "14 من 19 مهمة", pct: 74 },
-            ].map((dp) => (
-              <div key={dp.name} className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-white">{dp.name}</span>
-                  <span className="text-[#8FB4FF]">{dp.sub} · {dp.pct}٪</span>
-                </div>
-                <div className="h-2 rounded-full bg-[#091936] overflow-hidden">
-                  <div className="h-full bg-[#2F6BF0] rounded-full" style={{ width: `${dp.pct}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Page 9 Customers by Category + Latest Accounting Entries */}
-        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-          <h2 className="text-sm font-extrabold text-white">{L("العملاء حسب الفئة", "Clients by Category")}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { title: "الجهات التعليمية", n: "9" },
-              { title: "الشركات", n: "12" },
-              { title: "الباحثون عن عمل", n: "6" },
-            ].map((c) => (
-              <div key={c.title} className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#A9BCDC]">{c.title}</span>
-                <span className="text-xl font-black text-white">{c.n}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-white">{L("آخر القيود المحاسبية", "Recent Accounting Entries")}</h2>
-            <Link to={ROUTES.ADMIN.FINANCE} className="text-xs font-bold text-[#8FB4FF] hover:underline">{L("فتح المحاسبة", "Open Finance")}</Link>
-          </div>
-          {[
-            { code: "ق-1001", title: "تحصيل اشتراك جهة تعليمية", status: "مرحّل" },
-            { code: "ق-1003", title: "رواتب الموظفين", status: "بانتظار الاعتماد" },
-            { code: "ق-1005", title: "حملة تسويقية", status: "بانتظار الاعتماد" },
-          ].map((e) => (
-            <div key={e.code} className="rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-2.5 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded bg-[#0C1F44] border border-[#1E3B75] font-mono text-[#8FB4FF]">{e.code}</span>
-                <span className="font-bold text-white">{e.title}</span>
-              </div>
-              <span className="px-2.5 py-0.5 rounded bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[#8FB4FF] font-bold">{e.status}</span>
-            </div>
-          ))}
+        <div className="rounded-2xl border border-rose-500/40 bg-[#0B1E42] p-8 text-center space-y-3">
+          <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
+          <h1 className="text-lg font-black text-white">تعذر تحميل بيانات لوحة التحكم</h1>
+          <p className="text-xs text-[#A9BCDC]">يرجى التحقق من تسجيل الدخول كمدير ثم المحاولة مرة أخرى.</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>إعادة المحاولة</span>
+          </button>
         </div>
       </div>
     )
@@ -539,8 +471,33 @@ export function AdminDashboardPage() {
   ]
 
   return (
-    <div className="space-y-8 pb-16">
-      {/* ── Top Executive Hero Banner ─────────────────────────────── */}
+    <div className="space-y-6 pb-16" dir={isRTL ? "rtl" : "ltr"}>
+      {/* Primary PDF Page 72 View (Screen #68 — Control Dashboard) */}
+      <AdminDashboardPdfView
+        useDemoMode={false}
+        isRTL={isRTL}
+        stats={stats}
+        pendingJobs={data.pending_jobs || []}
+        recentUsers={recentUsersData?.users || []}
+        isLoadingUsers={isLoadingRecentUsers}
+      />
+
+      {/* Collapse toggle preserving pre-existing hero banner, 6 quick-module cards & moderation workbench */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setShowLegacyGovernance((v) => !v)}
+          className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] cursor-pointer transition-all"
+        >
+          {showLegacyGovernance
+            ? L("إخفاء أدوات الإشراف والحوكمة التفصيلية", "Hide Extended Governance Workbench")
+            : L("عرض أدوات الإشراف والحوكمة التفصيلية والبطاقات السريعة", "Show Extended Governance Tools & Quick Modules")}
+        </button>
+      </div>
+
+      {showLegacyGovernance && (
+        <div className="space-y-8">
+      {/* ── Top Executive Hero Banner (preserved under toggle) ─────── */}
       <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-6 sm:p-8 shadow-xl shadow-black/30">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Left Greeting & Context */}
@@ -1309,6 +1266,8 @@ export function AdminDashboardPage() {
           </div>
         </div>
       )}
+        </div>
+      )}
 
       {/* ── Reject Note Modal ──────────────────────────────────────── */}
       {isRejectModalOpen && rejectJobId !== null && (
@@ -1372,21 +1331,21 @@ export function AdminDashboardPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: "إدارة المستخدمين",
-            description: "الأفراد والشركات والجامعات والتوثيق",
+            title: "إدارة • المستخدمون",
+            description: "إدارة المستخدمين: التبويبات والبحث وحالات التوثيق والإجراءات",
             to: "/admin/users",
             accent: "cobalt",
           },
           {
-            title: "الصلاحيات والموافقات",
-            description: "مسارات الاعتماد وسجل التدقيق",
-            to: "/admin/approvals",
+            title: "إدارة • الأقسام",
+            description: "أقسام الإدارة",
+            to: "/admin/tasks",
             accent: "sky",
           },
           {
-            title: "التقارير التنفيذية",
-            description: "التقارير التشغيلية والمالية",
-            to: "/admin/reports",
+            title: "إدارة • استوديو التسويق",
+            description: "استوديو التسويق",
+            to: "/admin/marketing",
             accent: "emerald",
           },
         ]}

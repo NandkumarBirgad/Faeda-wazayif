@@ -323,7 +323,7 @@ export function AdminCompaniesPage() {
       </div>
 
       {/* ── Filters, Tabs & Instant Search ──────────────────────────── */}
-      <div className="p-4 rounded-2xl border border-white/10 bg-card/60 backdrop-blur-xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl border border-white/10 bg-[#0B1E42]/90 backdrop-blur-xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Tab Selector */}
         <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
           <button
@@ -369,7 +369,7 @@ export function AdminCompaniesPage() {
             <ShieldAlert className="w-3.5 h-3.5" />
             <span>{L("بانتظار التحقق", "Pending KYC", "प्रतीक्षारत")}</span>
             {stats.pending_companies > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-900/40 text-[10px] font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-[#091936]/70 text-[10px] font-mono">
                 {stats.pending_companies}
               </span>
             )}
@@ -420,7 +420,7 @@ export function AdminCompaniesPage() {
       </div>
 
       {/* ── Companies Data Table ────────────────────────────────────── */}
-      <div className="rounded-2xl border border-white/10 bg-card/70 backdrop-blur-xl shadow-2xl overflow-hidden">
+      <div className="rounded-2xl border border-white/10 bg-[#0B1E42]/90 backdrop-blur-xl shadow-2xl overflow-hidden">
         {isLoading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-8 h-8 text-sky-400 animate-spin" />

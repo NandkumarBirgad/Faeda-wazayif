@@ -145,7 +145,7 @@ export function AdminJobsPage() {
       {/* ── Filters & Search ──────────────────────────────────── */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Status Tabs */}
-        <div className="flex items-center gap-1.5 p-1.5 bg-card/70 border border-white/10 rounded-2xl backdrop-blur-xl shadow-lg overflow-x-auto">
+        <div className="flex items-center gap-1.5 p-1.5 bg-[#0B1E42]/90 border border-white/10 rounded-2xl backdrop-blur-xl shadow-lg overflow-x-auto">
           {statusTabs.map((tab) => {
             const isActive = statusFilter === tab.id
             return (
@@ -341,7 +341,7 @@ export function AdminJobsPage() {
       {/* ── Job Details Modal ───────────────────────────────────── */}
       {selectedJob && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card border border-white/10 rounded-3xl w-full max-w-xl p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-[#0B1E42] border border-white/10 rounded-3xl w-full max-w-xl p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-white/5 pb-4 mb-4">
               <div className="flex items-center gap-3.5">

@@ -221,7 +221,7 @@ export function AdminEmployeesPage() {
       )}
 
       {/* Employees Table */}
-      <div className="rounded-3xl border border-white/10 bg-card/60 overflow-hidden shadow-xl">
+      <div className="rounded-3xl border border-white/10 bg-[#0B1E42]/90 overflow-hidden shadow-xl">
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
           <h2 className="text-base font-bold text-white flex items-center gap-2">
             <Users className="w-4 h-4 text-primary" />
@@ -361,7 +361,7 @@ export function AdminEmployeesPage() {
                   required
                   value={newForm.username}
                   onChange={(e) => setNewForm({ ...newForm, username: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1E42] border border-white/10 text-white"
                 />
               </div>
               <div>
@@ -371,7 +371,7 @@ export function AdminEmployeesPage() {
                   required
                   value={newForm.email}
                   onChange={(e) => setNewForm({ ...newForm, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1E42] border border-white/10 text-white"
                 />
               </div>
               <div>
@@ -382,7 +382,7 @@ export function AdminEmployeesPage() {
                     required
                     value={newForm.password}
                     onChange={(e) => setNewForm({ ...newForm, password: e.target.value })}
-                    className="w-full px-3.5 py-2.5 pe-10 rounded-xl bg-slate-900 border border-white/10 text-white"
+                    className="w-full px-3.5 py-2.5 pe-10 rounded-xl bg-[#0B1E42] border border-white/10 text-white"
                   />
                   <button
                     type="button"
@@ -399,7 +399,7 @@ export function AdminEmployeesPage() {
                 <select
                   value={newForm.role}
                   onChange={(e) => setNewForm({ ...newForm, role: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1E42] border border-white/10 text-white"
                 >
                   {data?.roles?.map((r) => (
                     <option key={r.key} value={r.key}>{r.label} ({r.key})</option>
@@ -445,7 +445,7 @@ export function AdminEmployeesPage() {
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-900/90 border border-white/10 space-y-3 text-xs">
+            <div className="p-4 rounded-2xl bg-[#0B1E42]/95 border border-white/10 space-y-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">{L("اسم المستخدم:", "Username:")}</span>
                 <span className="font-bold text-white">{createdAccount.username}</span>
@@ -527,7 +527,7 @@ export function AdminEmployeesPage() {
                   const tmpl = data?.roles?.find((r) => r.key === newRole)
                   if (tmpl) setSelectedPerms(tmpl.default_permissions)
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1E42] border border-white/10 text-white"
               >
                 {data?.roles?.map((r) => (
                   <option key={r.key} value={r.key}>{r.label}</option>

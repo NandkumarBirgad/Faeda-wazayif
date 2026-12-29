@@ -705,7 +705,7 @@ export function AdminFinancePage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-lg rounded-3xl border border-amber-500/40 bg-slate-900 p-6 sm:p-8 shadow-2xl space-y-5"
+            className="w-full max-w-lg rounded-3xl border border-amber-500/40 bg-[#0B1E42] p-6 sm:p-8 shadow-2xl space-y-5"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">
@@ -804,7 +804,7 @@ export function AdminFinancePage() {
                     "Provide detailed rationale (e.g. Q4 competitive positioning for incubator startups)...",
                     "संशोधन का विस्तृत कारण लिखें..."
                   )}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#061329] border border-[#1E3B75] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all"
                 />
               </div>
 
@@ -840,7 +840,7 @@ export function AdminFinancePage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-lg rounded-3xl border border-emerald-500/30 bg-slate-900 p-6 sm:p-8 shadow-2xl space-y-6 text-white"
+            className="w-full max-w-lg rounded-3xl border border-emerald-500/30 bg-[#0B1E42] p-6 sm:p-8 shadow-2xl space-y-6 text-white"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">

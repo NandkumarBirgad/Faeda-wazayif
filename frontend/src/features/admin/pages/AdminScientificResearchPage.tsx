@@ -149,30 +149,30 @@ export function AdminScientificResearchPage() {
 
       {/* Metrics Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <GlassCard className="p-4 bg-card/60 border-white/10 space-y-1">
+        <GlassCard className="p-4 bg-[#0B1E42]/90 border-white/10 space-y-1">
           <span className="text-xs text-muted-foreground block">{L("إجمالي الأوراق البحثية", "Total Published Papers")}</span>
           <span className="text-2xl font-extrabold text-white font-heading">{papers.length}</span>
         </GlassCard>
-        <GlassCard className="p-4 bg-card/60 border-white/10 space-y-1">
+        <GlassCard className="p-4 bg-[#0B1E42]/90 border-white/10 space-y-1">
           <span className="text-xs text-muted-foreground block">{L("الاستشهاد العلمي (Citations)", "Total Citations")}</span>
           <span className="text-2xl font-extrabold text-cyan-400 font-heading">
             {papers.reduce((acc, p) => acc + (p.citationsCount || 0), 0)}
           </span>
         </GlassCard>
-        <GlassCard className="p-4 bg-card/60 border-white/10 space-y-1">
+        <GlassCard className="p-4 bg-[#0B1E42]/90 border-white/10 space-y-1">
           <span className="text-xs text-muted-foreground block">{L("حجم التنزيلات والمطالعة", "Downloads & Reads")}</span>
           <span className="text-2xl font-extrabold text-emerald-400 font-heading">
             {papers.reduce((acc, p) => acc + (p.downloadsCount || 0), 0).toLocaleString()}
           </span>
         </GlassCard>
-        <GlassCard className="p-4 bg-card/60 border-white/10 space-y-1">
+        <GlassCard className="p-4 bg-[#0B1E42]/90 border-white/10 space-y-1">
           <span className="text-xs text-muted-foreground block">{L("مجالات البحث النشطة", "Active Research Tracks")}</span>
           <span className="text-2xl font-extrabold text-amber-400 font-heading">5</span>
         </GlassCard>
       </div>
 
       {/* Filters Bar */}
-      <GlassCard className="p-4 bg-card/60 border-white/10 flex flex-col sm:flex-row items-center gap-4">
+      <GlassCard className="p-4 bg-[#0B1E42]/90 border-white/10 flex flex-col sm:flex-row items-center gap-4">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3.5" />
           <input
@@ -189,9 +189,9 @@ export function AdminScientificResearchPage() {
           onChange={(e) => setSelectedField(e.target.value)}
           className="bg-white/5 border border-white/10 rounded-2xl px-4 py-2 text-xs text-white focus:outline-none focus:border-primary/50 shrink-0 w-full sm:w-auto"
         >
-          <option value="" className="bg-card text-white">{L("جميع المجالات البحثية", "All Research Fields")}</option>
+          <option value="" className="bg-[#0B1E42] text-white">{L("جميع المجالات البحثية", "All Research Fields")}</option>
           {fieldsList.map((f, i) => (
-            <option key={i} value={f} className="bg-card text-white">{f}</option>
+            <option key={i} value={f} className="bg-[#0B1E42] text-white">{f}</option>
           ))}
         </select>
       </GlassCard>
@@ -201,7 +201,7 @@ export function AdminScientificResearchPage() {
         {papers.map((paper) => (
           <GlassCard
             key={paper.id}
-            className="p-6 bg-card/60 border-white/10 hover:border-primary/40 transition-all flex flex-col justify-between space-y-4 group"
+            className="p-6 bg-[#0B1E42]/90 border-white/10 hover:border-primary/40 transition-all flex flex-col justify-between space-y-4 group"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -273,7 +273,7 @@ export function AdminScientificResearchPage() {
       {/* Add New Paper Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="relative w-full max-w-2xl bg-card border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl overflow-y-auto max-h-[90vh]">
+          <div className="relative w-full max-w-2xl bg-[#0B1E42] border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl overflow-y-auto max-h-[90vh]">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -326,7 +326,7 @@ export function AdminScientificResearchPage() {
                     className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-2.5 text-white focus:outline-none focus:border-primary/50 text-xs"
                   >
                     {fieldsList.map((f, i) => (
-                      <option key={i} value={f} className="bg-card text-white">{f}</option>
+                      <option key={i} value={f} className="bg-[#0B1E42] text-white">{f}</option>
                     ))}
                   </select>
                 </div>

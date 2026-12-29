@@ -374,7 +374,7 @@ export function AdminCardsPage() {
               placeholder={L("بحث بالمعرف أو الاسم أو البريد...", "Search UID, name or email...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pr-9 pl-4 rtl:pr-9 rtl:pl-4 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
+              className="w-full h-9 pr-9 pl-4 rtl:pr-9 rtl:pl-4 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-white text-xs focus:border-emerald-500 focus:outline-none"
             />
           </div>
         )}
@@ -382,7 +382,7 @@ export function AdminCardsPage() {
 
       {/* ── Content View ────────────────────────────────────────────── */}
       {activeTab === "cards" ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-lg">
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 overflow-hidden shadow-lg">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-slate-300">
               <thead className="bg-[#07152E] text-slate-300 font-mono uppercase border-b border-[#1E3B75]">
@@ -397,7 +397,7 @@ export function AdminCardsPage() {
               </thead>
               <tbody className="divide-y divide-slate-800/80">
                 {filteredCards.map((card) => (
-                  <tr key={card.id} className="hover:bg-slate-800/30 transition-colors">
+                  <tr key={card.id} className="hover:bg-[#091936]/30 transition-colors">
                     <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 flex items-center gap-2">
                       <Wifi className="w-3.5 h-3.5 rotate-90 shrink-0" />
                       <span>{card.card_uid}</span>
@@ -407,7 +407,7 @@ export function AdminCardsPage() {
                       <div className="text-[11px] text-slate-400 mt-0.5">{card.candidate_email}</div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="inline-block px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-mono">
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-[#091936] border border-[#1E3B75] text-[10px] font-mono">
                         {card.card_type === "recruiter_corporate" ? "مسؤول توظيف (HR)" : "مرشح سيرة فائدة"}
                       </span>
                     </td>
@@ -419,7 +419,7 @@ export function AdminCardsPage() {
                         className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                           card.status === "active"
                             ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
-                            : "bg-slate-800 border-slate-700 text-slate-400"
+                            : "bg-[#091936] border-[#1E3B75] text-slate-400"
                         }`}
                       >
                         {card.status === "active" ? L("مفعلة ونشطة", "Active") : L("غير مربوطة", "Unassigned")}
@@ -447,7 +447,7 @@ export function AdminCardsPage() {
           {stands.map((stand) => (
             <div
               key={stand.id}
-              className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4 hover:border-cyan-500/40 transition-all shadow-md"
+              className="p-5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-4 hover:border-cyan-500/40 transition-all shadow-md"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono font-bold text-xs text-cyan-400 flex items-center gap-1.5">
@@ -470,7 +470,7 @@ export function AdminCardsPage() {
                 <div className="font-semibold text-white truncate">{stand.active_job_title}</div>
               </div>
 
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-800 text-slate-400">
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-[#1E3B75] text-slate-400">
                 <span>{L("الطلبات المستلمة:", "Walk-in CVs:")} <strong className="text-cyan-300 font-mono">{stand.total_walkin_cvs}</strong></span>
                 <Link
                   to={`/stand/${stand.stand_id}`}
@@ -491,7 +491,7 @@ export function AdminCardsPage() {
             {shipments.map((shipment) => (
               <div
                 key={shipment.id}
-                className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-3.5 shadow-md"
+                className="p-5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 space-y-3.5 shadow-md"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -536,7 +536,7 @@ export function AdminCardsPage() {
                   <span className="font-semibold text-emerald-300 truncate">{shipment.items_summary}</span>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-[#1E3B75]">
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     <span>{shipment.dispatched_at}</span>
@@ -565,8 +565,8 @@ export function AdminCardsPage() {
       {/* ── Bind Card Modal ─────────────────────────────────────────── */}
       {isBindModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="relative w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-6 shadow-2xl text-white">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="relative w-full max-w-md rounded-3xl border border-[#1E3B75] bg-[#0B1E42] p-6 shadow-2xl text-white">
+            <div className="flex items-center justify-between pb-4 border-b border-[#1E3B75]">
               <div className="flex items-center gap-2">
                 <div className="h-9 w-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                   <Wifi className="w-5 h-5 rotate-90" />
