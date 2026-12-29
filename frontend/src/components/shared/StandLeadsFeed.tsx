@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { apiClient } from "@/lib/api-client"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import { useTranslation } from "@/i18n"
 import { Wifi, CheckCircle2, MessageSquare, ExternalLink, Laptop, RefreshCw } from "lucide-react"
 import toast from "react-hot-toast"
@@ -149,9 +150,15 @@ export function StandLeadsFeed({ mode, companyId, universityId }: StandLeadsFeed
 
                 <div>
                   <h4 className="text-sm font-extrabold text-white">{lead.candidate_name}</h4>
-                  <p className="text-xs text-slate-300 mt-0.5 line-clamp-1">{lead.candidate_headline}</p>
+                  {lead.candidate_headline && (
+                    <p className="text-xs text-slate-300 mt-0.5 line-clamp-1">
+                      {localizeCodeLabel(lead.candidate_headline, language)}
+                    </p>
+                  )}
                   {lead.job_title && (
-                    <p className="text-[11px] font-bold text-emerald-400 mt-1">{lead.job_title}</p>
+                    <p className="text-[11px] font-bold text-emerald-400 mt-1">
+                      {localizeCodeLabel(lead.job_title, language)}
+                    </p>
                   )}
                 </div>
               </div>

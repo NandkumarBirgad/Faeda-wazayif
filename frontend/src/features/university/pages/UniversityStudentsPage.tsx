@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { tl, getLocalizedStudents } from "../utils/universityLocalization"
 import { useUniversityStudents } from "../hooks/useUniversityStudents"
@@ -6,16 +7,12 @@ import { useUniversityActions } from "../hooks/useUniversityActions"
 import { StudentAcademicCard } from "../components/StudentAcademicCard"
 import { StandLeadsFeed } from "@/components/shared/StandLeadsFeed"
 import { VerificationModal } from "../components/VerificationModal"
-import { UniversityGraduatesTrackerBand } from "../components/UniversityPdfBands"
+import { UniversityGraduatesPdfView } from "../components/UniversityGraduatesPdfView"
 import type { UniversityStudentItem } from "../types/university.types"
 import {
   Users,
   Search,
   Loader2,
-  GraduationCap,
-  ShieldCheck,
-  Briefcase,
-  Download,
   LayoutGrid,
   List,
 } from "lucide-react"
@@ -23,12 +20,15 @@ import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function UniversityStudentsPage() {
   const { isRTL, language } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
   const [searchQuery, setSearchQuery] = useState("")
   const [departmentFilter, setDepartmentFilter] = useState("")
   const [qualificationFilter, setQualificationFilter] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
   const [verificationFilter, setVerificationFilter] = useState("")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [showLegacyDirectory, setShowLegacyDirectory] = useState(false)
 
   const [verifyTarget, setVerifyTarget] = useState<UniversityStudentItem | null>(null)
   const { directVerifyStudent, isDirectVerifying } = useUniversityActions()
@@ -61,106 +61,37 @@ export function UniversityStudentsPage() {
   const rawStudents = data?.students || []
   const students = getLocalizedStudents(rawStudents, language)
 
-  // Compute KPI stats from students data
-  const totalStudents = students.length
-  const verifiedStudents = students.filter((s: any) => s.verification?.status === "verified" || s.verification_status === "verified").length
-  const graduates = students.filter((s: any) => s.education_statue === "خريج" || s.education_statue === "graduate" || s.status === "خريج").length
-  const activeJobSeekers = students.filter((s: any) => s.work_type === "full_time" || s.preferred_field).length
-
-  const kpiCards = [
-    {
-      label: tl(language, "إجمالي الطلاب والخريجين", "Total Students & Alumni", "कुल छात्र और पूर्व छात्र"),
-      value: totalStudents,
-      icon: Users,
-      color: "primary",
-      bgClass: "bg-primary/10 border-primary/20 text-primary",
-    },
-    {
-      label: tl(language, "موثق أكاديمياً", "Verified Credentials", "सत्यापित क्रेडेंशियल"),
-      value: verifiedStudents,
-      icon: ShieldCheck,
-      color: "emerald",
-      bgClass: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
-    },
-    {
-      label: tl(language, "خريجون", "Graduates", "स्नातक"),
-      value: graduates,
-      icon: GraduationCap,
-      color: "secondary",
-      bgClass: "bg-secondary/10 border-secondary/20 text-secondary",
-    },
-    {
-      label: tl(language, "باحثون عن عمل", "Active Job Seekers", "सक्रिय नौकरी चाहने वाले"),
-      value: activeJobSeekers,
-      icon: Briefcase,
-      color: "amber",
-      bgClass: "bg-amber-500/10 border-amber-500/20 text-amber-400",
-    },
-  ]
-
   return (
     <div className="space-y-6" dir={isRTL ? "rtl" : "ltr"}>
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-gradient-to-r from-primary/15 via-[#0F2247]/90 to-background p-6 md:p-8 backdrop-blur-2xl shadow-2xl">
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-80" />
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-                <Users className="w-3.5 h-3.5" />
-                <span>{tl(language, "منظومة الكفاءات الطلابية", "Enterprise Talent Directory", "उद्यम प्रतिभा निर्देशिका")}</span>
-              </span>
-            </div>
-            <h1 className="text-2xl font-black text-white md:text-3xl tracking-tight font-heading">
-              {tl(language, "دليل الطلاب والخريجين", "Students & Graduates Directory", "छात्र और स्नातक निर्देशिका")}
-            </h1>
-            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xl">
-              {tl(
-                language,
-                "استعراض الكفاءات الطلابية المتصلة بالجامعة، تتبع الجاهزية المهنية، وإصدار التوثيقات الرسمية.",
-                "Browse connected university talents, track career readiness, and issue verified academic records.",
-                "विश्वविद्यालय से जुड़ी प्रतिभाओं को ब्राउज़ करें, कैरियर तत्परता ट्रैक करें, और सत्यापित शैक्षणिक रिकॉर्ड जारी करें।"
-              )}
-            </p>
-          </div>
+      {/* Primary PDF Page 43 View (Screen #39 — Graduate Tracking) */}
+      <UniversityGraduatesPdfView
+        useDemoMode={useDemoMode}
+        isRTL={isRTL}
+        language={language}
+        students={students}
+        isLoading={isLoading}
+        onVerifyDirect={(t) => setVerifyTarget(t)}
+      />
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 text-white text-xs font-bold hover:bg-[#0B1E42] transition-all"
-            >
-              <Download className="w-4 h-4 text-secondary" />
-              <span>{tl(language, "تصدير البيانات", "Export", "निर्यात")}</span>
-            </button>
-          </div>
-        </div>
+      {/* Collapse toggle preserving Live University Stand Feed & legacy cards */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setShowLegacyDirectory((v) => !v)}
+          className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] cursor-pointer transition-all"
+        >
+          {showLegacyDirectory
+            ? tl(language, "إخفاء بطاقات الطلاب والستاند الجامعي", "Hide Detailed Cards & Smart Stand Feed")
+            : tl(language, "عرض بطاقات الطلاب التفصيلية والستاند الجامعي", "Show Detailed Student Cards & Smart Stand Feed")}
+        </button>
       </div>
 
-      {/* KPI Summary Cards */}
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        {kpiCards.map((kpi, idx) => {
-          const Icon = kpi.icon
-          return (
-            <div
-              key={idx}
-              className="p-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-300">{kpi.label}</span>
-                <div className={`p-1.5 rounded-xl border ${kpi.bgClass}`}>
-                  <Icon className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="text-2xl font-black text-white">{kpi.value}</div>
-            </div>
-          )
-        })}
-      </div>
+      {showLegacyDirectory && (
+        <div className="space-y-6">
+          {/* Live University Stand Scanned Students Feed (SALES/HR localized) */}
+          <StandLeadsFeed mode="university" />
 
-      {/* Live University Stand Scanned Students Feed */}
-      <StandLeadsFeed mode="university" />
-
-      {/* Filter and Search Bar */}
+          {/* Filter and Search Bar */}
       <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 md:p-6 backdrop-blur-xl shadow-xl space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           {/* Search Input */}
@@ -304,9 +235,6 @@ export function UniversityStudentsPage() {
         </div>
       </div>
 
-      {/* Interactive Graduates Career Tracker & Timeline matching PDF Page 43 */}
-      <UniversityGraduatesTrackerBand language={language} />
-
       {/* Grid of Student Cards */}
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
@@ -344,6 +272,8 @@ export function UniversityStudentsPage() {
           </p>
         </div>
       )}
+        </div>
+      )}
 
       {/* Verification Modal */}
       {verifyTarget && (
@@ -363,21 +293,21 @@ export function UniversityStudentsPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: "لوحة الجامعة",
-            description: "مؤشرات التوظيف والتدريب والابتكار",
-            to: "/university/dashboard",
+            title: "التدريب التعاوني",
+            description: "التدريب التعاوني: الطلاب والجهات والمشرفون والمواقع",
+            to: "/university/coop-supervision",
             accent: "cobalt",
           },
           {
-            title: "تقارير الطلاب",
-            description: "ساعات التدريب وحالة اعتماد التقارير",
-            to: "/university/coop-reports",
+            title: "الابتكارات",
+            description: "ابتكارات الجامعة ومراحلها وربطها بالجهات",
+            to: "/university/incubator",
             accent: "sky",
           },
           {
-            title: "الكلية",
-            description: "تفاصيل الكلية وأثرها ومخرجاتها",
-            to: "/university/college",
+            title: "صفحة الجامعة",
+            description: "الصفحة العامة للجامعة",
+            to: "/university/profile",
             accent: "emerald",
           },
         ]}
