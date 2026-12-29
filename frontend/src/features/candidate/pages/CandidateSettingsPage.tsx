@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "@/i18n"
 import { candidateService, DEFAULT_CANDIDATE_SETTINGS } from "../services/candidate.service"
 import type { CandidateSettingsData } from "../types/candidate.types"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   Bell,
   Shield,
@@ -43,14 +44,14 @@ function SectionCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-slate-800/80 bg-[#0b1220]/80 backdrop-blur-md shadow-xl overflow-hidden">
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-800/60 bg-slate-900/40">
-        <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
-          <Icon className="w-4 h-4 text-primary" />
+    <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 shadow-xl overflow-hidden">
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-[#1E3B75] bg-[#091936]/70">
+        <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center shrink-0">
+          <Icon className="w-4 h-4 text-[#8FB4FF]" />
         </div>
         <div>
           <h2 className="text-sm font-bold text-white">{title}</h2>
-          <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>
+          <p className="text-[11px] text-[#A9BCDC] mt-0.5">{subtitle}</p>
         </div>
       </div>
       <div className="p-6 space-y-5">{children}</div>
@@ -76,10 +77,10 @@ function ToggleRow({
   return (
     <div className={`flex items-center justify-between gap-4 py-1 ${disabled ? "opacity-60" : ""}`}>
       <div className="flex items-start gap-3 min-w-0">
-        <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
+        <Icon className="w-4 h-4 text-[#A9BCDC] mt-0.5 shrink-0" />
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-slate-200 truncate">{label}</p>
-          {description && <p className="text-[11px] text-slate-500 mt-0.5">{description}</p>}
+          <p className="text-xs font-semibold text-[#D7E3F8] truncate">{label}</p>
+          {description && <p className="text-[11px] text-[#7C95BC] mt-0.5">{description}</p>}
         </div>
       </div>
       <button
@@ -88,8 +89,8 @@ function ToggleRow({
         aria-checked={disabled ? false : checked}
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
-        className={`relative shrink-0 w-11 h-6 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
-          disabled ? "bg-slate-800 cursor-not-allowed" : checked ? "bg-primary shadow-lg shadow-primary/30" : "bg-slate-700"
+        className={`relative shrink-0 w-11 h-6 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6BF0]/60 ${
+          disabled ? "bg-[#091936] border border-[#1E3B75] cursor-not-allowed" : checked ? "bg-[#2F6BF0] shadow-lg shadow-[#2F6BF0]/30" : "bg-[#1E3B75]"
         }`}
       >
         <span
@@ -118,13 +119,13 @@ function SelectRow({
   return (
     <div className="flex items-center justify-between gap-4 py-1">
       <div className="flex items-center gap-3 min-w-0">
-        <Icon className="w-4 h-4 text-slate-400 shrink-0" />
-        <p className="text-xs font-semibold text-slate-200">{label}</p>
+        <Icon className="w-4 h-4 text-[#A9BCDC] shrink-0" />
+        <p className="text-xs font-semibold text-[#D7E3F8]">{label}</p>
       </div>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-primary/60 transition-colors"
+        className="bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#2F6BF0] transition-colors"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
@@ -217,22 +218,22 @@ export function CandidateSettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-        <p className="text-xs text-slate-400">{L("جاري تحميل الإعدادات...", "Loading settings...")}</p>
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3" dir={isRTL ? "rtl" : "ltr"}>
+        <Loader2 className="w-8 h-8 text-[#2F6BF0] animate-spin" />
+        <p className="text-xs text-[#A9BCDC]">{L("جاري تحميل الإعدادات...", "Loading settings...")}</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-xl font-bold text-white font-heading">{L("إعدادات الحساب", "Account Settings")}</h1>
-          <p className="text-xs text-slate-400 mt-1">{L("تحكم في إشعاراتك وخصوصيتك وأمان حسابك.", "Manage your notifications, privacy, and security.")}</p>
+          <p className="text-xs text-[#A9BCDC] mt-1">{L("تحكم في إشعاراتك وخصوصيتك وأمان حسابك.", "Manage your notifications, privacy, and security.")}</p>
         </div>
         <button type="button" onClick={() => saveMutation.mutate(settings)} disabled={saveMutation.isPending}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 disabled:opacity-60">
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] text-white text-xs font-bold hover:bg-[#2559D4] transition-all shadow-lg shadow-[#2F6BF0]/25 disabled:opacity-60">
           {saveMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {L("حفظ التغييرات", "Save Changes")}
         </button>
@@ -251,13 +252,13 @@ export function CandidateSettingsPage() {
 
       <SectionCard icon={Bell} title={L("الإشعارات", "Notifications")} subtitle={L("اختر ما تريد أن يتم إعلامك به", "Choose what you get notified about")}>
         <ToggleRow icon={Mail} label={L("تنبيهات الوظائف بالبريد", "Email Job Alerts")} description={L("فرص وظيفية مطابقة لملفك", "Matched job opportunities")} checked={settings.notifications.emailJobAlerts} onChange={(v) => setNotif("emailJobAlerts", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={BriefcaseBusiness} label={L("تحديثات الطلبات", "Application Updates")} description={L("حالة طلباتك المقدمة", "Status of your applications")} checked={settings.notifications.applicationUpdates} onChange={(v) => setNotif("applicationUpdates", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={Megaphone} label={L("دعوات الحملات", "Campaign Invitations")} description={L("دعوات للحملات التوظيفية", "Recruitment campaign invites")} checked={settings.notifications.campaignInvitations} onChange={(v) => setNotif("campaignInvitations", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={MessageSquare} label={L("رسائل نصية", "SMS Alerts")} description={L("تنبيهات عاجلة بالرسائل", "Urgent text message alerts")} checked={settings.notifications.smsAlerts} onChange={(v) => setNotif("smsAlerts", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={BarChart3} label={L("رؤى السوق", "Market Insights")} description={L("تقارير دورية عن السوق", "Periodic market reports")} checked={settings.notifications.marketingInsights} onChange={(v) => setNotif("marketingInsights", v)} />
       </SectionCard>
 
@@ -269,17 +270,17 @@ export function CandidateSettingsPage() {
             { value: "private", label: L("خاص", "Private") },
           ]}
           onChange={(v) => setPrivacy("visibility", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={MessageSquare} label={L("رسائل المجندين المباشرة", "Recruiter Direct Messages")} checked={settings.privacy.allowRecruiterDirectMessages} onChange={(v) => setPrivacy("allowRecruiterDirectMessages", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={BarChart3} label={L("مشاركة بيانات الراتب (مجهول)", "Share Salary Data Anonymously")} checked={settings.privacy.shareAnonymousSalaryInsights} onChange={(v) => setPrivacy("shareAnonymousSalaryInsights", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <ToggleRow icon={EyeOff} label={L("إخفاء عن صاحب العمل الحالي", "Hide from Current Employer")} checked={settings.privacy.hideFromCurrentEmployer} onChange={(v) => setPrivacy("hideFromCurrentEmployer", v)} />
       </SectionCard>
 
       <SectionCard icon={Shield} title={L("الأمان", "Security")} subtitle={L("حافظ على أمان حسابك", "Keep your account secure")}>
         <ToggleRow icon={Shield} label={L("التحقق بخطوتين", "Two-Step Verification")} description={L("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)")} checked={false} disabled onChange={() => {}} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <SelectRow icon={Clock} label={L("مهلة انتهاء الجلسة", "Session Timeout")} value={settings.security.sessionTimeoutMinutes}
           options={[
             { value: 30, label: L("30 دقيقة", "30 minutes") },
@@ -288,25 +289,25 @@ export function CandidateSettingsPage() {
             { value: 480, label: L("8 ساعات", "8 hours") },
           ]}
           onChange={(v) => setSecurity("sessionTimeoutMinutes", parseInt(v))} />
-        <div className="border-t border-slate-800/60 pt-5">
+        <div className="border-t border-[#1E3B75] pt-5">
           <div className="flex items-center gap-2 mb-4">
-            <Lock className="w-4 h-4 text-slate-400" />
-            <p className="text-xs font-bold text-slate-200">{L("تغيير كلمة المرور", "Change Password")}</p>
+            <Lock className="w-4 h-4 text-[#A9BCDC]" />
+            <p className="text-xs font-bold text-[#D7E3F8]">{L("تغيير كلمة المرور", "Change Password")}</p>
           </div>
           <form onSubmit={handlePasswordSubmit} className="space-y-3">
             <input type="password" placeholder={L("كلمة المرور الحالية", "Current password")} value={pwdForm.current}
               onChange={(e) => setPwdForm((p) => ({ ...p, current: e.target.value }))} required
-              className="w-full bg-slate-900/60 border border-slate-700 text-slate-200 placeholder-slate-500 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
+              className="w-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] placeholder-[#7C95BC] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#2F6BF0] transition-colors" />
             <input type="password" placeholder={L("كلمة المرور الجديدة", "New password")} value={pwdForm.next}
               onChange={(e) => setPwdForm((p) => ({ ...p, next: e.target.value }))} required
-              className="w-full bg-slate-900/60 border border-slate-700 text-slate-200 placeholder-slate-500 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
+              className="w-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] placeholder-[#7C95BC] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#2F6BF0] transition-colors" />
             <input type="password" placeholder={L("تأكيد كلمة المرور", "Confirm new password")} value={pwdForm.confirm}
               onChange={(e) => setPwdForm((p) => ({ ...p, confirm: e.target.value }))} required
-              className="w-full bg-slate-900/60 border border-slate-700 text-slate-200 placeholder-slate-500 text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
+              className="w-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] placeholder-[#7C95BC] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#2F6BF0] transition-colors" />
             {pwdError && <div className="flex items-center gap-2 text-rose-400 text-xs"><AlertCircle className="w-3.5 h-3.5 shrink-0" />{pwdError}</div>}
             {pwdSuccess && <div className="flex items-center gap-2 text-emerald-400 text-xs"><CheckCircle2 className="w-3.5 h-3.5 shrink-0" />{pwdSuccess}</div>}
             <button type="submit" disabled={pwdMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition-colors disabled:opacity-60">
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-xs font-semibold transition-colors disabled:opacity-60">
               {pwdMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
               {L("تحديث كلمة المرور", "Update Password")}
             </button>
@@ -318,7 +319,7 @@ export function CandidateSettingsPage() {
         <SelectRow icon={Globe} label={L("اللغة", "Language")} value={settings.preferences.language}
           options={[{ value: "ar", label: "العربية" }, { value: "en", label: "English" }, { value: "hi", label: "हिंदी" }]}
           onChange={(v) => setPreference("language", v)} />
-        <div className="border-t border-slate-800/60" />
+        <div className="border-t border-[#1E3B75]" />
         <SelectRow icon={BarChart3} label={L("العملة", "Currency")} value={settings.preferences.currency}
           options={[{ value: "SAR", label: "ريال سعودي (SAR)" }, { value: "INR", label: "روبية هندية (INR)" }]}
           onChange={(v) => setPreference("currency", v)} />
@@ -326,11 +327,19 @@ export function CandidateSettingsPage() {
 
       <div className={`flex ${isRTL ? "justify-start" : "justify-end"}`}>
         <button type="button" onClick={() => saveMutation.mutate(settings)} disabled={saveMutation.isPending}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 disabled:opacity-60">
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2F6BF0] text-white text-xs font-bold hover:bg-[#2559D4] transition-all shadow-lg shadow-[#2F6BF0]/25 disabled:opacity-60">
           {saveMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {L("حفظ جميع الإعدادات", "Save All Settings")}
         </button>
       </div>
+
+      <ContinueJourneyStrip
+        items={[
+          { title: L("لوحة تحكم حسابي", "Account Control"), description: L("إدارة الملف والخصوصية والبيانات", "Profile, privacy & data"), to: "/candidate/account" },
+          { title: L("مركز التوثيق", "Verification Center"), description: L("ارفع مستوى موثوقية حسابك", "Boost account trust level"), to: "/candidate/verification" },
+          { title: L("اللغة والمنطقة", "Language & Region"), description: L("العملة والتوقيت والأرقام", "Currency, timezone & numerals"), to: "/language-region" },
+        ]}
+      />
     </div>
   )
 }

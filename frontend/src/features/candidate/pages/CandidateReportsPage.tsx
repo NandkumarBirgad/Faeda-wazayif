@@ -15,6 +15,7 @@ import { ROUTES } from "@/config/routes"
 import { MOCK_MY_REPORTS_DATA } from "@/mocks/marketAndReports.mock"
 import { portalService } from "@/shared/services/portal.service"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
 import {
   FaedaCard,
   FaedaButton,
@@ -29,6 +30,7 @@ export function CandidateReportsPage() {
   const navigate = useNavigate()
   const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const fmtDigits = (v: string | number) => (isRTL ? toArabicIndicDigits(v) : String(v))
   const [liveData, setLiveData] = useState<any>(null)
 
   useEffect(() => {
@@ -82,10 +84,10 @@ export function CandidateReportsPage() {
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: L("مشاهدات الملف", "Profile Views"), val: Number(kpis.profile_views || 1240).toLocaleString(), sub: L("آخر 8 أسابيع", "Last 8 weeks"), icon: Eye },
-          { label: L("طلبات الفريق", "Team Applications"), val: String(kpis.team_applications || 5), sub: L("أُرسلت للشركات", "Sent to employers"), icon: Briefcase },
-          { label: L("أداء الحملة", "Campaign Clicks"), val: Number(kpis.campaign_clicks || 480).toLocaleString(), sub: L("نقرة", "Clicks"), icon: Megaphone },
-          { label: L("القيمة السوقية", "Market Value"), val: Number(kpis.market_value || 10000).toLocaleString(), sub: L("ريال شهرياً (الوسيط)", "SAR/month (median)"), icon: TrendingUp },
+          { label: L("مشاهدات الملف", "Profile Views"), val: fmtDigits(Number(kpis.profile_views || 1240).toLocaleString("en-US")), sub: L("آخر ٨ أسابيع", "Last 8 weeks"), icon: Eye },
+          { label: L("طلبات الفريق", "Team Applications"), val: fmtDigits(kpis.team_applications || 5), sub: L("أُرسلت للشركات", "Sent to employers"), icon: Briefcase },
+          { label: L("أداء الحملة", "Campaign Clicks"), val: fmtDigits(Number(kpis.campaign_clicks || 480).toLocaleString("en-US")), sub: L("نقرة", "Clicks"), icon: Megaphone },
+          { label: L("القيمة السوقية", "Market Value"), val: fmtDigits(Number(kpis.market_value || 10000).toLocaleString("en-US")), sub: L("ريال شهرياً (الوسيط)", "SAR/month (median)"), icon: TrendingUp },
         ].map((kpi, idx) => {
           const Icon = kpi.icon
           return (
@@ -118,7 +120,7 @@ export function CandidateReportsPage() {
                 key={item.label}
                 label={item.label}
                 value={item.pct}
-                valueText={String(item.value)}
+                valueText={fmtDigits(item.value)}
                 height="sm"
               />
             ))}

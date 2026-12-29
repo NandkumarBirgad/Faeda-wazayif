@@ -25,12 +25,14 @@ import { Sparkles, ArrowRight, ArrowLeft, ShieldCheck } from "lucide-react"
 import { LoadingState } from "@/shared/components/states/LoadingState"
 import { ErrorState } from "@/shared/components/states/ErrorState"
 import { useTranslation } from "@/i18n"
+import { ROUTES } from "@/config/routes"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 export function CandidateProfilePage() {
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false)
   const [isOptimizerModalOpen, setIsOptimizerModalOpen] = useState(false)
   const [searchParams] = useSearchParams()
-  const { language } = useTranslation()
+  const { language, isRTL } = useTranslation()
   const L = (ar: string, en: string, hi?: string) =>
     language === "ar" ? ar : language === "hi" ? (hi || en) : en
 
@@ -148,7 +150,7 @@ export function CandidateProfilePage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 pb-16">
+    <div className="flex flex-col gap-6 sm:gap-8 pb-16" dir={isRTL ? "rtl" : "ltr"}>
       {/* 1. Master Identity Header */}
       <CandidateProfileHeader
         profile={profile}
@@ -168,25 +170,23 @@ export function CandidateProfilePage() {
       </div>
 
       {/* 2.5 Faeda Profile Professional Benchmark & Audit Banner */}
-      <GlassCard className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-cyan-500/30 shadow-xl rounded-2xl relative overflow-hidden">
+      <GlassCard className="p-5 sm:p-6 bg-[#0B1E42]/90 border-[#1E3B75] shadow-xl rounded-2xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-600 via-teal-600 to-emerald-400 p-0.5 shadow-lg shadow-cyan-500/20 shrink-0 flex items-center justify-center">
-              <div className="w-full h-full bg-[#061329] rounded-[14px] flex items-center justify-center">
-                <ShieldCheck className="w-6 h-6 text-cyan-400" />
-              </div>
+            <div className="w-12 h-12 rounded-2xl bg-[#091936] border border-[#2F6BF0]/40 shrink-0 flex items-center justify-center">
+              <ShieldCheck className="w-6 h-6 text-[#8FB4FF]" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-bold text-white">
                   {L("مطور ومدقق ملف فائدة المهني", "Faeda Profile Career Benchmark & 2026 Audit", "फायदा प्रोफाइल बेंचमार्क")}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30 flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
                   Saudi 2026 Standard
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-[#A9BCDC] mt-1 max-w-2xl leading-relaxed">
                 {L(
                   "تدقيق وتطوير ملفك المهني على منصة فائدة لمطابقة متطلبات ومعايير سوق العمل السعودي والخليجي 2026 وزيادة فرص التوظيف.",
                   "Benchmark your Faeda profile against Saudi and GCC corporate market standards. Audit headline, summary, and skills against 2026 benchmarks.",
@@ -199,7 +199,7 @@ export function CandidateProfilePage() {
           <div className="flex items-center gap-3 shrink-0 self-end md:self-center">
             <Button
               onClick={() => setIsOptimizerModalOpen(true)}
-              className="text-xs font-bold bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-500 hover:from-cyan-500 hover:to-emerald-400 text-white shadow-lg shadow-cyan-600/30 gap-2 rounded-xl"
+              className="text-xs font-bold bg-[#2F6BF0] hover:bg-[#2559D4] text-white shadow-lg shadow-[#2F6BF0]/25 gap-2 rounded-xl"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{L("تدقيق ملف فائدة الآن", "Run Career Benchmark Audit", "फायदा प्रोफाइल सुधारें")}</span>
@@ -343,6 +343,14 @@ export function CandidateProfilePage() {
             refetch()
           }
         }}
+      />
+
+      <ContinueJourneyStrip
+        items={[
+          { title: L("لوحتي", "My Dashboard"), description: L("ملخص الطلبات والمقابلات والقيمة السوقية", "Overview of applications & interviews"), to: ROUTES.CANDIDATE.DASHBOARD },
+          { title: L("القيمة السوقية", "Market Value"), description: L("تقدير راتبك المبني على الإثباتات", "Evidence-based salary estimate"), to: ROUTES.CANDIDATE.MARKET_VALUE },
+          { title: L("مساري المهني", "Career Path"), description: L("تسلسل خبراتك وتوثيق الأدوار", "Timeline & verification status"), to: "/candidate/experience" },
+        ]}
       />
     </div>
   )

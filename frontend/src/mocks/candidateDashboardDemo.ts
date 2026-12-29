@@ -12,6 +12,7 @@ export const CANDIDATE_DASHBOARD_DEMO = {
   kpis: {
     views: "٤٠",
     invites: "٥",
+    invitesNewSub: "٢ جديدة",
     applications: "٣",
     interviews: "٢",
   },
@@ -34,7 +35,7 @@ export const CANDIDATE_DASHBOARD_DEMO = {
     { role: "مصمم واجهات", company: "شركة — نموذج ٢", stage: "فرز", progress: 45 },
     { role: "مطور واجهات", company: "شركة — نموذج ٣", stage: "عرض", progress: 92 },
   ],
-  weeklyViews: [14, 21, 19, 29, 34, 31, 42],
+  weeklyViews: [12, 16, 14, 24, 28, 26, 38],
   marketValue: {
     range: "٨,٠٠٠ – ١٢,٠٠٠ ر.س",
     level: "المستوى: متقدم",
@@ -42,9 +43,10 @@ export const CANDIDATE_DASHBOARD_DEMO = {
     pct: 72,
   },
   recentMail: [
-    { id: "m1", sender: "مسؤول توظيف — شركة كبرى", preview: "نرغب بتحديد موعد للمقابلة...", isNew: true },
-    { id: "m2", sender: "فريق التوظيف", preview: "شكراً لتقديمكم، سنوافيكم...", isNew: false },
+    { id: "m1", avatar: "ش", sender: "مسؤول توظيف — شركة كبرى", preview: "نرغب بتحديد موعد للمقابلة...", isNew: true },
+    { id: "m2", avatar: "ع", sender: "فريق التوظيف", preview: "شكراً لتقديمكم، سنوافيكم...", isNew: false },
   ],
+  careerSummary: "٨ سنوات خبرة · ٣ ترقيات · ٣ من ٥ أدوار موثّقة",
   careerSteps: [
     { year: "٢٠١٨", role: "متدرب تطوير برمجيات", company: "شركة — نموذج ٣", badge: "بانتظار الرد", verified: false },
     { year: "٢٠١٩", role: "مطور برمجيات", company: "شركة — نموذج ٢", badge: "موثّق", verified: true },

@@ -22,8 +22,10 @@ import { NextBestActions } from "../components/dashboard/NextBestActions"
 import { RecentActivityCard } from "../components/dashboard/RecentActivityCard"
 import { QuickActionsGrid } from "../components/dashboard/QuickActionsGrid"
 import { CandidateCoopCard } from "../components/dashboard/CandidateCoopCard"
-import { DEFAULT_CANDIDATE_DASHBOARD } from "../services/candidate.service"
+import { candidateService, DEFAULT_CANDIDATE_DASHBOARD } from "../services/candidate.service"
+import type { CandidateApplicationItem } from "../types/candidate.types"
 import { portalService } from "@/shared/services/portal.service"
+import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
@@ -48,17 +50,17 @@ import {
 
 function CompletionRing({ percentage, displayPct }: { percentage: number; displayPct: string }) {
   const safePct = Math.max(0, Math.min(100, percentage))
-  const r = 30
+  const r = 36
   const circumference = 2 * Math.PI * r
   const offset = circumference - (safePct / 100) * circumference
 
   return (
-    <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
-      <svg className="w-20 h-20 -rotate-90" viewBox="0 0 76 76">
-        <circle cx="38" cy="38" r={r} fill="none" stroke="#1E3B75" strokeWidth="5.5" />
+    <div className="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
+      <svg className="w-[88px] h-[88px] -rotate-90" viewBox="0 0 88 88">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="#1E3B75" strokeWidth="5.5" />
         <circle
-          cx="38"
-          cy="38"
+          cx="44"
+          cy="44"
           r={r}
           fill="none"
           stroke="#2F6BF0"
@@ -69,9 +71,9 @@ function CompletionRing({ percentage, displayPct }: { percentage: number; displa
           className="transition-all duration-700"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
         <span className="text-sm font-black text-white leading-none">{displayPct}</span>
-        <span className="text-[9px] text-[#A9BCDC] mt-0.5 font-semibold">اكتمال الملف</span>
+        <span className="text-[8.5px] text-[#A9BCDC] mt-1 font-semibold leading-tight">اكتمال الملف</span>
       </div>
     </div>
   )
@@ -88,6 +90,8 @@ export function CandidateDashboardPage() {
 
   const [upcomingInterviews, setUpcomingInterviews] = useState<InterviewItem[]>([])
   const [realExperiences, setRealExperiences] = useState<any[]>([])
+  const [realApplications, setRealApplications] = useState<CandidateApplicationItem[]>([])
+  const [dismissedDemoInvites, setDismissedDemoInvites] = useState<string[]>([])
   const [showExtendedTools, setShowExtendedTools] = useState(false)
 
   const fmtDigits = (v: string | number | null | undefined) =>
@@ -105,6 +109,13 @@ export function CandidateDashboardPage() {
           (iv) => iv.status === "scheduled" || iv.status === "rescheduled" || iv.status === "in_progress"
         )
         setUpcomingInterviews(pending)
+      })
+      .catch(() => {})
+
+    candidateService
+      .getApplications({ page_size: 3 })
+      .then((res) => {
+        if (active && Array.isArray(res?.applications)) setRealApplications(res.applications)
       })
       .catch(() => {})
 
@@ -131,8 +142,12 @@ export function CandidateDashboardPage() {
   const candidate = activeDashboard.candidate
   const marketVal = activeDashboard.market_value
   const health = activeDashboard.profile_health
-  const recommendedJobs = activeDashboard.recommended_jobs || []
+  const quickStats = activeDashboard.quick_stats
   const pendingTeamInvites = teamInvitesData?.invitations || []
+  const realViewsCount = quickStats?.profile_views
+  const hasRealViews = typeof realViewsCount === "number" && Number.isFinite(realViewsCount)
+  const realApplicationsCount =
+    typeof quickStats?.applications_count === "number" ? quickStats.applications_count : realApplications.length
 
   const completionPct = useDemoMode
     ? CANDIDATE_DASHBOARD_DEMO.profile.completeness
@@ -141,21 +156,29 @@ export function CandidateDashboardPage() {
   const kpiCards = [
     {
       label: "مشاهدات الملف",
-      value: useDemoMode ? CANDIDATE_DASHBOARD_DEMO.kpis.views : fmtDigits(0),
-      sub: useDemoMode ? "هذا الأسبوع" : "غير متوفر حالياً",
+      value: useDemoMode
+        ? CANDIDATE_DASHBOARD_DEMO.kpis.views
+        : hasRealViews
+        ? fmtDigits(realViewsCount)
+        : "—",
+      sub: useDemoMode
+        ? "هذا الأسبوع"
+        : hasRealViews
+        ? "هذا الأسبوع"
+        : "غير متوفر حالياً",
       icon: BarChart3,
       to: ROUTES.CANDIDATE.PROFILE,
     },
     {
       label: "دعوات الشركات",
       value: useDemoMode ? CANDIDATE_DASHBOARD_DEMO.kpis.invites : fmtDigits(pendingTeamInvites.length),
-      sub: `${fmtDigits(pendingTeamInvites.length)} جديدة`,
+      sub: useDemoMode ? CANDIDATE_DASHBOARD_DEMO.kpis.invitesNewSub : `${fmtDigits(pendingTeamInvites.length)} جديدة`,
       icon: Search,
       to: "/candidate/campaigns",
     },
     {
       label: "طلبات التقديم",
-      value: useDemoMode ? CANDIDATE_DASHBOARD_DEMO.kpis.applications : fmtDigits(recommendedJobs.length),
+      value: useDemoMode ? CANDIDATE_DASHBOARD_DEMO.kpis.applications : fmtDigits(realApplicationsCount),
       sub: "قيد المتابعة",
       icon: Briefcase,
       to: ROUTES.CANDIDATE.APPLICATIONS,
@@ -174,13 +197,22 @@ export function CandidateDashboardPage() {
     : [0, 0, 0, 0, 0, 0, 0]
   const dayLabels = ["س", "ح", "ن", "ث", "ر", "خ", "ج"]
 
+  const appStageProgress: Record<string, number> = {
+    applied: 25,
+    under_review: 40,
+    shortlisted: 60,
+    interview: 75,
+    accepted: 95,
+    rejected: 15,
+  }
+
   const applicationsToShow = useDemoMode
     ? CANDIDATE_DASHBOARD_DEMO.applications
-    : recommendedJobs.slice(0, 3).map((j) => ({
-        role: localizeCodeLabel(j.title, language),
-        company: j.company?.name || "شركة معتمدة",
-        stage: j.matchScore && j.matchScore >= 70 ? "مقابلة" : "فرز",
-        progress: Math.min(95, Math.max(35, j.matchScore || 60)),
+    : realApplications.slice(0, 3).map((app) => ({
+        role: localizeCodeLabel(app.job?.title || "وظيفة", language),
+        company: app.company?.name || "شركة معتمدة",
+        stage: app.statusLabelAr || (app.statusKey === "interview" ? "مقابلة" : "فرز"),
+        progress: appStageProgress[app.statusKey] ?? 35,
       }))
 
   const boostSteps = [
@@ -209,13 +241,27 @@ export function CandidateDashboardPage() {
 
   const careerStepsToShow = useDemoMode
     ? CANDIDATE_DASHBOARD_DEMO.careerSteps
-    : realExperiences.slice(0, 5).map((exp: any) => ({
-        year: fmtDigits(exp.fromYear || "٢٠٢٤"),
-        role: localizeCodeLabel(exp.title || "دور مهني", language),
-        company: exp.company || "جهة عمل",
-        badge: exp.verified ? "موثّق" : "بانتظار الرد",
-        verified: Boolean(exp.verified),
-      }))
+    : [...realExperiences]
+        .sort((a: any, b: any) => Number(a?.fromYear || 0) - Number(b?.fromYear || 0))
+        .slice(0, 5)
+        .map((exp: any) => ({
+          year: fmtDigits(exp.fromYear || "٢٠٢٤"),
+          role: localizeCodeLabel(exp.title || "دور مهني", language),
+          company: exp.company || "جهة عمل",
+          badge: exp.verified ? "موثّق" : "بانتظار الرد",
+          verified: Boolean(exp.verified),
+        }))
+
+  const realVerifiedCount = careerStepsToShow.filter((s) => s.verified).length
+  const careerSummaryLine = useDemoMode
+    ? CANDIDATE_DASHBOARD_DEMO.careerSummary
+    : careerStepsToShow.length > 0
+    ? `${fmtDigits(realVerifiedCount)} من ${fmtDigits(careerStepsToShow.length)} أدوار موثّقة`
+    : ""
+
+  const visibleDemoInvites = CANDIDATE_DASHBOARD_DEMO.companyInvites.filter(
+    (inv) => !dismissedDemoInvites.includes(inv.id)
+  )
 
   const ConnectorIcon = isRTL ? ArrowLeft : ArrowRight
 
@@ -254,7 +300,7 @@ export function CandidateDashboardPage() {
         <div className="flex items-center gap-4 min-w-0">
           <div className="w-16 h-16 rounded-full bg-[#E2ECFF] border-2 border-[#2F6BF0] flex items-center justify-center text-xl font-black text-[#07152E] overflow-hidden shrink-0">
             {useDemoMode ? (
-              "ع"
+              <User className="w-9 h-9 text-[#0B1E42] fill-[#0B1E42]/85 mt-1" />
             ) : candidate?.avatar ? (
               <img src={candidate.avatar} alt={candidate.name} className="w-full h-full object-cover" />
             ) : (
@@ -273,7 +319,7 @@ export function CandidateDashboardPage() {
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
-                {health.cv_uploaded ? "ملف مكتمل" : "ملف قيد الاستكمال"}
+                {useDemoMode ? "ملف مكتمل" : health.cv_uploaded ? "ملف مكتمل" : "ملف قيد الاستكمال"}
               </span>
               <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
                 متاحة للفرق
@@ -341,49 +387,59 @@ export function CandidateDashboardPage() {
             </div>
 
             {useDemoMode ? (
-              <div className="space-y-2.5">
-                {CANDIDATE_DASHBOARD_DEMO.companyInvites.map((inv) => (
-                  <div
-                    key={inv.id}
-                    className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-9 h-9 rounded-xl bg-[#2459C7] text-white text-xs font-black flex items-center justify-center shrink-0">
-                        ش
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-white truncate">{inv.company}</p>
-                        <p className="text-[11px] text-[#A9BCDC] truncate">{inv.detail}</p>
+              visibleDemoInvites.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-5 text-center text-xs text-[#A9BCDC]">
+                  تمت مراجعة جميع الدعوات التجريبية.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {visibleDemoInvites.map((inv) => (
+                    <div
+                      key={inv.id}
+                      className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-xl bg-[#2459C7] text-white text-xs font-black flex items-center justify-center shrink-0">
+                          ش
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-white truncate">{inv.company}</p>
+                          <p className="text-[11px] text-[#A9BCDC] truncate">{inv.detail}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {inv.hasDecision ? (
+                          <>
+                            <Link
+                              to="/candidate/interviews"
+                              className="px-3.5 py-1.5 rounded-lg bg-[#2F6BF0] text-white text-[11px] font-bold"
+                            >
+                              قبول
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDismissedDemoInvites((prev) => [...prev, inv.id])
+                                toast.success("تم رفض الدعوة (وضع العرض)")
+                              }}
+                              className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
+                            >
+                              رفض
+                            </button>
+                          </>
+                        ) : (
+                          <Link
+                            to="/candidate/teams"
+                            className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] text-[11px] font-bold text-[#D7E3F8]"
+                          >
+                            عرض
+                          </Link>
+                        )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {inv.hasDecision ? (
-                        <>
-                          <Link
-                            to="/candidate/interviews"
-                            className="px-3.5 py-1.5 rounded-lg bg-[#2F6BF0] text-white text-[11px] font-bold"
-                          >
-                            قبول
-                          </Link>
-                          <button
-                            type="button"
-                            className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
-                          >
-                            رفض
-                          </button>
-                        </>
-                      ) : (
-                        <Link
-                          to="/candidate/teams"
-                          className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] text-[11px] font-bold text-[#D7E3F8]"
-                        >
-                          عرض
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )
             ) : pendingTeamInvites.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-6 text-center text-xs text-[#A9BCDC]">
                 لا توجد دعوات شركات أو فرق جديدة حالياً.
@@ -479,7 +535,11 @@ export function CandidateDashboardPage() {
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
                 <h2 className="text-sm sm:text-base font-extrabold text-white">مشاهدات ملفك</h2>
               </div>
-              {!useDemoMode && <span className="text-[11px] text-[#7C95BC]">آخر {fmtDigits(7)} أيام</span>}
+              {!useDemoMode && (
+                <span className="text-[11px] text-[#7C95BC]">
+                  {hasRealViews ? `آخر ${fmtDigits(7)} أيام` : "غير متوفر حالياً"}
+                </span>
+              )}
             </div>
             <div className="w-full overflow-hidden">
               <svg viewBox="0 0 600 150" className="w-full h-36 overflow-visible">
@@ -492,34 +552,43 @@ export function CandidateDashboardPage() {
                 {[30, 75, 120].map((y) => (
                   <line key={y} x1="0" y1={y} x2="600" y2={y} stroke="#1E3B75" strokeDasharray="3 4" />
                 ))}
-                <polygon
-                  fill="url(#viewsArea11)"
-                  points={`20,130 ${weeklyChartPoints
-                    .map((val, i) => `${20 + i * 93},${130 - val * 2.4}`)
-                    .join(" ")} 578,130`}
-                />
-                <polyline
-                  fill="none"
-                  stroke="#2F6BF0"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  points={weeklyChartPoints
-                    .map((val, i) => `${20 + i * 93},${130 - val * 2.4}`)
-                    .join(" ")}
-                />
-                {weeklyChartPoints.map((val, i) => {
-                  const cx = 20 + i * 93
-                  const cy = 130 - val * 2.4
-                  return (
-                    <g key={i}>
-                      <circle cx={cx} cy={cy} r="5" fill="#FFFFFF" stroke="#2F6BF0" strokeWidth="2.5" />
-                      <text x={cx} y="146" textAnchor="middle" fill="#A9BCDC" fontSize="11" fontWeight="600">
-                        {dayLabels[i]}
-                      </text>
-                    </g>
-                  )
-                })}
+                {(useDemoMode || hasRealViews) && (
+                  <>
+                    <polygon
+                      fill="url(#viewsArea11)"
+                      points={`20,126 ${weeklyChartPoints
+                        .map((val, i) => `${20 + i * 93},${126 - val * 2.4}`)
+                        .join(" ")} 578,126`}
+                    />
+                    <polyline
+                      fill="none"
+                      stroke="#2F6BF0"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={weeklyChartPoints
+                        .map((val, i) => `${20 + i * 93},${126 - val * 2.4}`)
+                        .join(" ")}
+                    />
+                    {weeklyChartPoints.map((val, i) => {
+                      const cx = 20 + i * 93
+                      const cy = 126 - val * 2.4
+                      return (
+                        <circle key={i} cx={cx} cy={cy} r="4.5" fill="#FFFFFF" stroke="#2F6BF0" strokeWidth="2.5" />
+                      )
+                    })}
+                  </>
+                )}
+                {!useDemoMode && !hasRealViews && (
+                  <text x="300" y="76" textAnchor="middle" fill="#7C95BC" fontSize="13" fontWeight="600">
+                    لا تتوفر إحصائيات مشاهدات أسبوعية حالياً
+                  </text>
+                )}
+                {dayLabels.map((lbl, i) => (
+                  <text key={i} x={20 + i * 93} y="146" textAnchor="middle" fill="#A9BCDC" fontSize="11" fontWeight="600">
+                    {lbl}
+                  </text>
+                ))}
               </svg>
             </div>
           </section>
@@ -613,7 +682,7 @@ export function CandidateDashboardPage() {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="w-7 h-7 rounded-full bg-[#2459C7] text-white text-[10px] font-black flex items-center justify-center shrink-0">
-                        ش
+                        {m.avatar}
                       </span>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-white truncate">{m.sender}</p>
@@ -637,24 +706,25 @@ export function CandidateDashboardPage() {
         </div>
       </div>
 
-      {/* ── Career Path Horizontal Sequence Card matching PDF Page 15 ── */}
+      {/* Sample/Real Data Notice matching PDF Page 15 placement */}
+      <p className="text-[11px] text-[#A9BCDC] text-start">
+        {useDemoMode
+          ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
+          : "البيانات والأرقام المباشرة تعكس سجل حسابك الفعلي في المنصة."}
+      </p>
+
+      {/* ── Career Path 4+1 Grid Card matching PDF Page 15 ── */}
       <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <span className="mt-1 w-1 h-5 rounded-full bg-[#2F6BF0] shrink-0" />
-            <div>
-              <h2 className="text-base font-extrabold text-white">المسار المهني</h2>
-              <p className="text-xs text-[#A9BCDC] mt-0.5">
-                تسلسل الأدوار من الأقدم إلى الأحدث، وحالة توثيق كل دور.
-              </p>
-            </div>
+        <div className="flex items-start gap-2.5">
+          <span className="mt-1 w-1 h-5 rounded-full bg-[#2F6BF0] shrink-0" />
+          <div>
+            <h2 className="text-base font-extrabold text-white">المسار المهني</h2>
+            <p className="text-xs text-[#A9BCDC] mt-0.5">
+              {useDemoMode
+                ? "تسلسل الأدوار من الأقدم إلى الأحدث، وحالة توثيق كل دور (بيانات توضيحية)."
+                : "تسلسل الأدوار من الأقدم إلى الأحدث، وحالة توثيق كل دور."}
+            </p>
           </div>
-          <Link
-            to="/candidate/experience"
-            className="px-4 py-2 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white"
-          >
-            فتح المسار الكامل
-          </Link>
         </div>
 
         {careerStepsToShow.length === 0 ? (
@@ -662,15 +732,15 @@ export function CandidateDashboardPage() {
             لم تضف خبرات مهنية بعد. أضف خبراتك من صفحة «مساري المهني» لتظهر هنا.
           </div>
         ) : (
-          <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
             {careerStepsToShow.map((st, idx, arr) => (
-              <div key={`${st.year}-${idx}`} className="flex items-center gap-2.5 shrink-0">
-                <div className="w-[185px] rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 text-center space-y-1.5">
+              <div key={`${st.year}-${idx}`} className="relative flex items-stretch">
+                <div className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] p-4 text-center flex flex-col items-center justify-center gap-1.5">
                   <span className="text-[11px] font-bold text-[#8FB4FF]">{st.year}</span>
-                  <p className="text-xs font-extrabold text-white truncate">{st.role}</p>
-                  <p className="text-[10px] text-[#A9BCDC] truncate">{st.company}</p>
+                  <p className="text-xs font-extrabold text-white">{st.role}</p>
+                  <p className="text-[10px] text-[#A9BCDC]">{st.company}</p>
                   <span
-                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                    className={`mt-1 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                       st.verified
                         ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                         : "bg-[#0B1E42] border-[#1E3B75] text-[#A9BCDC]"
@@ -679,24 +749,36 @@ export function CandidateDashboardPage() {
                     {st.badge}
                   </span>
                 </div>
-                {idx < arr.length - 1 && <ConnectorIcon className="w-3.5 h-3.5 text-[#4E6B9D] shrink-0" />}
+                {idx < arr.length - 1 && (idx + 1) % 4 !== 0 && (
+                  <ConnectorIcon className="hidden lg:block w-3.5 h-3.5 text-[#4E6B9D] shrink-0 absolute -end-[14px] top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
+                )}
               </div>
             ))}
           </div>
         )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-[11px] text-[#A9BCDC] font-semibold">{careerSummaryLine}</p>
+          <Link
+            to="/candidate/experience"
+            className="px-4 py-2 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white"
+          >
+            فتح المسار الكامل
+          </Link>
+        </div>
       </section>
 
-      {/* Preserved Co-op, Profile Health & Extended Tools Accordion */}
+      {/* Preserved Co-op, Profile Health & Extended Tools Accordion (collapsed by default) */}
       <div>
         <button
           type="button"
           onClick={() => setShowExtendedTools((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#8FB4FF] hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7C95BC] hover:text-[#D7E3F8] cursor-pointer px-1"
         >
           <span>
             {showExtendedTools ? "إخفاء الأدوات التفصيلية" : "عرض أدوات السيرة والتدريب والنشاط"}
           </span>
-          <ChevronDown className={`w-4 h-4 transition-transform ${showExtendedTools ? "rotate-180" : ""}`} />
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showExtendedTools ? "rotate-180" : ""}`} />
         </button>
 
         {showExtendedTools && (
@@ -715,12 +797,6 @@ export function CandidateDashboardPage() {
           </div>
         )}
       </div>
-
-      <p className="text-[11px] text-[#A9BCDC] text-start">
-        {useDemoMode
-          ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
-          : "البيانات والأرقام المباشرة تعكس سجل حسابك الفعلي في المنصة."}
-      </p>
 
       {/* ── Continue Your Journey matching PDF Page 15 ── */}
       <ContinueJourneyStrip

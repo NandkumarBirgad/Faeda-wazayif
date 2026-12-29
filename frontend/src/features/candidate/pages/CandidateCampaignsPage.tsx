@@ -86,13 +86,13 @@ const STATUS_CONFIG = {
 /* ── Stat Card ───────────────────────────────────────────────────────── */
 function StatCard({ icon: Icon, value, label, color }: { icon: React.ElementType; value: string | number; label: string; color: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-card/60 backdrop-blur-md p-4 flex items-center gap-4">
+    <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-4 flex items-center gap-4">
       <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${color}`}>
         <Icon className="w-5 h-5" />
       </div>
       <div>
         <div className="text-xl font-black text-white">{value}</div>
-        <div className="text-[11px] text-muted-foreground">{label}</div>
+        <div className="text-[11px] text-[#A9BCDC]">{label}</div>
       </div>
     </div>
   )
@@ -129,10 +129,10 @@ function CampaignCard({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`group rounded-2xl border bg-card/60 backdrop-blur-md overflow-hidden transition-all duration-300 shadow-md ${
+      className={`group rounded-2xl border bg-[#0B1E42]/90 overflow-hidden transition-all duration-300 shadow-md ${
         isCoop
           ? "border-emerald-500/30 hover:border-emerald-500/50 shadow-emerald-950/20"
-          : "border-border hover:border-primary/30"
+          : "border-[#1E3B75] hover:border-[#2F6BF0]"
       }`}
     >
       {/* Banner */}
@@ -602,8 +602,8 @@ export function CandidateCampaignsPage() {
           onClick={() => setFilterType("all")}
           className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all ${
             filterType === "all"
-              ? "bg-primary/20 text-secondary border-primary/30"
-              : "text-muted-foreground border-border hover:text-white hover:bg-card/50"
+              ? "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+              : "text-[#A9BCDC] border-[#1E3B75] bg-[#091936] hover:text-white hover:border-[#2F6BF0]"
           }`}
         >
           {L("كل التصنيفات", "All Categories", "सभी श्रेणियां")}
@@ -618,7 +618,7 @@ export function CandidateCampaignsPage() {
               type="button"
               onClick={() => setFilterType(cat.key)}
               className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all ${
-                isActive ? `${colorClass} opacity-100 shadow-sm` : "text-muted-foreground border-border hover:text-white hover:bg-card/50"
+                isActive ? `${colorClass} opacity-100 shadow-sm` : "text-[#A9BCDC] border-[#1E3B75] bg-[#091936] hover:text-white hover:border-[#2F6BF0]"
               }`}
             >
               <Icon className="w-3 h-3" />
@@ -630,13 +630,13 @@ export function CandidateCampaignsPage() {
 
       {/* ── Search ── */}
       <div className="relative max-w-md">
-        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A9BCDC]" />
         <input
           type="text"
           placeholder={L("ابحث في عنوان الحملة أو الملخص...", "Search campaign title or summary...", "अभियान शीर्षक या सारांश खोजें...")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full ps-10 pe-4 py-2.5 bg-card/60 border border-border text-sm text-foreground placeholder-muted-foreground rounded-xl focus:outline-none focus:border-primary/60 transition-colors"
+          className="w-full ps-10 pe-4 py-2.5 bg-[#091936] border border-[#1E3B75] text-sm text-white placeholder-[#7C95BC] rounded-xl focus:outline-none focus:border-[#2F6BF0] transition-colors"
         />
         {search && (
           <button type="button" onClick={() => setSearch("")} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white">
@@ -653,7 +653,7 @@ export function CandidateCampaignsPage() {
         </div>
       ) : myCampaigns.length === 0 ? (
         /* Empty State */
-        <div className="flex flex-col items-center justify-center min-h-[35vh] gap-5 text-center p-8 rounded-3xl border border-dashed border-border bg-card/30">
+        <div className="flex flex-col items-center justify-center min-h-[35vh] gap-5 text-center p-8 rounded-2xl border border-dashed border-[#1E3B75] bg-[#0B1E42]/60">
           <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
             {personaTrack === "coop" ? (
               <GraduationCap className="w-8 h-8 text-emerald-400" />
@@ -704,9 +704,9 @@ export function CandidateCampaignsPage() {
       )}
 
       {/* ── Campaign Category Info Cards ── */}
-      <div className="rounded-2xl border border-border bg-card/40 backdrop-blur-md p-5 space-y-4">
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
         <h2 className="text-sm font-bold text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-secondary" />
+          <Sparkles className="w-4 h-4 text-[#8FB4FF]" />
           {L("أنواع الحملات المتاحة لك (اضغط للبدء السريع)", "Available Campaign Types (Click to start)", "उपलब्ध अभियान प्रकार (शुरू करने के लिए क्लिक करें)")}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -718,7 +718,7 @@ export function CandidateCampaignsPage() {
                 key={cat.key}
                 type="button"
                 onClick={() => { setFilterType(cat.key); setWizardOpen(true) }}
-                className="flex items-start gap-3 p-3 rounded-xl border border-border hover:border-primary/30 bg-card/30 hover:bg-card/60 transition-all text-start group"
+                className="flex items-start gap-3 p-3 rounded-xl border border-[#1E3B75] hover:border-[#2F6BF0] bg-[#091936] hover:bg-[#0B1E42] transition-all text-start group"
               >
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center border shrink-0 ${colorClass}`}>
                   <Icon className="w-4 h-4" />

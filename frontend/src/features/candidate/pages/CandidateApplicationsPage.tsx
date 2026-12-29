@@ -10,6 +10,7 @@ import { useCandidateApplications } from "../hooks/useCandidateApplications"
 import { ApplicationCard } from "../components/applications/ApplicationCard"
 import { ApplicationFilterTabs } from "../components/applications/ApplicationFilterTabs"
 import { StandardizedInterviewHub } from "@/features/interviews/components/StandardizedInterviewHub"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { Briefcase, Clock, Compass, RefreshCw, ChevronRight, ChevronLeft, Video } from "lucide-react"
 
 export function CandidateApplicationsPage() {
@@ -41,9 +42,9 @@ export function CandidateApplicationsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
       {/* Header Banner */}
-      <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-6 sm:p-8 shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 sm:p-8 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30 mb-1">
@@ -66,13 +67,13 @@ export function CandidateApplicationsPage() {
         </div>
 
         {/* Primary View Switcher: Applications vs Standardized Personal Interviews */}
-        <div className="flex items-center gap-2 pt-4 mt-4 border-t border-white/10">
+        <div className="flex items-center gap-2 pt-4 mt-4 border-t border-[#1E3B75]">
           <button
             onClick={() => setActiveTabSection("applications")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTabSection === "applications"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10"
+                ? "bg-[#2F6BF0] text-white shadow-lg shadow-[#2F6BF0]/25"
+                : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
@@ -83,13 +84,13 @@ export function CandidateApplicationsPage() {
             onClick={() => setActiveTabSection("interviews")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTabSection === "interviews"
-                ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25"
-                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10"
+                ? "bg-[#2F6BF0] text-white shadow-lg shadow-[#2F6BF0]/25"
+                : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
             }`}
           >
-            <Video className="w-3.5 h-3.5 text-sky-400" />
+            <Video className="w-3.5 h-3.5 text-[#8FB4FF]" />
             <span>{isRTL ? "المقابلات الشخصية الموحدة" : "Personal Interviews"}</span>
-            <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] border border-sky-500/30 font-mono">
+            <span className="px-2 py-0.5 rounded-full bg-[#2F6BF0]/20 text-[#8FB4FF] text-[10px] border border-[#2F6BF0]/30 font-mono">
               Live
             </span>
           </button>
@@ -111,25 +112,25 @@ export function CandidateApplicationsPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
           {Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className="h-44 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-5 space-y-3">
-              <div className="h-10 w-32 bg-slate-800 rounded-xl" />
-              <div className="h-5 w-48 bg-slate-800 rounded-lg" />
-              <div className="h-4 w-28 bg-slate-800/60 rounded" />
+            <div key={idx} className="h-44 rounded-2xl bg-[#0B1E42]/80 border border-[#1E3B75] p-5 space-y-3">
+              <div className="h-10 w-32 bg-[#091936] rounded-xl" />
+              <div className="h-5 w-48 bg-[#091936] rounded-lg" />
+              <div className="h-4 w-28 bg-[#091936]/70 rounded" />
             </div>
           ))}
         </div>
       ) : isError ? (
-        <div className="rounded-2xl border border-rose-500/20 bg-rose-950/10 p-8 text-center space-y-3">
+        <div className="rounded-2xl border border-rose-500/25 bg-[#0B1E42]/90 p-8 text-center space-y-3">
           <h3 className="text-sm font-bold text-white">
             {isRTL ? "تعذر تحميل طلبات التقديم" : "Unable to load applications"}
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A9BCDC]">
             {isRTL ? "حدث خطأ أثناء جلب الطلبات. يرجى المحاولة مرة أخرى." : "An error occurred while fetching your applications."}
           </p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] text-white text-xs font-bold hover:bg-[#2559D4] transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{isRTL ? "إعادة المحاولة" : "Try Again"}</span>
@@ -150,13 +151,13 @@ export function CandidateApplicationsPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+                className="p-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-[#D7E3F8] hover:text-white hover:border-[#2F6BF0] disabled:opacity-40 transition-colors"
                 aria-label="Previous Page"
               >
                 {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
               </button>
 
-              <span className="text-xs text-slate-400 px-3 py-1">
+              <span className="text-xs text-[#A9BCDC] px-3 py-1">
                 {page} / {totalPages}
               </span>
 
@@ -164,7 +165,7 @@ export function CandidateApplicationsPage() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+                className="p-2 rounded-xl bg-[#0B1E42] border border-[#1E3B75] text-[#D7E3F8] hover:text-white hover:border-[#2F6BF0] disabled:opacity-40 transition-colors"
                 aria-label="Next Page"
               >
                 {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -174,8 +175,8 @@ export function CandidateApplicationsPage() {
         </>
       ) : (
         /* Empty State */
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center mx-auto text-[#8FB4FF]">
             <Briefcase className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-white font-heading">
@@ -183,7 +184,7 @@ export function CandidateApplicationsPage() {
               ? (isRTL ? "لم تقم بالتقديم على أي فرصة بعد" : "No applications submitted yet")
               : (isRTL ? "لا توجد طلبات بهذه الحالة" : "No applications with this status")}
           </h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-[#A9BCDC] max-w-md mx-auto">
             {isRTL
               ? "استكشف الفرص الوظيفية المتاحة وقدّم مباشرة باستخدام ملفك المهني المعتمد."
               : "Explore matching career opportunities and apply directly using your verified profile."}
@@ -191,7 +192,7 @@ export function CandidateApplicationsPage() {
           <div className="pt-2">
             <Link
               to={ROUTES.CANDIDATE.JOBS}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/25 hover:bg-[#2559D4] transition-all"
             >
               <Compass className="w-4 h-4" />
               <span>{isRTL ? "استكشاف الفرص الوظيفية" : "Explore Opportunities"}</span>
@@ -201,6 +202,14 @@ export function CandidateApplicationsPage() {
       )}
       </>
       )}
+
+      <ContinueJourneyStrip
+        items={[
+          { title: isRTL ? "لوحتي" : "My Dashboard", description: isRTL ? "متابعة المؤشرات والمقابلات" : "KPIs & interviews overview", to: ROUTES.CANDIDATE.DASHBOARD },
+          { title: isRTL ? "الوظائف" : "Jobs", description: isRTL ? "استكشف فرصاً جديدة" : "Explore new roles", to: ROUTES.CANDIDATE.JOBS },
+          { title: isRTL ? "المقابلات" : "Interviews", description: isRTL ? "المقابلات المجدولة والمحاضر" : "Scheduled interviews & reports", to: ROUTES.CANDIDATE.INTERVIEWS },
+        ]}
+      />
     </div>
   )
 }
