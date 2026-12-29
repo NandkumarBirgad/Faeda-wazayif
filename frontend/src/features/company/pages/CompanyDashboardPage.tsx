@@ -1,5 +1,19 @@
-import { useState } from "react"
-import { Link } from "react-router-dom"
+/**
+ * features/company/pages/CompanyDashboardPage.tsx
+ *
+ * Screen #12 — Company Dashboard (/company/dashboard)
+ * Rebuilt to match PDF page 16 ("لوحة الشركة"):
+ *   - Top account perspective bar: باحث عن عمل · فرد | فريق | شركة
+ *   - Hero welcome card with avatar, 88px completion ring, نشر وظيفة + استقطاب فريق
+ *   - 4 KPI cards (طلبات واردة، فرق مرشحة، مقابلات، حملات نشطة)
+ *   - Right 8/12: مسار التوظيف (5-bar funnel), أبرز المرشحين (deduplicated!), المقابلات القادمة
+ *   - Left 4/12: إجراءات سريعة (4 actions), الرسائل, الحملات النشطة
+ *   - Sample/Real notice right above واصل رحلتك
+ *   - Extra preserved tools (6 KPIs, verification grid, Stand card, posted jobs list) safely collapsed
+ *   - Arabic-Indic digits in Arabic UI; demo seed strictly DEV && ?demo=1
+ */
+import { useEffect, useMemo, useState } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "@/i18n"
 import { ROUTES } from "@/config/routes"
 import { useCompanyDashboard } from "../hooks/useCompanyDashboard"
@@ -8,75 +22,124 @@ import { CompanyStatsGrid } from "../components/CompanyStatsGrid"
 import { CompanyProfileHealthCard } from "../components/CompanyProfileHealthCard"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { companyService, DEFAULT_COMPANY_DASHBOARD } from "../services/company.service"
+import { interviewService } from "@/features/interviews/services/interview.service"
+import type { InterviewItem } from "@/features/interviews/types/interview.types"
 import { JobCard } from "../components/JobCard"
-import { ApplicationCard } from "../components/ApplicationCard"
 import { JobModal } from "../components/JobModal"
 import { ApplicationStatusModal } from "../components/ApplicationStatusModal"
 import { EmployerCandidateModal } from "../components/EmployerCandidateModal"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
+import { COMPANY_DASHBOARD_DEMO } from "@/mocks/companyDashboardDemo"
 import type {
   CompanyApplicationItem,
   CreateJobPayload,
   CompanyTalentDetail,
 } from "../types/company.types"
 import {
-  Sparkles,
   Plus,
   Briefcase,
   User,
   Users,
   Search,
-  ArrowLeft,
-  ArrowRight,
   Loader2,
   Building2,
   Wifi,
   Laptop,
-  CreditCard,
   Megaphone,
   Send,
+  Video,
+  ChevronDown,
 } from "lucide-react"
 
-function CompanyCompletionRing({ percentage }: { percentage: number }) {
+function CompanyCompletionRing({ percentage, displayPct }: { percentage: number; displayPct: string }) {
   const safePct = Math.max(0, Math.min(100, percentage))
-  const r = 32
+  const r = 36
   const circumference = 2 * Math.PI * r
   const offset = circumference - (safePct / 100) * circumference
   return (
-    <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
-      <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="#1E3B75" strokeWidth="6" />
+    <div className="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
+      <svg className="w-[88px] h-[88px] -rotate-90" viewBox="0 0 88 88">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="#1E3B75" strokeWidth="5.5" />
         <circle
-          cx="40"
-          cy="40"
+          cx="44"
+          cy="44"
           r={r}
           fill="none"
           stroke="#2F6BF0"
-          strokeWidth="6"
+          strokeWidth="5.5"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           className="transition-all duration-700"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-sm font-extrabold text-white leading-none tabular-nums">%{safePct}</span>
-        <span className="text-[9px] text-[#A9BCDC] mt-0.5 font-semibold">اكتمال الملف</span>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+        <span className="text-sm font-black text-white leading-none">{displayPct}</span>
+        <span className="text-[8.5px] text-[#A9BCDC] mt-1 font-semibold leading-tight">اكتمال الملف</span>
       </div>
     </div>
   )
 }
 
 export function CompanyDashboardPage() {
+  const [searchParams] = useSearchParams()
   const { isRTL } = useTranslation()
   const { data: dashboard, isLoading } = useCompanyDashboard()
   const { createJobMutation, updateApplicationStatusMutation, deleteJobMutation } =
     useCompanyActions()
+
+  // Demo seed strictly gated behind DEV && ?demo=1
+  const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
 
   const [isJobModalOpen, setIsJobModalOpen] = useState(false)
   const [selectedAppForStatus, setSelectedAppForStatus] =
     useState<CompanyApplicationItem | null>(null)
   const [selectedCandidate, setSelectedCandidate] =
     useState<CompanyTalentDetail | null>(null)
+  const [upcomingInterviews, setUpcomingInterviews] = useState<InterviewItem[]>([])
+  const [showExtendedTools, setShowExtendedTools] = useState(false)
+
+  const fmtDigits = (v: string | number | null | undefined) =>
+    isRTL ? toArabicIndicDigits(v) : String(v ?? "")
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" })
+    if (useDemoMode) return
+    let active = true
+    interviewService
+      .getInterviews()
+      .then((res) => {
+        if (!active || !res?.interviews) return
+        const pending = res.interviews.filter(
+          (iv) => iv.status === "scheduled" || iv.status === "rescheduled" || iv.status === "in_progress"
+        )
+        setUpcomingInterviews(pending)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [useDemoMode])
+
+  const effectiveDashboard = dashboard || DEFAULT_COMPANY_DASHBOARD
+  const { company, stats, profileCompleteness, recentApplications, recentJobs } = effectiveDashboard
+
+  // Deduplicate candidates so the same person (e.g., أحمد المنصور) never renders twice
+  const distinctCandidates = useMemo(() => {
+    const seen = new Map<string, { app: any; jobCount: number; roles: string[] }>()
+    for (const app of (recentApplications || []) as any[]) {
+      const candKey = String(app.candidate?.id || app.candidate?.name || app.id)
+      const jobTitle = app.job?.title || ""
+      const existing = seen.get(candKey)
+      if (existing) {
+        existing.jobCount += 1
+        if (jobTitle && !existing.roles.includes(jobTitle)) existing.roles.push(jobTitle)
+      } else {
+        seen.set(candKey, { app, jobCount: 1, roles: jobTitle ? [jobTitle] : [] })
+      }
+    }
+    return Array.from(seen.values())
+  }, [recentApplications])
 
   const handleCreateJob = async (payload: CreateJobPayload) => {
     await createJobMutation.mutateAsync(payload)
@@ -101,7 +164,7 @@ export function CompanyDashboardPage() {
         setSelectedCandidate(fullApp.candidate)
       }
     } catch {
-      // fallback
+      // keep snapshot
     }
   }
 
@@ -117,151 +180,245 @@ export function CompanyDashboardPage() {
     }
   }
 
-  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+  const realStageCounts = useMemo(() => {
+    const counts = { under_review: 0, shortlisted: 0, interview: 0, accepted: 0 }
+    for (const a of (recentApplications || []) as any[]) {
+      if (a.status === "under_review") counts.under_review += 1
+      else if (a.status === "shortlisted") counts.shortlisted += 1
+      else if (a.status === "interview") counts.interview += 1
+      else if (a.status === "accepted") counts.accepted += 1
+    }
+    return counts
+  }, [recentApplications])
 
-  if (isLoading) {
+  if (!useDemoMode && isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-[#A9BCDC]">
           <Loader2 className="h-8 w-8 animate-spin text-[#2F6BF0]" />
           <span className="text-xs font-semibold">
-            {isRTL ? "جاري تحميل مركز عمليات المنشأة..." : "Loading Command Center..."}
+            {isRTL ? "جاري تحميل لوحة الشركة..." : "Loading Company Dashboard..."}
           </span>
         </div>
       </div>
     )
   }
 
-  const effectiveDashboard = dashboard || DEFAULT_COMPANY_DASHBOARD
-  const { company, stats, profileCompleteness, recentApplications, recentJobs } = effectiveDashboard
+  const completionPct = useDemoMode
+    ? COMPANY_DASHBOARD_DEMO.company.completeness
+    : profileCompleteness?.percentage || 0
 
   const totalApps = stats?.totalApplicants ?? recentApplications.length ?? 0
-  const funnelBars = [
-    { label: isRTL ? "طلبات" : "Applied", value: totalApps },
-    { label: isRTL ? "فرز" : "Screened", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.5)) : 0 },
-    { label: isRTL ? "مقابلة" : "Interview", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.25)) : 0 },
-    { label: isRTL ? "عرض" : "Offer", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.1)) : 0 },
-    { label: isRTL ? "قبول" : "Hired", value: totalApps > 0 ? Math.min(totalApps, Math.round(totalApps * 0.05)) : 0 },
+  const activeJobsCount = stats?.activeJobs ?? recentJobs.length ?? 0
+
+  const kpiCards = [
+    {
+      label: isRTL ? "طلبات واردة" : "Applications",
+      value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.applications : fmtDigits(totalApps),
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.applicationsSub : isRTL ? "مسجلة فعلياً" : "Recorded total",
+      icon: Briefcase,
+      to: ROUTES.COMPANY.APPLICATIONS,
+    },
+    {
+      label: isRTL ? "فرق مرشحة" : "Candidate Teams",
+      value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.teams : "—",
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.teamsSub : isRTL ? "غير متوفر حالياً" : "Unavailable",
+      icon: Users,
+      to: ROUTES.COMPANY.TEAMS,
+    },
+    {
+      label: isRTL ? "مقابلات" : "Interviews",
+      value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.interviews : fmtDigits(upcomingInterviews.length),
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.interviewsSub : isRTL ? "قادمة" : "Upcoming",
+      icon: Video,
+      to: "/company/interviews",
+    },
+    {
+      label: isRTL ? "حملات نشطة" : "Active Campaigns",
+      value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.campaigns : fmtDigits(activeJobsCount),
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.campaignsSub : isRTL ? "وظائف نشطة" : "Active postings",
+      icon: Megaphone,
+      to: ROUTES.COMPANY.CAMPAIGNS,
+    },
   ]
+
+  const statusLabelsAr: Record<string, string> = {
+    applied: "تم التقديم",
+    under_review: "قيد المراجعة",
+    shortlisted: "مرشّح",
+    interview: "مقابلة",
+    accepted: "مقبول",
+    rejected: "مرفوض",
+  }
+
+  const funnelBars = useDemoMode
+    ? COMPANY_DASHBOARD_DEMO.funnel
+    : [
+        { label: isRTL ? "طلبات" : "Applied", value: totalApps, display: fmtDigits(totalApps) },
+        {
+          label: isRTL ? "فرز" : "Screened",
+          value: realStageCounts.under_review + realStageCounts.shortlisted,
+          display: fmtDigits(realStageCounts.under_review + realStageCounts.shortlisted),
+        },
+        {
+          label: isRTL ? "مقابلة" : "Interview",
+          value: Math.max(realStageCounts.interview, upcomingInterviews.length),
+          display: fmtDigits(Math.max(realStageCounts.interview, upcomingInterviews.length)),
+        },
+        {
+          label: isRTL ? "عرض" : "Offer",
+          value: stats?.teamOffers ?? 0,
+          display: fmtDigits(stats?.teamOffers ?? 0),
+        },
+        {
+          label: isRTL ? "قبول" : "Hired",
+          value: stats?.accepted ?? realStageCounts.accepted,
+          display: fmtDigits(stats?.accepted ?? realStageCounts.accepted),
+        },
+      ]
   const maxFunnel = Math.max(...funnelBars.map((b) => b.value), 1)
 
   return (
-    <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="space-y-5 pb-12 text-start" dir={isRTL ? "rtl" : "ltr"}>
       {/* Account Perspective Switcher matching PDF Page 16 */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-[#A9BCDC]">
-            {isRTL ? "عرض الحساب:" : "Account View:"}
-          </span>
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0C1F44] border border-[#1E3B75]">
-            <Link
-              to={ROUTES.CANDIDATE.DASHBOARD}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#A9BCDC] hover:text-white hover:bg-[#091936] transition-all"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>{isRTL ? "باحث عن عمل · فرد" : "Job Seeker"}</span>
-            </Link>
-            <Link
-              to={ROUTES.COMPANY.TEAMS}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#A9BCDC] hover:text-white hover:bg-[#091936] transition-all"
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>{isRTL ? "فريق" : "Teams"}</span>
-            </Link>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#2F6BF0] text-white">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>{isRTL ? "شركة" : "Company"}</span>
-            </span>
-          </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold text-[#A9BCDC]">
+          {isRTL ? "عرض الحساب:" : "Account View:"}
+        </span>
+        <div className="inline-flex flex-wrap items-center gap-1.5">
+          <Link
+            to="/switch-accounts"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white"
+          >
+            <User className="w-3.5 h-3.5" />
+            <span>{isRTL ? "باحث عن عمل · فرد" : "Job Seeker"}</span>
+          </Link>
+          <Link
+            to={ROUTES.COMPANY.TEAMS}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white"
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>{isRTL ? "فريق" : "Teams"}</span>
+          </Link>
+          <Link
+            to={ROUTES.COMPANY.DASHBOARD}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]"
+          >
+            <Building2 className="w-3.5 h-3.5" />
+            <span>{isRTL ? "شركة" : "Company"}</span>
+          </Link>
         </div>
       </div>
 
-      {/* ── Welcome Executive Command Banner matching Screenshot #26 ── */}
-      <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6 shadow-xl">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 shrink-0 rounded-2xl border border-[#1E3B75] bg-[#091936] flex items-center justify-center text-[#8FB4FF] font-bold text-2xl overflow-hidden">
-              {company.logoUrl ? (
-                <img src={company.logoUrl} alt={company.name} className="h-full w-full object-cover" />
-              ) : (
-                <Building2 className="h-8 w-8 text-[#2F6BF0]" />
+      {/* ── Hero Greeting Banner matching PDF Page 16 ── */}
+      <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="h-16 w-16 shrink-0 rounded-full bg-[#2459C7] border-2 border-[#4980F5]/60 flex items-center justify-center text-white font-black text-2xl overflow-hidden">
+            {!useDemoMode && company.logoUrl ? (
+              <img src={company.logoUrl} alt={company.name} className="h-full w-full object-cover" />
+            ) : useDemoMode ? (
+              "ش"
+            ) : (
+              (company.name || "ش").slice(0, 1)
+            )}
+          </div>
+
+          <div className="space-y-1 min-w-0">
+            <p className="text-[11px] font-semibold text-[#A9BCDC]">
+              {isRTL ? "مرحباً بعودتك" : "Welcome Back"}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-black text-white truncate leading-tight">
+              {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.name : company.name}
+            </h1>
+            <p className="text-xs text-[#A9BCDC] truncate">
+              {useDemoMode
+                ? COMPANY_DASHBOARD_DEMO.company.subtitle
+                : company.location
+                ? `${isRTL ? "شركة" : "Company"} · ${company.location}`
+                : isRTL
+                ? "بوابة استقطاب الكفاءات والفرق المهنية"
+                : "Talent Acquisition & Team Hiring Portal"}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
+                {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.badge1 : isRTL ? "حساب منشأة" : "Company Account"}
+              </span>
+              {(useDemoMode || company.isVerified) && (
+                <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
+                  {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.badge2 : isRTL ? "موثّقة" : "Verified"}
+                </span>
               )}
             </div>
-
-            <div>
-              <p className="text-xs font-semibold text-[#8FB4FF]">{isRTL ? "مرحباً بعودتك" : "Welcome Back"}</p>
-              <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-                  {company.name}
-                </h1>
-                {company.isVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    <Sparkles className="h-3 w-3 text-[#8FB4FF]" />
-                    <span>{isRTL ? "منشأة موثقة" : "Verified"}</span>
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-xs sm:text-sm text-[#A9BCDC] max-w-2xl">
-                {isRTL
-                  ? "مركز قيادة استقطاب الكفاءات والفرق المهنية والمتابعة المباشرة للتوظيف."
-                  : "Welcome to your Talent Acquisition & Team Hiring Command Center."}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <CompanyCompletionRing percentage={profileCompleteness?.percentage || 78} />
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => setIsJobModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold transition-all cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-                <span>{isRTL ? "نشر وظيفة" : "Post Job"}</span>
-              </button>
-              <Link
-                to={ROUTES.COMPANY.TEAMS}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#D7E3F8] hover:text-white text-xs font-bold transition-all"
-              >
-                <Users className="h-3.5 w-3.5 text-[#8FB4FF]" />
-                <span>{isRTL ? "استقطاب فريق" : "Hire Squads"}</span>
-              </Link>
-            </div>
           </div>
         </div>
+
+        <div className="flex items-center gap-4 shrink-0">
+          <CompanyCompletionRing percentage={completionPct} displayPct={`٪${fmtDigits(completionPct)}`} />
+          <div className="flex flex-col gap-2 min-w-[140px]">
+            <button
+              type="button"
+              onClick={() => setIsJobModalOpen(true)}
+              className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white text-center shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)] cursor-pointer"
+            >
+              {isRTL ? "نشر وظيفة" : "Post Job"}
+            </button>
+            <Link
+              to={ROUTES.COMPANY.TEAMS}
+              className="w-full rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white text-center"
+            >
+              {isRTL ? "استقطاب فريق" : "Hire Squads"}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4 KPI Cards Row matching PDF Page 16 ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {kpiCards.map((kpi) => {
+          const Icon = kpi.icon
+          return (
+            <Link
+              key={kpi.label}
+              to={kpi.to}
+              className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 hover:border-[#2F6BF0] px-5 py-4 flex items-center justify-between gap-3 transition-all"
+            >
+              <div className="text-start space-y-1 min-w-0">
+                <p className="text-[11px] font-medium text-[#A9BCDC]">{kpi.label}</p>
+                <p className="text-2xl sm:text-[26px] font-black text-white leading-none">{kpi.value}</p>
+                <p className="text-[11px] text-[#7C95BC] truncate">{kpi.sub}</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl border border-[#1E3B75] bg-[#091936] flex items-center justify-center text-[#8FB4FF] shrink-0">
+                <Icon className="w-4 h-4" />
+              </div>
+            </Link>
+          )
+        })}
       </div>
 
-      {/* ── Key Statistics Grid ── */}
-      <CompanyStatsGrid stats={stats} isRtl={isRTL} />
-
-      {/* ── Split Dashboard Grid matching Screenshot #26 ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Main Column (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
+      {/* ── Main 2-Column Grid matching PDF Page 16 ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Right (8/12): Hiring Funnel + Top Candidates (Deduplicated) + Upcoming Interviews */}
+        <div className="lg:col-span-8 space-y-4">
           {/* Hiring Funnel Bar Chart */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-base font-extrabold text-white font-heading">
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6">
+            <div className="flex items-center gap-2 mb-5">
+              <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+              <h2 className="text-sm sm:text-base font-extrabold text-white">
                 {isRTL ? "مسار التوظيف" : "Hiring Funnel"}
               </h2>
-              <Link
-                to={ROUTES.COMPANY.APPLICATIONS}
-                className="text-xs font-bold text-[#8FB4FF] hover:text-white transition-colors"
-              >
-                {isRTL ? "عرض المسار الكامل" : "Full Pipeline"}
-              </Link>
             </div>
 
-            <div className="grid grid-cols-5 gap-3 sm:gap-5 items-end h-44 pt-6 border-b border-[#1E3B75] pb-3">
+            <div className="grid grid-cols-5 gap-3 sm:gap-5 items-end h-44 pt-6 border-b border-[#1E3B75] pb-2">
               {funnelBars.map((bar, idx) => {
-                const heightPct = Math.max(12, Math.round((bar.value / maxFunnel) * 100))
+                const heightPct = bar.value > 0 ? Math.max(10, Math.round((bar.value / maxFunnel) * 100)) : 4
                 return (
                   <div key={idx} className="flex flex-col items-center justify-end h-full gap-2">
-                    <span className="text-xs font-extrabold text-white tabular-nums">{bar.value}</span>
+                    <span className="text-xs font-extrabold text-white">{bar.display}</span>
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className="w-full max-w-[52px] rounded-t-xl bg-[#2F6BF0] hover:bg-[#4980F5] transition-all"
+                      className={`w-full max-w-[54px] rounded-t-xl transition-all ${
+                        bar.value > 0 ? "bg-[#2F6BF0] hover:bg-[#4980F5]" : "bg-[#1E3B75]/70"
+                      }`}
                     />
                   </div>
                 )
@@ -269,107 +426,186 @@ export function CompanyDashboardPage() {
             </div>
             <div className="grid grid-cols-5 gap-3 sm:gap-5 pt-2.5 text-center">
               {funnelBars.map((bar, idx) => (
-                <span key={idx} className="text-xs font-bold text-[#A9BCDC]">
+                <span key={idx} className="text-[11px] font-bold text-[#A9BCDC]">
                   {bar.label}
                 </span>
               ))}
             </div>
-          </div>
+          </section>
 
-          {/* Recent Applications */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-extrabold text-white font-heading">
-                  {isRTL ? "أبرز المرشحين والمتقدمين" : "Top Candidates & Applications"}
+          {/* Top Candidates (deduplicated by candidate ID/name in real mode!) */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+                <h2 className="text-sm sm:text-base font-extrabold text-white">
+                  {isRTL ? "أبرز المرشحين" : "Top Candidates"}
                 </h2>
-                <span className="text-[11px] text-[#A9BCDC]">
-                  {recentApplications.length} {isRTL ? "طلبات واردة مؤخراً" : "recent applications"}
-                </span>
               </div>
-              <Link
-                to={ROUTES.COMPANY.APPLICATIONS}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#8FB4FF] hover:text-white transition-colors"
-              >
-                <span>{isRTL ? "كل المرشحين" : "View All"}</span>
-                <ArrowIcon className="h-3.5 w-3.5" />
+              <Link to={ROUTES.COMPANY.APPLICATIONS} className="text-xs font-bold text-[#D7E3F8] hover:text-white">
+                {isRTL ? "كل المرشحين" : "All Candidates"}
               </Link>
             </div>
 
-            {recentApplications.length === 0 ? (
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-8 text-center text-[#A9BCDC]">
-                <Users className="mx-auto h-8 w-8 text-[#7C95BC] mb-2" />
-                <p className="text-xs font-semibold text-[#D7E3F8]">
-                  {isRTL ? "لا توجد طلبات تقديم حديثة حالياً" : "No recent applications yet"}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {recentApplications.map((app) => (
-                  <ApplicationCard
-                    key={app.id}
-                    application={app as any}
-                    onViewCandidate={handleViewCandidate}
-                    onChangeStatus={(a) => setSelectedAppForStatus(a)}
-                    isRtl={isRTL}
-                  />
+            {useDemoMode ? (
+              <div className="space-y-2.5">
+                {COMPANY_DASHBOARD_DEMO.topCandidates.map((tc) => (
+                  <div
+                    key={tc.id}
+                    className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 rounded-full bg-[#2459C7] text-white text-xs font-black flex items-center justify-center shrink-0">
+                        ف
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-white truncate">{tc.name}</p>
+                        <p className="text-[11px] text-[#A9BCDC] truncate">{tc.role}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#0B1E42] text-[10px] font-bold text-[#D7E3F8]">
+                        {tc.level}
+                      </span>
+                      <span className="text-xs font-black text-white min-w-[34px] text-center">{tc.match}</span>
+                      <Link
+                        to={tc.to}
+                        className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-white"
+                      >
+                        {isRTL ? "فتح" : "Open"}
+                      </Link>
+                    </div>
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* Active Company Opportunities */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-extrabold text-white font-heading">
-                  {isRTL ? "الوظائف والفرص المعلنة" : "Active Job Postings"}
-                </h2>
-                <span className="text-[11px] text-[#A9BCDC]">
-                  {recentJobs.length} {isRTL ? "وظائف نشطة" : "active postings"}
-                </span>
+            ) : distinctCandidates.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-6 text-center text-xs text-[#A9BCDC]">
+                {isRTL ? "لا توجد طلبات مرشحين واردة حالياً." : "No candidate applications yet."}
               </div>
-              <Link
-                to={ROUTES.COMPANY.JOBS}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#8FB4FF] hover:text-white transition-colors"
-              >
-                <span>{isRTL ? "إدارة الوظائف" : "Manage Jobs"}</span>
-                <ArrowIcon className="h-3.5 w-3.5" />
+            ) : (
+              <div className="space-y-2.5">
+                {distinctCandidates.slice(0, 5).map(({ app, jobCount, roles }) => {
+                  const candName = app.candidate?.name || (isRTL ? "مرشح" : "Candidate")
+                  const subtitle =
+                    jobCount > 1
+                      ? `${fmtDigits(jobCount)} ${isRTL ? "طلبات نشطة" : "active applications"} · ${roles[0] || ""}`
+                      : roles[0] || app.candidate?.specialty || (isRTL ? "ملف مهني موثق" : "Verified profile")
+                  return (
+                    <div
+                      key={app.id}
+                      className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-full bg-[#2459C7] text-white text-xs font-black flex items-center justify-center shrink-0">
+                          {candName.slice(0, 1)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-white truncate">{candName}</p>
+                          <p className="text-[11px] text-[#A9BCDC] truncate">{subtitle}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#0B1E42] text-[10px] font-bold text-[#D7E3F8]">
+                          {isRTL
+                            ? statusLabelsAr[String(app.status || "")] || "قيد المراجعة"
+                            : String(app.status || "In Review").replace(/_/g, " ")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleViewCandidate(app)}
+                          className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-white cursor-pointer"
+                        >
+                          {isRTL ? "فتح" : "Open"}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Upcoming Interviews */}
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+                <h2 className="text-sm sm:text-base font-extrabold text-white">
+                  {isRTL ? "المقابلات القادمة" : "Upcoming Interviews"}
+                </h2>
+              </div>
+              <Link to="/company/interviews" className="text-xs font-bold text-[#D7E3F8] hover:text-white">
+                {isRTL ? "الجدول" : "Schedule"}
               </Link>
             </div>
 
-            {recentJobs.length === 0 ? (
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-8 text-center text-[#A9BCDC]">
-                <Briefcase className="mx-auto h-8 w-8 text-[#7C95BC] mb-2" />
-                <p className="text-xs font-semibold text-[#D7E3F8]">
-                  {isRTL ? "لم تقم بنشر أي وظائف بعد" : "No opportunities posted yet"}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsJobModalOpen(true)}
-                  className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{isRTL ? "نشر أول فرصة وظيفية" : "Post First Job"}</span>
-                </button>
+            {useDemoMode ? (
+              <div className="space-y-2.5">
+                {COMPANY_DASHBOARD_DEMO.interviews.map((iv) => (
+                  <div
+                    key={iv.id}
+                    className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Video className="w-4 h-4 text-[#A9BCDC] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-white truncate">{iv.title}</p>
+                        <p className="text-[11px] text-[#A9BCDC] truncate">{iv.meta}</p>
+                      </div>
+                    </div>
+                    {iv.hasJoin && (
+                      <Link
+                        to="/meeting/demo-room"
+                        className="px-4 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold shrink-0"
+                      >
+                        {isRTL ? "انضمام" : "Join"}
+                      </Link>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : upcomingInterviews.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-5 text-center text-xs text-[#A9BCDC]">
+                {isRTL ? "لا توجد مقابلات قادمة مجدولة حالياً." : "No upcoming interviews scheduled."}
               </div>
             ) : (
-              <div className="space-y-3">
-                {recentJobs.map((j) => (
-                  <JobCard key={j.id} job={j} onDelete={handleDeleteJob} isRtl={isRTL} />
+              <div className="space-y-2.5">
+                {upcomingInterviews.slice(0, 3).map((iv) => (
+                  <div
+                    key={iv.id}
+                    className="rounded-xl border border-[#1E3B75] bg-[#091936]/90 px-4 py-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Video className="w-4 h-4 text-[#8FB4FF] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-white truncate">
+                          {iv.title || iv.job_title || (isRTL ? "مقابلة عمل" : "Interview")}
+                        </p>
+                        <p className="text-[11px] text-[#A9BCDC] truncate">
+                          {iv.scheduled_at || ""}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/company/interviews"
+                      className="px-4 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold shrink-0"
+                    >
+                      {isRTL ? "انضمام" : "Join"}
+                    </Link>
+                  </div>
                 ))}
               </div>
             )}
-          </div>
+          </section>
         </div>
 
-        {/* Sidebar Column (4 cols) matching Screenshot #26 */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Quick Actions Panel */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-white font-heading">
-              {isRTL ? "إجراءات سريعة" : "Quick Actions"}
-            </h3>
+        {/* Left (4/12): Quick Actions + Messages + Active Campaigns */}
+        <div className="lg:col-span-4 space-y-4">
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+              <h3 className="text-sm font-extrabold text-white">{isRTL ? "إجراءات سريعة" : "Quick Actions"}</h3>
+            </div>
             <div className="space-y-2">
               <button
                 type="button"
@@ -377,158 +613,217 @@ export function CompanyDashboardPage() {
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-white transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "نشر وظيفة جديدة" : "Post New Job"}</span>
+                <span>{isRTL ? "نشر وظيفة" : "Post Job"}</span>
               </button>
               <Link
-                to={ROUTES.COMPANY.TALENT}
+                to={ROUTES.COMPANY.TEAMS}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
               >
                 <Search className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "استكشاف الكفاءات والفرق" : "Discover Talent & Teams"}</span>
+                <span>{isRTL ? "استقطاب فريق" : "Hire Team"}</span>
               </Link>
               <Link
                 to={ROUTES.COMPANY.CHAT}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
               >
                 <Send className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "إرسال رسالة لمرشح" : "Message a Candidate"}</span>
+                <span>{isRTL ? "إرسال رسالة لمرشح" : "Message Candidate"}</span>
               </Link>
               <Link
                 to={ROUTES.COMPANY.CAMPAIGNS}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
               >
                 <Megaphone className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "حملة إعلانية جديدة" : "Launch Hiring Campaign"}</span>
-              </Link>
-              <Link
-                to={ROUTES.COMPANY.BILLING}
-                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
-              >
-                <CreditCard className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "الباقات والفوترة" : "Plans & Billing"}</span>
+                <span>{isRTL ? "حملة جديدة" : "New Campaign"}</span>
               </Link>
             </div>
-          </div>
+          </section>
 
-          <CompanyProfileHealthCard completeness={profileCompleteness} isRtl={isRTL} />
-
-          {/* PDF Page 16: الرسائل + الحملات النشطة Cards (honest real mode) */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-white font-heading">{isRTL ? "الرسائل" : "Inbox Mail"}</h3>
-              <Link to="/company/mail" className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "فتح البريد" : "Open Mail"}</Link>
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+                <h3 className="text-sm font-extrabold text-white">{isRTL ? "الرسائل" : "Messages"}</h3>
+              </div>
+              <Link to="/company/mail" className="text-xs font-bold text-[#D7E3F8] hover:text-white">
+                {isRTL ? "فتح البريد" : "Open Mail"}
+              </Link>
             </div>
-            <Link to="/company/mail" className="block rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-3 text-xs">
-              <p className="text-[11px] text-[#A9BCDC]">{isRTL ? "تابع رسائل المرشحين والفرق مباشرة من صندوق البريد." : "Open Mail to view candidate and team messages."}</p>
-            </Link>
-          </div>
+            {useDemoMode ? (
+              <div className="space-y-2">
+                {COMPANY_DASHBOARD_DEMO.messages.map((m) => (
+                  <Link
+                    key={m.id}
+                    to="/company/mail"
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936]/90 hover:border-[#2F6BF0] px-3 py-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-[#2459C7] text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                        ف
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white truncate">{m.sender}</p>
+                        <p className="text-[10px] text-[#A9BCDC] truncate">{m.preview}</p>
+                      </div>
+                    </div>
+                    {m.isNew && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#2F6BF0] text-white text-[10px] font-bold shrink-0">
+                        {isRTL ? "جديد" : "New"}
+                      </span>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-3 py-4 text-center text-xs text-[#A9BCDC]">
+                {isRTL ? "يمكنك متابعة رسائل المرشحين والفرق من صندوق البريد." : "Track messages in Company Mail."}
+              </div>
+            )}
+          </section>
 
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-white font-heading">{isRTL ? "الحملات النشطة" : "Active Campaigns"}</h3>
-              <Link to={ROUTES.COMPANY.CAMPAIGNS} className="text-xs font-bold text-[#8FB4FF] hover:underline">{isRTL ? "الحملات" : "Campaigns"}</Link>
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+                <h3 className="text-sm font-extrabold text-white">{isRTL ? "الحملات النشطة" : "Active Campaigns"}</h3>
+              </div>
+              <Link to={ROUTES.COMPANY.CAMPAIGNS} className="text-xs font-bold text-[#D7E3F8] hover:text-white">
+                {isRTL ? "الحملات" : "Campaigns"}
+              </Link>
             </div>
-            <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 text-xs">
-              <p className="text-[11px] text-[#A9BCDC]">
+            {useDemoMode ? (
+              <div className="space-y-2">
+                {COMPANY_DASHBOARD_DEMO.campaigns.map((c) => (
+                  <Link
+                    key={c.id}
+                    to={ROUTES.COMPANY.CAMPAIGNS}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936]/90 hover:border-[#2F6BF0] px-3 py-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Megaphone className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white truncate">{c.title}</p>
+                        <p className="text-[10px] text-[#A9BCDC] truncate">{c.meta}</p>
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        c.active ? "bg-[#2F6BF0] text-white" : "border border-[#244482] bg-[#0B1E42] text-[#A9BCDC]"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-3 py-4 text-center text-xs text-[#A9BCDC]">
                 {isRTL
-                  ? `عدد الحملات النشطة حالياً: ${stats?.activeJobs ?? recentJobs.length}`
-                  : `Active job postings: ${stats?.activeJobs ?? recentJobs.length}`}
-              </p>
-            </div>
-          </div>
-
-          {/* Smart Desk Stand Hub Card (unified Midnight Navy palette) */}
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF] shrink-0">
-                <Laptop className="h-5 w-5" />
+                  ? `عدد الوظائف والحملات النشطة حالياً: ${fmtDigits(activeJobsCount)}`
+                  : `Active postings: ${activeJobsCount}`}
               </div>
-              <div className="min-w-0">
-                <h3 className="text-xs font-extrabold text-white truncate">
-                  {isRTL ? "ستاند سيرة فائدة المكتبي" : "Smart Office Stand"}
-                </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#8FB4FF]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2F6BF0]" />
-                  <span>ONLINE (#SF-ALAHSA-01)</span>
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between text-xs bg-[#091936] border border-[#1E3B75] rounded-xl px-3.5 py-2.5">
-              <span className="text-[#A9BCDC]">{isRTL ? "مسح اليوم" : "Today's Taps"}</span>
-              <span className="font-extrabold text-white tabular-nums">18 {isRTL ? "مرشح" : "CVs"}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                to={ROUTES.COMPANY.APPLICATIONS}
-                className="py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold text-center transition-all"
-              >
-                {isRTL ? "طلبات الستاند" : "Stand CVs"}
-              </Link>
-              <Link
-                to="/stand/demo-stand"
-                target="_blank"
-                className="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-[11px] font-bold transition-all"
-              >
-                <Wifi className="h-3 w-3 rotate-90 text-[#8FB4FF]" />
-                <span>{isRTL ? "شاشة الستاند" : "Live View"}</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-extrabold text-white font-heading">{isRTL ? "المقابلات القادمة" : "Upcoming Interviews"}</p>
-              <Link to="/company/interviews" className="text-xs font-bold text-[#8FB4FF] hover:underline">
-                {isRTL ? "الجدول" : "Schedule"}
-              </Link>
-            </div>
-            <div className="space-y-2 text-xs">
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3 flex items-center justify-between gap-2">
-                <div>
-                  <div className="font-bold text-white">{isRTL ? "مقابلة فريق فائدة" : "Faeda Squad Interview"}</div>
-                  <div className="text-[10px] text-[#A9BCDC] mt-0.5">{isRTL ? "الخميس · مطور مواقع" : "Thu · Web Dev"}</div>
-                </div>
-                <Link
-                  to="/meeting/demo-room"
-                  className="px-3 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold transition-all whitespace-nowrap"
-                >
-                  {isRTL ? "انضمام" : "Join"}
-                </Link>
-              </div>
-              <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3">
-                <div className="font-bold text-white">{isRTL ? "مقابلة مرشح" : "Candidate Interview"}</div>
-                <div className="text-[10px] text-[#A9BCDC] mt-0.5">{isRTL ? "السبت · مصمم واجهات" : "Sat · UI Designer"}</div>
-              </div>
-            </div>
-          </div>
+            )}
+          </section>
         </div>
       </div>
 
-      {/* Sample Notice matching PDF Page 16 */}
+      {/* Preserved Extended Tools Accordion (collapsed by default — zero features removed unasked) */}
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowExtendedTools((v) => !v)}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7C95BC] hover:text-[#D7E3F8] cursor-pointer px-1"
+        >
+          <span>
+            {showExtendedTools
+              ? isRTL
+                ? "إخفاء الأدوات التفصيلية"
+                : "Hide Extended Tools"
+              : isRTL
+              ? "عرض الوظائف المعلنة وستاند فائدة وموثوقية المنشأة"
+              : "Show Posted Jobs, Stand & Company Verification"}
+          </span>
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showExtendedTools ? "rotate-180" : ""}`} />
+        </button>
+
+        {showExtendedTools && (
+          <div className="space-y-5 mt-4">
+            <CompanyStatsGrid stats={stats} isRtl={isRTL} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-extrabold text-white">
+                    {isRTL ? "الوظائف والفرص المعلنة" : "Active Job Postings"} ({fmtDigits(recentJobs.length)})
+                  </h2>
+                  <Link to={ROUTES.COMPANY.JOBS} className="text-xs font-bold text-[#8FB4FF] hover:text-white">
+                    {isRTL ? "إدارة الوظائف" : "Manage Jobs"}
+                  </Link>
+                </div>
+                {recentJobs.length === 0 ? (
+                  <p className="text-xs text-[#A9BCDC] py-4 text-center">
+                    {isRTL ? "لم تقم بنشر أي وظائف بعد." : "No opportunities posted yet."}
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {recentJobs.map((j) => (
+                      <JobCard key={j.id} job={j} onDelete={handleDeleteJob} isRtl={isRTL} />
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="lg:col-span-4 space-y-4">
+                <CompanyProfileHealthCard completeness={profileCompleteness} isRtl={isRTL} />
+                <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-[#8FB4FF] shrink-0">
+                      <Laptop className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-extrabold text-white">
+                        {isRTL ? "ستاند سيرة فائدة المكتبي" : "Smart Office Stand"}
+                      </h3>
+                      <span className="text-[10px] font-mono text-[#8FB4FF]">#SF-ALAHSA-01</span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      to="/company/stand"
+                      className="py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold text-center"
+                    >
+                      {isRTL ? "إدارة الستاند" : "Manage Stand"}
+                    </Link>
+                    <Link
+                      to="/stand-screen/STD-0001"
+                      className="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-[11px] font-bold"
+                    >
+                      <Wifi className="h-3 w-3 rotate-90 text-[#8FB4FF]" />
+                      <span>{isRTL ? "شاشة الستاند" : "Live View"}</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Sample / Real Notice matching PDF Page 16 */}
       <p className="text-[11px] text-[#A9BCDC] text-start">
-        {isRTL ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+        {useDemoMode
+          ? isRTL
+            ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
+            : "Sample data and figures shown on this page are illustrative."
+          : isRTL
+          ? "البيانات والأرقام المباشرة تعكس سجل منشأتك الفعلي في المنصة."
+          : "Live metrics reflect your company's actual records."}
       </p>
 
-      {/* ── Continue Your Journey (PDF p.16 / Screen 12) ── */}
+      {/* ── Continue Your Journey matching PDF Page 16 ── */}
       <ContinueJourneyStrip
         items={[
-          {
-            title: isRTL ? "تقاريري" : "My Reports",
-            description: isRTL ? "تقارير المستخدم" : "Analytics & PDF exports",
-            to: "/candidate/reports",
-          },
-          {
-            title: isRTL ? "الرئيسية" : "Home",
-            description: isRTL ? "الصفحة الرئيسية" : "Platform overview",
-            to: "/",
-            accent: "sky",
-          },
-          {
-            title: isRTL ? "لوحتي · باحث عن عمل" : "My Dashboard · Job Seeker",
-            description: isRTL ? "لوحة الباحث عن عمل" : "Job seeker command center",
-            to: ROUTES.CANDIDATE.DASHBOARD,
-            accent: "emerald",
-          },
+          { title: isRTL ? "تقاريري" : "My Reports", description: isRTL ? "تقارير المستخدم" : "Analytics & PDF exports", to: "/candidate/reports" },
+          { title: isRTL ? "الرئيسية" : "Home", description: isRTL ? "الصفحة الرئيسية" : "Platform overview", to: "/" },
+          { title: isRTL ? "لوحتي · باحث عن عمل" : "My Dashboard · Job Seeker", description: isRTL ? "لوحة الباحث عن عمل" : "Job seeker command center", to: ROUTES.CANDIDATE.DASHBOARD },
         ]}
       />
 

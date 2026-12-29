@@ -5,6 +5,8 @@ import { useCompanyJobs } from "../hooks/useCompanyJobs"
 import { useCompanyActions } from "../hooks/useCompanyActions"
 import { JobCard } from "../components/JobCard"
 import { JobModal } from "../components/JobModal"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { ROUTES } from "@/config/routes"
 import type { CompanyJob, CreateJobPayload } from "../types/company.types"
 import {
   Briefcase,
@@ -195,6 +197,14 @@ export function CompanyJobsPage() {
         initialJob={editingJob}
         isLoading={createJobMutation.isPending || updateJobMutation.isPending}
         isRtl={isRTL}
+      />
+
+      <ContinueJourneyStrip
+        items={[
+          { title: isRTL ? "لوحة الشركة" : "Company Dashboard", description: isRTL ? "ملخص التوظيف والمقابلات" : "Hiring summary", to: ROUTES.COMPANY.DASHBOARD },
+          { title: isRTL ? "نشر وظيفة جماعية" : "Group Job", description: isRTL ? "وظيفة متعددة المناصب للفرق" : "Multi-role team job", to: "/company/jobs/publish-team" },
+          { title: isRTL ? "طلبات التقديم" : "Applications", description: isRTL ? "إدارة المتقدمين والفرز" : "Review applicants", to: ROUTES.COMPANY.APPLICATIONS },
+        ]}
       />
     </div>
   )

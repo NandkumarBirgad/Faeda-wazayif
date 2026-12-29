@@ -157,7 +157,7 @@ export function CompanyCampaignsPage() {
       ) : (
         <>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <GlassCard className="p-4 sm:p-5 bg-card/60 border-white/10 rounded-2xl relative overflow-hidden">
+        <GlassCard className="p-4 sm:p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl relative overflow-hidden">
           <div className="flex items-center justify-between text-muted-foreground mb-2">
             <span className="text-xs font-semibold">{language === "ar" ? "إجمالي الحملات" : "Active Campaigns"}</span>
             <Target className="w-4 h-4 text-emerald-400" />
@@ -168,7 +168,7 @@ export function CompanyCampaignsPage() {
           </span>
         </GlassCard>
 
-        <GlassCard className="p-4 sm:p-5 bg-card/60 border-white/10 rounded-2xl relative overflow-hidden">
+        <GlassCard className="p-4 sm:p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl relative overflow-hidden">
           <div className="flex items-center justify-between text-muted-foreground mb-2">
             <span className="text-xs font-semibold">{language === "ar" ? "كفاءات تم مطابقتها" : "Discovered Talent"}</span>
             <Users className="w-4 h-4 text-cyan-400" />
@@ -179,7 +179,7 @@ export function CompanyCampaignsPage() {
           </span>
         </GlassCard>
 
-        <GlassCard className="p-4 sm:p-5 bg-card/60 border-white/10 rounded-2xl relative overflow-hidden">
+        <GlassCard className="p-4 sm:p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl relative overflow-hidden">
           <div className="flex items-center justify-between text-muted-foreground mb-2">
             <span className="text-xs font-semibold">{language === "ar" ? "دعوات تم إرسالها" : "Outreach Sent"}</span>
             <Send className="w-4 h-4 text-blue-400" />
@@ -190,7 +190,7 @@ export function CompanyCampaignsPage() {
           </span>
         </GlassCard>
 
-        <GlassCard className="p-4 sm:p-5 bg-card/60 border-white/10 rounded-2xl relative overflow-hidden">
+        <GlassCard className="p-4 sm:p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl relative overflow-hidden">
           <div className="flex items-center justify-between text-muted-foreground mb-2">
             <span className="text-xs font-semibold">{language === "ar" ? "معدل الاستجابة" : "Response Rate"}</span>
             <TrendingUp className="w-4 h-4 text-amber-400" />
@@ -201,7 +201,7 @@ export function CompanyCampaignsPage() {
           </span>
         </GlassCard>
 
-        <GlassCard className="p-4 sm:p-5 bg-card/60 border-white/10 rounded-2xl relative overflow-hidden col-span-2 lg:col-span-1">
+        <GlassCard className="p-4 sm:p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl relative overflow-hidden col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between text-muted-foreground mb-2">
             <span className="text-xs font-semibold">{language === "ar" ? "تم توظيفهم" : "Hired Candidates"}</span>
             <Award className="w-4 h-4 text-purple-400" />
@@ -370,7 +370,7 @@ export function CompanyCampaignsPage() {
       {createModalOpen && (
         <ModalPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-            <GlassCard className="w-full max-w-2xl bg-card border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative my-8 text-start">
+            <GlassCard className="w-full max-w-2xl bg-[#0B1E42] border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative my-8 text-start">
               
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
                 <div className="flex items-center gap-3">

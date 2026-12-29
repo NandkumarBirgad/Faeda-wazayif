@@ -39,7 +39,7 @@ import type {
 import { ROUTES } from "@/config/routes"
 
 const STAGES: { key: CampaignStage; label_ar: string; label_en: string; color: string }[] = [
-  { key: "discovered", label_ar: "مكتشفين بالذكاء الاصطناعي", label_en: "AI Discovered", color: "border-slate-500/30 text-slate-300" },
+  { key: "discovered", label_ar: "مكتشفين بالذكاء الاصطناعي", label_en: "AI Discovered", color: "border-[#1E3B75] text-slate-300" },
   { key: "contacted", label_ar: "تم التواصل (InMail)", label_en: "Contacted", color: "border-blue-500/30 text-blue-400" },
   { key: "replied", label_ar: "استجابوا بالاهتمام", label_en: "Replied / Interested", color: "border-amber-500/30 text-amber-400" },
   { key: "interviewing", label_ar: "مرحلة المقابلات", label_en: "Interviewing", color: "border-purple-500/30 text-purple-400" },
@@ -151,7 +151,7 @@ export function CompanyCampaignDetailPage() {
       </div>
 
       {/* Campaign Header Banner Card */}
-      <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 rounded-3xl relative overflow-hidden shadow-2xl">
+      <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl relative overflow-hidden shadow-2xl">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-3 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -336,7 +336,7 @@ export function CompanyCampaignDetailPage() {
             {candidates.map((item) => (
               <GlassCard
                 key={item.id}
-                className="p-5 bg-card/50 hover:bg-card/70 border-white/10 rounded-2xl transition-all shadow-md relative"
+                className="p-5 bg-[#091936]/90 hover:bg-[#0B1E42]/90 border-white/10 rounded-2xl transition-all shadow-md relative"
               >
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   
@@ -405,7 +405,7 @@ export function CompanyCampaignDetailPage() {
                           stage: e.target.value as CampaignStage,
                         })
                       }
-                      className="px-3 py-1.5 rounded-xl bg-[#0b1322] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+                      className="px-3 py-1.5 rounded-xl bg-[#0B1E42]/90 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
                     >
                       {STAGES.map((st) => (
                         <option key={st.key} value={st.key}>
@@ -447,7 +447,7 @@ export function CompanyCampaignDetailPage() {
           {STAGES.map((col) => {
             const colCandidates = candidates.filter((c) => c.stage === col.key)
             return (
-              <div key={col.key} className="flex flex-col rounded-2xl bg-card/40 border border-white/10 p-3 min-h-[500px]">
+              <div key={col.key} className="flex flex-col rounded-2xl bg-[#091936]/80 border border-white/10 p-3 min-h-[500px]">
                 <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
                   <h4 className="text-xs font-bold text-white truncate">
                     {language === "ar" ? col.label_ar : col.label_en}
@@ -528,7 +528,7 @@ export function CompanyCampaignDetailPage() {
       {outreachModalCandidate && (
         <ModalPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <GlassCard className="w-full max-w-lg bg-card border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative text-start space-y-4">
+            <GlassCard className="w-full max-w-lg bg-[#0B1E42] border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative text-start space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">

@@ -171,14 +171,12 @@ export function CompanyLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <NotificationsPopover />
-            <LanguageSelector variant="compact" dropdownAlign="end" />
             <Link
               to={ROUTES.COMPANY.PROFILE}
-              className="flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
+              className="flex items-center gap-2 rounded-full border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
               title={user?.name || L("حساب الشركة", "Company Profile")}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2F6BF0] text-xs font-extrabold text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E2ECFF] text-xs font-black text-[#07152E]">
                 {user?.name ? user.name.slice(0, 1).toUpperCase() : <Building2 className="w-3.5 h-3.5" />}
               </span>
               <span className="hidden sm:block text-start leading-tight max-w-[140px]">
@@ -186,6 +184,8 @@ export function CompanyLayout() {
                 <span className="block text-[9px] text-[#A9BCDC] truncate">{L("بوابة التوظيف", "Employer Portal")}</span>
               </span>
             </Link>
+            <NotificationsPopover />
+            <LanguageSelector variant="compact" dropdownAlign="end" showCurrency />
           </div>
         </header>
 

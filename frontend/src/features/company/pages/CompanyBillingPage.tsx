@@ -39,6 +39,8 @@ import {
 } from "../services/billing.service"
 import { MoyasarCheckoutModal, type HardwareProductPayload } from "../components/MoyasarCheckoutModal"
 import { TaxInvoiceModal } from "../components/TaxInvoiceModal"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { ROUTES } from "@/config/routes"
 import { SUPPORTED_CURRENCIES, convertFromSar, formatMoney, getCountryMarket, type SupportedCurrency } from "@/lib/currency"
 import { useAuthStore } from "@/store/auth.store"
 
@@ -190,7 +192,7 @@ function UsageBar({
           {used}/{max >= 999 ? "∞" : max}
         </span>
       </div>
-      <div className="h-2 w-full rounded-full bg-card/60 overflow-hidden border border-border/50">
+      <div className="h-2 w-full rounded-full bg-[#0B1E42]/90 overflow-hidden border border-[#1E3B75]/50">
         <div
           className={`h-full rounded-full ${color} transition-all duration-500`}
           style={{ width: `${pct}%` }}
@@ -304,7 +306,7 @@ export function CompanyBillingPage() {
           type="button"
           onClick={loadBillingData}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card/70 hover:bg-card text-muted-foreground hover:text-white border border-border text-xs font-bold transition-all shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1E42]/90 hover:bg-[#0B1E42] text-muted-foreground hover:text-white border border-[#1E3B75] text-xs font-bold transition-all shadow-sm cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           {L("تحديث البيانات", "Refresh")}
@@ -313,7 +315,7 @@ export function CompanyBillingPage() {
 
       {/* Saudi Compliance & Payment Trust Banner */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl bg-card/50 border border-border/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
+        <div className="p-3.5 rounded-2xl bg-[#091936]/90 border border-[#1E3B75]/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
             <ShieldCheck className="w-4 h-4" />
           </div>
@@ -323,7 +325,7 @@ export function CompanyBillingPage() {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-card/50 border border-border/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
+        <div className="p-3.5 rounded-2xl bg-[#091936]/90 border border-[#1E3B75]/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
           <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
             <CheckCircle2 className="w-4 h-4" />
           </div>
@@ -333,7 +335,7 @@ export function CompanyBillingPage() {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-card/50 border border-border/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
+        <div className="p-3.5 rounded-2xl bg-[#091936]/90 border border-[#1E3B75]/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
           <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-secondary shrink-0">
             <CreditCard className="w-4 h-4" />
           </div>
@@ -343,7 +345,7 @@ export function CompanyBillingPage() {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-card/50 border border-border/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
+        <div className="p-3.5 rounded-2xl bg-[#091936]/90 border border-[#1E3B75]/80 flex items-center gap-3 shadow-sm hover:border-primary/40 transition-all">
           <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
             <Lock className="w-4 h-4" />
           </div>
@@ -370,7 +372,7 @@ export function CompanyBillingPage() {
 
       {/* Current Plan Card */}
       {loading && !activePlan ? (
-        <div className="p-8 rounded-2xl border border-border bg-card/40 flex items-center justify-center">
+        <div className="p-8 rounded-2xl border border-[#1E3B75] bg-[#091936]/80 flex items-center justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : (
@@ -412,7 +414,7 @@ export function CompanyBillingPage() {
             </div>
 
             {/* Saudi Payments Badges */}
-            <div className="flex items-center gap-2 bg-card/60 border border-border px-3 py-1.5 rounded-xl text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 bg-[#0B1E42]/90 border border-[#1E3B75] px-3 py-1.5 rounded-xl text-[11px] text-muted-foreground">
               <span>مدى Mada</span>
               <span>•</span>
               <span>Apple Pay</span>
@@ -422,7 +424,7 @@ export function CompanyBillingPage() {
           </div>
 
           {/* Usage Metrics */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-border/50">
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-[#1E3B75]/50">
             <UsageBar
               label={L("الوظائف النشطة المعلنة", "Active Job Ads")}
               used={subscription?.usage?.active_jobs ?? 12}
@@ -447,7 +449,7 @@ export function CompanyBillingPage() {
 
       {/* Billing Cycle & Multi-Currency Toggle */}
       <div className="flex items-center justify-center gap-4 flex-wrap pt-2">
-        <div className="inline-flex items-center gap-1 rounded-2xl bg-card/60 border border-border p-1.5 shadow-md">
+        <div className="inline-flex items-center gap-1 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] p-1.5 shadow-md">
           {(["monthly", "yearly"] as const).map((cycle) => (
             <button
               key={cycle}
@@ -473,12 +475,12 @@ export function CompanyBillingPage() {
           ))}
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-2xl bg-card/60 border border-border px-3 py-1.5 shadow-md">
+        <div className="inline-flex items-center gap-2 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] px-3 py-1.5 shadow-md">
           <span className="text-[11px] font-bold text-muted-foreground">{L("العملة:", "Currency:")}</span>
           <select
             value={selectedCurrency}
             onChange={(e) => setSelectedCurrency(e.target.value as SupportedCurrency)}
-            className="bg-slate-900 text-emerald-400 font-mono text-xs font-black rounded-xl px-3 py-2 border border-white/10 focus:border-emerald-500 focus:outline-none cursor-pointer"
+            className="bg-[#091936] text-emerald-400 font-mono text-xs font-black rounded-xl px-3 py-2 border border-white/10 focus:border-emerald-500 focus:outline-none cursor-pointer"
           >
             {SUPPORTED_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -505,7 +507,7 @@ export function CompanyBillingPage() {
                   ? "border-emerald-500/50 bg-gradient-to-b from-card/90 via-emerald-950/20 to-card/80 shadow-xl shadow-emerald-500/10 ring-1 ring-emerald-500/30"
                   : p.slug === "professional"
                   ? "border-secondary/60 bg-gradient-to-b from-card/95 via-primary/15 to-card/80 shadow-2xl shadow-primary/20 ring-1 ring-secondary/40"
-                  : "border-border/80 bg-card/60 hover:border-primary/40 hover:bg-card/80"
+                  : "border-[#1E3B75]/80 bg-[#0B1E42]/90 hover:border-primary/40 hover:bg-[#0B1E42]/90"
               }`}
             >
               {p.badge && (
@@ -580,7 +582,7 @@ export function CompanyBillingPage() {
                 </div>
               )}
 
-              <ul className="space-y-2.5 mb-6 flex-1 border-t border-border/50 pt-4">
+              <ul className="space-y-2.5 mb-6 flex-1 border-t border-[#1E3B75]/50 pt-4">
                 {features.map((f, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-xs text-muted-foreground leading-relaxed">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -604,7 +606,7 @@ export function CompanyBillingPage() {
                   className={`w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-xs font-black transition-all shadow-md group cursor-pointer ${
                     p.slug === "professional"
                       ? "bg-gradient-to-r from-primary via-primary/90 to-secondary text-white hover:opacity-95 shadow-primary/30"
-                      : "bg-card hover:bg-card/90 text-white border border-border hover:border-primary/40"
+                      : "bg-[#0B1E42] hover:bg-[#0B1E42]/95 text-white border border-[#1E3B75] hover:border-primary/40"
                   }`}
                 >
                   <ArrowUpRight className="w-4 h-4 text-secondary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -622,7 +624,7 @@ export function CompanyBillingPage() {
 
       {/* ── Hardware & Standard Pricing Products (Seerat Faeda Stand & NFC Cards) ── */}
       <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-[#0B1E36] via-card/90 to-slate-950 p-6 sm:p-8 shadow-xl space-y-6">
-        <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-border/70">
+        <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-[#1E3B75]/70">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
               <Package className="w-6 h-6" />
@@ -653,7 +655,7 @@ export function CompanyBillingPage() {
         {/* 3 Hardware Product Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* 1. The Smart Stand */}
-          <div className="rounded-2xl border border-cyan-500/40 bg-card/60 p-6 flex flex-col justify-between hover:border-cyan-400 transition-all shadow-md">
+          <div className="rounded-2xl border border-cyan-500/40 bg-[#0B1E42]/90 p-6 flex flex-col justify-between hover:border-cyan-400 transition-all shadow-md">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="h-10 w-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
@@ -687,7 +689,7 @@ export function CompanyBillingPage() {
                 </p>
               </div>
 
-              <ul className="space-y-2 text-xs text-slate-300 border-t border-border/50 pt-3">
+              <ul className="space-y-2 text-xs text-slate-300 border-t border-[#1E3B75]/50 pt-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
                   <span>{L("ربط فوري عبر /stand/:stand_id", "Instant /stand URL routing")}</span>
@@ -714,7 +716,7 @@ export function CompanyBillingPage() {
           </div>
 
           {/* 2. Recruiter NFC Cards 25-Pack */}
-          <div className="rounded-2xl border border-emerald-500/40 bg-card/60 p-6 flex flex-col justify-between hover:border-emerald-400 transition-all shadow-md">
+          <div className="rounded-2xl border border-emerald-500/40 bg-[#0B1E42]/90 p-6 flex flex-col justify-between hover:border-emerald-400 transition-all shadow-md">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -748,7 +750,7 @@ export function CompanyBillingPage() {
                 </p>
               </div>
 
-              <ul className="space-y-2 text-xs text-slate-300 border-t border-border/50 pt-3">
+              <ul className="space-y-2 text-xs text-slate-300 border-t border-[#1E3B75]/50 pt-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                   <span>{L("طباعة حرارية فاخرة مقاومة للماء", "Premium durable thermal print")}</span>
@@ -808,7 +810,7 @@ export function CompanyBillingPage() {
                 </p>
               </div>
 
-              <ul className="space-y-2 text-xs text-slate-300 border-t border-border/50 pt-3">
+              <ul className="space-y-2 text-xs text-slate-300 border-t border-[#1E3B75]/50 pt-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
                   <span>{L("نشر حتى 25 وظيفة نشطة متزامنة", "25 active job ads + AI ranking")}</span>
@@ -837,8 +839,8 @@ export function CompanyBillingPage() {
       </div>
 
       {/* Payment History & Tax Invoices */}
-      <div className="rounded-3xl border border-border bg-card/60 backdrop-blur-md overflow-hidden shadow-lg">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/40 flex-wrap gap-2">
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md overflow-hidden shadow-lg">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E3B75] bg-[#091936]/80 flex-wrap gap-2">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary">
               <Calendar className="w-5 h-5" />
@@ -869,10 +871,10 @@ export function CompanyBillingPage() {
             invoices.map((inv) => (
               <div
                 key={inv.id}
-                className="flex items-center justify-between px-6 py-4 hover:bg-card/30 transition-colors flex-wrap gap-4"
+                className="flex items-center justify-between px-6 py-4 hover:bg-[#091936]/60 transition-colors flex-wrap gap-4"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-card/60 border border-border flex items-center justify-center text-muted-foreground">
+                  <div className="w-10 h-10 rounded-xl bg-[#0B1E42]/90 border border-[#1E3B75] flex items-center justify-center text-muted-foreground">
                     <CreditCard className="w-5 h-5" />
                   </div>
                   <div>
@@ -880,7 +882,7 @@ export function CompanyBillingPage() {
                       <p className="text-xs font-mono font-bold text-foreground">
                         {inv.invoice_number}
                       </p>
-                      <span className="text-[10px] text-muted-foreground bg-card/60 px-2 py-0.5 rounded border border-border">
+                      <span className="text-[10px] text-muted-foreground bg-[#0B1E42]/90 px-2 py-0.5 rounded border border-[#1E3B75]">
                         {inv.payment_method_label || "مدى / بطاقة"}
                       </span>
                     </div>
@@ -954,6 +956,14 @@ export function CompanyBillingPage() {
           invoice={selectedInvoice}
         />
       )}
+
+      <ContinueJourneyStrip
+        items={[
+          { title: L("لوحة الشركة", "Company Dashboard"), description: L("ملخص التوظيف والعمليات", "Hiring summary"), to: ROUTES.COMPANY.DASHBOARD },
+          { title: L("الباقات والدفع", "Plans & Payment"), description: L("مقارنة الباقات والأسعار", "Compare plans"), to: "/plans" },
+          { title: L("إعدادات المنشأة", "Settings"), description: L("تفضيلات الحساب والأمان", "Preferences & security"), to: ROUTES.COMPANY.SETTINGS },
+        ]}
+      />
     </div>
   )
 }

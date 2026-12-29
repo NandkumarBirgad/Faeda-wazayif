@@ -22,6 +22,8 @@ import {
 } from "lucide-react"
 import { StandardizedInterviewHub } from "@/features/interviews/components/StandardizedInterviewHub"
 import { StandLeadsFeed } from "@/components/shared/StandLeadsFeed"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { ROUTES } from "@/config/routes"
 
 export function CompanyApplicationsPage() {
   const { isRTL } = useTranslation()
@@ -226,7 +228,7 @@ export function CompanyApplicationsPage() {
         </div>
 
         {/* Pipeline Stage Buttons */}
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
+        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#1E3B75]">
           {pipelineStages.map((st) => (
             <button
               key={st.id}
@@ -234,8 +236,8 @@ export function CompanyApplicationsPage() {
               onClick={() => setStatusFilter(st.id)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 statusFilter === st.id
-                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-950/30"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                  ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
+                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               }`}
             >
               {isRTL ? st.label_ar : st.label_en}
@@ -251,24 +253,24 @@ export function CompanyApplicationsPage() {
 
       {isLoading ? (
         <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-slate-400">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+          <div className="flex flex-col items-center gap-3 text-[#A9BCDC]">
+            <Loader2 className="h-8 w-8 animate-spin text-[#2F6BF0]" />
             <span className="text-xs font-semibold">
               {isRTL ? "جاري تحميل قائمة المتقدمين..." : "Loading Pipeline..."}
             </span>
           </div>
         </div>
       ) : error || !appsData ? (
-        <div className="rounded-3xl border border-rose-500/20 bg-rose-500/10 p-8 text-center text-rose-400 text-xs font-bold">
+        <div className="rounded-2xl border border-rose-500/25 bg-[#0B1E42]/90 p-8 text-center text-rose-400 text-xs font-bold">
           {isRTL ? "تعذر تحميل طلبات التقديم" : "Failed to load applications"}
         </div>
       ) : appsData.applications.length === 0 ? (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/40 p-12 text-center text-slate-500 space-y-3">
-          <Users className="mx-auto h-12 w-12 text-slate-600" />
-          <h3 className="text-sm font-bold text-slate-300">
+        <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center text-[#A9BCDC] space-y-3">
+          <Users className="mx-auto h-12 w-12 text-[#8FB4FF]/50" />
+          <h3 className="text-sm font-bold text-white">
             {isRTL ? "لا توجد طلبات تقديم مطابقة لمعايير البحث" : "No applications found"}
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-[#A9BCDC] max-w-sm mx-auto">
             {isRTL
               ? "حاول تغيير الوظيفة المحددة أو مرحلة التوظيف لعرض باقي المتقدمين."
               : "Try switching stages or job filters to view candidates."}
@@ -306,6 +308,14 @@ export function CompanyApplicationsPage() {
         onClose={() => setSelectedCandidate(null)}
         candidate={selectedCandidate}
         isRtl={isRTL}
+      />
+
+      <ContinueJourneyStrip
+        items={[
+          { title: isRTL ? "لوحة الشركة" : "Company Dashboard", description: isRTL ? "العودة لمركز التوظيف" : "Back to dashboard", to: ROUTES.COMPANY.DASHBOARD },
+          { title: isRTL ? "المقابلات" : "Interviews", description: isRTL ? "جدولة ومتابعة المقابلات" : "Interview schedule", to: "/company/interviews" },
+          { title: isRTL ? "استقطاب الكفاءات" : "Talent Discovery", description: isRTL ? "ابحث عن مرشحين جدد" : "Discover candidates", to: ROUTES.COMPANY.TALENT },
+        ]}
       />
     </div>
   )

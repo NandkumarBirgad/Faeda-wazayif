@@ -4,6 +4,8 @@ import { useCompanyProfile } from "../hooks/useCompanyProfile"
 import { useCompanyActions } from "../hooks/useCompanyActions"
 import { CompanyProfileHealthCard } from "../components/CompanyProfileHealthCard"
 import { UserPublishedCampaignsSection } from "@/features/public/components/UserPublishedCampaignsSection"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { ROUTES } from "@/config/routes"
 import type { UpdateCompanyProfilePayload } from "../types/company.types"
 import {
   Building2,
@@ -149,8 +151,8 @@ export function CompanyProfilePage() {
       {/* ── Profile Form ─────────────────────────────────────────────── */}
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* 1. Logo & Brand Identity */}
-        <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-6 shadow-xl space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 shadow-xl space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Sparkles className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
               {isRTL ? "شعار وهوية المنشأة" : "Brand & Logo"}
@@ -179,7 +181,7 @@ export function CompanyProfilePage() {
             <div className="space-y-2 text-center sm:text-start">
               <label
                 htmlFor="company-logo-upload"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#091936] hover:bg-[#1E3B75] text-white text-xs font-bold cursor-pointer transition-colors shadow-sm"
               >
                 <Upload className="h-4 w-4 text-emerald-400" />
                 <span>{isRTL ? "رفع شعار جديد" : "Upload New Logo"}</span>
@@ -201,8 +203,8 @@ export function CompanyProfilePage() {
         </div>
 
         {/* 2. Basic Company Information */}
-        <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-6 shadow-xl space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 shadow-xl space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Building2 className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
               {isRTL ? "البيانات الأساسية للمنشأة" : "Basic Organization Details"}
@@ -219,7 +221,7 @@ export function CompanyProfilePage() {
                 required
                 value={formData.arabicName}
                 onChange={(e) => setFormData({ ...formData, arabicName: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -231,7 +233,7 @@ export function CompanyProfilePage() {
                 type="text"
                 value={formData.englishName}
                 onChange={(e) => setFormData({ ...formData, englishName: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -244,7 +246,7 @@ export function CompanyProfilePage() {
                 value={formData.commercialRegister || ""}
                 onChange={(e) => setFormData({ ...formData, commercialRegister: e.target.value })}
                 placeholder="1010XXXXXX"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -256,7 +258,7 @@ export function CompanyProfilePage() {
                 type="text"
                 value={formData.companyField}
                 onChange={(e) => setFormData({ ...formData, companyField: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -267,7 +269,7 @@ export function CompanyProfilePage() {
               <select
                 value={formData.companySize}
                 onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               >
                 <option value="1-10 موظفين">1-10 موظفين (Startup)</option>
                 <option value="10-50 موظف">10-50 موظف (Small)</option>
@@ -285,7 +287,7 @@ export function CompanyProfilePage() {
                 type="text"
                 value={formData.country}
                 onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -297,7 +299,7 @@ export function CompanyProfilePage() {
                 type="text"
                 value={formData.state}
                 onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
@@ -311,14 +313,14 @@ export function CompanyProfilePage() {
               value={formData.descriptionAr}
               onChange={(e) => setFormData({ ...formData, descriptionAr: e.target.value })}
               placeholder={isRTL ? "اكتب نبذة عن رؤية الشركة، مشاريعها، وثقافة العمل..." : "About company..."}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
             />
           </div>
         </div>
 
         {/* 3. HR Contact Details */}
-        <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-6 shadow-xl space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 shadow-xl space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Users className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
               {isRTL ? "مسؤول الموارد البشرية والاستقطاب" : "HR & Talent Acquisition Contact"}
@@ -335,7 +337,7 @@ export function CompanyProfilePage() {
                 value={formData.hrName}
                 onChange={(e) => setFormData({ ...formData, hrName: e.target.value })}
                 placeholder={isRTL ? "مثال: سارة الشمري" : "e.g. Sarah"}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -348,7 +350,7 @@ export function CompanyProfilePage() {
                 value={formData.hrEmail}
                 onChange={(e) => setFormData({ ...formData, hrEmail: e.target.value })}
                 placeholder="careers@company.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -361,15 +363,15 @@ export function CompanyProfilePage() {
                 value={formData.hrMobile}
                 onChange={(e) => setFormData({ ...formData, hrMobile: e.target.value })}
                 placeholder="+966500000000"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
         </div>
 
         {/* 4. Digital Presence */}
-        <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-6 shadow-xl space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 shadow-xl space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Globe className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
               {isRTL ? "التواجد الرقمي والروابط" : "Digital Presence & Social"}
@@ -386,7 +388,7 @@ export function CompanyProfilePage() {
                 value={formData.website}
                 onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                 placeholder="https://company.sa"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -399,7 +401,7 @@ export function CompanyProfilePage() {
                 value={formData.twitter}
                 onChange={(e) => setFormData({ ...formData, twitter: e.target.value })}
                 placeholder="@company"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -412,15 +414,15 @@ export function CompanyProfilePage() {
                 value={formData.instagram}
                 onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
                 placeholder="@company"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
         </div>
 
         {/* 5. Honest Operational Metrics (Data Honesty) */}
-        <div className="rounded-3xl border border-slate-800 bg-[#090e1a] p-6 shadow-xl space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 p-6 shadow-xl space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <TrendingUp className="h-5 w-5 text-emerald-400" />
             <div>
               <h2 className="text-sm font-bold text-white">
@@ -452,7 +454,7 @@ export function CompanyProfilePage() {
                     },
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -475,7 +477,7 @@ export function CompanyProfilePage() {
                     },
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -498,7 +500,7 @@ export function CompanyProfilePage() {
                     },
                   })
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
@@ -523,6 +525,14 @@ export function CompanyProfilePage() {
 
       {/* Published Recruitment Campaigns Section */}
       <UserPublishedCampaignsSection userType="company" userId={profile?.id} />
+
+      <ContinueJourneyStrip
+        items={[
+          { title: isRTL ? "لوحة الشركة" : "Company Dashboard", description: isRTL ? "متابعة الطلبات والمقابلات" : "Pipeline & interviews", to: ROUTES.COMPANY.DASHBOARD },
+          { title: isRTL ? "الوظائف" : "Jobs", description: isRTL ? "إدارة الشواغر والفرص" : "Manage postings", to: ROUTES.COMPANY.JOBS },
+          { title: isRTL ? "الإعدادات" : "Settings", description: isRTL ? "إشعارات وخصوصية المنشأة" : "Notifications & privacy", to: ROUTES.COMPANY.SETTINGS },
+        ]}
+      />
     </div>
   )
 }
