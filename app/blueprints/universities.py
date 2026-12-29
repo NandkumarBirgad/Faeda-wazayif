@@ -3,9 +3,11 @@
 # REST API Blueprint for University / Educational Institution Workspace (Section 6)
 # ==============================================================================
 import os
+import hmac
 import secrets
 from datetime import datetime
 from flask import Blueprint, request, jsonify, session, current_app
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_, and_, desc
 
@@ -264,7 +266,7 @@ def api_university_register():
             name_ar=name_ar,
             name_en=name_en if name_en else None,
             email=email,
-            password=password,
+            password=generate_password_hash(password),
             dean_name=dean_name if dean_name else None,
             institution_type=institution_type,
             location=location if location else None,
@@ -1981,13 +1983,21 @@ def api_university_change_password():
     if not current_pwd:
         return jsonify({"success": False, "message": "يرجى إدخال كلمة المرور الحالية"}), 400
 
-    if uni.password and uni.password != current_pwd:
+    stored_pwd = uni.password or ''
+    if not stored_pwd:
+        return jsonify({"success": False, "message": "كلمة المرور الحالية غير صحيحة"}), 400
+    is_hashed = stored_pwd.startswith(('scrypt:', 'pbkdf2:', 'argon2:'))
+    if is_hashed:
+        pwd_ok = check_password_hash(stored_pwd, current_pwd)
+    else:
+        pwd_ok = hmac.compare_digest(stored_pwd, current_pwd)
+    if not pwd_ok:
         return jsonify({"success": False, "message": "كلمة المرور الحالية غير صحيحة"}), 400
 
     if not new_pwd or len(new_pwd) < 6:
         return jsonify({"success": False, "message": "يجب ألا تقل كلمة المرور الجديدة عن 6 أحرف"}), 400
 
-    uni.password = new_pwd
+    uni.password = generate_password_hash(new_pwd)
     db.session.commit()
     return jsonify({"success": True, "message": "تم تغيير كلمة المرور بنجاح"}), 200
 

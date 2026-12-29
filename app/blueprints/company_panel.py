@@ -3,6 +3,7 @@ from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import os
+import hmac
 from sqlalchemy import and_, extract
 from app import db
 import re
@@ -51,8 +52,19 @@ def company_login():
         password = request.form.get('password', '')
         comp = Company.query.filter_by(company_email=email).first()
         
-        # Check against plain text (legacy) or hashed password
-        if comp and (comp.login_password == password or check_password_hash(comp.login_password or '', password)):
+        # Check against hashed password or legacy plain text (auto-upgrade to hash on login)
+        stored_pwd = comp.login_password or '' if comp else ''
+        is_hashed = stored_pwd.startswith(('scrypt:', 'pbkdf2:', 'argon2:'))
+        matched = False
+        if comp and stored_pwd:
+            if is_hashed:
+                matched = check_password_hash(stored_pwd, password)
+            elif hmac.compare_digest(stored_pwd, password):
+                matched = True
+                if comp.deleted_at is None:
+                    comp.login_password = generate_password_hash(password)
+                    db.session.commit()
+        if comp and matched:
             if comp.deleted_at is not None:
                 flash('الحساب غير موجود', 'danger')
                 return render_template('company/auth/login.html')
