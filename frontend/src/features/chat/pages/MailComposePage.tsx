@@ -350,19 +350,31 @@ export function MailComposePage() {
           {
             title: "بريد فائدة",
             description: "العودة إلى صندوق الوارد والصادر",
-            to: "/candidate/mail",
+            to: backMailRoute,
             accent: "cobalt",
           },
           {
             title: "الدردشة المهنية",
             description: "الانتقال إلى المحادثات المباشرة",
-            to: "/candidate/chat",
+            to: backMailRoute.replace(/\/mail$/, "/chat"),
             accent: "sky",
           },
           {
-            title: "تقاريري",
-            description: "إرفاق ومشاركة تقارير الأداء",
-            to: "/candidate/reports",
+            title: backMailRoute.startsWith("/university")
+              ? "مؤشرات الأداء"
+              : backMailRoute.startsWith("/company")
+              ? "إدارة المتقدمين"
+              : backMailRoute.startsWith("/admin")
+              ? "التقارير التنفيذية"
+              : "تقاريري",
+            description: "مراجعة المؤشرات والتقارير",
+            to: backMailRoute.startsWith("/university")
+              ? "/university/kpis"
+              : backMailRoute.startsWith("/company")
+              ? "/company/applications"
+              : backMailRoute.startsWith("/admin")
+              ? "/admin/reports"
+              : "/candidate/reports",
             accent: "emerald",
           },
         ]}

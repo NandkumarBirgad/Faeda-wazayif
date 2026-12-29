@@ -28,8 +28,10 @@ import {
   Loader2,
   Copy,
   Check,
+  Globe,
 } from "lucide-react"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
+import { CampaignsOverviewHubPanel } from "../components/CampaignsOverviewHubPanel"
 
 
 const DEFAULT_CAMPAIGNS: UniversityThesisCampaign[] = [
@@ -118,7 +120,7 @@ export function UniversityCampaignsPage() {
   const [searchQuery, setSearchQuery] = useState("")
 
   // Modals state
-  const [activeMainTab, setActiveMainTab] = useState<"campaigns" | "analytics">("campaigns")
+  const [activeMainTab, setActiveMainTab] = useState<"hub" | "campaigns" | "analytics">("hub")
   const [approvalFilter, setApprovalFilter] = useState<string>("all")
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [shareTarget, setShareTarget] = useState<UniversityThesisCampaign | null>(null)
@@ -381,13 +383,26 @@ export function UniversityCampaignsPage() {
         </div>
       </div>
 
-      {/* Top Tab Bar: Campaigns vs. Analytics */}
+      {/* Top Tab Bar: Campaigns Hub (PDF p.71) vs. Theses vs. Analytics */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3B75] pb-4">
-        <div className="flex items-center gap-2 p-1 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]">
+        <div className="flex flex-wrap items-center gap-2 p-1 rounded-2xl bg-[#0B1E42] border border-[#1E3B75]">
+          <button
+            type="button"
+            onClick={() => setActiveMainTab("hub")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeMainTab === "hub"
+                ? "bg-primary text-white shadow-md shadow-primary/25"
+                : "text-muted-foreground hover:text-white"
+            }`}
+          >
+            <Globe className="w-4 h-4" />
+            <span>{tl(language, "الحملات (النظرة الشاملة)", "Campaigns Hub")}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setActiveMainTab("campaigns")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
               activeMainTab === "campaigns"
                 ? "bg-primary text-white shadow-md shadow-primary/25"
                 : "text-muted-foreground hover:text-white"
@@ -429,6 +444,14 @@ export function UniversityCampaignsPage() {
           </div>
         )}
       </div>
+
+      {/* VIEW 0: PDF Page 71 3-Party Campaigns Hub */}
+      {activeMainTab === "hub" && (
+        <CampaignsOverviewHubPanel
+          isRTL={isRTL}
+          onOpenThesisCampaigns={() => setActiveMainTab("campaigns")}
+        />
+      )}
 
       {/* VIEW 1: CAMPAIGNS LIST & WORKFLOW */}
       {activeMainTab === "campaigns" && (

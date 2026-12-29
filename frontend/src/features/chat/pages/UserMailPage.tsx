@@ -30,6 +30,13 @@ export function UserMailPage() {
     ? L("بريد فائدة · الجامعة", "Faeda Mail · University")
     : L("بريد فائدة", "Faeda Mail")
 
+  const rolePrefix = location.pathname.startsWith("/company")
+    ? "/company"
+    : location.pathname.startsWith("/university")
+    ? "/university"
+    : "/candidate"
+  const dashboardTitle = rolePrefix === "/company" ? "لوحة الشركة" : rolePrefix === "/university" ? "لوحة الجامعة" : "لوحتي"
+
   return (
     <div className="space-y-4 pb-12" dir={isRTL ? "rtl" : "ltr"}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -63,19 +70,19 @@ export function UserMailPage() {
           {
             title: "رسالة جديدة",
             description: "إنشاء وإرسال رسالة رسمية مع مرفقات",
-            to: "/candidate/mail/compose",
+            to: composePath,
             accent: "cobalt",
           },
           {
             title: "الدردشة المهنية",
             description: "المحادثات الفورية مع الشركات والفرق",
-            to: "/candidate/chat",
+            to: `${rolePrefix}/chat`,
             accent: "sky",
           },
           {
-            title: "لوحتي",
+            title: dashboardTitle,
             description: "العودة إلى لوحة التحكم",
-            to: "/candidate/dashboard",
+            to: `${rolePrefix}/dashboard`,
             accent: "emerald",
           },
         ]}
