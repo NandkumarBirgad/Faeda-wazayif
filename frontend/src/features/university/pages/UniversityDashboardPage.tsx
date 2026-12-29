@@ -648,7 +648,7 @@ export function UniversityDashboardPage() {
           </div>
 
           {/* 8. Incubator Startups */}
-          <div className="p-4 rounded-2xl border border-secondary/20 bg-card/70 space-y-1 relative overflow-hidden">
+          <div className="p-4 rounded-2xl border border-secondary/20 bg-[#0B1E42]/90 space-y-1 relative overflow-hidden">
             <div className="flex items-center justify-between text-xs font-bold text-secondary">
               <span>
                 {tl(language, "شركات حاضنة منشآت", "Incubator Startups", "इनक्यूबेटर स्टार्टअप")}
@@ -668,7 +668,7 @@ export function UniversityDashboardPage() {
         </div>
 
         {/* Quality & Accreditation Indicators Banner */}
-        <div className="grid gap-3 md:grid-cols-3 p-4 rounded-2xl border border-border bg-card/60 backdrop-blur-md">
+        <div className="grid gap-3 md:grid-cols-3 p-4 rounded-2xl border border-border bg-[#0B1E42]/90 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
               <Award className="w-5 h-5" />
@@ -724,7 +724,7 @@ export function UniversityDashboardPage() {
       <GraduateEmploymentInsightsSection universityId={institution?.id} />
 
       {/* 5. PROMINENT SECTION: Active Job Advertisements & Career Opportunities */}
-      <div className="rounded-3xl border border-border bg-card/85 p-6 md:p-8 backdrop-blur-2xl shadow-2xl space-y-6 relative overflow-hidden">
+      <div className="rounded-3xl border border-border bg-[#0B1E42]/90 p-6 md:p-8 backdrop-blur-2xl shadow-2xl space-y-6 relative overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-secondary via-primary to-accent opacity-90" />
 
         {/* Section Header */}
@@ -798,12 +798,12 @@ export function UniversityDashboardPage() {
           {filteredOpportunities.slice(0, 6).map((opp) => (
             <div
               key={opp.id}
-              className="group p-5 rounded-3xl border border-border/80 bg-background/70 hover:bg-card/90 hover:border-secondary/50 transition-all duration-300 shadow-lg hover:shadow-2xl flex flex-col justify-between"
+              className="group p-5 rounded-3xl border border-border/80 bg-background/70 hover:bg-[#0B1E42]/95 hover:border-secondary/50 transition-all duration-300 shadow-lg hover:shadow-2xl flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl border border-border/80 bg-card p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-inner group-hover:border-secondary/40">
+                    <div className="w-12 h-12 rounded-2xl border border-border/80 bg-[#0B1E42] p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-inner group-hover:border-secondary/40">
                       {opp.company_logo ? (
                         <img
                           src={opp.company_logo}
@@ -853,7 +853,7 @@ export function UniversityDashboardPage() {
                     {opp.skills.slice(0, 3).map((s, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-card border border-border/70 text-slate-300"
+                        className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#0B1E42] border border-border/70 text-slate-300"
                       >
                         {s}
                       </span>
@@ -924,7 +924,7 @@ export function UniversityDashboardPage() {
         {/* Thesis & Innovation Campaigns */}
         <Link
           to={ROUTES.UNIVERSITY.CAMPAIGNS}
-          className="group relative overflow-hidden rounded-3xl border border-border bg-card/80 hover:bg-card/95 hover:border-primary/50 p-6 backdrop-blur-xl transition-all duration-300 shadow-xl shadow-black/20"
+          className="group relative overflow-hidden rounded-3xl border border-border bg-[#0B1E42]/90 hover:bg-[#0B1E42]/95 hover:border-primary/50 p-6 backdrop-blur-xl transition-all duration-300 shadow-xl shadow-black/20"
         >
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary to-accent opacity-80" />
           <div className="flex items-center justify-between mb-4">
@@ -960,7 +960,7 @@ export function UniversityDashboardPage() {
         {/* Monsha'at Incubator @ KFU */}
         <Link
           to={ROUTES.UNIVERSITY.INCUBATOR}
-          className="group relative overflow-hidden rounded-3xl border border-border bg-card/80 hover:bg-card/95 hover:border-secondary/50 p-6 backdrop-blur-xl transition-all duration-300 shadow-xl shadow-black/20"
+          className="group relative overflow-hidden rounded-3xl border border-border bg-[#0B1E42]/90 hover:bg-[#0B1E42]/95 hover:border-secondary/50 p-6 backdrop-blur-xl transition-all duration-300 shadow-xl shadow-black/20"
         >
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-secondary to-primary opacity-80" />
           <div className="flex items-center justify-between mb-4">
@@ -996,7 +996,7 @@ export function UniversityDashboardPage() {
         {/* Cooperative Training & Supervision */}
         <Link
           to={ROUTES.UNIVERSITY.COOP}
-          className="group relative overflow-hidden rounded-3xl border border-border bg-card/80 hover:bg-card/95 hover:border-accent/50 p-6 backdrop-blur-xl transition-all duration-300 shadow-xl shadow-black/20"
+          className="group relative overflow-hidden rounded-3xl border border-border bg-[#0B1E42]/90 hover:bg-[#0B1E42]/95 hover:border-accent/50 p-6 backdrop-blur-xl transition-all duration-300 shadow-xl shadow-black/20"
         >
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-accent via-secondary to-primary opacity-80" />
           <div className="flex items-center justify-between mb-4">
@@ -1048,7 +1048,7 @@ export function UniversityDashboardPage() {
 
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Column 1: Research & Thesis Marketing Campaigns / Ads */}
-          <div className="p-5 rounded-3xl border border-border bg-card/75 space-y-4 flex flex-col justify-between">
+          <div className="p-5 rounded-3xl border border-border bg-[#0B1E42]/90 space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -1111,7 +1111,7 @@ export function UniversityDashboardPage() {
           </div>
 
           {/* Column 2: Academic Updates (Multi-Category Filters) */}
-          <div className="p-5 rounded-3xl border border-border bg-card/75 space-y-4 flex flex-col justify-between">
+          <div className="p-5 rounded-3xl border border-border bg-[#0B1E42]/90 space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -1209,7 +1209,7 @@ export function UniversityDashboardPage() {
           </div>
 
           {/* Column 3: Monsha'at Incubator @ KFU */}
-          <div className="p-5 rounded-3xl border border-border bg-card/75 space-y-4 flex flex-col justify-between">
+          <div className="p-5 rounded-3xl border border-border bg-[#0B1E42]/90 space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -1307,7 +1307,7 @@ export function UniversityDashboardPage() {
               recent_verifications.map((v) => (
                 <div
                   key={v.id}
-                  className="flex items-center justify-between p-4 rounded-2xl border border-border bg-card/80 backdrop-blur-md"
+                  className="flex items-center justify-between p-4 rounded-2xl border border-border bg-[#0B1E42]/90 backdrop-blur-md"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
@@ -1343,7 +1343,7 @@ export function UniversityDashboardPage() {
                 </div>
               ))
             ) : (
-              <div className="rounded-2xl border border-border bg-card/40 p-8 text-center">
+              <div className="rounded-2xl border border-border bg-[#091936]/70 p-8 text-center">
                 <ShieldCheck className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
                 <p className="text-xs text-muted-foreground">
                   {tl(
@@ -1393,7 +1393,7 @@ export function UniversityDashboardPage() {
                 />
               ))
             ) : (
-              <div className="col-span-2 rounded-2xl border border-border bg-card/40 p-8 text-center">
+              <div className="col-span-2 rounded-2xl border border-border bg-[#091936]/70 p-8 text-center">
                 <Users className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
                 <p className="text-xs text-muted-foreground">
                   {tl(
@@ -1413,7 +1413,7 @@ export function UniversityDashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Link
           to={ROUTES.UNIVERSITY.DEPARTMENTS}
-          className="group p-5 rounded-3xl border border-border bg-card/80 backdrop-blur-md hover:border-primary/40 transition-all"
+          className="group p-5 rounded-3xl border border-border bg-[#0B1E42]/90 backdrop-blur-md hover:border-primary/40 transition-all"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1445,7 +1445,7 @@ export function UniversityDashboardPage() {
 
         <Link
           to={ROUTES.UNIVERSITY.OPPORTUNITIES}
-          className="group p-5 rounded-3xl border border-border bg-card/80 backdrop-blur-md hover:border-secondary/40 transition-all"
+          className="group p-5 rounded-3xl border border-border bg-[#0B1E42]/90 backdrop-blur-md hover:border-secondary/40 transition-all"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1496,7 +1496,7 @@ export function UniversityDashboardPage() {
       {viewOpportunityModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div
-            className="relative w-full max-w-lg rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-5"
+            className="relative w-full max-w-lg rounded-3xl border border-border bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-5"
             dir={isRTL ? "rtl" : "ltr"}
           >
             <button
@@ -1597,7 +1597,7 @@ export function UniversityDashboardPage() {
       {viewCampaignModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div
-            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-5"
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-5"
             dir={isRTL ? "rtl" : "ltr"}
           >
             <button
@@ -1653,7 +1653,7 @@ export function UniversityDashboardPage() {
               {viewCampaignModal.tags.map((tag, i) => (
                 <span
                   key={i}
-                  className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-card border border-border text-slate-300"
+                  className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[#0B1E42] border border-border text-slate-300"
                 >
                   #{tag}
                 </span>
@@ -1691,7 +1691,7 @@ export function UniversityDashboardPage() {
       {viewUpdateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div
-            className="relative w-full max-w-lg rounded-3xl border border-border bg-card p-6 md:p-8 shadow-2xl space-y-4"
+            className="relative w-full max-w-lg rounded-3xl border border-border bg-[#0B1E42] p-6 md:p-8 shadow-2xl space-y-4"
             dir={isRTL ? "rtl" : "ltr"}
           >
             <button

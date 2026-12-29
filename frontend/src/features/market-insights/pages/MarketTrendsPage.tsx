@@ -174,10 +174,10 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setCountry(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="Saudi Arabia" className="bg-slate-900">Saudi Arabia</option>
-              <option value="United Arab Emirates" className="bg-slate-900">UAE</option>
-              <option value="India" className="bg-slate-900">India</option>
-              <option value="Regional GCC" className="bg-slate-900">Regional GCC</option>
+              <option value="Saudi Arabia" className="bg-[#0B1E42]">Saudi Arabia</option>
+              <option value="United Arab Emirates" className="bg-[#0B1E42]">UAE</option>
+              <option value="India" className="bg-[#0B1E42]">India</option>
+              <option value="Regional GCC" className="bg-[#0B1E42]">Regional GCC</option>
             </select>
           </div>
 
@@ -189,10 +189,10 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setCity(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="All" className="bg-slate-900">All Cities</option>
-              <option value="Riyadh" className="bg-slate-900">Riyadh</option>
-              <option value="Eastern Province" className="bg-slate-900">Eastern Province</option>
-              <option value="Jeddah" className="bg-slate-900">Jeddah</option>
+              <option value="All" className="bg-[#0B1E42]">All Cities</option>
+              <option value="Riyadh" className="bg-[#0B1E42]">Riyadh</option>
+              <option value="Eastern Province" className="bg-[#0B1E42]">Eastern Province</option>
+              <option value="Jeddah" className="bg-[#0B1E42]">Jeddah</option>
             </select>
           </div>
 
@@ -204,10 +204,10 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setIndustry(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="All" className="bg-slate-900">All Industries</option>
-              <option value="Information Technology" className="bg-slate-900">Technology & Cloud</option>
-              <option value="Fintech" className="bg-slate-900">Fintech & Banking</option>
-              <option value="Energy" className="bg-slate-900">Energy & Oil</option>
+              <option value="All" className="bg-[#0B1E42]">All Industries</option>
+              <option value="Information Technology" className="bg-[#0B1E42]">Technology & Cloud</option>
+              <option value="Fintech" className="bg-[#0B1E42]">Fintech & Banking</option>
+              <option value="Energy" className="bg-[#0B1E42]">Energy & Oil</option>
             </select>
           </div>
 
@@ -219,11 +219,11 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setRole(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="All" className="bg-slate-900">All Roles</option>
-              <option value="Full Stack Developer" className="bg-slate-900">Full Stack Developer</option>
-              <option value="Cloud Solutions Architect" className="bg-slate-900">Cloud Architect</option>
-              <option value="Cybersecurity Specialist" className="bg-slate-900">Cybersecurity</option>
-              <option value="AI Engineer" className="bg-slate-900">AI / ML Engineer</option>
+              <option value="All" className="bg-[#0B1E42]">All Roles</option>
+              <option value="Full Stack Developer" className="bg-[#0B1E42]">Full Stack Developer</option>
+              <option value="Cloud Solutions Architect" className="bg-[#0B1E42]">Cloud Architect</option>
+              <option value="Cybersecurity Specialist" className="bg-[#0B1E42]">Cybersecurity</option>
+              <option value="AI Engineer" className="bg-[#0B1E42]">AI / ML Engineer</option>
             </select>
           </div>
 
@@ -235,11 +235,11 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setExperience(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="All" className="bg-slate-900">All Levels</option>
-              <option value="0-2" className="bg-slate-900">0–2 Years (Junior)</option>
-              <option value="3-5" className="bg-slate-900">3–5 Years (Mid-level)</option>
-              <option value="6-8" className="bg-slate-900">6–8 Years (Senior)</option>
-              <option value="9+" className="bg-slate-900">9+ Years (Lead / Principal)</option>
+              <option value="All" className="bg-[#0B1E42]">All Levels</option>
+              <option value="0-2" className="bg-[#0B1E42]">0–2 Years (Junior)</option>
+              <option value="3-5" className="bg-[#0B1E42]">3–5 Years (Mid-level)</option>
+              <option value="6-8" className="bg-[#0B1E42]">6–8 Years (Senior)</option>
+              <option value="9+" className="bg-[#0B1E42]">9+ Years (Lead / Principal)</option>
             </select>
           </div>
 
@@ -251,11 +251,11 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setSkill(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="All" className="bg-slate-900">All Skills</option>
-              <option value="React" className="bg-slate-900">React</option>
-              <option value="Python" className="bg-slate-900">Python</option>
-              <option value="AWS" className="bg-slate-900">AWS Cloud</option>
-              <option value="Cybersecurity" className="bg-slate-900">Cybersecurity</option>
+              <option value="All" className="bg-[#0B1E42]">All Skills</option>
+              <option value="React" className="bg-[#0B1E42]">React</option>
+              <option value="Python" className="bg-[#0B1E42]">Python</option>
+              <option value="AWS" className="bg-[#0B1E42]">AWS Cloud</option>
+              <option value="Cybersecurity" className="bg-[#0B1E42]">Cybersecurity</option>
             </select>
           </div>
 
@@ -267,9 +267,9 @@ export const MarketTrendsPage: React.FC = () => {
               onChange={(e) => setDateRange(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             >
-              <option value="Last 6 Months" className="bg-slate-900">Last 6 Months</option>
-              <option value="Last 12 Months" className="bg-slate-900">Last 12 Months</option>
-              <option value="2024 - 2026" className="bg-slate-900">2024 – 2026 Trend</option>
+              <option value="Last 6 Months" className="bg-[#0B1E42]">Last 6 Months</option>
+              <option value="Last 12 Months" className="bg-[#0B1E42]">Last 12 Months</option>
+              <option value="2024 - 2026" className="bg-[#0B1E42]">2024 – 2026 Trend</option>
             </select>
           </div>
         </div>

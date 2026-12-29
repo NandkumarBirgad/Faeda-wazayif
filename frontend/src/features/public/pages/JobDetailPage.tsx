@@ -50,7 +50,7 @@ function ApplyGate({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div className="bg-card/60 border border-white/10 rounded-2xl p-6 text-center">
+    <div className="bg-[#0B1E42]/90 border border-white/10 rounded-2xl p-6 text-center">
       <h3 className="font-bold font-heading text-white mb-2">{t("jobs.detail.applyGate.title")}</h3>
       <p className="text-muted-foreground text-sm mb-6">
         {t("jobs.detail.applyGate.subtitle")}
@@ -123,7 +123,7 @@ function JobDetailContent({ job }: { job: JobDetail }) {
           className="flex-1 min-w-0"
         >
           {/* Job Header Card */}
-          <div className="bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
+          <div className="bg-[#091936]/70 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
             <div className="flex items-start gap-4 mb-6">
               {currentJob.company.logoUrl ? (
                 <img
@@ -188,7 +188,7 @@ function JobDetailContent({ job }: { job: JobDetail }) {
 
           {/* Description */}
           {currentJob.description && (
-            <section className="bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
+            <section className="bg-[#091936]/70 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
               <h2 className="text-xl font-bold font-heading text-white mb-4">{t("jobs.detail.about")}</h2>
               <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{currentJob.description}</p>
             </section>
@@ -196,7 +196,7 @@ function JobDetailContent({ job }: { job: JobDetail }) {
 
           {/* Responsibilities */}
           {currentJob.responsibilities && currentJob.responsibilities.length > 0 && (
-            <section className="bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
+            <section className="bg-[#091936]/70 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
               <h2 className="text-xl font-bold font-heading text-white mb-5">{t("jobs.detail.responsibilities")}</h2>
               <ul className="space-y-3">
                 {currentJob.responsibilities.map((item, i) => (
@@ -211,7 +211,7 @@ function JobDetailContent({ job }: { job: JobDetail }) {
 
           {/* Requirements */}
           {currentJob.requirements && currentJob.requirements.length > 0 && (
-            <section className="bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
+            <section className="bg-[#091936]/70 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
               <h2 className="text-xl font-bold font-heading text-white mb-5">{t("jobs.detail.requirements")}</h2>
               <ul className="space-y-3">
                 {currentJob.requirements.map((item, i) => (
@@ -226,7 +226,7 @@ function JobDetailContent({ job }: { job: JobDetail }) {
 
           {/* Skills */}
           {currentJob.skills && currentJob.skills.length > 0 && (
-            <section className="bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
+            <section className="bg-[#091936]/70 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8 mb-6">
               <h2 className="text-xl font-bold font-heading text-white mb-4">{t("jobs.detail.skills")}</h2>
               <div className="flex flex-wrap gap-2">
                 {currentJob.skills.map((skill) => (
@@ -242,7 +242,7 @@ function JobDetailContent({ job }: { job: JobDetail }) {
           )}
 
           {/* Company Summary */}
-          <section className="bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8">
+          <section className="bg-[#091936]/70 backdrop-blur-md border border-white/5 rounded-2xl p-6 sm:p-8">
             <h2 className="text-xl font-bold font-heading text-white mb-4">{t("jobs.detail.aboutCompany")}</h2>
             <div className="flex items-center gap-3 mb-3">
               <Building2 className="w-5 h-5 text-muted-foreground" />

@@ -327,11 +327,11 @@ export const AdminMarketDataPage: React.FC = () => {
               placeholder="Search by role, specialization, location..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-cyan-500"
+              className="w-full pl-9 pr-4 py-2 bg-[#0B1E42]/90 border border-white/10 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-cyan-500"
             />
           </div>
 
-          <GlassCard className="p-0 border border-white/10 overflow-hidden bg-slate-900/60">
+          <GlassCard className="p-0 border border-white/10 overflow-hidden bg-[#0B1E42]/90">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-white/[0.04] border-b border-white/10 text-white/60 font-semibold uppercase tracking-wider">
@@ -485,7 +485,7 @@ export const AdminMarketDataPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {providers.map((p, idx) => (
-            <GlassCard key={idx} className="p-6 border border-white/10 bg-slate-900/60">
+            <GlassCard key={idx} className="p-6 border border-white/10 bg-[#0B1E42]/90">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-base text-white">{p.name}</h3>

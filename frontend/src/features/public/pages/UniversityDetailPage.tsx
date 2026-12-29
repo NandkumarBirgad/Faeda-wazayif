@@ -275,7 +275,7 @@ export function UniversityDetailPage() {
         </div>
 
         {/* ── University Header Card ───────────────────────────────── */}
-        <GlassCard className="p-6 sm:p-10 bg-card/60 backdrop-blur-md border-white/10 shadow-2xl relative overflow-hidden">
+        <GlassCard className="p-6 sm:p-10 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 shadow-2xl relative overflow-hidden">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-white/10">
             
             <div className="flex items-start gap-5 min-w-0">
@@ -413,7 +413,7 @@ export function UniversityDetailPage() {
         </GlassCard>
 
         {/* ── Tab Navigation ───────────────────────────────────────── */}
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-card/60 backdrop-blur-md border border-white/10 overflow-x-auto">
+        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#0B1E42]/90 backdrop-blur-md border border-white/10 overflow-x-auto">
           <button
             onClick={() => setActiveTab("posts")}
             className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
@@ -516,7 +516,7 @@ export function UniversityDetailPage() {
                     {universityPosts.map((post) => (
                       <GlassCard
                         key={post.id}
-                        className="p-6 bg-card/60 backdrop-blur-md border-white/10 hover:border-primary/40 transition-all rounded-2xl shadow-xl space-y-4 group"
+                        className="p-6 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 hover:border-primary/40 transition-all rounded-2xl shadow-xl space-y-4 group"
                       >
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex items-center gap-3">
@@ -588,7 +588,7 @@ export function UniversityDetailPage() {
                     ))}
                   </div>
                 ) : (
-                  <GlassCard className="p-10 text-center bg-card/40 border-white/10 space-y-3">
+                  <GlassCard className="p-10 text-center bg-[#091936]/70 border-white/10 space-y-3">
                     <BookOpen className="w-10 h-10 text-muted-foreground mx-auto opacity-60" />
                     <h3 className="text-base font-bold text-white">
                       {language === "ar" ? "لا توجد أوراق بحثية منشورة حالياً" : "No research papers yet"}
@@ -613,7 +613,7 @@ export function UniversityDetailPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {university.departments.map((dept) => (
-                    <GlassCard key={dept.id} className="p-5 bg-card/60 border-white/10 rounded-2xl hover:border-primary/40 transition-colors space-y-3">
+                    <GlassCard key={dept.id} className="p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl hover:border-primary/40 transition-colors space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold">
                           <GraduationCap className="w-5 h-5" />
@@ -639,7 +639,7 @@ export function UniversityDetailPage() {
 
             {/* TAB: GRADUATES */}
             {activeTab === "graduates" && (
-              <GlassCard className="p-8 bg-card/60 border-white/10 rounded-3xl space-y-6">
+              <GlassCard className="p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl space-y-6">
                 <div>
                   <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
                     <Users className="w-5 h-5 text-primary" />
@@ -744,7 +744,7 @@ export function UniversityDetailPage() {
 
             {/* TAB: ABOUT */}
             {activeTab === "about" && (
-              <GlassCard className="p-6 sm:p-8 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-5">
+              <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 text-start shadow-xl space-y-5">
                 <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
                   <GraduationCap className="w-5 h-5 text-primary" />
                   <span>{language === "ar" ? "نبذة عن الصرح الأكاديمي" : "About the Academic Institution"}</span>
@@ -771,7 +771,7 @@ export function UniversityDetailPage() {
           {/* Right Sidebar Info */}
           <div className="lg:col-span-4 space-y-6">
             
-            <GlassCard className="p-6 bg-card/60 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
+            <GlassCard className="p-6 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
               <h3 className="text-base font-bold font-heading text-white pb-3 border-b border-white/10">
                 {language === "ar" ? "معلومات المؤسسة" : "Institution Details"}
               </h3>

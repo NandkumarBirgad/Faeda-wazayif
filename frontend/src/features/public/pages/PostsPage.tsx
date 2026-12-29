@@ -823,7 +823,7 @@ export function PostsPage() {
             {viewMode === "activities" ? (
               <div className="space-y-4">
                 {filteredActivities.length === 0 ? (
-                  <div className="p-12 text-center rounded-3xl bg-card/40 border border-white/5 space-y-3">
+                  <div className="p-12 text-center rounded-3xl bg-[#091936]/70 border border-white/5 space-y-3">
                     <CheckCircle2 className="w-10 h-10 text-muted-foreground mx-auto opacity-50" />
                     <h3 className="text-base font-bold text-white">
                       {tl("لا توجد أنشطة مهنية مطابقة لمعايير البحث", "No milestones match criteria", "कोई परिणाम नहीं")}

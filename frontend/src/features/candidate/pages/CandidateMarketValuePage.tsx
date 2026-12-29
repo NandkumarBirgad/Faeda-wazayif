@@ -672,7 +672,7 @@ export function CandidateMarketValuePage() {
       </GlassCard>
 
       {/* ── 3. Interactive Saudi Market Salary Benchmark Chart (Percentiles) ── */}
-      <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 rounded-3xl space-y-6">
+      <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/5">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
@@ -783,7 +783,7 @@ export function CandidateMarketValuePage() {
       </GlassCard>
 
       {/* ── 4. Career Assessment & Useful Results (No confidential formulas exposed) ── */}
-      <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 rounded-3xl space-y-6">
+      <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl space-y-6">
         <div className="space-y-1 pb-4 border-b border-white/5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -988,7 +988,7 @@ export function CandidateMarketValuePage() {
         </div>
 
         {/* Clear Disclaimer Banner */}
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10 flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
+        <div className="p-4 rounded-2xl bg-[#0B1E42]/90 border border-white/10 flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
           <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
           <span>
             {language === "ar"
@@ -1066,7 +1066,7 @@ export function CandidateMarketValuePage() {
                 step="1"
                 value={simExpYears}
                 onChange={(e) => setSimExpYears(Number(e.target.value))}
-                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-primary"
+                className="w-full h-2 bg-[#091936] rounded-lg appearance-none cursor-pointer accent-primary"
               />
               <div className="flex justify-between text-[11px] text-slate-400">
                 <span>0 {language === "ar" ? "مبتدئ" : "Junior"}</span>
@@ -1096,7 +1096,7 @@ export function CandidateMarketValuePage() {
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-center border ${
                       simDegree === deg.key
                         ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
-                        : "bg-slate-900/60 text-slate-300 border-white/5 hover:border-white/20"
+                        : "bg-[#0B1E42]/90 text-slate-300 border-white/5 hover:border-white/20"
                     }`}
                   >
                     {language === "ar" ? deg.label_ar : language === "hi" ? deg.label_hi : deg.label_en}
@@ -1126,7 +1126,7 @@ export function CandidateMarketValuePage() {
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-center border ${
                       simUniTier === tier.key
                         ? "bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/20"
-                        : "bg-slate-900/60 text-slate-300 border-white/5 hover:border-white/20"
+                        : "bg-[#0B1E42]/90 text-slate-300 border-white/5 hover:border-white/20"
                     }`}
                   >
                     {language === "ar" ? tier.label_ar : language === "hi" ? tier.label_hi : tier.label_en}
@@ -1157,7 +1157,7 @@ export function CandidateMarketValuePage() {
                     className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all text-center border ${
                       simRegion === reg.key
                         ? "bg-emerald-600 text-white border-emerald-500"
-                        : "bg-slate-900/60 text-slate-300 border-white/5 hover:border-white/20"
+                        : "bg-[#0B1E42]/90 text-slate-300 border-white/5 hover:border-white/20"
                     }`}
                   >
                     {language === "ar" ? reg.label_ar : language === "hi" ? reg.label_hi : reg.label_en}
@@ -1318,7 +1318,7 @@ export function CandidateMarketValuePage() {
       </GlassCard>
 
       {/* ── 6. Actionable Career Growth Recommendations (Prioritized by ROI) ── */}
-      <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 rounded-3xl space-y-6">
+      <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl space-y-6">
         <div className="space-y-1 pb-4 border-b border-white/5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
             <TrendingUp className="w-4 h-4" />
@@ -1392,7 +1392,7 @@ export function CandidateMarketValuePage() {
       </GlassCard>
 
       {/* ── 7. Matching High-Paying Opportunities within/above Benchmark ── */}
-      <GlassCard className="p-6 sm:p-8 bg-card/60 border-white/10 rounded-3xl space-y-6">
+      <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-white/5">
           <div className="space-y-1">
             <span className="text-xs font-bold text-primary flex items-center gap-1.5 uppercase tracking-wider">

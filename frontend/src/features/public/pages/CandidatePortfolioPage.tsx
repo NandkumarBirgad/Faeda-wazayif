@@ -198,13 +198,13 @@ export function CandidatePortfolioPage() {
     return (
       <div className="min-h-screen bg-transparent pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8 animate-pulse text-start">
         <div className="h-6 w-48 bg-white/10 rounded-lg mb-6" />
-        <div className="h-72 w-full bg-card/60 rounded-3xl border border-white/5" />
+        <div className="h-72 w-full bg-[#0B1E42]/90 rounded-3xl border border-white/5" />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-card/40 rounded-2xl border border-white/5" />
+            <div key={i} className="h-28 bg-[#091936]/70 rounded-2xl border border-white/5" />
           ))}
         </div>
-        <div className="h-96 w-full bg-card/30 rounded-3xl border border-white/5" />
+        <div className="h-96 w-full bg-[#0B1E42]/30 rounded-3xl border border-white/5" />
       </div>
     )
   }
@@ -213,7 +213,7 @@ export function CandidatePortfolioPage() {
   if (portfolio?.isPrivate) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center px-4 py-20 text-center">
-        <GlassCard className="p-10 max-w-md bg-card/50 border-white/10 space-y-5">
+        <GlassCard className="p-10 max-w-md bg-[#091936]/80 border-white/10 space-y-5">
           <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
             <Lock className="w-8 h-8" />
           </div>
@@ -240,7 +240,7 @@ export function CandidatePortfolioPage() {
   if (!portfolio) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center px-4 py-20 text-center">
-        <GlassCard className="p-10 max-w-md bg-card/50 border-white/10 space-y-5">
+        <GlassCard className="p-10 max-w-md bg-[#091936]/80 border-white/10 space-y-5">
           <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
             <UserCheck className="w-8 h-8" />
           </div>
@@ -289,7 +289,7 @@ export function CandidatePortfolioPage() {
         </nav>
 
         {/* ── Hero Profile Card ────────────────────────────────────── */}
-        <GlassCard className="relative overflow-hidden bg-card/60 border-white/10 rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl">
+        <GlassCard className="relative overflow-hidden bg-[#0B1E42]/90 border-white/10 rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl">
           {/* Top Banner Gradient Mesh */}
           <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-r from-primary/30 via-sky-600/20 to-primary/10 pointer-events-none" />
 
@@ -298,7 +298,7 @@ export function CandidatePortfolioPage() {
             {/* Left/Start: Avatar & Core Identity */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
               <div className="relative group">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-white/20 bg-card shadow-xl ring-4 ring-primary/20">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-white/20 bg-[#0B1E42] shadow-xl ring-4 ring-primary/20">
                   {currentPortfolio.avatarUrl ? (
                     <img
                       src={currentPortfolio.avatarUrl}
@@ -431,7 +431,7 @@ export function CandidatePortfolioPage() {
 
         {/* ── Key Highlights / Metric Cards ────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <GlassCard className="p-5 bg-card/40 border-white/5 rounded-2xl flex items-center gap-4">
+          <GlassCard className="p-5 bg-[#091936]/70 border-white/5 rounded-2xl flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
               <Briefcase className="w-6 h-6" />
             </div>
@@ -441,7 +441,7 @@ export function CandidatePortfolioPage() {
             </div>
           </GlassCard>
 
-          <GlassCard className="p-5 bg-card/40 border-white/5 rounded-2xl flex items-center gap-4">
+          <GlassCard className="p-5 bg-[#091936]/70 border-white/5 rounded-2xl flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
               <Code2 className="w-6 h-6" />
             </div>
@@ -451,7 +451,7 @@ export function CandidatePortfolioPage() {
             </div>
           </GlassCard>
 
-          <GlassCard className="p-5 bg-card/40 border-white/5 rounded-2xl flex items-center gap-4">
+          <GlassCard className="p-5 bg-[#091936]/70 border-white/5 rounded-2xl flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
               <Award className="w-6 h-6" />
             </div>
@@ -461,7 +461,7 @@ export function CandidatePortfolioPage() {
             </div>
           </GlassCard>
 
-          <GlassCard className="p-5 bg-card/40 border-white/5 rounded-2xl flex items-center gap-4">
+          <GlassCard className="p-5 bg-[#091936]/70 border-white/5 rounded-2xl flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
               <Sparkles className="w-6 h-6" />
             </div>
@@ -552,7 +552,7 @@ export function CandidatePortfolioPage() {
               className="space-y-8"
             >
               {/* Executive Summary */}
-              <GlassCard className="p-6 sm:p-8 bg-card/40 border-white/5 rounded-2xl space-y-4">
+              <GlassCard className="p-6 sm:p-8 bg-[#091936]/70 border-white/5 rounded-2xl space-y-4">
                 <h2 className="text-lg sm:text-xl font-bold font-heading text-white flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-primary" />
                   <span>{language === "ar" ? "النبذة المهنية والملخص التنفيذي" : language === "hi" ? "व्यावसायिक सारांश और विवरण" : "About & Career Summary"}</span>
@@ -563,7 +563,7 @@ export function CandidatePortfolioPage() {
               </GlassCard>
 
               {/* Work Preferences Box */}
-              <GlassCard className="p-6 sm:p-8 bg-card/40 border-white/5 rounded-2xl">
+              <GlassCard className="p-6 sm:p-8 bg-[#091936]/70 border-white/5 rounded-2xl">
                 <h3 className="text-base font-bold font-heading text-white mb-4 flex items-center gap-2">
                   <Building className="w-4 h-4 text-sky-400" />
                   <span>{language === "ar" ? "تفضيلات العمل والاستقطاب" : language === "hi" ? "कार्य प्राथमिकताएँ" : "Work Preferences"}</span>
@@ -603,7 +603,7 @@ export function CandidatePortfolioPage() {
                     {currentPortfolio.projects.slice(0, 2).map((proj) => (
                       <GlassCard
                         key={proj.id}
-                        className="p-6 bg-card/40 border-white/5 hover:border-primary/30 rounded-2xl flex flex-col justify-between transition-all"
+                        className="p-6 bg-[#091936]/70 border-white/5 hover:border-primary/30 rounded-2xl flex flex-col justify-between transition-all"
                       >
                         <div className="space-y-3">
                           <h4 className="text-base font-bold text-white">{proj.project_name}</h4>
@@ -645,7 +645,7 @@ export function CandidatePortfolioPage() {
                   {currentPortfolio.projects.map((proj) => (
                     <GlassCard
                       key={proj.id}
-                      className="p-6 sm:p-7 bg-card/40 border-white/5 hover:border-primary/40 rounded-2xl flex flex-col justify-between group transition-all"
+                      className="p-6 sm:p-7 bg-[#091936]/70 border-white/5 hover:border-primary/40 rounded-2xl flex flex-col justify-between group transition-all"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
@@ -685,7 +685,7 @@ export function CandidatePortfolioPage() {
                   ))}
                 </div>
               ) : (
-                <div className="p-12 text-center text-muted-foreground bg-card/20 rounded-2xl border border-white/5">
+                <div className="p-12 text-center text-muted-foreground bg-[#0B1E42]/20 rounded-2xl border border-white/5">
                   <p>{language === "ar" ? "لم يقم المرشح بإضافة مشاريع بعد." : language === "hi" ? "उम्मीदवार ने अभी तक कोई प्रोजेक्ट नहीं जोड़ा है।" : "No projects published yet."}</p>
                 </div>
               )}
@@ -701,7 +701,7 @@ export function CandidatePortfolioPage() {
               className="space-y-8"
             >
               {/* Technical Skills */}
-              <GlassCard className="p-6 sm:p-8 bg-card/40 border-white/5 rounded-2xl space-y-4">
+              <GlassCard className="p-6 sm:p-8 bg-[#091936]/70 border-white/5 rounded-2xl space-y-4">
                 <h3 className="text-lg font-bold font-heading text-white flex items-center gap-2">
                   <Code2 className="w-5 h-5 text-primary" />
                   <span>{language === "ar" ? "المهارات والتقنيات الأساسية" : language === "hi" ? "मुख्य तकनीकी कौशल" : "Core Technical Skills"}</span>
@@ -723,7 +723,7 @@ export function CandidatePortfolioPage() {
               </GlassCard>
 
               {/* Languages */}
-              <GlassCard className="p-6 sm:p-8 bg-card/40 border-white/5 rounded-2xl space-y-4">
+              <GlassCard className="p-6 sm:p-8 bg-[#091936]/70 border-white/5 rounded-2xl space-y-4">
                 <h3 className="text-lg font-bold font-heading text-white flex items-center gap-2">
                   <Globe2 className="w-5 h-5 text-sky-400" />
                   <span>{language === "ar" ? "اللغات والتواصل" : language === "hi" ? "भाषाएँ और संचार" : "Languages"}</span>
@@ -755,7 +755,7 @@ export function CandidatePortfolioPage() {
               className="space-y-8"
             >
               {/* Education Background */}
-              <GlassCard className="p-6 sm:p-8 bg-card/40 border-white/5 rounded-2xl space-y-4">
+              <GlassCard className="p-6 sm:p-8 bg-[#091936]/70 border-white/5 rounded-2xl space-y-4">
                 <h3 className="text-lg font-bold font-heading text-white flex items-center gap-2">
                   <GraduationCap className="w-5 h-5 text-primary" />
                   <span>{language === "ar" ? "المؤهل العلمي والتعليم" : language === "hi" ? "शैक्षणिक योग्यता और शिक्षा" : "Education & Academic Background"}</span>
@@ -784,7 +784,7 @@ export function CandidatePortfolioPage() {
               </GlassCard>
 
               {/* Certifications */}
-              <GlassCard className="p-6 sm:p-8 bg-card/40 border-white/5 rounded-2xl space-y-4">
+              <GlassCard className="p-6 sm:p-8 bg-[#091936]/70 border-white/5 rounded-2xl space-y-4">
                 <h3 className="text-lg font-bold font-heading text-white flex items-center gap-2">
                   <Award className="w-5 h-5 text-amber-400" />
                   <span>{language === "ar" ? "الشهادات والاعتمادات المهنية" : language === "hi" ? "प्रमाणपत्र और व्यावसायिक साख" : "Certifications & Credentials"}</span>
@@ -873,7 +873,7 @@ export function CandidatePortfolioPage() {
                   {candidatePosts.map((post) => (
                     <GlassCard
                       key={post.id}
-                      className="p-6 bg-card/50 backdrop-blur-md border-white/10 hover:border-primary/40 transition-all rounded-2xl shadow-xl space-y-4"
+                      className="p-6 bg-[#091936]/80 backdrop-blur-md border-white/10 hover:border-primary/40 transition-all rounded-2xl shadow-xl space-y-4"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-center gap-3">
@@ -945,7 +945,7 @@ export function CandidatePortfolioPage() {
                   ))}
                 </div>
               ) : (
-                <GlassCard className="p-8 text-center bg-card/40 border-white/5 rounded-2xl space-y-3">
+                <GlassCard className="p-8 text-center bg-[#091936]/70 border-white/5 rounded-2xl space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground mx-auto">
                     <Newspaper className="w-6 h-6 opacity-60" />
                   </div>

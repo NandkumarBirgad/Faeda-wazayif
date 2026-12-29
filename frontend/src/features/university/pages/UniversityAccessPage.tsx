@@ -195,7 +195,7 @@ export function UniversityAccessPage() {
                   <div className="text-[11px] text-[#A9BCDC]">{item.d}</div>
                 </div>
                 {item.disabled ? (
-                  <span className="shrink-0 rounded-full border border-slate-600/60 bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-300">
+                  <span className="shrink-0 rounded-full border border-slate-600/60 bg-[#091936]/90 px-2.5 py-0.5 text-[10px] font-bold text-slate-300">
                     {L("غير متاح", "Unavailable")}
                   </span>
                 ) : (

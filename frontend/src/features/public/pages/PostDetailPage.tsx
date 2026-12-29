@@ -268,7 +268,7 @@ export function PostDetailPage() {
       <div className="min-h-screen bg-transparent pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6 animate-pulse text-start">
         <div className="h-6 w-48 bg-white/10 rounded-lg" />
         <div className="h-10 w-3/4 bg-white/15 rounded-xl" />
-        <div className="h-96 w-full bg-card/60 rounded-3xl border border-white/5" />
+        <div className="h-96 w-full bg-[#0B1E42]/90 rounded-3xl border border-white/5" />
         <div className="space-y-3">
           <div className="h-4 w-full bg-white/5 rounded" />
           <div className="h-4 w-5/6 bg-white/5 rounded" />
@@ -281,7 +281,7 @@ export function PostDetailPage() {
   if (!localizedPost) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center px-4 py-20 text-center">
-        <GlassCard className="p-10 max-w-md bg-card/50 border-white/10 space-y-4">
+        <GlassCard className="p-10 max-w-md bg-[#091936]/80 border-white/10 space-y-4">
           <BookOpen className="w-12 h-12 text-muted-foreground mx-auto opacity-50" />
           <h2 className="text-2xl font-bold font-heading text-white">
             {language === "ar" ? "المقال غير متوفر" : language === "hi" ? "लेख उपलब्ध नहीं है" : "Article Not Found"}
@@ -505,7 +505,7 @@ export function PostDetailPage() {
         )}
 
         {/* ── Article Body Content ─────────────────────────────────── */}
-        <GlassCard className="p-6 sm:p-10 md:p-12 bg-card/40 border-white/5 rounded-3xl shadow-xl space-y-6">
+        <GlassCard className="p-6 sm:p-10 md:p-12 bg-[#091936]/70 border-white/5 rounded-3xl shadow-xl space-y-6">
           <div className="prose prose-invert max-w-none text-slate-200 text-sm sm:text-base leading-relaxed space-y-6 whitespace-pre-line font-normal">
             {localizedPost.content}
           </div>
@@ -640,7 +640,7 @@ export function PostDetailPage() {
           </div>
 
           {/* Add Comment Form */}
-          <GlassCard className="p-5 sm:p-6 bg-card/40 border-white/5 rounded-2xl space-y-4">
+          <GlassCard className="p-5 sm:p-6 bg-[#091936]/70 border-white/5 rounded-2xl space-y-4">
             <form onSubmit={handleAddComment} className="space-y-3">
               <div className="flex items-center gap-3">
                 <input
@@ -697,7 +697,7 @@ export function PostDetailPage() {
                 (comm as any).can_delete || canEdit || isOwnerOrAdmin
 
               return (
-                <GlassCard key={comm.id} className="p-4 sm:p-5 bg-card/30 border-white/5 rounded-2xl space-y-3">
+                <GlassCard key={comm.id} className="p-4 sm:p-5 bg-[#0B1E42]/30 border-white/5 rounded-2xl space-y-3">
                   <div className="flex items-start gap-3">
                     <img
                       src={
@@ -903,7 +903,7 @@ export function PostDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {localizedRelated.map((rel) => (
                 <Link key={rel.id} to={`/posts/${rel.id}`} className="block group">
-                  <GlassCard className="h-full p-4 bg-card/40 border-white/5 hover:border-primary/40 rounded-2xl flex flex-col justify-between transition-all group-hover:-translate-y-1">
+                  <GlassCard className="h-full p-4 bg-[#091936]/70 border-white/5 hover:border-primary/40 rounded-2xl flex flex-col justify-between transition-all group-hover:-translate-y-1">
                     <div className="space-y-3">
                       <div className="h-32 w-full rounded-xl overflow-hidden">
                         <img

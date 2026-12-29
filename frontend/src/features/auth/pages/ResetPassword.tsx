@@ -150,7 +150,7 @@ export function ResetPassword() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-card/50 border border-white/10 rounded-xl py-3 px-4 text-xs text-white placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-start"
+                      className="w-full bg-[#091936]/80 border border-white/10 rounded-xl py-3 px-4 text-xs text-white placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-start"
                     />
                     <button
                       type="button"
@@ -174,7 +174,7 @@ export function ResetPassword() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-card/50 border border-white/10 rounded-xl py-3 px-4 text-xs text-white placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-start"
+                      className="w-full bg-[#091936]/80 border border-white/10 rounded-xl py-3 px-4 text-xs text-white placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-start"
                     />
                     <Lock className="w-4 h-4 text-muted-foreground absolute end-3.5 top-3.5 pointer-events-none" />
                   </div>

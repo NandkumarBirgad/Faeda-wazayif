@@ -190,7 +190,7 @@ export function AdminConnectedSitesPage() {
                     className={`px-3 py-1.5 rounded-full text-[11px] font-bold border inline-flex items-center gap-1 cursor-pointer ${
                       site.is_active
                         ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"
-                        : "bg-slate-800 border-white/15 text-slate-400"
+                        : "bg-[#091936] border-white/15 text-slate-400"
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />

@@ -168,7 +168,7 @@ export function TeamsPage() {
                 <TeamRowSkeleton />
               </div>
             ) : error ? (
-              <GlassCard className="p-10 text-center bg-card/40 border-white/10 space-y-4 my-4">
+              <GlassCard className="p-10 text-center bg-[#091936]/70 border-white/10 space-y-4 my-4">
                 <p className="text-xl font-bold text-white">{t("teams.states.errorTitle")}</p>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">{t("teams.states.errorSubtitle")}</p>
                 <Button onClick={() => refetch()} className="rounded-xl px-6 bg-primary text-white font-bold gap-2">
@@ -186,7 +186,7 @@ export function TeamsPage() {
                 />
               ))
             ) : (
-              <GlassCard className="p-12 text-center bg-card/40 border-white/10 space-y-4 my-4">
+              <GlassCard className="p-12 text-center bg-[#091936]/70 border-white/10 space-y-4 my-4">
                 <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground mx-auto mb-2">
                   <Users className="w-8 h-8 opacity-60" />
                 </div>

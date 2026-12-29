@@ -197,7 +197,7 @@ export function AccountControlPanelPage() {
                 <p className="font-bold text-slate-300">التحقق بخطوتين</p>
                 <p className="text-[11px] text-slate-500">غير متاح حالياً — هذه الميزة قيد التطوير وغير مفعّلة.</p>
               </div>
-              <span className="shrink-0 rounded-full border border-slate-600/60 bg-slate-800/80 px-2.5 py-1 text-[10px] font-bold text-slate-300">
+              <span className="shrink-0 rounded-full border border-slate-600/60 bg-[#091936]/90 px-2.5 py-1 text-[10px] font-bold text-slate-300">
                 غير متاح
               </span>
             </div>

@@ -155,7 +155,7 @@ export function CompaniesPage() {
             <CompanyRowSkeleton />
           </div>
         ) : error ? (
-          <GlassCard className="p-10 text-center bg-card/40 border-white/10 space-y-4 my-8">
+          <GlassCard className="p-10 text-center bg-[#091936]/70 border-white/10 space-y-4 my-8">
             <p className="text-xl font-bold text-white">{t("companies.states.errorTitle")}</p>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">{t("companies.states.errorSubtitle")}</p>
             <Button onClick={() => refetch()} className="rounded-xl px-6 bg-primary hover:bg-primary/90 text-white font-bold gap-2">
@@ -170,7 +170,7 @@ export function CompaniesPage() {
             ))}
           </div>
         ) : (
-          <GlassCard className="p-12 text-center bg-card/40 border-white/10 space-y-4 my-8">
+          <GlassCard className="p-12 text-center bg-[#091936]/70 border-white/10 space-y-4 my-8">
             <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground mx-auto mb-2">
               <Building2 className="w-8 h-8 opacity-60" />
             </div>

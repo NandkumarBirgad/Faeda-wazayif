@@ -61,7 +61,7 @@ function ApplyGatePanel({ job }: { job: Job }) {
   const arrowChar = isRTL ? "←" : "→"
 
   return (
-    <div className="p-4 rounded-xl bg-card/80 border border-primary/20 backdrop-blur-md text-start space-y-3 shadow-lg">
+    <div className="p-4 rounded-xl bg-[#0B1E42]/90 border border-primary/20 backdrop-blur-md text-start space-y-3 shadow-lg">
       <div>
         <p className="text-xs font-bold text-white mb-0.5">{t("jobs.detail.applyGate.title")}</p>
         <p className="text-[11px] text-muted-foreground">{t("jobs.detail.applyGate.subtitle")}</p>
@@ -94,7 +94,7 @@ function OpportunityPreview({ job }: { job: Job | undefined }) {
 
   if (!job) {
     return (
-      <GlassCard className="p-8 bg-card/40 border-white/10 text-center space-y-4">
+      <GlassCard className="p-8 bg-[#091936]/70 border-white/10 text-center space-y-4">
         <p className="text-sm font-bold text-white">{t("jobs.search.noResults")}</p>
       </GlassCard>
     )
@@ -110,7 +110,7 @@ function OpportunityPreview({ job }: { job: Job | undefined }) {
   const postedDate = formatLocalizedDate(currentJob.postedAt, language)
 
   return (
-    <GlassCard className="p-6 bg-card/70 backdrop-blur-xl border-primary/30 shadow-2xl sticky top-28 text-start space-y-6 overflow-hidden">
+    <GlassCard className="p-6 bg-[#0B1E42]/90 backdrop-blur-xl border-primary/30 shadow-2xl sticky top-28 text-start space-y-6 overflow-hidden">
       
       {/* Header Info */}
       <div className="flex items-start gap-4 pb-5 border-b border-white/10">
@@ -350,7 +350,7 @@ export function JobsPage() {
             </div>
 
             {/* Search Box */}
-            <div className="flex flex-col sm:flex-row gap-2 bg-card/60 backdrop-blur-md border border-white/10 rounded-2xl p-1.5 w-full md:w-auto md:min-w-[580px] shadow-lg">
+            <div className="flex flex-col sm:flex-row gap-2 bg-[#0B1E42]/90 backdrop-blur-md border border-white/10 rounded-2xl p-1.5 w-full md:w-auto md:min-w-[580px] shadow-lg">
               <div className="flex flex-1 items-center px-3 py-2 border-b sm:border-b-0 sm:border-e border-white/10">
                 <SearchAutocompleteInput
                   value={searchInput}
@@ -449,7 +449,7 @@ export function JobsPage() {
                   "px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border",
                   active
                     ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 font-bold"
-                    : "bg-card/40 border-white/10 text-muted-foreground hover:text-white hover:border-white/20"
+                    : "bg-[#091936]/70 border-white/10 text-muted-foreground hover:text-white hover:border-white/20"
                 )}
               >
                 {getLocalizedWorkType(wt, language)}
@@ -467,7 +467,7 @@ export function JobsPage() {
                   "px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border",
                   active
                     ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 font-bold"
-                    : "bg-card/40 border-white/10 text-muted-foreground hover:text-white hover:border-white/20"
+                    : "bg-[#091936]/70 border-white/10 text-muted-foreground hover:text-white hover:border-white/20"
                 )}
               >
                 {getLocalizedExperienceLevel(exp, language)}
@@ -484,7 +484,7 @@ export function JobsPage() {
             {isLoading ? (
               <div className="space-y-4">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-44 rounded-2xl bg-card/40 border border-white/5 animate-pulse" />
+                  <div key={i} className="h-44 rounded-2xl bg-[#091936]/70 border border-white/5 animate-pulse" />
                 ))}
               </div>
             ) : isError || isUnavailable ? (
