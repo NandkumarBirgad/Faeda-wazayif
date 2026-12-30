@@ -11,158 +11,182 @@
  * Old /login and /register paths redirect to /auth/login and /auth/register
  * for backward compatibility during the transition period.
  */
+import { lazy, Suspense, useEffect, type ComponentType } from "react"
 import { BrowserRouter as Router, Routes, Route, Navigate, Link } from "react-router-dom"
 import { ROUTES } from "./config/routes"
 
-// Layouts
+// Layouts (kept eager so route transitions never flash navigation chrome)
 import { PublicLayout } from "./layouts/MainLayout"
 import { AdaptivePortalLayout } from "./layouts/AdaptivePortalLayout"
 import { CandidateLayout } from "./features/candidate/layouts/CandidateLayout"
-import { CandidateDashboardPage } from "./features/candidate/pages/CandidateDashboardPage"
-import { CandidateMarketValuePage } from "./features/candidate/pages/CandidateMarketValuePage"
-import { CandidateProfilePage } from "./features/candidate/pages/CandidateProfilePage"
-import { CandidateJobsPage } from "./features/candidate/pages/CandidateJobsPage"
-import { CandidateJobDetailPage } from "./features/candidate/pages/CandidateJobDetailPage"
-import { CandidateApplicationsPage } from "./features/candidate/pages/CandidateApplicationsPage"
-import { CandidateInterviewsPage } from "./features/candidate/pages/CandidateInterviewsPage"
-import { CandidateApplicationDetailPage } from "./features/candidate/pages/CandidateApplicationDetailPage"
-import { CandidateSavedJobsPage } from "./features/candidate/pages/CandidateSavedJobsPage"
-import { CandidateTeamsPage } from "./features/candidate/pages/CandidateTeamsPage"
-import { CandidateTeamDetailPage } from "./features/candidate/pages/CandidateTeamDetailPage"
-import { TeamCreateStudioPage } from "./features/candidate/pages/TeamCreateStudioPage"
-import { CandidateExperiencePage } from "./features/candidate/pages/CandidateExperiencePage"
-import { SelectTeamMembersPage } from "./features/candidate/pages/SelectTeamMembersPage"
-import { TeamStructureViewPage } from "./features/company/pages/TeamStructureViewPage"
-import { TalentProfileViewPage } from "./features/company/pages/TalentProfileViewPage"
-import { PlansPaymentPage } from "./features/public/pages/PlansPaymentPage"
-import { EcosystemShopPage } from "./features/public/pages/EcosystemShopPage"
-import { UniversitiesDirectoryPage } from "./features/public/pages/UniversitiesDirectoryPage"
-import { UniversityCoopCoordinatorPage } from "./features/university/pages/UniversityCoopCoordinatorPage"
-import { UniversityStudentEvaluationPage } from "./features/university/pages/UniversityStudentEvaluationPage"
-import { UniversityCollegePage } from "./features/university/pages/UniversityCollegePage"
-import { UniversityStructurePage } from "./features/university/pages/UniversityStructurePage"
-import { UniversityRegisterPage } from "./features/university/pages/UniversityRegisterPage"
-import { UniversityLoginPage } from "./features/university/pages/UniversityLoginPage"
-import { UniversityAccessPage } from "./features/university/pages/UniversityAccessPage"
-import { UniversityDepartmentHeadPage } from "./features/university/pages/UniversityDepartmentHeadPage"
-import { UniversityKpisPage } from "./features/university/pages/UniversityKpisPage"
-import { CandidateReportsPage } from "./features/candidate/pages/CandidateReportsPage"
-import { CandidateCoopDashboardPage } from "./features/candidate/pages/CandidateCoopDashboardPage"
-import { CandidateCoopReportWriterPage } from "./features/candidate/pages/CandidateCoopReportWriterPage"
-import { CandidateSettingsPage } from "./features/candidate/pages/CandidateSettingsPage"
-import { CandidateCampaignsPage } from "./features/candidate/pages/CandidateCampaignsPage"
 import { CompanyLayout } from "./features/company/layouts/CompanyLayout"
-import { CompanyDashboardPage } from "./features/company/pages/CompanyDashboardPage"
-import { CompanyProfilePage } from "./features/company/pages/CompanyProfilePage"
-import { CompanyJobsPage } from "./features/company/pages/CompanyJobsPage"
-import { CompanyPublishTeamJobPage } from "./features/company/pages/CompanyPublishTeamJobPage"
-import { CompanyApplicationsPage } from "./features/company/pages/CompanyApplicationsPage"
-import { CompanyTalentPage } from "./features/company/pages/CompanyTalentPage"
-import { CompanyTeamsPage } from "./features/company/pages/CompanyTeamsPage"
-import { CompanyCampaignsPage } from "./features/company/pages/CompanyCampaignsPage"
-import { CompanyCampaignDetailPage } from "./features/company/pages/CompanyCampaignDetailPage"
-import { CompanySettingsPage } from "./features/company/pages/CompanySettingsPage"
-import { CompanyBillingPage } from "./features/company/pages/CompanyBillingPage"
 import { UniversityLayout } from "./features/university/layouts/UniversityLayout"
-import { UniversityDashboardPage } from "./features/university/pages/UniversityDashboardPage"
-import { UniversityProfilePage } from "./features/university/pages/UniversityProfilePage"
-import { UniversityStudentsPage } from "./features/university/pages/UniversityStudentsPage"
-import { UniversityStudentDetailPage } from "./features/university/pages/UniversityStudentDetailPage"
-import { UniversityVerificationsPage } from "./features/university/pages/UniversityVerificationsPage"
-import { UniversityDepartmentsPage } from "./features/university/pages/UniversityDepartmentsPage"
-import { UniversityOpportunitiesPage } from "./features/university/pages/UniversityOpportunitiesPage"
-import { UniversityCampaignsPage } from "./features/university/pages/UniversityCampaignsPage"
-import { UniversityIncubatorPage } from "./features/university/pages/UniversityIncubatorPage"
-import { UniversityCoopSupervisionPage } from "./features/university/pages/UniversityCoopSupervisionPage"
-import { UniversityCoopReportsHubPage } from "./features/university/pages/UniversityCoopReportsHubPage"
-import { UniversityStudentReportReviewPage } from "./features/university/pages/UniversityStudentReportReviewPage"
-import { UniversityAcademicUpdatesPage } from "./features/university/pages/UniversityAcademicUpdatesPage"
-import { UniversitySettingsPage } from "./features/university/pages/UniversitySettingsPage"
-import { ChatPage } from "./features/chat/pages/ChatPage"
-import { UserMailPage } from "./features/chat/pages/UserMailPage"
-import { MailComposePage } from "./features/chat/pages/MailComposePage"
 import { AdminLayout } from "./features/admin/layouts/AdminLayout"
-import { AdminDashboardPage } from "./features/admin/pages/AdminDashboardPage"
-import { AdminUsersPage } from "./features/admin/pages/AdminUsersPage"
-import { AdminJobsPage } from "./features/admin/pages/AdminJobsPage"
-import { AdminAuditLogsPage } from "./features/admin/pages/AdminAuditLogsPage"
-import { AdminReportsPage } from "./features/admin/pages/AdminReportsPage"
-import { AdminCategoriesPage } from "./features/admin/pages/AdminCategoriesPage"
-import { AdminSettingsPage } from "./features/admin/pages/AdminSettingsPage"
-import { MarketTrendsPage } from "./features/market-insights/pages/MarketTrendsPage"
-import { AdminMarketDataPage } from "./features/market-insights/pages/AdminMarketDataPage"
-import { AdminHiredCandidatesPage } from "./features/admin/pages/AdminHiredCandidatesPage"
-import { AdminCompaniesPage } from "./features/admin/pages/AdminCompaniesPage"
-import { AdminFinancePage } from "./features/admin/pages/AdminFinancePage"
-import { AdminMarketingPage } from "./features/admin/pages/AdminMarketingPage"
-import { AdminContentEditorPage } from "./features/admin/pages/AdminContentEditorPage"
-import { AdminApprovalsPage } from "./features/admin/pages/AdminApprovalsPage"
-import { AdminCardsPage } from "./features/admin/pages/AdminCardsPage"
-import { AdminClientHallPage } from "./features/admin/pages/AdminClientHallPage"
-import { AdminMessageToClientsPage } from "./features/admin/pages/AdminMessageToClientsPage"
-import { AdminScientificResearchPage } from "./features/admin/pages/AdminScientificResearchPage"
-import { AdminTasksPage } from "./features/admin/pages/AdminTasksPage"
-import { AdminItDepartmentPage } from "./features/admin/pages/AdminItDepartmentPage"
-import { AdminEmployeesPage } from "./features/admin/pages/AdminEmployeesPage"
-import { AdminConnectedSitesPage } from "./features/admin/pages/AdminConnectedSitesPage"
-import { AdminProductsPage } from "./features/admin/pages/AdminProductsPage"
-import { AdminInterviewsPage } from "./features/admin/pages/AdminInterviewsPage"
-import { AdminMailPage } from "./features/admin/pages/AdminMailPage"
-import { PageTimeTracker } from "./shared/components/PageTimeTracker"
 
-// Guards
+// Guards & global chrome
+import { PageTimeTracker } from "./shared/components/PageTimeTracker"
+import { RouteFallback } from "./shared/components/RouteFallback"
 import { AuthGuard } from "./shared/components/guards/AuthGuard"
 import { RoleGuard } from "./shared/components/guards/RoleGuard"
 import { AiChatbotWidget } from "./features/ai-chat/components/AiChatbotWidget"
 
-// Public pages
+// Critical entry pages (kept eager for fast first paint)
 import { Home } from "./features/public/pages/Home"
-import { JobsPage } from "./features/public/pages/JobsPage"
-import { JobDetailPage } from "./features/public/pages/JobDetailPage"
-import { CompaniesPage } from "./features/public/pages/CompaniesPage"
-import { CompanyDetailPage } from "./features/public/pages/CompanyDetailPage"
-import { TeamsPage } from "./features/public/pages/TeamsPage"
-import { TeamDetailPage } from "./features/public/pages/TeamDetailPage"
-import { AboutPage } from "./features/public/pages/AboutPage"
-import { ContactPage } from "./features/public/pages/ContactPage"
-import { CandidatePortfolioPage } from "./features/public/pages/CandidatePortfolioPage"
-import { PostsPage } from "./features/public/pages/PostsPage"
-import { PostCreatePage } from "./features/public/pages/PostCreatePage"
-import { PostDetailPage } from "./features/public/pages/PostDetailPage"
-import { UniversitiesPage } from "./features/public/pages/UniversitiesPage"
-import { UniversityDetailPage } from "./features/public/pages/UniversityDetailPage"
-import { CardRedirectPage } from "./features/public/pages/CardRedirectPage"
-import { StandRedirectPage } from "./features/public/pages/StandRedirectPage"
-import { CandidateVideoInterviewPage } from "./features/video-interview/pages/CandidateVideoInterviewPage"
-import { OnSiteMeetingRoomPage } from "./features/interviews/pages/OnSiteMeetingRoomPage"
-import { StandardizedInterviewHub } from "./features/interviews/components/StandardizedInterviewHub"
-import { InterviewReportPage } from "./features/interviews/pages/InterviewReportPage"
-import { SeeratCardPublicPage } from "./features/smart-card/pages/SeeratCardPublicPage"
-import { CandidateMyCardPage } from "./features/smart-card/pages/CandidateMyCardPage"
-import { SeeratAttachCvPage } from "./features/smart-card/pages/SeeratAttachCvPage"
-import { CompanyStandPage } from "./features/smart-card/pages/CompanyStandPage"
-import { StandScreenKioskPage } from "./features/smart-card/pages/StandScreenKioskPage"
-import { StudentInnovationPage } from "./features/university/pages/StudentInnovationPage"
-import { FacultyResearchPage } from "./features/university/pages/FacultyResearchPage"
-import { ViceDeanPage } from "./features/university/pages/ViceDeanPage"
-import { UniversityOutputsPage } from "./features/university/pages/UniversityOutputsPage"
-import { OrgChartPage } from "./features/company/pages/OrgChartPage"
-import { SwitchAccountsPage } from "./features/account/pages/SwitchAccountsPage"
-import { AccountControlPanelPage } from "./features/account/pages/AccountControlPanelPage"
-import { VerificationCenterPage } from "./features/account/pages/VerificationCenterPage"
-import { LanguageRegionPage } from "./features/account/pages/LanguageRegionPage"
-import { GlobalJobsPage } from "./features/public/pages/GlobalJobsPage"
-import { GlobalUniversitiesPage } from "./features/public/pages/GlobalUniversitiesPage"
-
-// Auth pages
 import { Login } from "./features/auth/pages/Login"
-import { Register } from "./features/auth/pages/Register"
-import { ForgotPassword } from "./features/auth/pages/ForgotPassword"
-import { ResetPassword } from "./features/auth/pages/ResetPassword"
 
-import { useEffect } from "react"
+// Stores
 import { useAuthStore } from "./store/auth.store"
 import { useLanguageStore } from "./store/language.store"
+
+function lazyNamed<
+  TModule extends Record<string, unknown>,
+  TKey extends keyof TModule,
+>(loader: () => Promise<TModule>, exportName: TKey) {
+  type Props = TModule[TKey] extends ComponentType<infer P> ? P : never
+  return lazy(() =>
+    loader().then((mod) => ({
+      default: mod[exportName] as ComponentType<Props>,
+    }))
+  )
+}
+
+// ── Lazy Public & Auth Pages ──────────────────────────────
+const Register = lazyNamed(() => import("./features/auth/pages/Register"), "Register")
+const ForgotPassword = lazyNamed(() => import("./features/auth/pages/ForgotPassword"), "ForgotPassword")
+const ResetPassword = lazyNamed(() => import("./features/auth/pages/ResetPassword"), "ResetPassword")
+const JobsPage = lazyNamed(() => import("./features/public/pages/JobsPage"), "JobsPage")
+const JobDetailPage = lazyNamed(() => import("./features/public/pages/JobDetailPage"), "JobDetailPage")
+const CompaniesPage = lazyNamed(() => import("./features/public/pages/CompaniesPage"), "CompaniesPage")
+const CompanyDetailPage = lazyNamed(() => import("./features/public/pages/CompanyDetailPage"), "CompanyDetailPage")
+const TeamsPage = lazyNamed(() => import("./features/public/pages/TeamsPage"), "TeamsPage")
+const TeamDetailPage = lazyNamed(() => import("./features/public/pages/TeamDetailPage"), "TeamDetailPage")
+const AboutPage = lazyNamed(() => import("./features/public/pages/AboutPage"), "AboutPage")
+const ContactPage = lazyNamed(() => import("./features/public/pages/ContactPage"), "ContactPage")
+const CandidatePortfolioPage = lazyNamed(() => import("./features/public/pages/CandidatePortfolioPage"), "CandidatePortfolioPage")
+const PostsPage = lazyNamed(() => import("./features/public/pages/PostsPage"), "PostsPage")
+const PostCreatePage = lazyNamed(() => import("./features/public/pages/PostCreatePage"), "PostCreatePage")
+const PostDetailPage = lazyNamed(() => import("./features/public/pages/PostDetailPage"), "PostDetailPage")
+const UniversitiesPage = lazyNamed(() => import("./features/public/pages/UniversitiesPage"), "UniversitiesPage")
+const UniversitiesDirectoryPage = lazyNamed(() => import("./features/public/pages/UniversitiesDirectoryPage"), "UniversitiesDirectoryPage")
+const UniversityDetailPage = lazyNamed(() => import("./features/public/pages/UniversityDetailPage"), "UniversityDetailPage")
+const PlansPaymentPage = lazyNamed(() => import("./features/public/pages/PlansPaymentPage"), "PlansPaymentPage")
+const EcosystemShopPage = lazyNamed(() => import("./features/public/pages/EcosystemShopPage"), "EcosystemShopPage")
+const MarketTrendsPage = lazyNamed(() => import("./features/market-insights/pages/MarketTrendsPage"), "MarketTrendsPage")
+const CardRedirectPage = lazyNamed(() => import("./features/public/pages/CardRedirectPage"), "CardRedirectPage")
+const StandRedirectPage = lazyNamed(() => import("./features/public/pages/StandRedirectPage"), "StandRedirectPage")
+const GlobalJobsPage = lazyNamed(() => import("./features/public/pages/GlobalJobsPage"), "GlobalJobsPage")
+const GlobalUniversitiesPage = lazyNamed(() => import("./features/public/pages/GlobalUniversitiesPage"), "GlobalUniversitiesPage")
+
+// ── Lazy Shared Cross-Portal Pages ────────────────────────
+const ChatPage = lazyNamed(() => import("./features/chat/pages/ChatPage"), "ChatPage")
+const UserMailPage = lazyNamed(() => import("./features/chat/pages/UserMailPage"), "UserMailPage")
+const MailComposePage = lazyNamed(() => import("./features/chat/pages/MailComposePage"), "MailComposePage")
+const CandidateVideoInterviewPage = lazyNamed(() => import("./features/video-interview/pages/CandidateVideoInterviewPage"), "CandidateVideoInterviewPage")
+const OnSiteMeetingRoomPage = lazyNamed(() => import("./features/interviews/pages/OnSiteMeetingRoomPage"), "OnSiteMeetingRoomPage")
+const StandardizedInterviewHub = lazyNamed(() => import("./features/interviews/components/StandardizedInterviewHub"), "StandardizedInterviewHub")
+const InterviewReportPage = lazyNamed(() => import("./features/interviews/pages/InterviewReportPage"), "InterviewReportPage")
+const SeeratCardPublicPage = lazyNamed(() => import("./features/smart-card/pages/SeeratCardPublicPage"), "SeeratCardPublicPage")
+const CandidateMyCardPage = lazyNamed(() => import("./features/smart-card/pages/CandidateMyCardPage"), "CandidateMyCardPage")
+const SeeratAttachCvPage = lazyNamed(() => import("./features/smart-card/pages/SeeratAttachCvPage"), "SeeratAttachCvPage")
+const CompanyStandPage = lazyNamed(() => import("./features/smart-card/pages/CompanyStandPage"), "CompanyStandPage")
+const StandScreenKioskPage = lazyNamed(() => import("./features/smart-card/pages/StandScreenKioskPage"), "StandScreenKioskPage")
+const OrgChartPage = lazyNamed(() => import("./features/company/pages/OrgChartPage"), "OrgChartPage")
+const SwitchAccountsPage = lazyNamed(() => import("./features/account/pages/SwitchAccountsPage"), "SwitchAccountsPage")
+const AccountControlPanelPage = lazyNamed(() => import("./features/account/pages/AccountControlPanelPage"), "AccountControlPanelPage")
+const VerificationCenterPage = lazyNamed(() => import("./features/account/pages/VerificationCenterPage"), "VerificationCenterPage")
+const LanguageRegionPage = lazyNamed(() => import("./features/account/pages/LanguageRegionPage"), "LanguageRegionPage")
+
+// ── Lazy Candidate Pages ──────────────────────────────────
+const CandidateDashboardPage = lazyNamed(() => import("./features/candidate/pages/CandidateDashboardPage"), "CandidateDashboardPage")
+const CandidateMarketValuePage = lazyNamed(() => import("./features/candidate/pages/CandidateMarketValuePage"), "CandidateMarketValuePage")
+const CandidateProfilePage = lazyNamed(() => import("./features/candidate/pages/CandidateProfilePage"), "CandidateProfilePage")
+const CandidateJobsPage = lazyNamed(() => import("./features/candidate/pages/CandidateJobsPage"), "CandidateJobsPage")
+const CandidateJobDetailPage = lazyNamed(() => import("./features/candidate/pages/CandidateJobDetailPage"), "CandidateJobDetailPage")
+const CandidateApplicationsPage = lazyNamed(() => import("./features/candidate/pages/CandidateApplicationsPage"), "CandidateApplicationsPage")
+const CandidateInterviewsPage = lazyNamed(() => import("./features/candidate/pages/CandidateInterviewsPage"), "CandidateInterviewsPage")
+const CandidateApplicationDetailPage = lazyNamed(() => import("./features/candidate/pages/CandidateApplicationDetailPage"), "CandidateApplicationDetailPage")
+const CandidateSavedJobsPage = lazyNamed(() => import("./features/candidate/pages/CandidateSavedJobsPage"), "CandidateSavedJobsPage")
+const CandidateTeamsPage = lazyNamed(() => import("./features/candidate/pages/CandidateTeamsPage"), "CandidateTeamsPage")
+const CandidateTeamDetailPage = lazyNamed(() => import("./features/candidate/pages/CandidateTeamDetailPage"), "CandidateTeamDetailPage")
+const TeamCreateStudioPage = lazyNamed(() => import("./features/candidate/pages/TeamCreateStudioPage"), "TeamCreateStudioPage")
+const CandidateExperiencePage = lazyNamed(() => import("./features/candidate/pages/CandidateExperiencePage"), "CandidateExperiencePage")
+const SelectTeamMembersPage = lazyNamed(() => import("./features/candidate/pages/SelectTeamMembersPage"), "SelectTeamMembersPage")
+const CandidateReportsPage = lazyNamed(() => import("./features/candidate/pages/CandidateReportsPage"), "CandidateReportsPage")
+const CandidateCoopDashboardPage = lazyNamed(() => import("./features/candidate/pages/CandidateCoopDashboardPage"), "CandidateCoopDashboardPage")
+const CandidateCoopReportWriterPage = lazyNamed(() => import("./features/candidate/pages/CandidateCoopReportWriterPage"), "CandidateCoopReportWriterPage")
+const CandidateSettingsPage = lazyNamed(() => import("./features/candidate/pages/CandidateSettingsPage"), "CandidateSettingsPage")
+const CandidateCampaignsPage = lazyNamed(() => import("./features/candidate/pages/CandidateCampaignsPage"), "CandidateCampaignsPage")
+
+// ── Lazy Company Pages ────────────────────────────────────
+const CompanyDashboardPage = lazyNamed(() => import("./features/company/pages/CompanyDashboardPage"), "CompanyDashboardPage")
+const CompanyProfilePage = lazyNamed(() => import("./features/company/pages/CompanyProfilePage"), "CompanyProfilePage")
+const CompanyJobsPage = lazyNamed(() => import("./features/company/pages/CompanyJobsPage"), "CompanyJobsPage")
+const CompanyPublishTeamJobPage = lazyNamed(() => import("./features/company/pages/CompanyPublishTeamJobPage"), "CompanyPublishTeamJobPage")
+const CompanyApplicationsPage = lazyNamed(() => import("./features/company/pages/CompanyApplicationsPage"), "CompanyApplicationsPage")
+const CompanyTalentPage = lazyNamed(() => import("./features/company/pages/CompanyTalentPage"), "CompanyTalentPage")
+const CompanyTeamsPage = lazyNamed(() => import("./features/company/pages/CompanyTeamsPage"), "CompanyTeamsPage")
+const CompanyCampaignsPage = lazyNamed(() => import("./features/company/pages/CompanyCampaignsPage"), "CompanyCampaignsPage")
+const CompanyCampaignDetailPage = lazyNamed(() => import("./features/company/pages/CompanyCampaignDetailPage"), "CompanyCampaignDetailPage")
+const CompanySettingsPage = lazyNamed(() => import("./features/company/pages/CompanySettingsPage"), "CompanySettingsPage")
+const CompanyBillingPage = lazyNamed(() => import("./features/company/pages/CompanyBillingPage"), "CompanyBillingPage")
+const TeamStructureViewPage = lazyNamed(() => import("./features/company/pages/TeamStructureViewPage"), "TeamStructureViewPage")
+const TalentProfileViewPage = lazyNamed(() => import("./features/company/pages/TalentProfileViewPage"), "TalentProfileViewPage")
+
+// ── Lazy University Pages ─────────────────────────────────
+const UniversityDashboardPage = lazyNamed(() => import("./features/university/pages/UniversityDashboardPage"), "UniversityDashboardPage")
+const UniversityProfilePage = lazyNamed(() => import("./features/university/pages/UniversityProfilePage"), "UniversityProfilePage")
+const UniversityStudentsPage = lazyNamed(() => import("./features/university/pages/UniversityStudentsPage"), "UniversityStudentsPage")
+const UniversityStudentDetailPage = lazyNamed(() => import("./features/university/pages/UniversityStudentDetailPage"), "UniversityStudentDetailPage")
+const UniversityVerificationsPage = lazyNamed(() => import("./features/university/pages/UniversityVerificationsPage"), "UniversityVerificationsPage")
+const UniversityDepartmentsPage = lazyNamed(() => import("./features/university/pages/UniversityDepartmentsPage"), "UniversityDepartmentsPage")
+const UniversityOpportunitiesPage = lazyNamed(() => import("./features/university/pages/UniversityOpportunitiesPage"), "UniversityOpportunitiesPage")
+const UniversityCampaignsPage = lazyNamed(() => import("./features/university/pages/UniversityCampaignsPage"), "UniversityCampaignsPage")
+const UniversityIncubatorPage = lazyNamed(() => import("./features/university/pages/UniversityIncubatorPage"), "UniversityIncubatorPage")
+const UniversityCoopSupervisionPage = lazyNamed(() => import("./features/university/pages/UniversityCoopSupervisionPage"), "UniversityCoopSupervisionPage")
+const UniversityCoopReportsHubPage = lazyNamed(() => import("./features/university/pages/UniversityCoopReportsHubPage"), "UniversityCoopReportsHubPage")
+const UniversityStudentReportReviewPage = lazyNamed(() => import("./features/university/pages/UniversityStudentReportReviewPage"), "UniversityStudentReportReviewPage")
+const UniversityAcademicUpdatesPage = lazyNamed(() => import("./features/university/pages/UniversityAcademicUpdatesPage"), "UniversityAcademicUpdatesPage")
+const UniversitySettingsPage = lazyNamed(() => import("./features/university/pages/UniversitySettingsPage"), "UniversitySettingsPage")
+const UniversityCoopCoordinatorPage = lazyNamed(() => import("./features/university/pages/UniversityCoopCoordinatorPage"), "UniversityCoopCoordinatorPage")
+const UniversityStudentEvaluationPage = lazyNamed(() => import("./features/university/pages/UniversityStudentEvaluationPage"), "UniversityStudentEvaluationPage")
+const UniversityCollegePage = lazyNamed(() => import("./features/university/pages/UniversityCollegePage"), "UniversityCollegePage")
+const UniversityStructurePage = lazyNamed(() => import("./features/university/pages/UniversityStructurePage"), "UniversityStructurePage")
+const UniversityRegisterPage = lazyNamed(() => import("./features/university/pages/UniversityRegisterPage"), "UniversityRegisterPage")
+const UniversityLoginPage = lazyNamed(() => import("./features/university/pages/UniversityLoginPage"), "UniversityLoginPage")
+const UniversityAccessPage = lazyNamed(() => import("./features/university/pages/UniversityAccessPage"), "UniversityAccessPage")
+const UniversityDepartmentHeadPage = lazyNamed(() => import("./features/university/pages/UniversityDepartmentHeadPage"), "UniversityDepartmentHeadPage")
+const UniversityKpisPage = lazyNamed(() => import("./features/university/pages/UniversityKpisPage"), "UniversityKpisPage")
+const StudentInnovationPage = lazyNamed(() => import("./features/university/pages/StudentInnovationPage"), "StudentInnovationPage")
+const FacultyResearchPage = lazyNamed(() => import("./features/university/pages/FacultyResearchPage"), "FacultyResearchPage")
+const ViceDeanPage = lazyNamed(() => import("./features/university/pages/ViceDeanPage"), "ViceDeanPage")
+const UniversityOutputsPage = lazyNamed(() => import("./features/university/pages/UniversityOutputsPage"), "UniversityOutputsPage")
+
+// ── Lazy Admin Pages ──────────────────────────────────────
+const AdminDashboardPage = lazyNamed(() => import("./features/admin/pages/AdminDashboardPage"), "AdminDashboardPage")
+const AdminUsersPage = lazyNamed(() => import("./features/admin/pages/AdminUsersPage"), "AdminUsersPage")
+const AdminJobsPage = lazyNamed(() => import("./features/admin/pages/AdminJobsPage"), "AdminJobsPage")
+const AdminAuditLogsPage = lazyNamed(() => import("./features/admin/pages/AdminAuditLogsPage"), "AdminAuditLogsPage")
+const AdminReportsPage = lazyNamed(() => import("./features/admin/pages/AdminReportsPage"), "AdminReportsPage")
+const AdminCategoriesPage = lazyNamed(() => import("./features/admin/pages/AdminCategoriesPage"), "AdminCategoriesPage")
+const AdminSettingsPage = lazyNamed(() => import("./features/admin/pages/AdminSettingsPage"), "AdminSettingsPage")
+const AdminMarketDataPage = lazyNamed(() => import("./features/market-insights/pages/AdminMarketDataPage"), "AdminMarketDataPage")
+const AdminHiredCandidatesPage = lazyNamed(() => import("./features/admin/pages/AdminHiredCandidatesPage"), "AdminHiredCandidatesPage")
+const AdminCompaniesPage = lazyNamed(() => import("./features/admin/pages/AdminCompaniesPage"), "AdminCompaniesPage")
+const AdminFinancePage = lazyNamed(() => import("./features/admin/pages/AdminFinancePage"), "AdminFinancePage")
+const AdminMarketingPage = lazyNamed(() => import("./features/admin/pages/AdminMarketingPage"), "AdminMarketingPage")
+const AdminContentEditorPage = lazyNamed(() => import("./features/admin/pages/AdminContentEditorPage"), "AdminContentEditorPage")
+const AdminApprovalsPage = lazyNamed(() => import("./features/admin/pages/AdminApprovalsPage"), "AdminApprovalsPage")
+const AdminCardsPage = lazyNamed(() => import("./features/admin/pages/AdminCardsPage"), "AdminCardsPage")
+const AdminClientHallPage = lazyNamed(() => import("./features/admin/pages/AdminClientHallPage"), "AdminClientHallPage")
+const AdminMessageToClientsPage = lazyNamed(() => import("./features/admin/pages/AdminMessageToClientsPage"), "AdminMessageToClientsPage")
+const AdminScientificResearchPage = lazyNamed(() => import("./features/admin/pages/AdminScientificResearchPage"), "AdminScientificResearchPage")
+const AdminTasksPage = lazyNamed(() => import("./features/admin/pages/AdminTasksPage"), "AdminTasksPage")
+const AdminItDepartmentPage = lazyNamed(() => import("./features/admin/pages/AdminItDepartmentPage"), "AdminItDepartmentPage")
+const AdminEmployeesPage = lazyNamed(() => import("./features/admin/pages/AdminEmployeesPage"), "AdminEmployeesPage")
+const AdminConnectedSitesPage = lazyNamed(() => import("./features/admin/pages/AdminConnectedSitesPage"), "AdminConnectedSitesPage")
+const AdminProductsPage = lazyNamed(() => import("./features/admin/pages/AdminProductsPage"), "AdminProductsPage")
+const AdminInterviewsPage = lazyNamed(() => import("./features/admin/pages/AdminInterviewsPage"), "AdminInterviewsPage")
+const AdminMailPage = lazyNamed(() => import("./features/admin/pages/AdminMailPage"), "AdminMailPage")
 
 function App() {
   const checkSession = useAuthStore((state) => state.checkSession)
@@ -189,6 +213,7 @@ function App() {
   return (
     <Router>
       <PageTimeTracker />
+      <Suspense fallback={<RouteFallback fullScreen />}>
       <Routes>
 
         {/* ── Public Routes (with Navbar + Footer) ──────────── */}
@@ -433,6 +458,7 @@ function App() {
         />
 
       </Routes>
+      </Suspense>
       <AiChatbotWidget />
     </Router>
   )

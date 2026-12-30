@@ -38,10 +38,6 @@ export default defineConfig({
             if (id.includes('@radix-ui')) return 'vendor-radix';
             return 'vendor';
           }
-          if (id.includes('/features/admin/')) return 'portal-admin';
-          if (id.includes('/features/university/')) return 'portal-university';
-          if (id.includes('/features/company/')) return 'portal-company';
-          if (id.includes('/features/candidate/')) return 'portal-candidate';
           return undefined;
         }
       }

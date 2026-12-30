@@ -6,8 +6,9 @@
  * + slim sticky utility header + Midnight Navy #061329 canvas.
  * Zero clipping of Dashboard / Chat / Outputs links.
  */
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom"
+import { RouteFallback } from "@/shared/components/RouteFallback"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
@@ -190,7 +191,9 @@ export function UniversityLayout() {
         </header>
 
         <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

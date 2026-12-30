@@ -124,9 +124,18 @@ def init_rate_limiter(app):
     @limiter.request_filter
     def exempt_static_and_health():
         path = request.path
-        if path.startswith("/static/"):
+        if path.startswith(("/static/", "/assets/")):
             return True
-        if path in ("/health", "/healthz", "/ping", "/favicon.ico"):
+        if path in (
+            "/health",
+            "/healthz",
+            "/ping",
+            "/favicon.ico",
+            "/favicon.svg",
+            "/grid.svg",
+            "/icons.svg",
+            "/manifest.webmanifest",
+        ):
             return True
         return False
 

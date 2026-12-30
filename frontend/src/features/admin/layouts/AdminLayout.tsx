@@ -7,8 +7,9 @@
  * 4 grouped operational sections ("الإدارة", "أقسامنا", "التواصل", "المالية والموارد"),
  * slim search topbar beside the sidebar, and Midnight Navy #061329 workspace canvas.
  */
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom"
+import { RouteFallback } from "@/shared/components/RouteFallback"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
@@ -369,7 +370,9 @@ export function AdminLayout() {
 
         <main className="flex-1 min-w-0 p-4 md:p-7">
           <div className="mx-auto max-w-[1260px] min-w-0">
-            <Outlet />
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

@@ -1,4 +1,6 @@
+import { Suspense } from "react"
 import { Outlet, useLocation } from "react-router-dom"
+import { RouteFallback } from "@/shared/components/RouteFallback"
 import { Navbar } from "@/components/shared/Navbar"
 import { Footer } from "@/components/shared/Footer"
 import { MobileAppDock } from "@/shared/components/MobileAppDock"
@@ -20,7 +22,9 @@ export function PublicLayout() {
       <Navbar />
       <LiveSitePreviewOverlay />
       <main className="flex-1 relative z-10">
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
       {!hideFooter && (
         <div className="relative z-10">

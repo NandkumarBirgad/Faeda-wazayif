@@ -5,8 +5,9 @@
  * Fixed RTL Sidebar (matching PDF Screens #08, #10, #11, #19, #20, #31)
  * + slim sticky utility header + Midnight Navy #061329 canvas.
  */
-import { useState, useRef, useEffect } from "react"
+import { Suspense, useState, useRef, useEffect } from "react"
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom"
+import { RouteFallback } from "@/shared/components/RouteFallback"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
@@ -245,7 +246,9 @@ export function CandidateLayout() {
         </header>
 
         <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
