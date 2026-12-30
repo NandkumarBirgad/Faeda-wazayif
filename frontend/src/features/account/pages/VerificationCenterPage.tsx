@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Award, CheckCircle2, Clock, Eye, ListChecks, ShieldCheck } from "lucide-react"
 import { portalService } from "@/shared/services/portal.service"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface VerificationItem {
@@ -84,16 +85,16 @@ export function VerificationCenterPage() {
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">
-            {summary.verified_count}/{summary.total}
+            {toArabicIndicDigits(`${summary.verified_count}/${summary.total}`)}
           </p>
-          <p className="text-[11px] text-slate-400">من أصل {summary.total}</p>
+          <p className="text-[11px] text-slate-400">من أصل {toArabicIndicDigits(String(summary.total))}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>قيد المراجعة</span>
             <Clock className="h-4 w-4 text-amber-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{summary.review_count}</p>
+          <p className="mt-2 text-2xl font-extrabold text-white">{toArabicIndicDigits(String(summary.review_count))}</p>
           <p className="text-[11px] text-slate-400">بانتظار الجهة</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
@@ -101,7 +102,7 @@ export function VerificationCenterPage() {
             <span>المتبقي</span>
             <ListChecks className="h-4 w-4 text-blue-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{summary.remaining_count}</p>
+          <p className="mt-2 text-2xl font-extrabold text-white">{toArabicIndicDigits(String(summary.remaining_count))}</p>
           <p className="text-[11px] text-slate-400">لم يبدأ</p>
         </div>
       </div>

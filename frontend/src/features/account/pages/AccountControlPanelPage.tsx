@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Bell, Database, Eye, Lock, Shield, User, CheckCircle2 } from "lucide-react"
 import { portalService } from "@/shared/services/portal.service"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface AccountControlData {
@@ -64,9 +65,9 @@ export function AccountControlPanelPage() {
       {/* 4 KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: "اكتمال الملف", value: `${completion}%`, sub: "أكمل الباقي لتظهر أفضل", icon: User, color: "text-blue-400" },
+          { label: "اكتمال الملف", value: `${toArabicIndicDigits(String(completion))}%`, sub: "أكمل الباقي لتظهر أفضل", icon: User, color: "text-blue-400" },
           { label: "مستوى الأمان", value: securityLevel, sub: "بحسب إعداداتك", icon: Shield, color: "text-emerald-400" },
-          { label: "الجلسات النشطة", value: data?.security?.active_sessions || 3, sub: "أجهزة مسجّلة", icon: Lock, color: "text-amber-400" },
+          { label: "الجلسات النشطة", value: toArabicIndicDigits(String(data?.security?.active_sessions || 3)), sub: "أجهزة مسجّلة", icon: Lock, color: "text-amber-400" },
           { label: "ظهور الملف", value: "للشركات الموثّقة", sub: "حالة الخصوصية الحالية", icon: Eye, color: "text-sky-400" },
         ].map((k) => (
           <div key={k.label} className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">

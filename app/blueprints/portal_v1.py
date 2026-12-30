@@ -1687,7 +1687,7 @@ DEFAULT_REGION_SETTINGS = {
     "currency": "SAR",
     "timezone": "Asia/Riyadh",
     "calendar": "gregorian",
-    "numerals": "western",
+    "numerals": "arabic",
 }
 
 DEFAULT_FX_RATES = {

@@ -65,7 +65,7 @@ export function GlobalJobsPage() {
   const remoteCount = filtered.filter((j) => j.mode === "remote").length
 
   return (
-    <div dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-7xl space-y-6 pb-10">
+    <div dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-7xl space-y-6 pb-16 lg:pb-12">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-blue-400">{lang === "ar" ? "الفرص" : "Opportunities"}</p>

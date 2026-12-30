@@ -603,20 +603,26 @@ def api_university_get_students():
     except Exception:
         pass
 
-    # Augment with structured benchmark graduate outcomes if university has fewer connected rows
-    if len(detailed_graduates) < 6:
+    real_connected_count = len(detailed_graduates)
+    include_sample = request.args.get('include_sample', '0').strip().lower() in ('1', 'true', 'yes')
+    used_sample = False
+
+    # Do NOT silently mix benchmark sample graduates into real DB results.
+    # Only include illustrative sample graduates when explicitly requested via ?include_sample=1.
+    if include_sample and len(detailed_graduates) < 6:
         sample_grads = [
-            {"id": "grad-1", "name": "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مهندسة برمجيات أولى (Senior Software Engineer)", "years_of_experience": 3, "company_name": "Aramco Digital", "graduation_year": "2023", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-2", "name": "خالد بن فيصل الدوسري (Khalid Al-Dosari)", "college": "كلية الهندسة", "graduate_job_title": "مهندس أمن سيبراني (Cybersecurity Specialist)", "years_of_experience": 2, "company_name": "SDAIA", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-3", "name": "نورة محمد القحطاني (Noura Al-Qahtani)", "college": "كلية إدارة الأعمال", "graduate_job_title": "محللة بيانات أعمال (Business Data Analyst)", "years_of_experience": 2, "company_name": "stc Group", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-4", "name": "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مطور ذكاء اصطناعي (AI / ML Engineer)", "years_of_experience": 1, "company_name": "Elm Company", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-5", "name": "ريم ناصر الشمري (Reem Al-Shammari)", "college": "كلية العلوم الزراعية والأغذية", "graduate_job_title": "أخصائية تقنيات زراعية (AgTech Specialist)", "years_of_experience": 4, "company_name": "NEOM Food", "graduation_year": "2022", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-6", "name": "عمر طارق الحربي (Omar Al-Harbi)", "college": "كلية إدارة الأعمال", "graduate_job_title": "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", "years_of_experience": 1, "company_name": "Al Rajhi Bank", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed"},
+            {"id": "grad-1", "name": "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مهندسة برمجيات أولى (Senior Software Engineer)", "years_of_experience": 3, "company_name": "Aramco Digital", "graduation_year": "2023", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-2", "name": "خالد بن فيصل الدوسري (Khalid Al-Dosari)", "college": "كلية الهندسة", "graduate_job_title": "مهندس أمن سيبراني (Cybersecurity Specialist)", "years_of_experience": 2, "company_name": "SDAIA", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-3", "name": "نورة محمد القحطاني (Noura Al-Qahtani)", "college": "كلية إدارة الأعمال", "graduate_job_title": "محللة بيانات أعمال (Business Data Analyst)", "years_of_experience": 2, "company_name": "stc Group", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-4", "name": "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مطور ذكاء اصطناعي (AI / ML Engineer)", "years_of_experience": 1, "company_name": "Elm Company", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-5", "name": "ريم ناصر الشمري (Reem Al-Shammari)", "college": "كلية العلوم الزراعية والأغذية", "graduate_job_title": "أخصائية تقنيات زراعية (AgTech Specialist)", "years_of_experience": 4, "company_name": "NEOM Food", "graduation_year": "2022", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-6", "name": "عمر طارق الحربي (Omar Al-Harbi)", "college": "كلية إدارة الأعمال", "graduate_job_title": "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", "years_of_experience": 1, "company_name": "Al Rajhi Bank", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
         ]
         existing_names = {g["name"] for g in detailed_graduates}
         for sg in sample_grads:
             if sg["name"] not in existing_names:
                 detailed_graduates.append(sg)
+                used_sample = True
 
     if college_filter and college_filter != "all":
         detailed_graduates = [g for g in detailed_graduates if college_filter in g["college"].lower()]
@@ -842,20 +848,26 @@ def api_university_get_verifications():
     except Exception:
         pass
 
-    # Augment with structured benchmark graduate outcomes if university has fewer connected rows
-    if len(detailed_graduates) < 6:
+    real_connected_count = len(detailed_graduates)
+    include_sample = request.args.get('include_sample', '0').strip().lower() in ('1', 'true', 'yes')
+    used_sample = False
+
+    # Do NOT silently mix benchmark sample graduates into real DB results.
+    # Only include illustrative sample graduates when explicitly requested via ?include_sample=1.
+    if include_sample and len(detailed_graduates) < 6:
         sample_grads = [
-            {"id": "grad-1", "name": "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مهندسة برمجيات أولى (Senior Software Engineer)", "years_of_experience": 3, "company_name": "Aramco Digital", "graduation_year": "2023", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-2", "name": "خالد بن فيصل الدوسري (Khalid Al-Dosari)", "college": "كلية الهندسة", "graduate_job_title": "مهندس أمن سيبراني (Cybersecurity Specialist)", "years_of_experience": 2, "company_name": "SDAIA", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-3", "name": "نورة محمد القحطاني (Noura Al-Qahtani)", "college": "كلية إدارة الأعمال", "graduate_job_title": "محللة بيانات أعمال (Business Data Analyst)", "years_of_experience": 2, "company_name": "stc Group", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-4", "name": "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مطور ذكاء اصطناعي (AI / ML Engineer)", "years_of_experience": 1, "company_name": "Elm Company", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-5", "name": "ريم ناصر الشمري (Reem Al-Shammari)", "college": "كلية العلوم الزراعية والأغذية", "graduate_job_title": "أخصائية تقنيات زراعية (AgTech Specialist)", "years_of_experience": 4, "company_name": "NEOM Food", "graduation_year": "2022", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-6", "name": "عمر طارق الحربي (Omar Al-Harbi)", "college": "كلية إدارة الأعمال", "graduate_job_title": "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", "years_of_experience": 1, "company_name": "Al Rajhi Bank", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed"},
+            {"id": "grad-1", "name": "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مهندسة برمجيات أولى (Senior Software Engineer)", "years_of_experience": 3, "company_name": "Aramco Digital", "graduation_year": "2023", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-2", "name": "خالد بن فيصل الدوسري (Khalid Al-Dosari)", "college": "كلية الهندسة", "graduate_job_title": "مهندس أمن سيبراني (Cybersecurity Specialist)", "years_of_experience": 2, "company_name": "SDAIA", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-3", "name": "نورة محمد القحطاني (Noura Al-Qahtani)", "college": "كلية إدارة الأعمال", "graduate_job_title": "محللة بيانات أعمال (Business Data Analyst)", "years_of_experience": 2, "company_name": "stc Group", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-4", "name": "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مطور ذكاء اصطناعي (AI / ML Engineer)", "years_of_experience": 1, "company_name": "Elm Company", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-5", "name": "ريم ناصر الشمري (Reem Al-Shammari)", "college": "كلية العلوم الزراعية والأغذية", "graduate_job_title": "أخصائية تقنيات زراعية (AgTech Specialist)", "years_of_experience": 4, "company_name": "NEOM Food", "graduation_year": "2022", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-6", "name": "عمر طارق الحربي (Omar Al-Harbi)", "college": "كلية إدارة الأعمال", "graduate_job_title": "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", "years_of_experience": 1, "company_name": "Al Rajhi Bank", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
         ]
         existing_names = {g["name"] for g in detailed_graduates}
         for sg in sample_grads:
             if sg["name"] not in existing_names:
                 detailed_graduates.append(sg)
+                used_sample = True
 
     if college_filter and college_filter != "all":
         detailed_graduates = [g for g in detailed_graduates if college_filter in g["college"].lower()]
@@ -1266,20 +1278,26 @@ def api_university_get_employment_kpis():
     except Exception:
         pass
 
-    # Augment with structured benchmark graduate outcomes if university has fewer connected rows
-    if len(detailed_graduates) < 6:
+    real_connected_count = len(detailed_graduates)
+    include_sample = request.args.get('include_sample', '0').strip().lower() in ('1', 'true', 'yes')
+    used_sample = False
+
+    # Do NOT silently mix benchmark sample graduates into real DB results.
+    # Only include illustrative sample graduates when explicitly requested via ?include_sample=1.
+    if include_sample and len(detailed_graduates) < 6:
         sample_grads = [
-            {"id": "grad-1", "name": "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مهندسة برمجيات أولى (Senior Software Engineer)", "years_of_experience": 3, "company_name": "Aramco Digital", "graduation_year": "2023", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-2", "name": "خالد بن فيصل الدوسري (Khalid Al-Dosari)", "college": "كلية الهندسة", "graduate_job_title": "مهندس أمن سيبراني (Cybersecurity Specialist)", "years_of_experience": 2, "company_name": "SDAIA", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-3", "name": "نورة محمد القحطاني (Noura Al-Qahtani)", "college": "كلية إدارة الأعمال", "graduate_job_title": "محللة بيانات أعمال (Business Data Analyst)", "years_of_experience": 2, "company_name": "stc Group", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-4", "name": "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مطور ذكاء اصطناعي (AI / ML Engineer)", "years_of_experience": 1, "company_name": "Elm Company", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-5", "name": "ريم ناصر الشمري (Reem Al-Shammari)", "college": "كلية العلوم الزراعية والأغذية", "graduate_job_title": "أخصائية تقنيات زراعية (AgTech Specialist)", "years_of_experience": 4, "company_name": "NEOM Food", "graduation_year": "2022", "country": "Saudi Arabia", "status": "employed"},
-            {"id": "grad-6", "name": "عمر طارق الحربي (Omar Al-Harbi)", "college": "كلية إدارة الأعمال", "graduate_job_title": "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", "years_of_experience": 1, "company_name": "Al Rajhi Bank", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed"},
+            {"id": "grad-1", "name": "سارة عبد الرحمن العتيبي (Sarah Al-Otaibi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مهندسة برمجيات أولى (Senior Software Engineer)", "years_of_experience": 3, "company_name": "Aramco Digital", "graduation_year": "2023", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-2", "name": "خالد بن فيصل الدوسري (Khalid Al-Dosari)", "college": "كلية الهندسة", "graduate_job_title": "مهندس أمن سيبراني (Cybersecurity Specialist)", "years_of_experience": 2, "company_name": "SDAIA", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-3", "name": "نورة محمد القحطاني (Noura Al-Qahtani)", "college": "كلية إدارة الأعمال", "graduate_job_title": "محللة بيانات أعمال (Business Data Analyst)", "years_of_experience": 2, "company_name": "stc Group", "graduation_year": "2024", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-4", "name": "عبدالله سعد الغامدي (Abdullah Al-Ghamdi)", "college": "كلية علوم الحاسب وتقنية المعلومات", "graduate_job_title": "مطور ذكاء اصطناعي (AI / ML Engineer)", "years_of_experience": 1, "company_name": "Elm Company", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-5", "name": "ريم ناصر الشمري (Reem Al-Shammari)", "college": "كلية العلوم الزراعية والأغذية", "graduate_job_title": "أخصائية تقنيات زراعية (AgTech Specialist)", "years_of_experience": 4, "company_name": "NEOM Food", "graduation_year": "2022", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
+            {"id": "grad-6", "name": "عمر طارق الحربي (Omar Al-Harbi)", "college": "كلية إدارة الأعمال", "graduate_job_title": "أخصائي موارد بشرية وتوظيف (HR Talent Partner)", "years_of_experience": 1, "company_name": "Al Rajhi Bank", "graduation_year": "2025", "country": "Saudi Arabia", "status": "employed", "is_sample": True},
         ]
         existing_names = {g["name"] for g in detailed_graduates}
         for sg in sample_grads:
             if sg["name"] not in existing_names:
                 detailed_graduates.append(sg)
+                used_sample = True
 
     if college_filter and college_filter != "all":
         detailed_graduates = [g for g in detailed_graduates if college_filter in g["college"].lower()]
@@ -1304,6 +1322,10 @@ def api_university_get_employment_kpis():
     return jsonify({
         "success": True,
         "institution_name": uni.name_ar,
+        "data_source": "benchmark_sample" if used_sample else ("database" if real_connected_count > 0 else "empty"),
+        "is_sample_benchmark": used_sample,
+        "real_connected_count": real_connected_count,
+        "overall_metrics_source": "benchmark_reference",
         "overall_metrics": {
             "in_field_employment_rate": 84.6,
             "out_of_field_employment_rate": 15.4,

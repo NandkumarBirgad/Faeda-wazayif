@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Lightbulb, Upload, CheckCircle2, Sparkles } from "lucide-react"
 import { portalService } from "@/shared/services/portal.service"
+import { useAuthStore } from "@/store/auth.store"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface Innovation {
@@ -25,6 +26,8 @@ const STAGES = [
 ] as const
 
 export function StudentInnovationPage() {
+  const { user } = useAuthStore()
+  const isUniversityRole = user?.role === "university"
   const [items, setItems] = useState<Innovation[]>([])
   const [title, setTitle] = useState("")
   const [domain, setDomain] = useState("الصحة")
@@ -224,7 +227,12 @@ export function StudentInnovationPage() {
           <section className="rounded-2xl border border-white/10 bg-[#0A1D3D]/80 p-6">
             <h2 className="mb-4 text-base font-bold text-white">ابتكاراتي ومسارها</h2>
             <div className="space-y-4">
-              {items.map((inn) => {
+              {items
+                .filter((inn, idx, arr) => {
+                  const sig = `${(inn.title || "").trim().toLowerCase()}|${inn.domain}|${inn.stage}`
+                  return arr.findIndex((x) => `${(x.title || "").trim().toLowerCase()}|${x.domain}|${x.stage}` === sig) === idx
+                })
+                .map((inn) => {
                 const idx = stageIndex(inn.stage)
                 return (
                   <div key={inn.id} className="rounded-xl border border-white/10 bg-[#061329]/80 p-4">
@@ -258,11 +266,19 @@ export function StudentInnovationPage() {
       </div>
 
       <ContinueJourneyStrip
-        items={[
-          { title: "أبحاثي العلمية (عضو هيئة التدريس)", description: "رفع الأبحاث العلمية ومتابعة التحكيم والنشر.", to: "/university/research", accent: "cobalt" },
-          { title: "وكيل الكلية", description: "بيانات الكلية ومراجعة مخرجات الأقسام.", to: "/university/vice-dean", accent: "sky" },
-          { title: "بطاقتي (سيرة فائدة)", description: "أرفق سيرتك وابتكاراتك ببطاقتك الذكية.", to: "/candidate/my-card", accent: "emerald" },
-        ]}
+        items={
+          isUniversityRole
+            ? [
+                { title: "أبحاثي العلمية (عضو هيئة التدريس)", description: "رفع الأبحاث العلمية ومتابعة التحكيم والنشر.", to: "/university/research", accent: "cobalt" },
+                { title: "وكيل الكلية", description: "بيانات الكلية ومراجعة مخرجات الأقسام.", to: "/university/vice-dean", accent: "sky" },
+                { title: "دليل الجامعات", description: "استعراض الجامعات والكليات والمشاريع المعتمدة.", to: "/universities-directory", accent: "emerald" },
+              ]
+            : [
+                { title: "تدريبي التعاوني", description: "متابعة ساعات التدريب والتقارير الأسبوعية.", to: "/candidate/coop-training", accent: "cobalt" },
+                { title: "تقاريري", description: "عرض تقارير الأداء والتقدم المهني.", to: "/candidate/reports", accent: "sky" },
+                { title: "بطاقتي (سيرة فائدة)", description: "أرفق سيرتك وابتكاراتك ببطاقتك الذكية.", to: "/candidate/my-card", accent: "emerald" },
+              ]
+        }
       />
     </div>
   )

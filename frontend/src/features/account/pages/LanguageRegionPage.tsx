@@ -3,6 +3,7 @@ import { CheckCircle2, Eye, Globe2, Languages } from "lucide-react"
 import { portalService } from "@/shared/services/portal.service"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useLanguageStore } from "@/store/language.store"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
 
 interface RegionSettings {
   language: string
@@ -44,7 +45,7 @@ export function LanguageRegionPage() {
     currency: "SAR",
     timezone: "Asia/Riyadh",
     calendar: "gregorian",
-    numerals: "western",
+    numerals: "arabic",
   })
   const [fx, setFx] = useState<Record<string, number>>({ SAR: 1, USD: 0.2667, EUR: 0.246, GBP: 0.21, AED: 0.98 })
   const [saved, setSaved] = useState(false)
@@ -73,10 +74,12 @@ export function LanguageRegionPage() {
   }
 
   const rate = fx[settings.currency] || 1
-  const previewSalary = Math.round(12000 * rate).toLocaleString("en-US")
+  const rawSalary = Math.round(12000 * rate).toLocaleString("en-US")
+  const fmtNum = (val: string) => (settings.numerals === "arabic" ? toArabicIndicDigits(val) : val)
+  const previewSalary = fmtNum(rawSalary)
   const currSymbol = CURRENCY_LABELS[settings.currency] || settings.currency
   const countryInfo = COUNTRIES.find((c) => c.code === settings.country) || COUNTRIES[0]
-  const nowStr = new Date().toLocaleString(settings.language === "en" ? "en-US" : "ar-SA", {
+  const rawNowStr = new Date().toLocaleString(settings.language === "en" ? "en-US" : "ar-SA", {
     timeZone: settings.timezone,
     weekday: "long",
     day: "numeric",
@@ -85,6 +88,7 @@ export function LanguageRegionPage() {
     hour: "2-digit",
     minute: "2-digit",
   })
+  const nowStr = settings.numerals === "arabic" ? toArabicIndicDigits(rawNowStr) : rawNowStr
 
   return (
     <div dir={settings.direction === "ltr" ? "ltr" : "rtl"} className="mx-auto max-w-7xl space-y-6 pb-10">
@@ -222,8 +226,8 @@ export function LanguageRegionPage() {
                   onChange={(e) => setSettings({ ...settings, numerals: e.target.value })}
                   className="w-full rounded-xl border border-white/15 bg-[#061329] px-3.5 py-2.5 text-white outline-none"
                 >
+                  <option value="arabic">عربية (٠١٢٣)</option>
                   <option value="western">عالمية (0123)</option>
-                  <option value="arabic">عربية (0123)</option>
                 </select>
               </div>
             </div>
@@ -243,7 +247,7 @@ export function LanguageRegionPage() {
 
             <div className="space-y-2.5 text-xs">
               <div className="rounded-xl bg-[#061329]/80 p-3.5">
-                <p className="text-slate-400">راتب شهري (12,000 ريال)</p>
+                <p className="text-slate-400">راتب شهري ({fmtNum("12,000")} ريال)</p>
                 <p className="mt-1 text-lg font-extrabold text-emerald-300" dir="ltr">
                   {previewSalary} {currSymbol}
                 </p>
@@ -254,7 +258,7 @@ export function LanguageRegionPage() {
               </div>
               <div className="rounded-xl bg-[#061329]/80 p-3.5">
                 <p className="text-slate-400">رقم الجوال</p>
-                <p className="mt-1 font-mono font-bold text-white" dir="ltr">{countryInfo.phone}</p>
+                <p className="mt-1 font-mono font-bold text-white" dir="ltr">{fmtNum(countryInfo.phone)}</p>
               </div>
               <div className="rounded-xl bg-[#061329]/80 p-3.5">
                 <p className="text-slate-400">اتجاه الصفحة</p>

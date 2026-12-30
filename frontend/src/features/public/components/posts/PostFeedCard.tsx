@@ -20,6 +20,8 @@ import {
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
+import { useTranslation } from "@/i18n"
+import { localizeCodeLabel } from "@/lib/domain-labels"
 import toast from "react-hot-toast"
 import type { PostArticle, PostComment, PostContributor } from "../../types/posts.types"
 import { PostMediaCarousel } from "./PostMediaCarousel"
@@ -57,6 +59,7 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
   onViewContributor,
 }) => {
   const { tl } = useTrilingual()
+  const { language } = useTranslation()
   const [isCommentsOpen, setIsCommentsOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [isSaved, setIsSaved] = useState(false)
@@ -125,7 +128,7 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
               </span>
               <span className="text-slate-400">•</span>
               <span className="font-bold text-[#22C7F2]">
-                {post.teamAttribution.memberRole || post.author.title}
+                {localizeCodeLabel(post.teamAttribution.memberRole || post.author.title, language)}
               </span>
               <span className="text-slate-300">
                 {tl("نشر منشوراً وإنجازاً", "published a post and an achievement", "ने एक पोस्ट और उपलब्धि प्रकाशित की")}
@@ -133,7 +136,7 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
             </div>
 
             <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[10px] font-mono font-bold whitespace-nowrap">
-              {post.teamAttribution.memberRole || post.author.title}
+              {localizeCodeLabel(post.teamAttribution.memberRole || post.author.title, language)}
             </span>
           </div>
         </div>
@@ -177,20 +180,20 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
             </div>
 
             <p className="text-xs text-slate-300 truncate max-w-lg mt-0.5 font-medium">
-              {post.author.title}
+              {localizeCodeLabel(post.author.title, language)}
             </p>
 
             {/* Author Bio Snippet if available */}
             {post.author.bio && (
               <p className="text-[11px] text-slate-400 truncate max-w-md mt-0.5 font-normal">
-                {post.author.bio}
+                {localizeCodeLabel(post.author.bio, language)}
               </p>
             )}
 
             {/* Role Badge Indicator */}
             {post.author.badge && (
               <span className="inline-block mt-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-                {post.author.badge}
+                {localizeCodeLabel(post.author.badge, language)}
               </span>
             )}
           </div>

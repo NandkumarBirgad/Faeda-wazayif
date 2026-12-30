@@ -252,9 +252,8 @@ def list_users(admin):
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 20, type=int)
 
-    users_list = []
-
-    # 1. Candidates
+    # True SQL counts across all matching buckets (no premature limit(100) truncation)
+    buckets = []  # list of (kind, query, count)
     if user_type in ('all', 'candidate'):
         q_cand = Customers.query.filter(Customers.deleted_at.is_(None))
         if status_filter != 'all':
@@ -267,21 +266,8 @@ def list_users(admin):
                     Customers.mobile.ilike(f'%{search}%')
                 )
             )
-        for c in q_cand.limit(100).all():
-            users_list.append({
-                "id": c.id,
-                "type": "candidate",
-                "name": c.fullname,
-                "email": c.email,
-                "mobile": c.mobile,
-                "location": f"{c.government or ''} {c.country or ''}".strip(),
-                "status": c.status or 'active',
-                "is_verified": bool(c.is_verified),
-                "created_at": c.graduation_date.isoformat() if getattr(c, 'graduation_date', None) else None,
-                "avatar": c.img
-            })
+        buckets.append(('candidate', q_cand.order_by(Customers.id.asc()), q_cand.count()))
 
-    # 2. Companies
     if user_type in ('all', 'company'):
         q_comp = Company.query.filter(Company.deleted_at.is_(None))
         if status_filter != 'all':
@@ -294,21 +280,8 @@ def list_users(admin):
                     Company.company_email.ilike(f'%{search}%')
                 )
             )
-        for comp in q_comp.limit(100).all():
-            users_list.append({
-                "id": comp.id,
-                "type": "company",
-                "name": comp.company_arabic_name or comp.company_english_name,
-                "email": comp.company_email,
-                "mobile": comp.company_mobile or comp.hr_mobile,
-                "location": f"{comp.state or ''} {comp.country or ''}".strip(),
-                "status": comp.status or 'active',
-                "is_verified": bool(comp.is_verified),
-                "created_at": comp.timestamp.isoformat() if comp.timestamp else None,
-                "avatar": comp.company_logo
-            })
+        buckets.append(('company', q_comp.order_by(Company.id.asc()), q_comp.count()))
 
-    # 3. Universities
     if user_type in ('all', 'university'):
         q_uni = University.query
         if status_filter != 'all':
@@ -321,22 +294,9 @@ def list_users(admin):
                     University.email.ilike(f'%{search}%')
                 )
             )
-        for u in q_uni.limit(50).all():
-            users_list.append({
-                "id": u.id,
-                "type": "university",
-                "name": u.name_ar or u.name_en,
-                "email": u.email,
-                "mobile": u.phone,
-                "location": f"{u.location or ''} {u.country or ''}".strip(),
-                "status": u.status or 'active',
-                "is_verified": bool(u.is_verified),
-                "created_at": u.timestamp.isoformat() if u.timestamp else None,
-                "avatar": u.logo
-            })
+        buckets.append(('university', q_uni.order_by(University.id.asc()), q_uni.count()))
 
-    # 4. Admins (Super Admin only can list all admins)
-    if user_type in ('admin') or (user_type == 'all' and admin.role == ROLE_SUPER_ADMIN):
+    if user_type == 'admin' or (user_type == 'all' and admin.role == ROLE_SUPER_ADMIN):
         q_adm = Admin.query
         if search:
             q_adm = q_adm.filter(
@@ -345,31 +305,90 @@ def list_users(admin):
                     Admin.email.ilike(f'%{search}%')
                 )
             )
-        for a in q_adm.all():
-            users_list.append({
-                "id": a.id,
-                "type": "admin",
-                "name": a.username,
-                "email": a.email,
-                "mobile": None,
-                "location": "الإدارة العامة",
-                "status": 'active' if a.is_active else 'suspended',
-                "is_verified": True,
-                "created_at": a.created_at.isoformat() if a.created_at else None,
-                "avatar": a.photo,
-                "admin_role": a.role,
-                "admin_role_label": ROLE_LABELS.get(a.role, a.role)
-            })
+        buckets.append(('admin', q_adm.order_by(Admin.id.asc()), q_adm.count()))
 
-    # Manual slicing for pagination
-    total_count = len(users_list)
+    total_count = sum(b[2] for b in buckets)
+    page = max(1, page)
+    per_page = max(1, min(per_page, 200))
     start_idx = (page - 1) * per_page
-    end_idx = start_idx + per_page
-    paginated_items = users_list[start_idx:end_idx]
+    remaining = per_page
+    cursor = 0
+    users_list = []
+
+    for kind, query_obj, b_count in buckets:
+        if remaining <= 0:
+            break
+        bucket_end = cursor + b_count
+        if start_idx >= bucket_end:
+            cursor = bucket_end
+            continue
+        local_offset = max(0, start_idx - cursor)
+        take = min(remaining, b_count - local_offset)
+        rows = query_obj.offset(local_offset).limit(take).all()
+        if kind == 'candidate':
+            for c in rows:
+                users_list.append({
+                    "id": c.id,
+                    "type": "candidate",
+                    "name": c.fullname,
+                    "email": c.email,
+                    "mobile": c.mobile,
+                    "location": f"{c.government or ''} {c.country or ''}".strip(),
+                    "status": c.status or 'active',
+                    "is_verified": bool(c.is_verified),
+                    "created_at": c.graduation_date.isoformat() if getattr(c, 'graduation_date', None) else None,
+                    "avatar": c.img
+                })
+        elif kind == 'company':
+            for comp in rows:
+                users_list.append({
+                    "id": comp.id,
+                    "type": "company",
+                    "name": comp.company_arabic_name or comp.company_english_name,
+                    "email": comp.company_email,
+                    "mobile": comp.company_mobile or comp.hr_mobile,
+                    "location": f"{comp.state or ''} {comp.country or ''}".strip(),
+                    "status": comp.status or 'active',
+                    "is_verified": bool(comp.is_verified),
+                    "created_at": comp.timestamp.isoformat() if comp.timestamp else None,
+                    "avatar": comp.company_logo
+                })
+        elif kind == 'university':
+            for u in rows:
+                users_list.append({
+                    "id": u.id,
+                    "type": "university",
+                    "name": u.name_ar or u.name_en,
+                    "email": u.email,
+                    "mobile": u.phone,
+                    "location": f"{u.location or ''} {u.country or ''}".strip(),
+                    "status": u.status or 'active',
+                    "is_verified": bool(u.is_verified),
+                    "created_at": u.timestamp.isoformat() if u.timestamp else None,
+                    "avatar": u.logo
+                })
+        elif kind == 'admin':
+            for a in rows:
+                users_list.append({
+                    "id": a.id,
+                    "type": "admin",
+                    "name": a.username,
+                    "email": a.email,
+                    "mobile": None,
+                    "location": "الإدارة العامة",
+                    "status": 'active' if a.is_active else 'suspended',
+                    "is_verified": True,
+                    "created_at": a.created_at.isoformat() if a.created_at else None,
+                    "avatar": a.photo,
+                    "admin_role": a.role,
+                    "admin_role_label": ROLE_LABELS.get(a.role, a.role)
+                })
+        remaining -= len(rows)
+        cursor = bucket_end
 
     return jsonify({
         "success": True,
-        "users": paginated_items,
+        "users": users_list,
         "total": total_count,
         "page": page,
         "per_page": per_page,
