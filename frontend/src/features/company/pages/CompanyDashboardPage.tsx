@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { ROUTES } from "@/config/routes"
 import { useCompanyDashboard } from "../hooks/useCompanyDashboard"
 import { useCompanyActions } from "../hooks/useCompanyActions"
@@ -51,7 +51,15 @@ import {
   ChevronDown,
 } from "lucide-react"
 
-function CompanyCompletionRing({ percentage, displayPct }: { percentage: number; displayPct: string }) {
+function CompanyCompletionRing({
+  percentage,
+  displayPct,
+  label,
+}: {
+  percentage: number
+  displayPct: string
+  label: string
+}) {
   const safePct = Math.max(0, Math.min(100, percentage))
   const r = 36
   const circumference = 2 * Math.PI * r
@@ -75,7 +83,7 @@ function CompanyCompletionRing({ percentage, displayPct }: { percentage: number;
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
         <span className="text-sm font-black text-white leading-none">{displayPct}</span>
-        <span className="text-[8.5px] text-[#A9BCDC] mt-1 font-semibold leading-tight">اكتمال الملف</span>
+        <span className="text-[8.5px] text-[#A9BCDC] mt-1 font-semibold leading-tight">{label}</span>
       </div>
     </div>
   )
@@ -83,7 +91,7 @@ function CompanyCompletionRing({ percentage, displayPct }: { percentage: number;
 
 export function CompanyDashboardPage() {
   const [searchParams] = useSearchParams()
-  const { isRTL } = useTranslation()
+  const { isRTL, tl } = useTrilingual()
   const { data: dashboard, isLoading } = useCompanyDashboard()
   const { createJobMutation, updateApplicationStatusMutation, deleteJobMutation } =
     useCompanyActions()
@@ -171,9 +179,11 @@ export function CompanyDashboardPage() {
   const handleDeleteJob = async (jobId: number) => {
     if (
       window.confirm(
-        isRTL
-          ? "هل أنت متأكد من رغبتك في حذف هذه الفرصة الوظيفية؟"
-          : "Are you sure you want to delete this opportunity?"
+        tl(
+          "هل أنت متأكد من رغبتك في حذف هذه الفرصة الوظيفية؟",
+          "Are you sure you want to delete this opportunity?",
+          "क्या आप वाकई इस नौकरी अवसर को हटाना चाहते हैं?"
+        )
       )
     ) {
       await deleteJobMutation.mutateAsync(jobId)
@@ -197,7 +207,7 @@ export function CompanyDashboardPage() {
         <div className="flex flex-col items-center gap-3 text-[#A9BCDC]">
           <Loader2 className="h-8 w-8 animate-spin text-[#2F6BF0]" />
           <span className="text-xs font-semibold">
-            {isRTL ? "جاري تحميل لوحة الشركة..." : "Loading Company Dashboard..."}
+            {tl("جاري تحميل لوحة الشركة...", "Loading Company Dashboard...", "कंपनी डैशबोर्ड लोड हो रहा है...")}
           </span>
         </div>
       </div>
@@ -213,65 +223,68 @@ export function CompanyDashboardPage() {
 
   const kpiCards = [
     {
-      label: isRTL ? "طلبات واردة" : "Applications",
+      label: tl("طلبات واردة", "Applications", "प्राप्त आवेदन"),
       value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.applications : fmtDigits(totalApps),
-      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.applicationsSub : isRTL ? "مسجلة فعلياً" : "Recorded total",
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.applicationsSub : tl("مسجلة فعلياً", "Recorded total", "कुल दर्ज"),
       icon: Briefcase,
       to: ROUTES.COMPANY.APPLICATIONS,
     },
     {
-      label: isRTL ? "فرق مرشحة" : "Candidate Teams",
+      label: tl("فرق مرشحة", "Candidate Teams", "उम्मीदवार टीमें"),
       value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.teams : "—",
-      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.teamsSub : isRTL ? "غير متوفر حالياً" : "Unavailable",
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.teamsSub : tl("غير متوفر حالياً", "Unavailable", "वर्तमान में अनुपलब्ध"),
       icon: Users,
       to: ROUTES.COMPANY.TEAMS,
     },
     {
-      label: isRTL ? "مقابلات" : "Interviews",
+      label: tl("مقابلات", "Interviews", "साक्षात्कार"),
       value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.interviews : fmtDigits(upcomingInterviews.length),
-      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.interviewsSub : isRTL ? "قادمة" : "Upcoming",
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.interviewsSub : tl("قادمة", "Upcoming", "आगामी"),
       icon: Video,
       to: "/company/interviews",
     },
     {
-      label: isRTL ? "حملات نشطة" : "Active Campaigns",
+      label: tl("حملات نشطة", "Active Campaigns", "सक्रिय अभियान"),
       value: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.campaigns : fmtDigits(activeJobsCount),
-      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.campaignsSub : isRTL ? "وظائف نشطة" : "Active postings",
+      sub: useDemoMode ? COMPANY_DASHBOARD_DEMO.kpis.campaignsSub : tl("وظائف نشطة", "Active postings", "सक्रिय नौकरियां"),
       icon: Megaphone,
       to: ROUTES.COMPANY.CAMPAIGNS,
     },
   ]
 
-  const statusLabelsAr: Record<string, string> = {
-    applied: "تم التقديم",
-    under_review: "قيد المراجعة",
-    shortlisted: "مرشّح",
-    interview: "مقابلة",
-    accepted: "مقبول",
-    rejected: "مرفوض",
+  const getStatusLabel = (status?: string) => {
+    switch (status) {
+      case "applied": return tl("تم التقديم", "Applied", "आवेदित")
+      case "under_review": return tl("قيد المراجعة", "Under Review", "समीक्षाधीन")
+      case "shortlisted": return tl("مرشّح", "Shortlisted", "शॉर्टलिस्टेड")
+      case "interview": return tl("مقابلة", "Interview", "साक्षात्कार")
+      case "accepted": return tl("مقبول", "Hired", "चयनित")
+      case "rejected": return tl("مرفوض", "Rejected", "अस्वीकृत")
+      default: return tl("قيد المراجعة", "In Review", "समीक्षाधीन")
+    }
   }
 
   const funnelBars = useDemoMode
     ? COMPANY_DASHBOARD_DEMO.funnel
     : [
-        { label: isRTL ? "طلبات" : "Applied", value: totalApps, display: fmtDigits(totalApps) },
+        { label: tl("طلبات", "Applied", "आवेदन"), value: totalApps, display: fmtDigits(totalApps) },
         {
-          label: isRTL ? "فرز" : "Screened",
+          label: tl("فرز", "Screened", "छँटनी"),
           value: realStageCounts.under_review + realStageCounts.shortlisted,
           display: fmtDigits(realStageCounts.under_review + realStageCounts.shortlisted),
         },
         {
-          label: isRTL ? "مقابلة" : "Interview",
+          label: tl("مقابلة", "Interview", "साक्षात्कार"),
           value: Math.max(realStageCounts.interview, upcomingInterviews.length),
           display: fmtDigits(Math.max(realStageCounts.interview, upcomingInterviews.length)),
         },
         {
-          label: isRTL ? "عرض" : "Offer",
+          label: tl("عرض", "Offer", "ऑफ़र"),
           value: stats?.teamOffers ?? 0,
           display: fmtDigits(stats?.teamOffers ?? 0),
         },
         {
-          label: isRTL ? "قبول" : "Hired",
+          label: tl("قبول", "Hired", "नियुक्त"),
           value: stats?.accepted ?? realStageCounts.accepted,
           display: fmtDigits(stats?.accepted ?? realStageCounts.accepted),
         },
@@ -283,7 +296,7 @@ export function CompanyDashboardPage() {
       {/* Account Perspective Switcher matching PDF Page 16 */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-[#A9BCDC]">
-          {isRTL ? "عرض الحساب:" : "Account View:"}
+          {tl("عرض الحساب:", "Account View:", "खाता दृश्य:")}
         </span>
         <div className="inline-flex flex-wrap items-center gap-1.5">
           <Link
@@ -291,21 +304,21 @@ export function CompanyDashboardPage() {
             className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white"
           >
             <User className="w-3.5 h-3.5" />
-            <span>{isRTL ? "باحث عن عمل · فرد" : "Job Seeker"}</span>
+            <span>{tl("باحث عن عمل · فرد", "Job Seeker", "उम्मीदवार")}</span>
           </Link>
           <Link
             to={ROUTES.COMPANY.TEAMS}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white"
           >
             <Users className="w-3.5 h-3.5" />
-            <span>{isRTL ? "فريق" : "Teams"}</span>
+            <span>{tl("فريق", "Teams", "टीमें")}</span>
           </Link>
           <Link
             to={ROUTES.COMPANY.DASHBOARD}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]"
           >
             <Building2 className="w-3.5 h-3.5" />
-            <span>{isRTL ? "شركة" : "Company"}</span>
+            <span>{tl("شركة", "Company", "कंपनी")}</span>
           </Link>
         </div>
       </div>
@@ -319,13 +332,13 @@ export function CompanyDashboardPage() {
             ) : useDemoMode ? (
               "ش"
             ) : (
-              (company.name || "ش").slice(0, 1)
+              (company.name || "C").slice(0, 1).toUpperCase()
             )}
           </div>
 
           <div className="space-y-1 min-w-0">
             <p className="text-[11px] font-semibold text-[#A9BCDC]">
-              {isRTL ? "مرحباً بعودتك" : "Welcome Back"}
+              {tl("مرحباً بعودتك", "Welcome Back", "वापसी पर स्वागत है")}
             </p>
             <h1 className="text-2xl sm:text-3xl font-black text-white truncate leading-tight">
               {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.name : company.name}
@@ -334,18 +347,20 @@ export function CompanyDashboardPage() {
               {useDemoMode
                 ? COMPANY_DASHBOARD_DEMO.company.subtitle
                 : company.location
-                ? `${isRTL ? "شركة" : "Company"} · ${company.location}`
-                : isRTL
-                ? "بوابة استقطاب الكفاءات والفرق المهنية"
-                : "Talent Acquisition & Team Hiring Portal"}
+                ? `${tl("شركة", "Company", "कंपनी")} · ${company.location}`
+                : tl(
+                    "بوابة استقطاب الكفاءات والفرق المهنية",
+                    "Talent Acquisition & Team Hiring Portal",
+                    "प्रतिभा अधिग्रहण और टीम भर्ती पोर्टल"
+                  )}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
-                {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.badge1 : isRTL ? "حساب منشأة" : "Company Account"}
+                {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.badge1 : tl("حساب منشأة", "Company Account", "कंपनी खाता")}
               </span>
               {(useDemoMode || company.isVerified) && (
                 <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
-                  {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.badge2 : isRTL ? "موثّقة" : "Verified"}
+                  {useDemoMode ? COMPANY_DASHBOARD_DEMO.company.badge2 : tl("موثّقة", "Verified", "सत्यापित")}
                 </span>
               )}
             </div>
@@ -353,20 +368,24 @@ export function CompanyDashboardPage() {
         </div>
 
         <div className="flex items-center gap-4 shrink-0">
-          <CompanyCompletionRing percentage={completionPct} displayPct={`٪${fmtDigits(completionPct)}`} />
+          <CompanyCompletionRing
+            percentage={completionPct}
+            displayPct={isRTL ? `٪${fmtDigits(completionPct)}` : `${completionPct}%`}
+            label={tl("اكتمال الملف", "Profile", "प्रोफ़ाइल पूर्ण")}
+          />
           <div className="flex flex-col gap-2 min-w-[140px]">
             <button
               type="button"
               onClick={() => setIsJobModalOpen(true)}
               className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white text-center shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)] cursor-pointer"
             >
-              {isRTL ? "نشر وظيفة" : "Post Job"}
+              {tl("نشر وظيفة", "Post Job", "नौकरी पोस्ट करें")}
             </button>
             <Link
               to={ROUTES.COMPANY.TEAMS}
               className="w-full rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white text-center"
             >
-              {isRTL ? "استقطاب فريق" : "Hire Squads"}
+              {tl("استقطاب فريق", "Hire Squads", "टीम भर्ती करें")}
             </Link>
           </div>
         </div>
@@ -404,7 +423,7 @@ export function CompanyDashboardPage() {
             <div className="flex items-center gap-2 mb-5">
               <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
               <h2 className="text-sm sm:text-base font-extrabold text-white">
-                {isRTL ? "مسار التوظيف" : "Hiring Funnel"}
+                {tl("مسار التوظيف", "Hiring Funnel", "भर्ती फ़नल")}
               </h2>
             </div>
 
@@ -439,11 +458,11 @@ export function CompanyDashboardPage() {
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
                 <h2 className="text-sm sm:text-base font-extrabold text-white">
-                  {isRTL ? "أبرز المرشحين" : "Top Candidates"}
+                  {tl("أبرز المرشحين", "Top Candidates", "शीर्ष उम्मीदवार")}
                 </h2>
               </div>
               <Link to={ROUTES.COMPANY.APPLICATIONS} className="text-xs font-bold text-[#D7E3F8] hover:text-white">
-                {isRTL ? "كل المرشحين" : "All Candidates"}
+                {tl("كل المرشحين", "All Candidates", "सभी उम्मीदवार")}
               </Link>
             </div>
 
@@ -472,7 +491,7 @@ export function CompanyDashboardPage() {
                         to={tc.to}
                         className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-white"
                       >
-                        {isRTL ? "فتح" : "Open"}
+                        {tl("فتح", "Open", "खोलें")}
                       </Link>
                     </div>
                   </div>
@@ -480,16 +499,16 @@ export function CompanyDashboardPage() {
               </div>
             ) : distinctCandidates.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-6 text-center text-xs text-[#A9BCDC]">
-                {isRTL ? "لا توجد طلبات مرشحين واردة حالياً." : "No candidate applications yet."}
+                {tl("لا توجد طلبات مرشحين واردة حالياً.", "No candidate applications yet.", "अभी कोई उम्मीदवार आवेदन नहीं है।")}
               </div>
             ) : (
               <div className="space-y-2.5">
                 {distinctCandidates.slice(0, 5).map(({ app, jobCount, roles }) => {
-                  const candName = app.candidate?.name || (isRTL ? "مرشح" : "Candidate")
+                  const candName = app.candidate?.name || tl("مرشح", "Candidate", "उम्मीदवार")
                   const subtitle =
                     jobCount > 1
-                      ? `${fmtDigits(jobCount)} ${isRTL ? "طلبات نشطة" : "active applications"} · ${roles[0] || ""}`
-                      : roles[0] || app.candidate?.specialty || (isRTL ? "ملف مهني موثق" : "Verified profile")
+                      ? `${fmtDigits(jobCount)} ${tl("طلبات نشطة", "active applications", "सक्रिय आवेदन")} · ${roles[0] || ""}`
+                      : roles[0] || app.candidate?.specialty || tl("ملف مهني موثق", "Verified profile", "सत्यापित प्रोफ़ाइल")
                   return (
                     <div
                       key={app.id}
@@ -506,16 +525,14 @@ export function CompanyDashboardPage() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#0B1E42] text-[10px] font-bold text-[#D7E3F8]">
-                          {isRTL
-                            ? statusLabelsAr[String(app.status || "")] || "قيد المراجعة"
-                            : String(app.status || "In Review").replace(/_/g, " ")}
+                          {getStatusLabel(String(app.status || ""))}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleViewCandidate(app)}
                           className="px-3.5 py-1.5 rounded-lg border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-white cursor-pointer"
                         >
-                          {isRTL ? "فتح" : "Open"}
+                          {tl("فتح", "Open", "खोलें")}
                         </button>
                       </div>
                     </div>
@@ -531,11 +548,11 @@ export function CompanyDashboardPage() {
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
                 <h2 className="text-sm sm:text-base font-extrabold text-white">
-                  {isRTL ? "المقابلات القادمة" : "Upcoming Interviews"}
+                  {tl("المقابلات القادمة", "Upcoming Interviews", "आगामी साक्षात्कार")}
                 </h2>
               </div>
               <Link to="/company/interviews" className="text-xs font-bold text-[#D7E3F8] hover:text-white">
-                {isRTL ? "الجدول" : "Schedule"}
+                {tl("الجدول", "Schedule", "अनुसूची")}
               </Link>
             </div>
 
@@ -558,7 +575,7 @@ export function CompanyDashboardPage() {
                         to="/meeting/demo-room"
                         className="px-4 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold shrink-0"
                       >
-                        {isRTL ? "انضمام" : "Join"}
+                        {tl("انضمام", "Join", "शामिल हों")}
                       </Link>
                     )}
                   </div>
@@ -566,7 +583,7 @@ export function CompanyDashboardPage() {
               </div>
             ) : upcomingInterviews.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-5 text-center text-xs text-[#A9BCDC]">
-                {isRTL ? "لا توجد مقابلات قادمة مجدولة حالياً." : "No upcoming interviews scheduled."}
+                {tl("لا توجد مقابلات قادمة مجدولة حالياً.", "No upcoming interviews scheduled.", "अभी कोई आगामी साक्षात्कार निर्धारित नहीं है।")}
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -579,7 +596,7 @@ export function CompanyDashboardPage() {
                       <Video className="w-4 h-4 text-[#8FB4FF] shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-extrabold text-white truncate">
-                          {iv.title || iv.job_title || (isRTL ? "مقابلة عمل" : "Interview")}
+                          {iv.title || iv.job_title || tl("مقابلة عمل", "Interview", "साक्षात्कार")}
                         </p>
                         <p className="text-[11px] text-[#A9BCDC] truncate">
                           {iv.scheduled_at || ""}
@@ -590,7 +607,7 @@ export function CompanyDashboardPage() {
                       to="/company/interviews"
                       className="px-4 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold shrink-0"
                     >
-                      {isRTL ? "انضمام" : "Join"}
+                      {tl("انضمام", "Join", "शामिल हों")}
                     </Link>
                   </div>
                 ))}
@@ -604,7 +621,7 @@ export function CompanyDashboardPage() {
           <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3">
             <div className="flex items-center gap-2">
               <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-              <h3 className="text-sm font-extrabold text-white">{isRTL ? "إجراءات سريعة" : "Quick Actions"}</h3>
+              <h3 className="text-sm font-extrabold text-white">{tl("إجراءات سريعة", "Quick Actions", "त्वरित कार्य")}</h3>
             </div>
             <div className="space-y-2">
               <button
@@ -613,28 +630,28 @@ export function CompanyDashboardPage() {
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-white transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "نشر وظيفة" : "Post Job"}</span>
+                <span>{tl("نشر وظيفة", "Post Job", "नौकरी पोस्ट करें")}</span>
               </button>
               <Link
                 to={ROUTES.COMPANY.TEAMS}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
               >
                 <Search className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "استقطاب فريق" : "Hire Team"}</span>
+                <span>{tl("استقطاب فريق", "Hire Team", "टीम भर्ती करें")}</span>
               </Link>
               <Link
                 to={ROUTES.COMPANY.CHAT}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
               >
                 <Send className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "إرسال رسالة لمرشح" : "Message Candidate"}</span>
+                <span>{tl("إرسال رسالة لمرشح", "Message Candidate", "उम्मीदवार को संदेश भेजें")}</span>
               </Link>
               <Link
                 to={ROUTES.COMPANY.CAMPAIGNS}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white transition-all"
               >
                 <Megaphone className="w-4 h-4 text-[#8FB4FF]" />
-                <span>{isRTL ? "حملة جديدة" : "New Campaign"}</span>
+                <span>{tl("حملة جديدة", "New Campaign", "नया अभियान")}</span>
               </Link>
             </div>
           </section>
@@ -643,10 +660,10 @@ export function CompanyDashboardPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-                <h3 className="text-sm font-extrabold text-white">{isRTL ? "الرسائل" : "Messages"}</h3>
+                <h3 className="text-sm font-extrabold text-white">{tl("الرسائل", "Messages", "संदेश")}</h3>
               </div>
               <Link to="/company/mail" className="text-xs font-bold text-[#D7E3F8] hover:text-white">
-                {isRTL ? "فتح البريد" : "Open Mail"}
+                {tl("فتح البريد", "Open Mail", "मेल खोलें")}
               </Link>
             </div>
             {useDemoMode ? (
@@ -668,7 +685,7 @@ export function CompanyDashboardPage() {
                     </div>
                     {m.isNew && (
                       <span className="px-2 py-0.5 rounded-full bg-[#2F6BF0] text-white text-[10px] font-bold shrink-0">
-                        {isRTL ? "جديد" : "New"}
+                        {tl("جديد", "New", "नया")}
                       </span>
                     )}
                   </Link>
@@ -676,7 +693,7 @@ export function CompanyDashboardPage() {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-3 py-4 text-center text-xs text-[#A9BCDC]">
-                {isRTL ? "يمكنك متابعة رسائل المرشحين والفرق من صندوق البريد." : "Track messages in Company Mail."}
+                {tl("يمكنك متابعة رسائل المرشحين والفرق من صندوق البريد.", "Track messages in Company Mail.", "कंपनी मेल इनबॉक्स में उम्मीदवारों और टीमों के संदेश देखें।")}
               </div>
             )}
           </section>
@@ -685,10 +702,10 @@ export function CompanyDashboardPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-                <h3 className="text-sm font-extrabold text-white">{isRTL ? "الحملات النشطة" : "Active Campaigns"}</h3>
+                <h3 className="text-sm font-extrabold text-white">{tl("الحملات النشطة", "Active Campaigns", "सक्रिय अभियान")}</h3>
               </div>
               <Link to={ROUTES.COMPANY.CAMPAIGNS} className="text-xs font-bold text-[#D7E3F8] hover:text-white">
-                {isRTL ? "الحملات" : "Campaigns"}
+                {tl("الحملات", "Campaigns", "अभियान")}
               </Link>
             </div>
             {useDemoMode ? (
@@ -718,9 +735,11 @@ export function CompanyDashboardPage() {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-3 py-4 text-center text-xs text-[#A9BCDC]">
-                {isRTL
-                  ? `عدد الوظائف والحملات النشطة حالياً: ${fmtDigits(activeJobsCount)}`
-                  : `Active postings: ${activeJobsCount}`}
+                {tl(
+                  `عدد الوظائف والحملات النشطة حالياً: ${fmtDigits(activeJobsCount)}`,
+                  `Active postings: ${activeJobsCount}`,
+                  `सक्रिय पोस्टिंग और अभियान: ${activeJobsCount}`
+                )}
               </div>
             )}
           </section>
@@ -736,12 +755,12 @@ export function CompanyDashboardPage() {
         >
           <span>
             {showExtendedTools
-              ? isRTL
-                ? "إخفاء الأدوات التفصيلية"
-                : "Hide Extended Tools"
-              : isRTL
-              ? "عرض الوظائف المعلنة وستاند فائدة وموثوقية المنشأة"
-              : "Show Posted Jobs, Stand & Company Verification"}
+              ? tl("إخفاء الأدوات التفصيلية", "Hide Extended Tools", "विस्तृत टूल छुपाएं")
+              : tl(
+                  "عرض الوظائف المعلنة وستاند فائدة وموثوقية المنشأة",
+                  "Show Posted Jobs, Stand & Company Verification",
+                  "पोस्ट की गई नौकरियां, स्टैंड और कंपनी सत्यापन दिखाएं"
+                )}
           </span>
           <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showExtendedTools ? "rotate-180" : ""}`} />
         </button>
@@ -753,15 +772,15 @@ export function CompanyDashboardPage() {
               <div className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-extrabold text-white">
-                    {isRTL ? "الوظائف والفرص المعلنة" : "Active Job Postings"} ({fmtDigits(recentJobs.length)})
+                    {tl("الوظائف والفرص المعلنة", "Active Job Postings", "सक्रिय नौकरी पोस्टिंग")} ({fmtDigits(recentJobs.length)})
                   </h2>
                   <Link to={ROUTES.COMPANY.JOBS} className="text-xs font-bold text-[#8FB4FF] hover:text-white">
-                    {isRTL ? "إدارة الوظائف" : "Manage Jobs"}
+                    {tl("إدارة الوظائف", "Manage Jobs", "नौकरियां प्रबंधित करें")}
                   </Link>
                 </div>
                 {recentJobs.length === 0 ? (
                   <p className="text-xs text-[#A9BCDC] py-4 text-center">
-                    {isRTL ? "لم تقم بنشر أي وظائف بعد." : "No opportunities posted yet."}
+                    {tl("لم تقم بنشر أي وظائف بعد.", "No opportunities posted yet.", "अभी तक कोई अवसर पोस्ट नहीं किया गया।")}
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -780,7 +799,7 @@ export function CompanyDashboardPage() {
                     </div>
                     <div>
                       <h3 className="text-xs font-extrabold text-white">
-                        {isRTL ? "ستاند سيرة فائدة المكتبي" : "Smart Office Stand"}
+                        {tl("ستاند سيرة فائدة المكتبي", "Smart Office Stand", "स्मार्ट ऑफिस स्टैंड")}
                       </h3>
                       <span className="text-[10px] font-mono text-[#8FB4FF]">#SF-ALAHSA-01</span>
                     </div>
@@ -790,14 +809,14 @@ export function CompanyDashboardPage() {
                       to="/company/stand"
                       className="py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold text-center"
                     >
-                      {isRTL ? "إدارة الستاند" : "Manage Stand"}
+                      {tl("إدارة الستاند", "Manage Stand", "स्टैंड प्रबंधित करें")}
                     </Link>
                     <Link
                       to="/stand-screen/STD-0001"
                       className="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-[11px] font-bold"
                     >
                       <Wifi className="h-3 w-3 rotate-90 text-[#8FB4FF]" />
-                      <span>{isRTL ? "شاشة الستاند" : "Live View"}</span>
+                      <span>{tl("شاشة الستاند", "Live View", "लाइव स्क्रीन")}</span>
                     </Link>
                   </div>
                 </div>
@@ -810,20 +829,24 @@ export function CompanyDashboardPage() {
       {/* Sample / Real Notice matching PDF Page 16 */}
       <p className="text-[11px] text-[#A9BCDC] text-start">
         {useDemoMode
-          ? isRTL
-            ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
-            : "Sample data and figures shown on this page are illustrative."
-          : isRTL
-          ? "البيانات والأرقام المباشرة تعكس سجل منشأتك الفعلي في المنصة."
-          : "Live metrics reflect your company's actual records."}
+          ? tl(
+              "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.",
+              "Sample data and figures shown on this page are illustrative.",
+              "इस पृष्ठ पर दिखाया गया डेटा और आंकड़े केवल उदाहरण के लिए हैं।"
+            )
+          : tl(
+              "البيانات والأرقام المباشرة تعكس سجل منشأتك الفعلي في المنصة.",
+              "Live metrics reflect your company's actual records.",
+              "लाइव आंकड़े प्लेटफ़ॉर्म पर आपकी कंपनी के वास्तविक रिकॉर्ड दर्शाते हैं।"
+            )}
       </p>
 
       {/* ── Continue Your Journey matching PDF Page 16 (company-safe links only) ── */}
       <ContinueJourneyStrip
         items={[
-          { title: isRTL ? "إدارة المتقدمين" : "Applications Pipeline", description: isRTL ? "متابعة الطلبات ومراحل الفرز" : "Track applicants & stages", to: ROUTES.COMPANY.APPLICATIONS },
-          { title: isRTL ? "الرئيسية" : "Home", description: isRTL ? "الصفحة الرئيسية" : "Platform overview", to: "/" },
-          { title: isRTL ? "تحويل الحسابات" : "Switch Accounts", description: isRTL ? "التبديل بين أدوارك وحساباتك" : "Switch between your accounts", to: "/switch-accounts" },
+          { title: tl("إدارة المتقدمين", "Applications Pipeline", "आवेदन पाइपलाइन"), description: tl("متابعة الطلبات ومراحل الفرز", "Track applicants & stages", "आवेदकों और चरणों को ट्रैक करें"), to: ROUTES.COMPANY.APPLICATIONS },
+          { title: tl("الرئيسية", "Home", "होम"), description: tl("الصفحة الرئيسية", "Platform overview", "प्लेटफ़ॉर्म सारांश"), to: "/" },
+          { title: tl("تحويل الحسابات", "Switch Accounts", "खाता बदलें"), description: tl("التبديل بين أدوارك وحساباتك", "Switch between your accounts", "अपने खातों के बीच बदलें"), to: "/switch-accounts" },
         ]}
       />
 

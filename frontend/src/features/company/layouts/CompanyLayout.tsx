@@ -174,14 +174,14 @@ export function CompanyLayout() {
             <Link
               to={ROUTES.COMPANY.PROFILE}
               className="flex items-center gap-2 rounded-full border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
-              title={user?.name || L("حساب الشركة", "Company Profile")}
+              title={user?.name || L("حساب الشركة", "Company Profile", "कंपनी प्रोफ़ाइल")}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E2ECFF] text-xs font-black text-[#07152E]">
                 {user?.name ? user.name.slice(0, 1).toUpperCase() : <Building2 className="w-3.5 h-3.5" />}
               </span>
               <span className="hidden sm:block text-start leading-tight max-w-[140px]">
-                <span className="block text-[11px] font-bold text-white truncate">{user?.name || L("حساب شركة", "Company")}</span>
-                <span className="block text-[9px] text-[#A9BCDC] truncate">{L("بوابة التوظيف", "Employer Portal")}</span>
+                <span className="block text-[11px] font-bold text-white truncate">{user?.name || L("حساب شركة", "Company", "कंपनी")}</span>
+                <span className="block text-[9px] text-[#A9BCDC] truncate">{L("بوابة التوظيف", "Employer Portal", "नियोक्ता पोर्टल")}</span>
               </span>
             </Link>
             <NotificationsPopover />
@@ -242,7 +242,7 @@ export function CompanyLayout() {
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10"
             >
               <LogOut className="w-4 h-4" />
-              <span>{L("تسجيل الخروج", "Sign Out")}</span>
+              <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
             </button>
           </div>
         </div>

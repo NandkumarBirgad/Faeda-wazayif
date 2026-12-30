@@ -5,7 +5,7 @@
  * Matches the existing Faeda dark design system (University layout style).
  */
 import { useState } from "react"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { ROUTES } from "@/config/routes"
 import {
@@ -104,8 +104,7 @@ interface PasswordFormState {
 }
 
 export function CompanySettingsPage() {
-  const { language, isRTL } = useTranslation()
-  const L = (ar: string, en: string) => language === "ar" ? ar : en
+  const { language, isRTL, tl } = useTrilingual()
 
   const [notif, setNotif] = useState<CompanyNotificationSettings>(() => {
     try {
@@ -153,24 +152,24 @@ export function CompanySettingsPage() {
     } catch {}
     await new Promise(r => setTimeout(r, 600))
     setSaving(false)
-    setSuccessMsg(L("تم حفظ الإعدادات بنجاح", "Settings saved successfully"))
+    setSuccessMsg(tl("تم حفظ الإعدادات بنجاح", "Settings saved successfully", "सेटिंग्स सफलतापूर्वक सहेजी गईं"))
     setTimeout(() => setSuccessMsg(null), 4000)
   }
 
   const handlePwd = async (e: React.FormEvent) => {
     e.preventDefault()
     if (pwdForm.next !== pwdForm.confirm) {
-      setPwdMsg({ text: L("كلمتا المرور غير متطابقتين", "Passwords do not match"), ok: false })
+      setPwdMsg({ text: tl("كلمتا المرور غير متطابقتين", "Passwords do not match", "पासवर्ड मेल नहीं खाते"), ok: false })
       return
     }
     if (pwdForm.next.length < 8) {
-      setPwdMsg({ text: L("8 أحرف على الأقل", "At least 8 characters required"), ok: false })
+      setPwdMsg({ text: tl("8 أحرف على الأقل", "At least 8 characters required", "कम से कम 8 अक्षर आवश्यक हैं"), ok: false })
       return
     }
     setPwdSaving(true)
     await new Promise(r => setTimeout(r, 800))
     setPwdSaving(false)
-    setPwdMsg({ text: L("تم تحديث كلمة المرور", "Password updated successfully"), ok: true })
+    setPwdMsg({ text: tl("تم تحديث كلمة المرور", "Password updated successfully", "पासवर्ड सफलतापूर्वक अपडेट हुआ"), ok: true })
     setPwdForm({ current: "", next: "", confirm: "" })
     setTimeout(() => setPwdMsg(null), 4000)
   }
@@ -181,16 +180,20 @@ export function CompanySettingsPage() {
         <div>
           <h1 className="text-xl font-bold text-white font-heading flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#8FB4FF]" />
-            {L("إعدادات المنشأة", "Employer Settings")}
+            {tl("إعدادات المنشأة", "Employer Settings", "नियोक्ता सेटिंग्स")}
           </h1>
           <p className="text-xs text-[#A9BCDC] mt-1">
-            {L("تحكم في إشعارات منشأتك وخصوصيتها وأمانها.", "Manage your company notifications, privacy and security.")}
+            {tl(
+              "تحكم في إشعارات منشأتك وخصوصيتها وأمانها.",
+              "Manage your company notifications, privacy and security.",
+              "अपनी कंपनी की सूचनाएं, गोपनीयता और सुरक्षा प्रबंधित करें।"
+            )}
           </p>
         </div>
         <button type="button" onClick={handleSave} disabled={saving}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/25 transition-all disabled:opacity-60">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {L("حفظ التغييرات", "Save Changes")}
+          {tl("حفظ التغييرات", "Save Changes", "परिवर्तन सहेजें")}
         </button>
       </div>
 
@@ -201,56 +204,56 @@ export function CompanySettingsPage() {
       )}
 
       {/* Notifications */}
-      <SectionCard icon={Bell} title={L("الإشعارات", "Notifications")} subtitle={L("تحكم في التنبيهات التي تصلك", "Manage your notification preferences")}>
-        <ToggleRow icon={Briefcase} label={L("طلبات التوظيف الجديدة", "New Job Applications")} checked={notif.newApplications} onChange={(v) => setNotif(p => ({ ...p, newApplications: v }))} />
+      <SectionCard icon={Bell} title={tl("الإشعارات", "Notifications", "सूचनाएं")} subtitle={tl("تحكم في التنبيهات التي تصلك", "Manage your notification preferences", "अपनी सूचना प्राथमिकताएं प्रबंधित करें")}>
+        <ToggleRow icon={Briefcase} label={tl("طلبات التوظيف الجديدة", "New Job Applications", "नए नौकरी आवेदन")} checked={notif.newApplications} onChange={(v) => setNotif(p => ({ ...p, newApplications: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={Bell} label={L("تحديثات الطلبات", "Application Status Updates")} checked={notif.applicationUpdates} onChange={(v) => setNotif(p => ({ ...p, applicationUpdates: v }))} />
+        <ToggleRow icon={Bell} label={tl("تحديثات الطلبات", "Application Status Updates", "आवेदन स्थिति अपडेट")} checked={notif.applicationUpdates} onChange={(v) => setNotif(p => ({ ...p, applicationUpdates: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={Megaphone} label={L("تنبيهات الحملات الوظيفية", "Campaign Alerts")} checked={notif.campaignAlerts} onChange={(v) => setNotif(p => ({ ...p, campaignAlerts: v }))} />
+        <ToggleRow icon={Megaphone} label={tl("تنبيهات الحملات الوظيفية", "Campaign Alerts", "अभियान अलर्ट")} checked={notif.campaignAlerts} onChange={(v) => setNotif(p => ({ ...p, campaignAlerts: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={MessageSquare} label={L("رسائل المرشحين", "Candidate Messages")} checked={notif.messageAlerts} onChange={(v) => setNotif(p => ({ ...p, messageAlerts: v }))} />
+        <ToggleRow icon={MessageSquare} label={tl("رسائل المرشحين", "Candidate Messages", "उम्मीदवार संदेश")} checked={notif.messageAlerts} onChange={(v) => setNotif(p => ({ ...p, messageAlerts: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={BarChart3} label={L("رؤى سوق العمل", "Labor Market Insights")} checked={notif.marketInsights} onChange={(v) => setNotif(p => ({ ...p, marketInsights: v }))} />
+        <ToggleRow icon={BarChart3} label={tl("رؤى سوق العمل", "Labor Market Insights", "श्रम बाजार विश्लेषण")} checked={notif.marketInsights} onChange={(v) => setNotif(p => ({ ...p, marketInsights: v }))} />
       </SectionCard>
 
       {/* Privacy */}
-      <SectionCard icon={Eye} title={L("الخصوصية", "Privacy")} subtitle={L("تحكم في ظهور ملف منشأتك", "Control your company profile visibility")}>
-        <SelectRow icon={Eye} label={L("ظهور ملف المنشأة", "Company Profile Visibility")} value={privacy.profileVisibility}
+      <SectionCard icon={Eye} title={tl("الخصوصية", "Privacy", "गोपनीयता")} subtitle={tl("تحكم في ظهور ملف منشأتك", "Control your company profile visibility", "अपनी कंपनी प्रोफ़ाइल दृश्यता नियंत्रित करें")}>
+        <SelectRow icon={Eye} label={tl("ظهور ملف المنشأة", "Company Profile Visibility", "कंपनी प्रोफ़ाइल दृश्यता")} value={privacy.profileVisibility}
           options={[
-            { value: "public", label: L("عام للجميع", "Public — Everyone") },
-            { value: "registered", label: L("للمستخدمين المسجلين", "Registered Users Only") },
-            { value: "private", label: L("خاص", "Private") },
+            { value: "public", label: tl("عام للجميع", "Public — Everyone", "सार्वजनिक — सभी") },
+            { value: "registered", label: tl("للمستخدمين المسجلين", "Registered Users Only", "केवल पंजीकृत उपयोगकर्ता") },
+            { value: "private", label: tl("خاص", "Private", "निजी") },
           ]} onChange={(v) => setPrivacy(p => ({ ...p, profileVisibility: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={MessageSquare} label={L("السماح برسائل المرشحين المباشرة", "Allow Candidate Direct Messages")} checked={privacy.allowDirectMessages} onChange={(v) => setPrivacy(p => ({ ...p, allowDirectMessages: v }))} />
+        <ToggleRow icon={MessageSquare} label={tl("السماح برسائل المرشحين المباشرة", "Allow Candidate Direct Messages", "उम्मीदवारों के सीधे संदेशों की अनुमति दें")} checked={privacy.allowDirectMessages} onChange={(v) => setPrivacy(p => ({ ...p, allowDirectMessages: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={BarChart3} label={L("مشاركة تحليلات التوظيف (مجهول)", "Share Hiring Analytics Anonymously")} checked={privacy.shareAnalytics} onChange={(v) => setPrivacy(p => ({ ...p, shareAnalytics: v }))} />
+        <ToggleRow icon={BarChart3} label={tl("مشاركة تحليلات التوظيف (مجهول)", "Share Hiring Analytics Anonymously", "भर्ती विश्लेषण गुमनाम रूप से साझा करें")} checked={privacy.shareAnalytics} onChange={(v) => setPrivacy(p => ({ ...p, shareAnalytics: v }))} />
       </SectionCard>
 
       {/* Security */}
-      <SectionCard icon={Shield} title={L("الأمان", "Security")} subtitle={L("حافظ على أمان حساب منشأتك", "Keep your company account secure")}>
-        <ToggleRow icon={Shield} label={L("التحقق بخطوتين", "Two-Step Verification")} description={L("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)")} checked={false} disabled onChange={() => {}} />
+      <SectionCard icon={Shield} title={tl("الأمان", "Security", "सुरक्षा")} subtitle={tl("حافظ على أمان حساب منشأتك", "Keep your company account secure", "अपना कंपनी खाता सुरक्षित रखें")}>
+        <ToggleRow icon={Shield} label={tl("التحقق بخطوتين", "Two-Step Verification", "दो-चरणीय सत्यापन")} description={tl("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)", "वर्तमान में अनुपलब्ध (विकासधीन)")} checked={false} disabled onChange={() => {}} />
         <div className="border-t border-[#1E3B75]" />
-        <SelectRow icon={Clock} label={L("مهلة انتهاء الجلسة", "Session Timeout")} value={security.sessionTimeout}
+        <SelectRow icon={Clock} label={tl("مهلة انتهاء الجلسة", "Session Timeout", "सत्र समय समाप्ति")} value={security.sessionTimeout}
           options={[
-            { value: 30, label: L("30 دقيقة", "30 minutes") },
-            { value: 60, label: L("ساعة", "1 hour") },
-            { value: 120, label: L("ساعتان", "2 hours") },
-            { value: 480, label: L("8 ساعات", "8 hours") },
+            { value: 30, label: tl("30 دقيقة", "30 minutes", "30 मिनट") },
+            { value: 60, label: tl("ساعة", "1 hour", "1 घंटा") },
+            { value: 120, label: tl("ساعتان", "2 hours", "2 घंटे") },
+            { value: 480, label: tl("8 ساعات", "8 hours", "8 घंटे") },
           ]} onChange={(v) => setSecurity(p => ({ ...p, sessionTimeout: parseInt(v) }))} />
         <div className="border-t border-[#1E3B75] pt-5">
           <div className="flex items-center gap-2 mb-4">
             <Lock className="w-4 h-4 text-[#A9BCDC]" />
-            <p className="text-xs font-bold text-[#D7E3F8]">{L("تغيير كلمة المرور", "Change Password")}</p>
+            <p className="text-xs font-bold text-[#D7E3F8]">{tl("تغيير كلمة المرور", "Change Password", "पासवर्ड बदलें")}</p>
           </div>
           <form onSubmit={handlePwd} className="space-y-3">
-            <input type="password" placeholder={L("كلمة المرور الحالية", "Current password")} value={pwdForm.current}
+            <input type="password" placeholder={tl("كلمة المرور الحالية", "Current password", "वर्तमान पासवर्ड")} value={pwdForm.current}
               onChange={(e) => setPwdForm(p => ({ ...p, current: e.target.value }))} required
               className="w-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] placeholder-[#7C95BC] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#2F6BF0] transition-colors" />
-            <input type="password" placeholder={L("كلمة المرور الجديدة", "New password")} value={pwdForm.next}
+            <input type="password" placeholder={tl("كلمة المرور الجديدة", "New password", "नया पासवर्ड")} value={pwdForm.next}
               onChange={(e) => setPwdForm(p => ({ ...p, next: e.target.value }))} required
               className="w-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] placeholder-[#7C95BC] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#2F6BF0] transition-colors" />
-            <input type="password" placeholder={L("تأكيد كلمة المرور", "Confirm new password")} value={pwdForm.confirm}
+            <input type="password" placeholder={tl("تأكيد كلمة المرور", "Confirm new password", "नए पासवर्ड की पुष्टि करें")} value={pwdForm.confirm}
               onChange={(e) => setPwdForm(p => ({ ...p, confirm: e.target.value }))} required
               className="w-full bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] placeholder-[#7C95BC] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#2F6BF0] transition-colors" />
             {pwdMsg && (
@@ -261,20 +264,24 @@ export function CompanySettingsPage() {
             <button type="submit" disabled={pwdSaving}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#091936] hover:border-[#2F6BF0] text-[#D7E3F8] text-xs font-semibold border border-[#1E3B75] transition-colors disabled:opacity-60">
               {pwdSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
-              {L("تحديث كلمة المرور", "Update Password")}
+              {tl("تحديث كلمة المرور", "Update Password", "पासवर्ड अपडेट करें")}
             </button>
           </form>
         </div>
       </SectionCard>
 
       {/* Preferences */}
-      <SectionCard icon={Globe} title={L("التفضيلات", "Preferences")} subtitle={L("خصّص تجربة منشأتك", "Customize your company experience")}>
-        <SelectRow icon={Globe} label={L("اللغة", "Language")} value={prefs.language}
+      <SectionCard icon={Globe} title={tl("التفضيلات", "Preferences", "प्राथमिकताएं")} subtitle={tl("خصّص تجربة منشأتك", "Customize your company experience", "अपना कंपनी अनुभव अनुकूलित करें")}>
+        <SelectRow icon={Globe} label={tl("اللغة", "Language", "भाषा")} value={prefs.language}
           options={[{ value: "ar", label: "العربية" }, { value: "en", label: "English" }, { value: "hi", label: "हिंदी" }]}
           onChange={(v) => setPrefs(p => ({ ...p, language: v as any }))} />
         <div className="border-t border-[#1E3B75]" />
-        <SelectRow icon={BarChart3} label={L("عملة الرواتب", "Salary Currency")} value={prefs.currency}
-          options={[{ value: "SAR", label: "ريال سعودي (SAR)" }, { value: "USD", label: "دولار (USD)" }, { value: "INR", label: "روبية (INR)" }]}
+        <SelectRow icon={BarChart3} label={tl("عملة الرواتب", "Salary Currency", "वेतन मुद्रा")} value={prefs.currency}
+          options={[
+            { value: "SAR", label: tl("ريال سعودي (SAR)", "Saudi Riyal (SAR)", "सऊदी रियाल (SAR)") },
+            { value: "USD", label: tl("دولار (USD)", "US Dollar (USD)", "अमेरिकी डॉलर (USD)") },
+            { value: "INR", label: tl("روبية (INR)", "Indian Rupee (INR)", "भारतीय रुपया (INR)") },
+          ]}
           onChange={(v) => setPrefs(p => ({ ...p, currency: v }))} />
       </SectionCard>
 
@@ -282,15 +289,15 @@ export function CompanySettingsPage() {
         <button type="button" onClick={handleSave} disabled={saving}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold shadow-lg shadow-[#2F6BF0]/25 transition-all disabled:opacity-60">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {L("حفظ جميع الإعدادات", "Save All Settings")}
+          {tl("حفظ جميع الإعدادات", "Save All Settings", "सभी सेटिंग्स सहेजें")}
         </button>
       </div>
 
       <ContinueJourneyStrip
         items={[
-          { title: isRTL ? "لوحة الشركة" : "Company Dashboard", description: isRTL ? "متابعة التوظيف والمقابلات" : "Hiring overview", to: ROUTES.COMPANY.DASHBOARD },
-          { title: isRTL ? "ملف المنشأة" : "Company Profile", description: isRTL ? "بيانات الشركة والشعار" : "Company details & branding", to: ROUTES.COMPANY.PROFILE },
-          { title: isRTL ? "الباقات والفوترة" : "Billing", description: isRTL ? "الاشتراكات والفواتير" : "Plans & invoices", to: ROUTES.COMPANY.BILLING },
+          { title: tl("لوحة الشركة", "Company Dashboard", "कंपनी डैशबोर्ड"), description: tl("متابعة التوظيف والمقابلات", "Hiring overview", "भर्ती सारांश"), to: ROUTES.COMPANY.DASHBOARD },
+          { title: tl("ملف المنشأة", "Company Profile", "कंपनी प्रोफ़ाइल"), description: tl("بيانات الشركة والشعار", "Company details & branding", "कंपनी विवरण और ब्रांडिंग"), to: ROUTES.COMPANY.PROFILE },
+          { title: tl("الباقات والفوترة", "Billing", "बिलिंग"), description: tl("الاشتراكات والفواتير", "Plans & invoices", "प्लान और इनवॉइस"), to: ROUTES.COMPANY.BILLING },
         ]}
       />
     </div>

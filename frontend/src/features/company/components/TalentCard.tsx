@@ -7,6 +7,7 @@ import {
   Sparkles,
   Eye,
 } from "lucide-react"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import type { CompanyTalentItem } from "../types/company.types"
 
 interface TalentCardProps {
@@ -20,6 +21,7 @@ export const TalentCard: React.FC<TalentCardProps> = ({
   onView,
   isRtl = true,
 }) => {
+  const { tl } = useTrilingual()
   return (
     <div
       className="group rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition-all hover:border-slate-700 hover:bg-slate-900/90 shadow-md flex flex-col justify-between"
@@ -62,7 +64,7 @@ export const TalentCard: React.FC<TalentCardProps> = ({
           <div className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5 text-slate-500" />
             <span>
-              {talent.yearsOfExperience} {isRtl ? "خبرة" : "exp"}
+              {talent.yearsOfExperience} {tl("خبرة", "exp", "अनुभव")}
             </span>
           </div>
           {talent.education?.qualification && (
@@ -105,7 +107,7 @@ export const TalentCard: React.FC<TalentCardProps> = ({
           </div>
         ) : (
           <span className="text-[11px] text-slate-500">
-            {isRtl ? "كفاءة جاهزة للعمل" : "Ready Talent"}
+            {tl("كفاءة جاهزة للعمل", "Ready Talent", "उपलब्ध प्रतिभा")}
           </span>
         )}
 
@@ -115,7 +117,7 @@ export const TalentCard: React.FC<TalentCardProps> = ({
           className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
         >
           <Eye className="h-3.5 w-3.5" />
-          <span>{isRtl ? "استعراض الملف" : "View Profile"}</span>
+          <span>{tl("استعراض الملف", "View Profile", "प्रोफ़ाइल देखें")}</span>
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import React from "react"
 import { Link } from "react-router-dom"
 import { ShieldCheck, CheckCircle2, Circle, ArrowLeft, ArrowRight, Sparkles } from "lucide-react"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import type { CompanyCompleteness } from "../types/company.types"
 import { ROUTES } from "@/config/routes"
 
@@ -13,6 +14,7 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
   completeness,
   isRtl = true,
 }) => {
+  const { tl } = useTrilingual()
   if (!completeness) return null
 
   const { percentage, items, completedCount, totalCount, isComplete } = completeness
@@ -35,19 +37,21 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-black text-white text-base font-heading">
-                {isRtl ? "اكتمال وموثوقية ملف المنشأة" : "Company Profile Health & Verification"}
+                {tl("اكتمال وموثوقية ملف المنشأة", "Company Profile Health & Verification", "कंपनी प्रोफ़ाइल पूर्णता और सत्यापन")}
               </h3>
-              {isComplete && (
+              {isComplete && percentage >= 100 && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                   <Sparkles className="h-3 w-3" />
-                  <span>{isRtl ? "مكتمل 100%" : "Optimal"}</span>
+                  <span>{tl("مكتمل 100%", "Optimal", "100% पूर्ण")}</span>
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-300 mt-0.5">
-              {isRtl
-                ? `${completedCount} من أصل ${totalCount} متطلبات مكتملة وموثقة رسمياً`
-                : `${completedCount} of ${totalCount} requirements completed and verified`}
+              {tl(
+                `${completedCount} من أصل ${totalCount} متطلبات مكتملة وموثقة رسمياً`,
+                `${completedCount} of ${totalCount} requirements completed and verified`,
+                `${totalCount} में से ${completedCount} आवश्यकताएं पूर्ण और सत्यापित हैं`
+              )}
             </p>
           </div>
         </div>
@@ -58,7 +62,7 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
               {percentage}%
             </span>
             <span className="text-[10px] text-slate-400 font-bold block">
-              {isRtl ? "معدل الثقة والظهور" : "Trust Rating"}
+              {tl("معدل الثقة والظهور", "Trust Rating", "विश्वास रेटिंग")}
             </span>
           </div>
 
@@ -107,16 +111,18 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
 
       <div className="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-800/80 pt-4">
         <span className="text-xs text-slate-400">
-          {isRtl
-            ? "💡 المنشآت ذات التوثيق الكامل تحصل على أولوية الظهور في محرك استكشاف الكفاءات وحملات التوظيف."
-            : "💡 Fully verified company profiles receive prioritized visibility across candidate search engines."}
+          {tl(
+            "💡 المنشآت ذات التوثيق الكامل تحصل على أولوية الظهور في محرك استكشاف الكفاءات وحملات التوظيف.",
+            "💡 Fully verified company profiles receive prioritized visibility across candidate search engines.",
+            "💡 पूर्ण रूप से सत्यापित कंपनी प्रोफ़ाइल को उम्मीदवार खोज और भर्ती अभियानों में प्राथमिकता मिलती है।"
+          )}
         </span>
 
         <Link
           to={ROUTES.COMPANY.PROFILE}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
         >
-          <span>{isRtl ? "تعديل واستكمال البيانات" : "Manage Profile Data"}</span>
+          <span>{tl("تعديل واستكمال البيانات", "Manage Profile Data", "प्रोफ़ाइल डेटा प्रबंधित करें")}</span>
           <ArrowIcon className="h-3.5 w-3.5" />
         </Link>
       </div>

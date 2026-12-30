@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useSearchParams } from "react-router-dom"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { useCompanyApplications } from "../hooks/useCompanyApplications"
 import { useCompanyJobs } from "../hooks/useCompanyJobs"
 import { useCompanyActions } from "../hooks/useCompanyActions"
@@ -26,7 +26,7 @@ import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { ROUTES } from "@/config/routes"
 
 export function CompanyApplicationsPage() {
-  const { isRTL } = useTranslation()
+  const { isRTL, tl } = useTrilingual()
   const [activeTabSection, setActiveTabSection] = useState<"pipeline" | "interviews">("pipeline")
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -90,13 +90,13 @@ export function CompanyApplicationsPage() {
   }
 
   const pipelineStages = [
-    { id: "all", label_ar: "الكل", label_en: "All" },
-    { id: "applied", label_ar: "جديد / تم التقديم", label_en: "Applied" },
-    { id: "under_review", label_ar: "قيد المراجعة", label_en: "Under Review" },
-    { id: "shortlisted", label_ar: "المرشحون للمقابلة", label_en: "Shortlisted" },
-    { id: "interview", label_ar: "مرحلة المقابلات", label_en: "Interview" },
-    { id: "accepted", label_ar: "تم التعيين", label_en: "Hired" },
-    { id: "rejected", label_ar: "المستبعدون", label_en: "Rejected" },
+    { id: "all", label: tl("الكل", "All", "सभी") },
+    { id: "applied", label: tl("جديد / تم التقديم", "Applied", "आवेदित") },
+    { id: "under_review", label: tl("قيد المراجعة", "Under Review", "समीक्षाधीन") },
+    { id: "shortlisted", label: tl("المرشحون للمقابلة", "Shortlisted", "शॉर्टलिस्टेड") },
+    { id: "interview", label: tl("مرحلة المقابلات", "Interview", "साक्षात्कार") },
+    { id: "accepted", label: tl("تم التعيين", "Hired", "नियुक्त") },
+    { id: "rejected", label: tl("المستبعدون", "Rejected", "अस्वीकृत") },
   ]
 
   return (
@@ -106,12 +106,14 @@ export function CompanyApplicationsPage() {
         <div>
           <h1 className="text-xl font-black text-white sm:text-2xl flex items-center gap-2">
             <Users className="h-7 w-7 text-[#8FB4FF]" />
-            <span>{isRTL ? "إدارة المتقدمين ومسار الفرز" : "Recruitment Pipeline"}</span>
+            <span>{tl("إدارة المتقدمين ومسار الفرز", "Recruitment Pipeline", "भर्ती पाइपलाइन")}</span>
           </h1>
           <p className="mt-1 text-xs text-[#A9BCDC]">
-            {isRTL
-              ? "مراجعة الكفاءات المتقدمة، تحديث مراحل التوظيف، وفحص السير الذاتية والمشاريع"
-              : "Review applicants, evaluate credentials, manage hiring stages, and inspect profiles"}
+            {tl(
+              "مراجعة الكفاءات المتقدمة، تحديث مراحل التوظيف، وفحص السير الذاتية والمشاريع",
+              "Review applicants, evaluate credentials, manage hiring stages, and inspect profiles",
+              "आवेदकों की समीक्षा करें, भर्ती चरण प्रबंधित करें और प्रोफ़ाइल जांचें"
+            )}
           </p>
         </div>
 
@@ -127,7 +129,7 @@ export function CompanyApplicationsPage() {
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            <span>{isRTL ? "مسار فرز المتقدمين (ATS)" : "Applicant Pipeline"}</span>
+            <span>{tl("مسار فرز المتقدمين (ATS)", "Applicant Pipeline", "आवेदक पाइपलाइन (ATS)")}</span>
           </button>
 
           <button
@@ -140,7 +142,7 @@ export function CompanyApplicationsPage() {
             }`}
           >
             <Video className="w-3.5 h-3.5 text-sky-400" />
-            <span>{isRTL ? "المقابلات الموحدة" : "Personal Interviews"}</span>
+            <span>{tl("المقابلات الموحدة", "Personal Interviews", "व्यक्तिगत साक्षात्कार")}</span>
             <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] border border-sky-500/30 font-mono">
               Live
             </span>
@@ -160,17 +162,17 @@ export function CompanyApplicationsPage() {
           <div>
             <label className="block text-xs font-semibold text-[#A9BCDC] mb-1.5 flex items-center gap-1.5">
               <Briefcase className="h-3.5 w-3.5 text-[#8FB4FF]" />
-              <span>{isRTL ? "تصفية حسب الوظيفة المعنية:" : "Filter by Job:"}</span>
+              <span>{tl("تصفية حسب الوظيفة المعنية:", "Filter by Job:", "नौकरी के अनुसार फ़िल्टर करें:")}</span>
             </label>
             <select
               value={selectedJobId}
               onChange={(e) => handleJobChange(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-[#2F6BF0] focus:outline-none"
             >
-              <option value="all">{isRTL ? "جميع الوظائف والفرص" : "All Opportunities"}</option>
+              <option value="all">{tl("جميع الوظائف والفرص", "All Opportunities", "सभी अवसर")}</option>
               {jobsData?.jobs.map((j) => (
                 <option key={j.id} value={String(j.id)}>
-                  {j.title} ({j.applicantsCount} {isRTL ? "متقدم" : "applicants"})
+                  {j.title} ({j.applicantsCount} {tl("متقدم", "applicants", "आवेदक")})
                 </option>
               ))}
             </select>
@@ -180,13 +182,13 @@ export function CompanyApplicationsPage() {
           <div>
             <label className="block text-xs font-semibold text-[#A9BCDC] mb-1.5 flex items-center gap-1.5">
               <Search className="h-3.5 w-3.5 text-[#8FB4FF]" />
-              <span>{isRTL ? "بحث في المتقدمين:" : "Search Candidate:"}</span>
+              <span>{tl("بحث في المتقدمين:", "Search Candidate:", "उम्मीदवार खोजें:")}</span>
             </label>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isRTL ? "اسم المرشح، المسمى، أو المهارة..." : "Name, role, or skill..."}
+              placeholder={tl("اسم المرشح، المسمى، أو المهارة...", "Name, role, or skill...", "नाम, भूमिका या कौशल...")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs placeholder:text-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none"
             />
           </div>
@@ -194,7 +196,7 @@ export function CompanyApplicationsPage() {
 
         {/* Source Filter: All vs In-Person Stand vs Web */}
         <div className="flex items-center gap-2 pt-2 border-t border-[#1E3B75] flex-wrap">
-          <span className="text-xs text-[#A9BCDC] font-semibold">{isRTL ? "مصدر التقديم:" : "Source:"}</span>
+          <span className="text-xs text-[#A9BCDC] font-semibold">{tl("مصدر التقديم:", "Source:", "स्रोत:")}</span>
           <div className="inline-flex p-1 rounded-xl bg-[#091936] border border-[#1E3B75]">
             <button
               type="button"
@@ -203,7 +205,7 @@ export function CompanyApplicationsPage() {
                 sourceFilter === "all" ? "bg-[#143066] text-white shadow-sm" : "text-[#A9BCDC] hover:text-white"
               }`}
             >
-              {isRTL ? "جميع المصادر" : "All Sources"}
+              {tl("جميع المصادر", "All Sources", "सभी स्रोत")}
             </button>
             <button
               type="button"
@@ -213,7 +215,7 @@ export function CompanyApplicationsPage() {
               }`}
             >
               <Wifi className="h-3 w-3 rotate-90" />
-              <span>{isRTL ? "عبر ستاند سيرة فائدة" : "Via Smart Stand"}</span>
+              <span>{tl("عبر ستاند سيرة فائدة", "Via Smart Stand", "स्मार्ट स्टैंड द्वारा")}</span>
             </button>
             <button
               type="button"
@@ -222,7 +224,7 @@ export function CompanyApplicationsPage() {
                 sourceFilter === "web" ? "bg-cyan-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
               }`}
             >
-              {isRTL ? "بوابة التقديم الرقمية" : "Web Portal"}
+              {tl("بوابة التقديم الرقمية", "Web Portal", "वेब पोर्टल")}
             </button>
           </div>
         </div>
@@ -240,7 +242,7 @@ export function CompanyApplicationsPage() {
                   : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
               }`}
             >
-              {isRTL ? st.label_ar : st.label_en}
+              {st.label}
             </button>
           ))}
         </div>
@@ -256,24 +258,26 @@ export function CompanyApplicationsPage() {
           <div className="flex flex-col items-center gap-3 text-[#A9BCDC]">
             <Loader2 className="h-8 w-8 animate-spin text-[#2F6BF0]" />
             <span className="text-xs font-semibold">
-              {isRTL ? "جاري تحميل قائمة المتقدمين..." : "Loading Pipeline..."}
+              {tl("جاري تحميل قائمة المتقدمين...", "Loading Pipeline...", "आवेदक सूची लोड हो रही है...")}
             </span>
           </div>
         </div>
       ) : error || !appsData ? (
         <div className="rounded-2xl border border-rose-500/25 bg-[#0B1E42]/90 p-8 text-center text-rose-400 text-xs font-bold">
-          {isRTL ? "تعذر تحميل طلبات التقديم" : "Failed to load applications"}
+          {tl("تعذر تحميل طلبات التقديم", "Failed to load applications", "आवेदन लोड नहीं हो सके")}
         </div>
       ) : appsData.applications.length === 0 ? (
         <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-12 text-center text-[#A9BCDC] space-y-3">
           <Users className="mx-auto h-12 w-12 text-[#8FB4FF]/50" />
           <h3 className="text-sm font-bold text-white">
-            {isRTL ? "لا توجد طلبات تقديم مطابقة لمعايير البحث" : "No applications found"}
+            {tl("لا توجد طلبات تقديم مطابقة لمعايير البحث", "No applications found", "कोई आवेदन नहीं मिला")}
           </h3>
           <p className="text-xs text-[#A9BCDC] max-w-sm mx-auto">
-            {isRTL
-              ? "حاول تغيير الوظيفة المحددة أو مرحلة التوظيف لعرض باقي المتقدمين."
-              : "Try switching stages or job filters to view candidates."}
+            {tl(
+              "حاول تغيير الوظيفة المحددة أو مرحلة التوظيف لعرض باقي المتقدمين.",
+              "Try switching stages or job filters to view candidates.",
+              "उम्मीदवार देखने के लिए चरण या नौकरी फ़िल्टर बदलें।"
+            )}
           </p>
         </div>
       ) : (
@@ -312,9 +316,9 @@ export function CompanyApplicationsPage() {
 
       <ContinueJourneyStrip
         items={[
-          { title: isRTL ? "لوحة الشركة" : "Company Dashboard", description: isRTL ? "العودة لمركز التوظيف" : "Back to dashboard", to: ROUTES.COMPANY.DASHBOARD },
-          { title: isRTL ? "المقابلات" : "Interviews", description: isRTL ? "جدولة ومتابعة المقابلات" : "Interview schedule", to: "/company/interviews" },
-          { title: isRTL ? "استقطاب الكفاءات" : "Talent Discovery", description: isRTL ? "ابحث عن مرشحين جدد" : "Discover candidates", to: ROUTES.COMPANY.TALENT },
+          { title: tl("لوحة الشركة", "Company Dashboard", "कंपनी डैशबोर्ड"), description: tl("العودة لمركز التوظيف", "Back to dashboard", "डैशबोर्ड पर वापस जाएं"), to: ROUTES.COMPANY.DASHBOARD },
+          { title: tl("المقابلات", "Interviews", "साक्षात्कार"), description: tl("جدولة ومتابعة المقابلات", "Interview schedule", "साक्षात्कार अनुसूची"), to: "/company/interviews" },
+          { title: tl("استقطاب الكفاءات", "Talent Discovery", "प्रतिभा खोज"), description: tl("ابحث عن مرشحين جدد", "Discover candidates", "नए उम्मीदवार खोजें"), to: ROUTES.COMPANY.TALENT },
         ]}
       />
     </div>

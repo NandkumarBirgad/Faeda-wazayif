@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { useCompanyProfile } from "../hooks/useCompanyProfile"
 import { useCompanyActions } from "../hooks/useCompanyActions"
 import { CompanyProfileHealthCard } from "../components/CompanyProfileHealthCard"
@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 
 export function CompanyProfilePage() {
-  const { isRTL } = useTranslation()
+  const { isRTL, tl } = useTrilingual()
   const { data: profile, isLoading, error } = useCompanyProfile()
   const { updateProfileMutation, uploadLogoMutation } = useCompanyActions()
 
@@ -102,7 +102,7 @@ export function CompanyProfilePage() {
         <div className="flex flex-col items-center gap-3 text-slate-400">
           <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
           <span className="text-xs font-semibold">
-            {isRTL ? "جاري تحميل بيانات المنشأة..." : "Loading Company Profile..."}
+            {tl("جاري تحميل بيانات المنشأة...", "Loading Company Profile...", "कंपनी प्रोफ़ाइल लोड हो रही है...")}
           </span>
         </div>
       </div>
@@ -113,9 +113,11 @@ export function CompanyProfilePage() {
     return (
       <div className="rounded-3xl border border-rose-500/20 bg-rose-500/10 p-8 text-center text-rose-400">
         <p className="text-sm font-bold">
-          {isRTL
-            ? "تعذر تحميل بيانات ملف المنشأة. يرجى إعادة المحاولة."
-            : "Failed to load company profile."}
+          {tl(
+            "تعذر تحميل بيانات ملف المنشأة. يرجى إعادة المحاولة.",
+            "Failed to load company profile.",
+            "कंपनी प्रोफ़ाइल लोड नहीं हो सकी। कृपया पुनः प्रयास करें।"
+          )}
         </p>
       </div>
     )
@@ -128,19 +130,21 @@ export function CompanyProfilePage() {
         <div>
           <h1 className="text-xl font-black text-white sm:text-2xl flex items-center gap-2">
             <Building2 className="h-7 w-7 text-emerald-400" />
-            <span>{isRTL ? "الهوية المؤسسية وملف المنشأة" : "Company Identity & Profile"}</span>
+            <span>{tl("الهوية المؤسسية وملف المنشأة", "Company Identity & Profile", "कंपनी पहचान और प्रोफ़ाइल")}</span>
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            {isRTL
-              ? "إدارة بيانات المنشأة، معلومات الموارد البشرية، ومعايير الشفافية والموثوقية"
-              : "Manage organization details, HR contacts, transparency metrics and brand identity"}
+            {tl(
+              "إدارة بيانات المنشأة، معلومات الموارد البشرية، ومعايير الشفافية والموثوقية",
+              "Manage organization details, HR contacts, transparency metrics and brand identity",
+              "संगठन विवरण, एचआर संपर्क, पारदर्शिता मीट्रिक और ब्रांड पहचान प्रबंधित करें"
+            )}
           </p>
         </div>
 
         {saveSuccess && (
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold animate-fade-in">
             <CheckCircle2 className="h-4 w-4" />
-            <span>{isRTL ? "تم حفظ وتحديث البيانات بنجاح" : "Profile updated successfully"}</span>
+            <span>{tl("تم حفظ وتحديث البيانات بنجاح", "Profile updated successfully", "प्रोफ़ाइल सफलतापूर्वक सहेजी गई")}</span>
           </div>
         )}
       </div>
@@ -155,7 +159,7 @@ export function CompanyProfilePage() {
           <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Sparkles className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
-              {isRTL ? "شعار وهوية المنشأة" : "Brand & Logo"}
+              {tl("شعار وهوية المنشأة", "Brand & Logo", "ब्रांड और लोगो")}
             </h2>
           </div>
 
@@ -184,7 +188,7 @@ export function CompanyProfilePage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#091936] hover:bg-[#1E3B75] text-white text-xs font-bold cursor-pointer transition-colors shadow-sm"
               >
                 <Upload className="h-4 w-4 text-emerald-400" />
-                <span>{isRTL ? "رفع شعار جديد" : "Upload New Logo"}</span>
+                <span>{tl("رفع شعار جديد", "Upload New Logo", "नया लोगो अपलोड करें")}</span>
               </label>
               <input
                 id="company-logo-upload"
@@ -194,9 +198,11 @@ export function CompanyProfilePage() {
                 className="hidden"
               />
               <p className="text-[11px] text-slate-400">
-                {isRTL
-                  ? "يُفضل استخدام صورة مربعة واضحة بصيغة PNG أو JPG بحجم لا يتجاوز 5 ميغابايت"
-                  : "Square PNG/JPG recommended, max 5MB"}
+                {tl(
+                  "يُفضل استخدام صورة مربعة واضحة بصيغة PNG أو JPG بحجم لا يتجاوز 5 ميغابايت",
+                  "Square PNG/JPG recommended, max 5MB",
+                  "चौकोर PNG/JPG अनुशंसित, अधिकतम 5MB"
+                )}
               </p>
             </div>
           </div>
@@ -207,14 +213,14 @@ export function CompanyProfilePage() {
           <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Building2 className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
-              {isRTL ? "البيانات الأساسية للمنشأة" : "Basic Organization Details"}
+              {tl("البيانات الأساسية للمنشأة", "Basic Organization Details", "बुनियादी कंपनी विवरण")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "اسم المنشأة بالعربية *" : "Company Arabic Name *"}
+                {tl("اسم المنشأة بالعربية *", "Company Arabic Name *", "कंपनी का अरबी नाम *")}
               </label>
               <input
                 type="text"
@@ -227,7 +233,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "اسم المنشأة بالإنجليزية" : "Company English Name"}
+                {tl("اسم المنشأة بالإنجليزية", "Company English Name", "कंपनी का अंग्रेज़ी नाम")}
               </label>
               <input
                 type="text"
@@ -239,7 +245,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "رقم السجل التجاري (CR)" : "Commercial Registration (CR)"}
+                {tl("رقم السجل التجاري (CR)", "Commercial Registration (CR)", "वाणिज्यिक पंजीकरण (CR)")}
               </label>
               <input
                 type="text"
@@ -252,7 +258,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "القطاع ومجال العمل" : "Industry / Field"}
+                {tl("القطاع ومجال العمل", "Industry / Field", "उद्योग / क्षेत्र")}
               </label>
               <input
                 type="text"
@@ -264,24 +270,24 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "حجم المنشأة" : "Company Size"}
+                {tl("حجم المنشأة", "Company Size", "कंपनी का आकार")}
               </label>
               <select
                 value={formData.companySize}
                 onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               >
-                <option value="1-10 موظفين">1-10 موظفين (Startup)</option>
-                <option value="10-50 موظف">10-50 موظف (Small)</option>
-                <option value="50-200 موظف">50-200 موظف (Medium)</option>
-                <option value="200-500 موظف">200-500 موظف (Large)</option>
-                <option value="أكثر من 500 موظف">أكثر من 500 موظف (Enterprise)</option>
+                <option value="1-10 موظفين">{tl("1-10 موظفين (Startup)", "1-10 employees (Startup)", "1-10 कर्मचारी (Startup)")}</option>
+                <option value="10-50 موظف">{tl("10-50 موظف (Small)", "10-50 employees (Small)", "10-50 कर्मचारी (Small)")}</option>
+                <option value="50-200 موظف">{tl("50-200 موظف (Medium)", "50-200 employees (Medium)", "50-200 कर्मचारी (Medium)")}</option>
+                <option value="200-500 موظف">{tl("200-500 موظف (Large)", "200-500 employees (Large)", "200-500 कर्मचारी (Large)")}</option>
+                <option value="أكثر من 500 موظف">{tl("أكثر من 500 موظف (Enterprise)", "500+ employees (Enterprise)", "500+ कर्मचारी (Enterprise)")}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "الدولة" : "Country"}
+                {tl("الدولة", "Country", "देश")}
               </label>
               <input
                 type="text"
@@ -293,7 +299,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "المدينة / المنطقة" : "City / State"}
+                {tl("المدينة / المنطقة", "City / State", "शहर / क्षेत्र")}
               </label>
               <input
                 type="text"
@@ -306,13 +312,13 @@ export function CompanyProfilePage() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              {isRTL ? "نبذة تعريفية عن المنشأة (بالعربية)" : "About Company (Arabic)"}
+              {tl("نبذة تعريفية عن المنشأة (بالعربية)", "About Company (Arabic)", "कंपनी के बारे में (अरबी)")}
             </label>
             <textarea
               rows={3}
               value={formData.descriptionAr}
               onChange={(e) => setFormData({ ...formData, descriptionAr: e.target.value })}
-              placeholder={isRTL ? "اكتب نبذة عن رؤية الشركة، مشاريعها، وثقافة العمل..." : "About company..."}
+              placeholder={tl("اكتب نبذة عن رؤية الشركة، مشاريعها، وثقافة العمل...", "About company...", "कंपनी का विज़न, प्रोजेक्ट और कार्य संस्कृति लिखें...")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -323,27 +329,27 @@ export function CompanyProfilePage() {
           <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Users className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
-              {isRTL ? "مسؤول الموارد البشرية والاستقطاب" : "HR & Talent Acquisition Contact"}
+              {tl("مسؤول الموارد البشرية والاستقطاب", "HR & Talent Acquisition Contact", "एचआर और भर्ती संपर्क")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "اسم مسؤول التوظيف" : "HR Representative Name"}
+                {tl("اسم مسؤول التوظيف", "HR Representative Name", "एचआर प्रतिनिधि का नाम")}
               </label>
               <input
                 type="text"
                 value={formData.hrName}
                 onChange={(e) => setFormData({ ...formData, hrName: e.target.value })}
-                placeholder={isRTL ? "مثال: سارة الشمري" : "e.g. Sarah"}
+                placeholder={tl("مثال: سارة الشمري", "e.g. Sarah", "जैसे: सारा")}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-white text-xs focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "البريد الإلكتروني للتوظيف" : "HR Email"}
+                {tl("البريد الإلكتروني للتوظيف", "HR Email", "एचआर ईमेल")}
               </label>
               <input
                 type="email"
@@ -356,7 +362,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "رقم الهاتف / التواصل" : "HR Phone"}
+                {tl("رقم الهاتف / التواصل", "HR Phone", "एचआर फ़ोन")}
               </label>
               <input
                 type="tel"
@@ -374,14 +380,14 @@ export function CompanyProfilePage() {
           <div className="flex items-center gap-2 pb-3 border-b border-[#1E3B75]">
             <Globe className="h-5 w-5 text-emerald-400" />
             <h2 className="text-sm font-bold text-white">
-              {isRTL ? "التواجد الرقمي والروابط" : "Digital Presence & Social"}
+              {tl("التواجد الرقمي والروابط", "Digital Presence & Social", "डिजिटल उपस्थिति और लिंक")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "الموقع الإلكتروني" : "Website URL"}
+                {tl("الموقع الإلكتروني", "Website URL", "वेबसाइट URL")}
               </label>
               <input
                 type="url"
@@ -394,7 +400,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "حساب منصة X (تويتر)" : "X (Twitter) Handle"}
+                {tl("حساب منصة X (تويتر)", "X (Twitter) Handle", "X (Twitter) हैंडल")}
               </label>
               <input
                 type="text"
@@ -407,7 +413,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "حساب إنستغرام" : "Instagram"}
+                {tl("حساب إنستغرام", "Instagram", "इंस्टाग्राम")}
               </label>
               <input
                 type="text"
@@ -426,12 +432,14 @@ export function CompanyProfilePage() {
             <TrendingUp className="h-5 w-5 text-emerald-400" />
             <div>
               <h2 className="text-sm font-bold text-white">
-                {isRTL ? "مؤشرات الشفافية والأداء التشغيلي" : "Operational Transparency Metrics"}
+                {tl("مؤشرات الشفافية والأداء التشغيلي", "Operational Transparency Metrics", "पारदर्शिता और परिचालन मीट्रिक")}
               </h2>
               <p className="text-[11px] text-slate-400">
-                {isRTL
-                  ? "يتم عرض هذه المؤشرات للمرشحين والفرق المهنية لتعزيز المصداقية دون أي تزييف"
-                  : "Displayed to candidates and squads for genuine employer transparency"}
+                {tl(
+                  "يتم عرض هذه المؤشرات للمرشحين والفرق المهنية لتعزيز المصداقية دون أي تزييف",
+                  "Displayed to candidates and squads for genuine employer transparency",
+                  "विश्वसनीयता के लिए ये आंकड़े उम्मीदवारों और टीमों को दिखाए जाते हैं"
+                )}
               </p>
             </div>
           </div>
@@ -439,7 +447,7 @@ export function CompanyProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "عدد المشاريع المنفذة" : "Executed Projects"}
+                {tl("عدد المشاريع المنفذة", "Executed Projects", "पूर्ण प्रोजेक्ट्स")}
               </label>
               <input
                 type="number"
@@ -460,7 +468,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "نسبة نجاح التسليم (%)" : "Success Rate (%)"}
+                {tl("نسبة نجاح التسليم (%)", "Success Rate (%)", "सफलता दर (%)")}
               </label>
               <input
                 type="number"
@@ -483,7 +491,7 @@ export function CompanyProfilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {isRTL ? "هامش النمو / الربحية (%)" : "Growth / Profit Margin (%)"}
+                {tl("هامش النمو / الربحية (%)", "Growth / Profit Margin (%)", "विकास / लाभ मार्जिन (%)")}
               </label>
               <input
                 type="number"
@@ -518,7 +526,7 @@ export function CompanyProfilePage() {
             ) : (
               <Save className="h-4 w-4" />
             )}
-            <span>{isRTL ? "حفظ وتحديث الملف المؤسسي" : "Save Organization Profile"}</span>
+            <span>{tl("حفظ وتحديث الملف المؤسسي", "Save Organization Profile", "कंपनी प्रोफ़ाइल सहेजें")}</span>
           </button>
         </div>
       </form>
@@ -528,9 +536,9 @@ export function CompanyProfilePage() {
 
       <ContinueJourneyStrip
         items={[
-          { title: isRTL ? "لوحة الشركة" : "Company Dashboard", description: isRTL ? "متابعة الطلبات والمقابلات" : "Pipeline & interviews", to: ROUTES.COMPANY.DASHBOARD },
-          { title: isRTL ? "الوظائف" : "Jobs", description: isRTL ? "إدارة الشواغر والفرص" : "Manage postings", to: ROUTES.COMPANY.JOBS },
-          { title: isRTL ? "الإعدادات" : "Settings", description: isRTL ? "إشعارات وخصوصية المنشأة" : "Notifications & privacy", to: ROUTES.COMPANY.SETTINGS },
+          { title: tl("لوحة الشركة", "Company Dashboard", "कंपनी डैशबोर्ड"), description: tl("متابعة الطلبات والمقابلات", "Pipeline & interviews", "पाइपलाइन और साक्षात्कार"), to: ROUTES.COMPANY.DASHBOARD },
+          { title: tl("الوظائف", "Jobs", "नौकरियां"), description: tl("إدارة الشواغر والفرص", "Manage postings", "नौकरी पोस्टिंग प्रबंधित करें"), to: ROUTES.COMPANY.JOBS },
+          { title: tl("الإعدادات", "Settings", "सेटिंग्स"), description: tl("إشعارات وخصوصية المنشأة", "Notifications & privacy", "सूचनाएं और गोपनीयता"), to: ROUTES.COMPANY.SETTINGS },
         ]}
       />
     </div>

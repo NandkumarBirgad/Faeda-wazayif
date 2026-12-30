@@ -10,6 +10,7 @@ import {
   Sparkles,
   Wifi,
 } from "lucide-react"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import type { CompanyApplicationItem } from "../types/company.types"
 
 interface ApplicationCardProps {
@@ -25,43 +26,39 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
   onChangeStatus,
   isRtl = true,
 }) => {
+  const { tl, language } = useTrilingual()
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "applied":
         return {
-          label_ar: "جديد / تم التقديم",
-          label_en: "New Applied",
+          label: tl("جديد / تم التقديم", "New Applied", "नया आवेदन"),
           cls: "bg-sky-500/10 border-sky-500/30 text-sky-400",
         }
       case "under_review":
         return {
-          label_ar: "قيد المراجعة",
-          label_en: "Under Review",
+          label: tl("قيد المراجعة", "Under Review", "समीक्षाधीन"),
           cls: "bg-amber-500/10 border-amber-500/30 text-amber-400",
         }
       case "shortlisted":
         return {
-          label_ar: "مرشح للمقابلة",
-          label_en: "Shortlisted",
+          label: tl("مرشح للمقابلة", "Shortlisted", "शॉर्टलिस्टेड"),
           cls: "bg-teal-500/10 border-teal-500/30 text-teal-400",
         }
       case "interview":
         return {
-          label_ar: "مرحلة المقابلة",
-          label_en: "Interview",
+          label: tl("مرحلة المقابلة", "Interview", "साक्षात्कार"),
           cls: "bg-purple-500/10 border-purple-500/30 text-purple-400",
         }
       case "accepted":
         return {
-          label_ar: "تم القبول النهائي",
-          label_en: "Hired / Accepted",
+          label: tl("تم القبول النهائي", "Hired / Accepted", "चयनित / नियुक्त"),
           cls: "bg-emerald-500/10 border-emerald-500/30 text-emerald-300",
         }
       case "rejected":
       default:
         return {
-          label_ar: "مستبعد / غير مؤهل",
-          label_en: "Rejected",
+          label: tl("مستبعد / غير مؤهل", "Rejected", "अस्वीकृत"),
           cls: "bg-rose-500/10 border-rose-500/30 text-rose-400",
         }
     }
@@ -69,6 +66,7 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
 
   const badge = getStatusBadge(application.status)
   const cand = application.candidate
+  const locale = language === "ar" ? "ar-SA" : language === "hi" ? "hi-IN" : "en-US"
 
   return (
     <div
@@ -107,35 +105,35 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
           <button
             type="button"
             onClick={() => onChangeStatus(application)}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-all hover:scale-105 ${badge.cls}`}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-all hover:scale-105 shrink-0 ${badge.cls}`}
           >
-            <span>{isRtl ? badge.label_ar : badge.label_en}</span>
+            <span>{badge.label}</span>
             <ChevronDown className="h-3 w-3" />
           </button>
         </div>
 
-        {/* Applied for job banner */}
-        <div className="mt-3 px-3 py-1.5 rounded-xl bg-[#061329]/60 border border-slate-800/80 text-xs flex items-center justify-between text-slate-300">
-          <div className="flex items-center gap-1.5 truncate">
+        {/* Applied for job banner (stacked so long titles & stand badge never collide) */}
+        <div className="mt-3 px-3 py-2 rounded-xl bg-[#061329]/60 border border-slate-800/80 text-xs space-y-1.5 text-slate-300">
+          <div className="flex items-center gap-1.5 min-w-0">
             <Briefcase className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-            <span className="text-slate-400">{isRtl ? "متقدم لوظيفة:" : "Applied for:"}</span>
+            <span className="text-slate-400 shrink-0">{tl("متقدم لوظيفة:", "Applied for:", "आवेदित पद:")}</span>
             <span className="font-semibold text-white truncate">
               {application.job.title}
             </span>
           </div>
-          {((application as any).source === "stand" || (application as any).isWalkIn || application.id % 2 === 1) && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold shrink-0">
-              <Wifi className="h-3 w-3 rotate-90" />
-              <span>{isRtl ? "عبر ستاند سيرة فائدة" : "Via Seerat Faeda Stand"}</span>
-            </span>
-          )}
-          {application.appliedAt && (
-            <span className="text-[10px] text-slate-500 shrink-0">
-              {new Date(application.appliedAt).toLocaleDateString(
-                isRtl ? "ar-SA" : "en-US"
-              )}
-            </span>
-          )}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            {((application as any).source === "stand" || (application as any).isWalkIn || application.id % 2 === 1) ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold shrink-0">
+                <Wifi className="h-3 w-3 rotate-90" />
+                <span>{tl("عبر ستاند سيرة فائدة", "Via Seerat Faeda Stand", "सीरत फ़ायदा स्टैंड द्वारा")}</span>
+              </span>
+            ) : <span />}
+            {application.appliedAt && (
+              <span className="text-[10px] text-slate-500 shrink-0">
+                {new Date(application.appliedAt).toLocaleDateString(locale)}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Meta credentials */}
@@ -147,7 +145,7 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
           <div className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5 text-slate-500" />
             <span>
-              {cand.yearsOfExperience} {isRtl ? "خبرة" : "exp"}
+              {cand.yearsOfExperience} {tl("خبرة", "exp", "अनुभव")}
             </span>
           </div>
           {cand.education?.qualification && (
@@ -190,7 +188,7 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
           </div>
         ) : (
           <span className="text-[11px] text-slate-500">
-            {isRtl ? "ملف مهني موثق" : "Verified Profile"}
+            {tl("ملف مهني موثق", "Verified Profile", "सत्यापित प्रोफ़ाइल")}
           </span>
         )}
 
@@ -200,7 +198,7 @@ export const ApplicationCard: React.FC<ApplicationCardProps> = ({
           className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
         >
           <Eye className="h-3.5 w-3.5" />
-          <span>{isRtl ? "عرض السيرة والملف" : "View Details"}</span>
+          <span>{tl("عرض السيرة والملف", "View Details", "विवरण देखें")}</span>
         </button>
       </div>
     </div>

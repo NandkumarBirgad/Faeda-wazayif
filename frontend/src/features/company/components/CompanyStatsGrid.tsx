@@ -1,5 +1,6 @@
 import React from "react"
 import { Briefcase, Users, UserCheck, Clock, CheckCircle2, Layers, TrendingUp } from "lucide-react"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import type { CompanyStats } from "../types/company.types"
 
 interface CompanyStatsGridProps {
@@ -11,59 +12,60 @@ export const CompanyStatsGrid: React.FC<CompanyStatsGridProps> = ({
   stats,
   isRtl = true,
 }) => {
+  const { tl } = useTrilingual()
   if (!stats) return null
 
   const cards = [
     {
-      title: isRtl ? "الوظائف المفتوحة" : "Active Jobs",
+      title: tl("الوظائف المفتوحة", "Active Jobs", "सक्रिय नौकरियां"),
       value: stats.activeJobs,
-      sub: isRtl ? `من أصل ${stats.totalJobs} وظيفة` : `out of ${stats.totalJobs} total`,
-      badge: isRtl ? "نشط الآن" : "Active",
+      sub: tl(`من أصل ${stats.totalJobs} وظيفة`, `out of ${stats.totalJobs} total`, `कुल ${stats.totalJobs} में से`),
+      badge: tl("نشط الآن", "Active", "सक्रिय"),
       icon: Briefcase,
       color: "from-emerald-500/15 via-slate-900/90 to-slate-900 border-emerald-500/30 text-emerald-400",
       badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
     },
     {
-      title: isRtl ? "إجمالي المتقدمين" : "Total Applicants",
+      title: tl("إجمالي المتقدمين", "Total Applicants", "कुल आवेदक"),
       value: stats.totalApplicants,
-      sub: isRtl ? "طلبات تقديم مسجلة" : "registered submissions",
+      sub: tl("طلبات تقديم مسجلة", "registered submissions", "दर्ज आवेदन"),
       badge: "+18%",
       icon: Users,
       color: "from-sky-500/15 via-slate-900/90 to-slate-900 border-sky-500/30 text-sky-400",
       badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
     },
     {
-      title: isRtl ? "قيد المراجعة" : "Under Review",
+      title: tl("قيد المراجعة", "Under Review", "समीक्षाधीन"),
       value: stats.underReview,
-      sub: isRtl ? "بانتظار الفرز الأولي" : "awaiting initial review",
-      badge: isRtl ? "أولوية" : "Priority",
+      sub: tl("بانتظار الفرز الأولي", "awaiting initial review", "प्रारंभिक समीक्षा की प्रतीक्षा"),
+      badge: tl("أولوية", "Priority", "प्राथमिकता"),
       icon: Clock,
       color: "from-amber-500/15 via-slate-900/90 to-slate-900 border-amber-500/30 text-amber-400",
       badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
     },
     {
-      title: isRtl ? "المرشحون للمقابلة" : "Shortlisted",
+      title: tl("المرشحون للمقابلة", "Shortlisted", "शॉर्टलिस्टेड"),
       value: stats.shortlisted + stats.interview,
-      sub: isRtl ? "مرحلة التقييم المتقدم" : "in interview stage",
-      badge: isRtl ? "متقدم" : "Adv.",
+      sub: tl("مرحلة التقييم المتقدم", "in interview stage", "साक्षात्कार चरण में"),
+      badge: tl("متقدم", "Adv.", "उन्नत"),
       icon: UserCheck,
       color: "from-teal-500/15 via-slate-900/90 to-slate-900 border-teal-500/30 text-teal-400",
       badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/30",
     },
     {
-      title: isRtl ? "القبول النهائي" : "Accepted / Hired",
+      title: tl("القبول النهائي", "Accepted / Hired", "चयनित / नियुक्त"),
       value: stats.accepted,
-      sub: isRtl ? "تم التعيين والاعتماد" : "hired candidates",
-      badge: isRtl ? "معتمد" : "Hired",
+      sub: tl("تم التعيين والاعتماد", "hired candidates", "नियुक्त उम्मीदवार"),
+      badge: tl("معتمد", "Hired", "नियुक्त"),
       icon: CheckCircle2,
       color: "from-emerald-500/20 via-slate-900/90 to-slate-900 border-emerald-500/40 text-emerald-300",
       badgeColor: "bg-emerald-500/25 text-emerald-200 border-emerald-500/40",
     },
     {
-      title: isRtl ? "عروض الفرق المهنية" : "Team Offers",
+      title: tl("عروض الفرق المهنية", "Team Offers", "टीम ऑफ़र"),
       value: stats.teamOffers,
-      sub: isRtl ? "مشاريع الفرق والفرق المتكاملة" : "squad opportunities",
-      badge: isRtl ? "فرق جاهزة" : "Squads",
+      sub: tl("مشاريع الفرق والفرق المتكاملة", "squad opportunities", "स्क्वॉड अवसर"),
+      badge: tl("فرق جاهزة", "Squads", "टीमें"),
       icon: Layers,
       color: "from-purple-500/15 via-slate-900/90 to-slate-900 border-purple-500/30 text-purple-400",
       badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",

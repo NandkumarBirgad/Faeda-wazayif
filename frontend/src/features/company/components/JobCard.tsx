@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ChevronLeft,
 } from "lucide-react"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import type { CompanyJob } from "../types/company.types"
 import { ROUTES } from "@/config/routes"
 
@@ -26,31 +27,29 @@ export const JobCard: React.FC<JobCardProps> = ({
   onDelete,
   isRtl = true,
 }) => {
+  const { tl } = useTrilingual()
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
         return {
-          label_ar: "منشورة ونشطة",
-          label_en: "Active & Published",
+          label: tl("منشورة ونشطة", "Active & Published", "सक्रिय और प्रकाशित"),
           cls: "bg-emerald-500/10 border-emerald-500/30 text-emerald-400",
         }
       case "pending":
         return {
-          label_ar: "قيد المراجعة",
-          label_en: "Pending Approval",
+          label: tl("قيد المراجعة", "Pending Approval", "स्वीकृति लंबित"),
           cls: "bg-amber-500/10 border-amber-500/30 text-amber-400",
         }
       case "draft":
         return {
-          label_ar: "مسودة",
-          label_en: "Draft",
+          label: tl("مسودة", "Draft", "ड्राफ्ट"),
           cls: "bg-slate-500/10 border-slate-500/30 text-slate-400",
         }
       case "closed":
       default:
         return {
-          label_ar: "مغلقة",
-          label_en: "Closed",
+          label: tl("مغلقة", "Closed", "बंद"),
           cls: "bg-rose-500/10 border-rose-500/30 text-rose-400",
         }
     }
@@ -71,11 +70,11 @@ export const JobCard: React.FC<JobCardProps> = ({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${badge.cls}`}
               >
-                {isRtl ? badge.label_ar : badge.label_en}
+                {badge.label}
               </span>
               {job.isFeatured && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-bold">
-                  {isRtl ? "مميزة" : "Featured"}
+                  {tl("مميزة", "Featured", "विशेष")}
                 </span>
               )}
             </div>
@@ -92,7 +91,7 @@ export const JobCard: React.FC<JobCardProps> = ({
                 type="button"
                 onClick={() => onEdit(job)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-                title={isRtl ? "تعديل الوظيفة" : "Edit Job"}
+                title={tl("تعديل الوظيفة", "Edit Job", "नौकरी संपादित करें")}
               >
                 <Edit2 className="h-4 w-4" />
               </button>
@@ -102,7 +101,7 @@ export const JobCard: React.FC<JobCardProps> = ({
                 type="button"
                 onClick={() => onDelete(job.id)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                title={isRtl ? "حذف الوظيفة" : "Delete Job"}
+                title={tl("حذف الوظيفة", "Delete Job", "नौकरी हटाएं")}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -162,14 +161,14 @@ export const JobCard: React.FC<JobCardProps> = ({
             <span>
               {job.applicantsCount}{" "}
               <span className="text-slate-400 font-normal">
-                {isRtl ? "متقدم" : "applicants"}
+                {tl("متقدم", "applicants", "आवेदक")}
               </span>
             </span>
           </div>
 
           {job.shortlistedCount > 0 && (
             <span className="hidden sm:inline text-teal-400 text-[11px]">
-              {job.shortlistedCount} {isRtl ? "مرشح" : "shortlisted"}
+              {job.shortlistedCount} {tl("مرشح", "shortlisted", "शॉर्टलिस्टेड")}
             </span>
           )}
         </div>
@@ -178,7 +177,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           to={`${ROUTES.COMPANY.APPLICATIONS}?job_id=${job.id}`}
           className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
         >
-          <span>{isRtl ? "عرض المتقدمين والفرز" : "Review Pipeline"}</span>
+          <span>{tl("عرض المتقدمين والفرز", "Review Pipeline", "पाइपलाइन देखें")}</span>
           {isRtl ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
         </Link>
       </div>
