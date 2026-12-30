@@ -35,12 +35,12 @@ import { CreateTeamModal } from "../components/teams/CreateTeamModal"
 import type { CandidateTeamSummary } from "../types/candidate.types"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { ROUTES } from "@/config/routes"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { localizeCodeLabel } from "@/lib/domain-labels"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
 import { TEAM_DASHBOARD_DEMO } from "@/mocks/teamDashboardDemo"
 
-function TeamCompletionRing({ percentage, displayPct }: { percentage: number; displayPct: string }) {
+function TeamCompletionRing({ percentage, displayPct, label }: { percentage: number; displayPct: string; label: string }) {
   const safePct = Math.max(0, Math.min(100, percentage))
   const r = 30
   const circumference = 2 * Math.PI * r
@@ -63,7 +63,7 @@ function TeamCompletionRing({ percentage, displayPct }: { percentage: number; di
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-sm font-black text-white leading-none">{displayPct}</span>
-        <span className="text-[9px] text-[#A9BCDC] mt-0.5 font-semibold">اكتمال الملف</span>
+        <span className="text-[9px] text-[#A9BCDC] mt-0.5 font-semibold">{label}</span>
       </div>
     </div>
   )
@@ -71,7 +71,7 @@ function TeamCompletionRing({ percentage, displayPct }: { percentage: number; di
 
 export const CandidateTeamsPage: React.FC = () => {
   const [searchParams] = useSearchParams()
-  const { language, isRTL: isRtl } = useTranslation()
+  const { language, isRTL: isRtl, tl } = useTrilingual()
 
   // Demo seed ONLY applies in dev mode with explicit ?demo=1
   const useDemoMode = import.meta.env.DEV && searchParams.get("demo") === "1"
@@ -99,37 +99,37 @@ export const CandidateTeamsPage: React.FC = () => {
 
   const realMembers = (primaryDetail?.members || []).map((m, idx) => ({
     id: String(m.id),
-    initial: (m.name || "ف").charAt(0),
-    name: m.name || "عضو فريق",
+    initial: (m.name || (language === "ar" ? "ف" : "T")).charAt(0),
+    name: m.name || tl("عضو فريق", "Team Member", "टीम सदस्य"),
     role: localizeCodeLabel(m.role || (m as any).headline, language),
-    status: "متاح",
+    status: tl("متاح", "Available", "उपलब्ध"),
     available: idx < 3,
   }))
 
   const membersToShow = useDemoMode ? TEAM_DASHBOARD_DEMO.members : realMembers
   const kpiCards = [
     {
-      label: "زيارات الملف",
+      label: tl("زيارات الملف", "Profile Views", "प्रोफ़ाइल विज़िट"),
       value: useDemoMode ? TEAM_DASHBOARD_DEMO.kpis.views : fmtDigits(0),
-      sub: useDemoMode ? "هذا الأسبوع" : "غير متوفر حالياً",
+      sub: useDemoMode ? tl("هذا الأسبوع", "This week", "इस सप्ताह") : tl("غير متوفر حالياً", "Unavailable", "वर्तमान में अनुपलब्ध"),
       icon: BarChart3,
     },
     {
-      label: "طلبات استقطاب",
+      label: tl("طلبات استقطاب", "Hire Requests", "भर्ती अनुरोध"),
       value: useDemoMode ? TEAM_DASHBOARD_DEMO.kpis.invites : fmtDigits(pendingInvitations.length),
-      sub: "من شركات",
+      sub: tl("من شركات", "From companies", "कंपनियों से"),
       icon: Search,
     },
     {
-      label: "تقديمات الفريق",
+      label: tl("تقديمات الفريق", "Team Applications", "टीम आवेदन"),
       value: useDemoMode ? TEAM_DASHBOARD_DEMO.kpis.applications : fmtDigits(primaryDetail?.opportunities?.length ?? primaryDetail?.openOpportunitiesCount ?? 0),
-      sub: "قيد المتابعة",
+      sub: tl("قيد المتابعة", "In progress", "प्रगति पर"),
       icon: Briefcase,
     },
     {
-      label: "مقابلات",
+      label: tl("مقابلات", "Interviews", "साक्षात्कार"),
       value: useDemoMode ? TEAM_DASHBOARD_DEMO.kpis.interviews : fmtDigits(0),
-      sub: useDemoMode ? "الخميس" : "لا توجد حالياً",
+      sub: useDemoMode ? tl("الخميس", "Thursday", "गुरुवार") : tl("لا توجد حالياً", "None scheduled", "अभी कोई नहीं"),
       icon: Video,
     },
   ]
@@ -142,25 +142,25 @@ export const CandidateTeamsPage: React.FC = () => {
       {/* ── Account View Bar matching PDF Page 24 ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-[#A9BCDC]">عرض الحساب:</span>
+          <span className="text-xs font-bold text-[#A9BCDC]">{tl("عرض الحساب:", "Account View:", "खाता दृश्य:")}</span>
           <div className="inline-flex flex-wrap items-center gap-1.5">
             <Link
               to={ROUTES.CANDIDATE.DASHBOARD}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white"
             >
               <User className="w-3.5 h-3.5" />
-              <span>باحث عن عمل · فرد</span>
+              <span>{tl("باحث عن عمل · فرد", "Job Seeker", "उम्मीदवार")}</span>
             </Link>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]">
               <Users className="w-3.5 h-3.5" />
-              <span>فريق</span>
+              <span>{tl("فريق", "Team", "टीम")}</span>
             </span>
             <Link
               to="/switch-accounts"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white"
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>شركة</span>
+              <span>{tl("شركة", "Company", "कंपनी")}</span>
             </Link>
           </div>
         </div>
@@ -171,7 +171,7 @@ export const CandidateTeamsPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-3.5 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5 text-[#8FB4FF]" />
-          <span>تأسيس فريق جديد</span>
+          <span>{tl("تأسيس فريق جديد", "Create New Team", "नई टीम बनाएं")}</span>
         </button>
       </div>
 
@@ -179,24 +179,24 @@ export const CandidateTeamsPage: React.FC = () => {
       <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="flex items-center gap-4 min-w-0">
           <span className="w-16 h-16 rounded-2xl bg-[#2F6BF0] text-white text-2xl font-black flex items-center justify-center shrink-0">
-            {(useDemoMode ? TEAM_DASHBOARD_DEMO.teamName : primaryTeam?.name || "ف").charAt(0)}
+            {(useDemoMode ? TEAM_DASHBOARD_DEMO.teamName : primaryTeam?.name || (language === "ar" ? "ف" : "T")).charAt(0)}
           </span>
           <div className="space-y-1 min-w-0">
-            <p className="text-[11px] font-semibold text-[#A9BCDC]">مرحباً بعودتك</p>
+            <p className="text-[11px] font-semibold text-[#A9BCDC]">{tl("مرحباً بعودتك", "Welcome Back", "वापसी पर स्वागत है")}</p>
             <h1 className="text-2xl sm:text-3xl font-black text-white truncate leading-tight">
-              {useDemoMode ? TEAM_DASHBOARD_DEMO.teamName : fmtDigits(primaryTeam?.name || "لوحة الفريق")}
+              {useDemoMode ? TEAM_DASHBOARD_DEMO.teamName : fmtDigits(primaryTeam?.name || tl("لوحة الفريق", "Team Dashboard", "टीम डैशबोर्ड"))}
             </h1>
             <p className="text-xs text-[#A9BCDC] truncate">
               {useDemoMode
                 ? TEAM_DASHBOARD_DEMO.subtitle
-                : `${localizeCodeLabel(primaryTeam?.generalProgram || "فريق مهني", language)} · ${fmtDigits(realMembers.length)} أعضاء`}
+                : `${localizeCodeLabel(primaryTeam?.generalProgram || tl("فريق مهني", "Professional Team", "पेशेवर टीम"), language)} · ${fmtDigits(realMembers.length)} ${tl("أعضاء", "members", "सदस्य")}`}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
-                متاح كفريق
+                {tl("متاح كفريق", "Available as Team", "टीम के रूप में उपलब्ध")}
               </span>
               <span className="px-2.5 py-0.5 rounded-full border border-[#244482] bg-[#091936] text-[10px] font-bold text-[#D7E3F8]">
-                متاح جزئياً
+                {tl("متاح جزئياً", "Partially Available", "आंशिक उपलब्ध")}
               </span>
             </div>
           </div>
@@ -205,20 +205,21 @@ export const CandidateTeamsPage: React.FC = () => {
         <div className="flex items-center gap-4 shrink-0">
           <TeamCompletionRing
             percentage={useDemoMode ? TEAM_DASHBOARD_DEMO.completeness : primaryTeam ? 85 : 0}
-            displayPct={`٪${fmtDigits(useDemoMode ? TEAM_DASHBOARD_DEMO.completeness : primaryTeam ? 85 : 0)}`}
+            displayPct={language === "ar" ? `٪${fmtDigits(useDemoMode ? TEAM_DASHBOARD_DEMO.completeness : primaryTeam ? 85 : 0)}` : `${useDemoMode ? TEAM_DASHBOARD_DEMO.completeness : primaryTeam ? 85 : 0}%`}
+            label={tl("اكتمال الملف", "Profile", "प्रोफ़ाइल पूर्ण")}
           />
           <div className="flex flex-col gap-2 min-w-[140px]">
             <Link
               to={`/teams/${primaryTeamId}`}
               className="w-full rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white text-center shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]"
             >
-              ملف الفريق
+              {tl("ملف الفريق", "Team Profile", "टीम प्रोफ़ाइल")}
             </Link>
             <Link
               to="/posts/create"
               className="w-full rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white text-center"
             >
-              منشورات جديدة
+              {tl("منشورات جديدة", "New Posts", "नई पोस्ट")}
             </Link>
           </div>
         </div>
@@ -254,7 +255,7 @@ export const CandidateTeamsPage: React.FC = () => {
           <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3.5">
             <div className="flex items-center gap-2">
               <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-              <h2 className="text-sm sm:text-base font-extrabold text-white">استقطاب الفريق</h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("استقطاب الفريق", "Team Hire Requests", "टीम भर्ती अनुरोध")}</h2>
             </div>
 
             {useDemoMode ? (
@@ -274,17 +275,17 @@ export const CandidateTeamsPage: React.FC = () => {
                       </div>
                     </div>
                     <Link
-                      to={`/company/teams/${primaryTeamId}/structure`}
+                      to={`/teams/${primaryTeamId}`}
                       className="px-3.5 py-1.5 rounded-lg bg-[#2F6BF0] text-white text-[11px] font-bold shrink-0"
                     >
-                      عرض
+                      {tl("عرض", "View", "देखें")}
                     </Link>
                   </div>
                 ))}
               </div>
             ) : pendingInvitations.length === 0 && !invsLoading ? (
               <div className="rounded-xl border border-[#1E3B75]/70 bg-[#091936]/70 px-4 py-5 text-center text-xs text-[#A9BCDC]">
-                لا توجد طلبات استقطاب أو دعوات فرق جديدة حالياً.
+                {tl("لا توجد طلبات استقطاب أو دعوات فرق جديدة حالياً.", "No new team hire requests or invitations right now.", "वर्तमान में कोई नया टीम भर्ती अनुरोध या निमंत्रण नहीं है।")}
               </div>
             ) : (
               <TeamInvitationsCard invitations={pendingInvitations} isLoading={invsLoading} isRtl={isRtl} />
@@ -295,7 +296,7 @@ export const CandidateTeamsPage: React.FC = () => {
           <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-3.5">
             <div className="flex items-center gap-2">
               <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-              <h2 className="text-sm sm:text-base font-extrabold text-white">تقديمات الفريق</h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("تقديمات الفريق", "Team Applications", "टीम आवेदन")}</h2>
             </div>
 
             {useDemoMode ? (
@@ -303,10 +304,10 @@ export const CandidateTeamsPage: React.FC = () => {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-[#1E3B75] text-[#A9BCDC]">
-                      <th className="py-2.5 px-3 font-semibold text-start">الوظيفة</th>
-                      <th className="py-2.5 px-3 font-semibold text-start">الشركة</th>
-                      <th className="py-2.5 px-3 font-semibold text-start">المرحلة</th>
-                      <th className="py-2.5 px-3 font-semibold text-start">الأعضاء</th>
+                      <th className="py-2.5 px-3 font-semibold text-start">{tl("الوظيفة", "Role", "पद")}</th>
+                      <th className="py-2.5 px-3 font-semibold text-start">{tl("الشركة", "Company", "कंपनी")}</th>
+                      <th className="py-2.5 px-3 font-semibold text-start">{tl("المرحلة", "Stage", "चरण")}</th>
+                      <th className="py-2.5 px-3 font-semibold text-start">{tl("الأعضاء", "Members", "सदस्य")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#1E3B75]/60">
@@ -333,7 +334,7 @@ export const CandidateTeamsPage: React.FC = () => {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-6 text-center text-xs text-[#A9BCDC]">
-                لا توجد تقديمات جماعية مسجلة حالياً.
+                {tl("لا توجد تقديمات جماعية مسجلة حالياً.", "No team applications recorded yet.", "अभी कोई टीम आवेदन दर्ज नहीं है।")}
               </div>
             )}
           </section>
@@ -343,13 +344,13 @@ export const CandidateTeamsPage: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-                <h2 className="text-sm sm:text-base font-extrabold text-white">مهام الأسبوع</h2>
+                <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("مهام الأسبوع", "Weekly Tasks", "साप्ताहिक कार्य")}</h2>
               </div>
               <Link
                 to={`/candidate/teams/${primaryTeamId}`}
                 className="text-xs font-bold text-[#D7E3F8] hover:text-white"
               >
-                كل المهام
+                {tl("كل المهام", "All Tasks", "सभी कार्य")}
               </Link>
             </div>
 
@@ -367,7 +368,11 @@ export const CandidateTeamsPage: React.FC = () => {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-6 text-center text-xs text-[#A9BCDC]">
-                المهام الأسبوعية فارغة حالياً — افتح صفحة «أعضاء الفريق» لإضافة مهام للجلسة.
+                {tl(
+                  "المهام الأسبوعية فارغة حالياً — افتح صفحة «أعضاء الفريق» لإضافة مهام للجلسة.",
+                  "Weekly tasks are empty — open Team Members to add tasks.",
+                  "साप्ताहिक कार्य अभी खाली हैं — कार्य जोड़ने के लिए टीम सदस्य पृष्ठ खोलें।"
+                )}
               </div>
             )}
           </section>
@@ -376,7 +381,7 @@ export const CandidateTeamsPage: React.FC = () => {
           <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
             <div className="flex items-center gap-2">
               <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-              <h2 className="text-sm sm:text-base font-extrabold text-white">أداء منشورات الفريق</h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("أداء منشورات الفريق", "Team Posts Performance", "टीम पोस्ट प्रदर्शन")}</h2>
             </div>
 
             <div className="grid grid-cols-5 gap-3 items-end h-32 pt-2 px-2">
@@ -400,17 +405,17 @@ export const CandidateTeamsPage: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-                <h3 className="text-sm font-extrabold text-white">قيمة الفريق السوقية</h3>
+                <h3 className="text-sm font-extrabold text-white">{tl("قيمة الفريق السوقية", "Team Market Value", "टीम बाजार मूल्य")}</h3>
               </div>
               <Link to={ROUTES.CANDIDATE.MARKET_VALUE} className="text-xs font-bold text-[#D7E3F8] hover:text-white">
-                التفاصيل
+                {tl("التفاصيل", "Details", "विवरण")}
               </Link>
             </div>
             <p className="text-xl font-black text-white">
-              {useDemoMode ? TEAM_DASHBOARD_DEMO.marketValue : "غير متوفر"}
+              {useDemoMode ? TEAM_DASHBOARD_DEMO.marketValue : tl("غير متوفر", "Unavailable", "अनुपलब्ध")}
             </p>
             <p className="text-[11px] text-[#A9BCDC]">
-              {useDemoMode ? TEAM_DASHBOARD_DEMO.marketSub : `بناءً على ${fmtDigits(realMembers.length)} أعضاء`}
+              {useDemoMode ? TEAM_DASHBOARD_DEMO.marketSub : tl(`بناءً على ${fmtDigits(realMembers.length)} أعضاء`, `Based on ${realMembers.length} members`, `${realMembers.length} सदस्यों के आधार पर`)}
             </p>
           </section>
 
@@ -418,17 +423,17 @@ export const CandidateTeamsPage: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
-                <h3 className="text-sm font-extrabold text-white">الأعضاء</h3>
+                <h3 className="text-sm font-extrabold text-white">{tl("الأعضاء", "Members", "सदस्य")}</h3>
               </div>
               <Link
                 to={`/candidate/teams/${primaryTeamId}`}
                 className="text-xs font-bold text-[#D7E3F8] hover:text-white"
               >
-                إدارة
+                {tl("إدارة", "Manage", "प्रबंधन")}
               </Link>
             </div>
             {membersToShow.length === 0 ? (
-              <p className="text-xs text-[#7C95BC]">لا يوجد أعضاء مسجلون بعد.</p>
+              <p className="text-xs text-[#7C95BC]">{tl("لا يوجد أعضاء مسجلون بعد.", "No members registered yet.", "अभी कोई सदस्य पंजीकृत नहीं है।")}</p>
             ) : (
               <div className="space-y-2">
                 {membersToShow.map((m) => (
@@ -467,9 +472,9 @@ export const CandidateTeamsPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-xl border border-[#1E3B75] bg-[#091936] p-1">
             {[
-              { key: "all" as const, label: "جميع الفرق", icon: Users, count: allTeams.length },
-              { key: "owned" as const, label: "فرق أقودها", icon: Crown, count: ownedTeams.length },
-              { key: "joined" as const, label: "منضم إليها", icon: Shield, count: joinedTeams.length },
+              { key: "all" as const, label: tl("جميع الفرق", "All Teams", "सभी टीमें"), icon: Users, count: allTeams.length },
+              { key: "owned" as const, label: tl("فرق أقودها", "Led by Me", "मेरे नेतृत्व में"), icon: Crown, count: ownedTeams.length },
+              { key: "joined" as const, label: tl("منضم إليها", "Joined", "शामिल टीमें"), icon: Shield, count: joinedTeams.length },
             ].map((tb) => {
               const Icon = tb.icon
               return (
@@ -489,7 +494,7 @@ export const CandidateTeamsPage: React.FC = () => {
             })}
           </div>
           <Link to="/candidate/teams/create" className="text-xs font-bold text-[#8FB4FF] hover:text-white">
-            استوديو إنشاء فريق ←
+            {tl("استوديو إنشاء فريق ←", "Team Creation Studio →", "टीम निर्माण स्टूडियो →")}
           </Link>
         </div>
 
@@ -504,7 +509,7 @@ export const CandidateTeamsPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-[#A9BCDC] text-center py-4">لا توجد فرق في هذا التبويب.</p>
+          <p className="text-xs text-[#A9BCDC] text-center py-4">{tl("لا توجد فرق في هذا التبويب.", "No teams in this tab.", "इस टैब में कोई टीम नहीं है।")}</p>
         )}
       </section>
 
@@ -512,16 +517,16 @@ export const CandidateTeamsPage: React.FC = () => {
 
       <p className="text-[11px] text-[#A9BCDC] text-start">
         {useDemoMode
-          ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط."
-          : "الفرق والأعضاء والدعوات مباشرة من قاعدة البيانات."}
+          ? tl("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.", "इस पृष्ठ का डेटा केवल उदाहरण के लिए है।")
+          : tl("الفرق والأعضاء والدعوات مباشرة من قاعدة البيانات.", "Teams, members, and invitations are loaded live from the database.", "टीमें, सदस्य और निमंत्रण डेटाबेस से लाइव लोड होते हैं।")}
       </p>
 
       {/* ── Continue Your Journey matching PDF Page 24 ── */}
       <ContinueJourneyStrip
         items={[
-          { title: "إنشاء منشور", description: "محرر إنشاء المنشور بالصور والفيديو والمرفقات", to: "/posts/create" },
-          { title: "الشبكة المهنية", description: "منشورات الفرق والشركات والجامعات مع التفاعل والتعليق", to: "/posts" },
-          { title: "إنشاء فريق", description: "معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة", to: "/candidate/teams/create" },
+          { title: tl("إنشاء منشور", "Create Post", "पोस्ट बनाएं"), description: tl("محرر إنشاء المنشور بالصور والفيديو والمرفقات", "Publish posts with media & attachments", "मीडिया और अटैचमेंट के साथ पोस्ट लिखें"), to: "/posts/create" },
+          { title: tl("الشبكة المهنية", "Network", "नेटवर्क"), description: tl("منشورات الفرق والشركات والجامعات مع التفاعل والتعليق", "Posts from teams, companies & universities", "टीमों, कंपनियों और विश्वविद्यालयों की पोस्ट"), to: "/posts" },
+          { title: tl("إنشاء فريق", "Create Team", "टीम बनाएं"), description: tl("معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة", "Team identity, members & structure wizard", "टीम पहचान, सदस्य और संरचना विज़ार्ड"), to: "/candidate/teams/create" },
         ]}
       />
     </div>

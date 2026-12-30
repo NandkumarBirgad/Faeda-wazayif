@@ -10,7 +10,7 @@
  * - Hybrid Corporate Bundle
  */
 import { useState, useEffect } from "react"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import {
   CreditCard,
   CheckCircle2,
@@ -206,8 +206,8 @@ function UsageBar({
 }
 
 export function CompanyBillingPage() {
-  const { language, isRTL } = useTranslation()
-  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const { language, isRTL, tl } = useTrilingual()
+  const L = tl
   const authUser = useAuthStore((s) => s.user)
   const initialCurr = (authUser?.market_currency as SupportedCurrency) || getCountryMarket(authUser?.country).currency || "USD"
 
@@ -288,7 +288,7 @@ export function CompanyBillingPage() {
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold text-white font-heading flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-secondary" />
-              {L("الاشتراك والفوترة وبوابة الدفع", "Subscription & Moyasar Billing")}
+              {L("الاشتراك والفوترة وبوابة الدفع", "Subscription & Moyasar Billing", "सदस्यता और बिलिंग")}
             </h1>
             <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-secondary flex items-center gap-1">
               <Lock className="w-3 h-3" /> Moyasar Gateway
@@ -297,7 +297,8 @@ export function CompanyBillingPage() {
           <p className="text-xs text-muted-foreground mt-1">
             {L(
               "تحكم في باقة اشتراك منشأتك، وسجل الفواتير الضريبية المعتمدة (ZATCA)، ومدفوعات مدى وApple Pay.",
-              "Manage corporate tier subscriptions, ZATCA tax invoices, and Mada / Apple Pay payments."
+              "Manage corporate tier subscriptions, ZATCA tax invoices, and Mada / Apple Pay payments.",
+              "कॉर्पोरेट प्लान, ZATCA कर इनवॉइस और Mada / Apple Pay भुगतान प्रबंधित करें।"
             )}
           </p>
         </div>
@@ -309,7 +310,7 @@ export function CompanyBillingPage() {
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1E42]/90 hover:bg-[#0B1E42] text-muted-foreground hover:text-white border border-[#1E3B75] text-xs font-bold transition-all shadow-sm cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          {L("تحديث البيانات", "Refresh")}
+          {L("تحديث البيانات", "Refresh", "ताज़ा करें")}
         </button>
       </div>
 
@@ -320,8 +321,8 @@ export function CompanyBillingPage() {
             <ShieldCheck className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-white font-heading truncate">{L("مرخص من ساما SAMA", "SAMA Licensed")}</p>
-            <p className="text-[10px] text-muted-foreground truncate">{L("بوابة ميسر للمدفوعات", "Moyasar Payments")}</p>
+            <p className="text-xs font-bold text-white font-heading truncate">{L("مرخص من ساما SAMA", "SAMA Licensed", "SAMA लाइसेंस प्राप्त")}</p>
+            <p className="text-[10px] text-muted-foreground truncate">{L("بوابة ميسر للمدفوعات", "Moyasar Payments", "Moyasar भुगतान गेटवे")}</p>
           </div>
         </div>
 
@@ -330,8 +331,8 @@ export function CompanyBillingPage() {
             <CheckCircle2 className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-white font-heading truncate">{L("فوترة زاتكا ZATCA", "ZATCA Invoicing")}</p>
-            <p className="text-[10px] text-muted-foreground truncate">{L("فواتير ضريبية 15% معتمدة", "15% VAT Compliant")}</p>
+            <p className="text-xs font-bold text-white font-heading truncate">{L("فوترة زاتكا ZATCA", "ZATCA Invoicing", "ZATCA ई-इनवॉइसिंग")}</p>
+            <p className="text-[10px] text-muted-foreground truncate">{L("فواتير ضريبية 15% معتمدة", "15% VAT Compliant", "15% VAT अनुपालन")}</p>
           </div>
         </div>
 
@@ -340,8 +341,8 @@ export function CompanyBillingPage() {
             <CreditCard className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-white font-heading truncate">{L("مدى و Apple Pay", "Mada & Apple Pay")}</p>
-            <p className="text-[10px] text-muted-foreground truncate">{L("دفع فوري بالريال السعودي", "Instant SAR Settlement")}</p>
+            <p className="text-xs font-bold text-white font-heading truncate">{L("مدى و Apple Pay", "Mada & Apple Pay", "Mada और Apple Pay")}</p>
+            <p className="text-[10px] text-muted-foreground truncate">{L("دفع فوري بالريال السعودي", "Instant SAR Settlement", "तुरंत SAR निपटान")}</p>
           </div>
         </div>
 
@@ -350,8 +351,8 @@ export function CompanyBillingPage() {
             <Lock className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-white font-heading truncate">{L("تشفير فائق PCI-DSS", "PCI-DSS Level 1")}</p>
-            <p className="text-[10px] text-muted-foreground truncate">{L("حماية مصرفية للمعلومات", "Bank-grade Security")}</p>
+            <p className="text-xs font-bold text-white font-heading truncate">{L("تشفير فائق PCI-DSS", "PCI-DSS Level 1", "PCI-DSS सुरक्षा")}</p>
+            <p className="text-[10px] text-muted-foreground truncate">{L("حماية مصرفية للمعلومات", "Bank-grade Security", "बैंक-स्तरीय सुरक्षा")}</p>
           </div>
         </div>
       </div>
@@ -363,7 +364,8 @@ export function CompanyBillingPage() {
             <span>
               {L(
                 `تمت المعالجة وتأكيد الطلب بنجاح عبر بوابة ميسر! تم إصدار الفاتورة الضريبية.`,
-                `Successfully processed order for ${upgradeSuccess} via Moyasar Gateway! Tax invoice generated.`
+                `Successfully processed order for ${upgradeSuccess} via Moyasar Gateway! Tax invoice generated.`,
+                `Moyasar द्वारा ${upgradeSuccess} का भुगतान सफल! कर इनवॉइस जारी किया गया।`
               )}
             </span>
           </div>
@@ -389,7 +391,7 @@ export function CompanyBillingPage() {
                     {language === "ar" ? activePlan?.name_ar : activePlan?.name_en}
                   </span>
                   <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> {L("نشط ومفعل", "Active Tier")}
+                    <ShieldCheck className="w-3.5 h-3.5" /> {L("نشط ومفعل", "Active Tier", "सक्रिय प्लान")}
                   </span>
                 </div>
               <p className="text-sm text-muted-foreground mt-0.5">
@@ -404,11 +406,11 @@ export function CompanyBillingPage() {
                       selectedCurrency
                     )}
                   </span>{" "}
-                  / {L("شهر", "month")} · {L("التجديد في:", "Renewal on:")}{" "}
+                  / {L("شهر", "month", "माह")} · {L("التجديد في:", "Renewal on:", "नवीनीकरण:")}{" "}
                   <span className="font-mono text-foreground font-bold">
                     {subscription?.end_date?.slice(0, 10) || "2026-11-14"}
                   </span>{" "}
-                  ({subscription?.days_remaining || 30} {L("يوم متبقي", "days left")})
+                  ({subscription?.days_remaining || 30} {L("يوم متبقي", "days left", "दिन शेष")})
                 </p>
               </div>
             </div>
@@ -426,19 +428,19 @@ export function CompanyBillingPage() {
           {/* Usage Metrics */}
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-[#1E3B75]/50">
             <UsageBar
-              label={L("الوظائف النشطة المعلنة", "Active Job Ads")}
+              label={L("الوظائف النشطة المعلنة", "Active Job Ads", "सक्रिय नौकरी विज्ञापन")}
               used={subscription?.usage?.active_jobs ?? 12}
               max={activePlan?.max_jobs || 25}
               color="bg-primary"
             />
             <UsageBar
-              label={L("حملات استقطاب الكفاءات", "Talent Campaigns")}
+              label={L("حملات استقطاب الكفاءات", "Talent Campaigns", "प्रतिभा अभियान")}
               used={subscription?.usage?.campaigns ?? 8}
               max={activePlan?.max_campaigns || 20}
               color="bg-secondary"
             />
             <UsageBar
-              label={L("طلبات التوظيف هذا الشهر", "Monthly Applications")}
+              label={L("طلبات التوظيف هذا الشهر", "Monthly Applications", "मासिक आवेदन")}
               used={subscription?.usage?.monthly_applications ?? 234}
               max={subscription?.usage?.max_applications || 500}
               color="bg-accent"
@@ -462,12 +464,12 @@ export function CompanyBillingPage() {
               }`}
             >
               {cycle === "monthly" ? (
-                L("اشتراك شهري", "Monthly Billing")
+                L("اشتراك شهري", "Monthly Billing", "मासिक बिलिंग")
               ) : (
                 <span className="flex items-center gap-2">
-                  <span>{L("اشتراك سنوي", "Annual Billing")}</span>
+                  <span>{L("اشتراك سنوي", "Annual Billing", "वार्षिक बिलिंग")}</span>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-black border border-emerald-500/30">
-                    {L("وفر 17%", "Save 17%")}
+                    {L("وفر 17%", "Save 17%", "17% बचत")}
                   </span>
                 </span>
               )}
@@ -476,7 +478,7 @@ export function CompanyBillingPage() {
         </div>
 
         <div className="inline-flex items-center gap-2 rounded-2xl bg-[#0B1E42]/90 border border-[#1E3B75] px-3 py-1.5 shadow-md">
-          <span className="text-[11px] font-bold text-muted-foreground">{L("العملة:", "Currency:")}</span>
+          <span className="text-[11px] font-bold text-muted-foreground">{L("العملة:", "Currency:", "मुद्रा:")}</span>
           <select
             value={selectedCurrency}
             onChange={(e) => setSelectedCurrency(e.target.value as SupportedCurrency)}
@@ -545,7 +547,7 @@ export function CompanyBillingPage() {
                   {isCurrent && (
                     <p className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      {L("باقتك المفعلة حالياً", "Current Active Plan")}
+                      {L("باقتك المفعلة حالياً", "Current Active Plan", "वर्तमान सक्रिय प्लान")}
                     </p>
                   )}
                 </div>
@@ -554,10 +556,10 @@ export function CompanyBillingPage() {
               {p.price_monthly === 0 ? (
                 <div className="mb-6">
                   <span className="text-2xl font-black text-white font-heading">
-                    {L("تسعير مخصص", "Custom Pricing")}
+                    {L("تسعير مخصص", "Custom Pricing", "कस्टम मूल्य")}
                   </span>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {L("حلول مؤسسية للشركات الكبرى والجهات الحكومية", "Tailored ATS for large enterprises")}
+                    {L("حلول مؤسسية للشركات الكبرى والجهات الحكومية", "Tailored ATS for large enterprises", "बड़े उद्यमों के लिए अनुकूलित ATS")}
                   </p>
                 </div>
               ) : (
@@ -567,7 +569,7 @@ export function CompanyBillingPage() {
                       {convertFromSar(price, selectedCurrency)}
                     </span>
                     <span className="text-xs text-muted-foreground font-bold">
-                      {selectedCurrency} / {L("شهر", "mo")}
+                      {selectedCurrency} / {L("شهر", "mo", "माह")}
                     </span>
                   </div>
                   {billing === "yearly" && (
@@ -575,7 +577,8 @@ export function CompanyBillingPage() {
                       <Sparkles className="w-3 h-3" />
                       {L(
                         `يُدفع ${formatMoney(convertFromSar(p.price_yearly, selectedCurrency), selectedCurrency)} سنوياً`,
-                        `Billed annually at ${formatMoney(convertFromSar(p.price_yearly, selectedCurrency), selectedCurrency)}`
+                        `Billed annually at ${formatMoney(convertFromSar(p.price_yearly, selectedCurrency), selectedCurrency)}`,
+                        `वार्षिक शुल्क: ${formatMoney(convertFromSar(p.price_yearly, selectedCurrency), selectedCurrency)}`
                       )}
                     </p>
                   )}
@@ -597,7 +600,7 @@ export function CompanyBillingPage() {
                   className="w-full py-3 rounded-2xl text-xs font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 cursor-default flex items-center justify-center gap-2 shadow-inner"
                 >
                   <ShieldCheck className="w-4 h-4" />
-                  {L("باقتك الحالية النشطة", "Current Active Plan")}
+                  {L("باقتك الحالية النشطة", "Current Active Plan", "वर्तमान सक्रिय प्लान")}
                 </button>
               ) : (
                 <button
@@ -612,8 +615,8 @@ export function CompanyBillingPage() {
                   <ArrowUpRight className="w-4 h-4 text-secondary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   <span>
                     {p.slug === "enterprise"
-                      ? L("تواصل مع المبيعات", "Contact Sales")
-                      : L("ترقية ودفع فوري عبر ميسر", "Upgrade via Moyasar")}
+                      ? L("تواصل مع المبيعات", "Contact Sales", "बिक्री से संपर्क करें")
+                      : L("ترقية ودفع فوري عبر ميسر", "Upgrade via Moyasar", "Moyasar द्वारा अपग्रेड करें")}
                   </span>
                 </button>
               )}
@@ -632,7 +635,7 @@ export function CompanyBillingPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-white font-heading">
-                  {L("عتاد وأجهزة التوظيف الذكية (سيرة فائدة والستاند المكتبي)", "Smart Hardware & Desk Stand Catalog")}
+                  {L("عتاد وأجهزة التوظيف الذكية (سيرة فائدة والستاند المكتبي)", "Smart Hardware & Desk Stand Catalog", "स्मार्ट हार्डवेयर और डेस्क स्टैंड")}
                 </h2>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
                   NFC + QR Hub
@@ -641,14 +644,15 @@ export function CompanyBillingPage() {
               <p className="text-xs text-muted-foreground mt-0.5">
                 {L(
                   "اربط مقرات الاستقبال وأجنحة المعارض المهنية وحاضنات الجامعات بنظام التوظيف الآلي مباشرة.",
-                  "Equip company receptions, exhibition booths, and university incubators with verified hardware."
+                  "Equip company receptions, exhibition booths, and university incubators with verified hardware.",
+                  "रिसेप्शन, करियर मेले और विश्वविद्यालय इनक्यूबेटर को स्वचालित भर्ती प्रणाली से जोड़ें।"
                 )}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold">
             <Truck className="w-4 h-4" />
-            <span>{L("شحن وتوصيل لكافة مناطق المملكة", "Nationwide Saudi Delivery (SMSA/Aramex)")}</span>
+            <span>{L("شحن وتوصيل لكافة مناطق المملكة", "Nationwide Saudi Delivery (SMSA/Aramex)", "सऊदी अरब भर में डिलीवरी")}</span>
           </div>
         </div>
 
@@ -662,18 +666,19 @@ export function CompanyBillingPage() {
                   <Laptop className="h-5 w-5" />
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                  {L("الأكثر طلباً", "POPULAR")}
+                  {L("الأكثر طلباً", "POPULAR", "लोकप्रिय")}
                 </span>
               </div>
 
               <div>
                 <h3 className="text-base font-bold text-white">
-                  {L("ستاند فائدة المكتبي الذكي", "Faeda Smart Desk Stand")}
+                  {L("ستاند فائدة المكتبي الذكي", "Faeda Smart Desk Stand", "फ़ायदा स्मार्ट डेस्क स्टैंड")}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   {L(
                     "ستاند أكريليك ثلاثي الأبعاد فاخر بهوية حاضنة فائدة، مجهز بشريحة اتصال NFC ورمز QR لاستقبال المتقدمين حضورياً.",
-                    "Branded 3D acrylic desk stand with embedded NFC & dynamic QR hub for walk-in candidate ingestion."
+                    "Branded 3D acrylic desk stand with embedded NFC & dynamic QR hub for walk-in candidate ingestion.",
+                    "वॉक-इन उम्मीदवारों के लिए NFC और QR चिप से लैस ब्रांडेड 3D एक्रिलिक डेस्क स्टैंड।"
                   )}
                 </p>
               </div>
@@ -682,25 +687,25 @@ export function CompanyBillingPage() {
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-black text-white font-mono">299</span>
                   <span className="text-xs text-muted-foreground font-bold">SAR</span>
-                  <span className="text-[11px] text-muted-foreground">({L("شراء لمرة واحدة", "one-time")})</span>
+                  <span className="text-[11px] text-muted-foreground">({L("شراء لمرة واحدة", "one-time", "एक बार")})</span>
                 </div>
                 <p className="text-[10px] text-emerald-400 mt-1 font-semibold">
-                  {L("مجاني مع باقة المؤسسات الكبرى (Enterprise)", "Complimentary with Enterprise Tier")}
+                  {L("مجاني مع باقة المؤسسات الكبرى (Enterprise)", "Complimentary with Enterprise Tier", "एंटरप्राइज़ प्लान के साथ निःशुल्क")}
                 </p>
               </div>
 
               <ul className="space-y-2 text-xs text-slate-300 border-t border-[#1E3B75]/50 pt-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
-                  <span>{L("ربط فوري عبر /stand/:stand_id", "Instant /stand URL routing")}</span>
+                  <span>{L("ربط فوري عبر /stand/:stand_id", "Instant /stand URL routing", "तत्काल /stand URL रूटिंग")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
-                  <span>{L("إيداع تلقائي في لوحة الـ ATS", "Automatic ATS pipeline intake")}</span>
+                  <span>{L("إيداع تلقائي في لوحة الـ ATS", "Automatic ATS pipeline intake", "स्वचालित ATS पाइपलाइन प्रविष्टि")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
-                  <span>{L("شحن وتوصيل خلال 2-3 أيام عمل", "Delivered in 2-3 business days")}</span>
+                  <span>{L("شحن وتوصيل خلال 2-3 أيام عمل", "Delivered in 2-3 business days", "2-3 कार्य दिवसों में डिलीवरी")}</span>
                 </li>
               </ul>
             </div>
@@ -711,7 +716,7 @@ export function CompanyBillingPage() {
               className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>{L("طلب الستاند الذكي (299 ر.س)", "Order Desk Stand (299 SAR)")}</span>
+              <span>{L("طلب الستاند الذكي (299 ر.س)", "Order Desk Stand (299 SAR)", "डेस्क स्टैंड ऑर्डर करें (299 SAR)")}</span>
             </button>
           </div>
 
@@ -723,18 +728,19 @@ export function CompanyBillingPage() {
                   <Wifi className="h-5 w-5 rotate-90" />
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  {L("حزمة فرق التوظيف", "HR PACK")}
+                  {L("حزمة فرق التوظيف", "HR PACK", "HR पैक")}
                 </span>
               </div>
 
               <div>
                 <h3 className="text-base font-bold text-white">
-                  {L("حزمة بطاقات سيرة فائدة (25 بطاقة)", "Seerat Faeda NFC Cards (25-Pack)")}
+                  {L("حزمة بطاقات سيرة فائدة (25 بطاقة)", "Seerat Faeda NFC Cards (25-Pack)", "सीरत फ़ायदा NFC कार्ड (25-पैक)")}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   {L(
                     "25 بطاقة ذكية مطبوعة ببيانات المنشأة مع شريحة NFC، مخصصة لمسؤولي الموارد البشرية وممثلي المعارض المهنية.",
-                    "Pack of 25 corporate smart cards with NFC & dynamic QR, perfect for recruiter networking and talent exchange."
+                    "Pack of 25 corporate smart cards with NFC & dynamic QR, perfect for recruiter networking and talent exchange.",
+                    "भर्ती और करियर मेलों के लिए NFC व QR वाले 25 कॉर्पोरेट स्मार्ट कार्ड।"
                   )}
                 </p>
               </div>
@@ -743,25 +749,25 @@ export function CompanyBillingPage() {
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-black text-white font-mono">499</span>
                   <span className="text-xs text-muted-foreground font-bold">SAR</span>
-                  <span className="text-[11px] text-muted-foreground">({L("شامل 25 بطاقة", "25 cards pack")})</span>
+                  <span className="text-[11px] text-muted-foreground">({L("شامل 25 بطاقة", "25 cards pack", "25 कार्ड पैक")})</span>
                 </div>
                 <p className="text-[10px] text-emerald-400 mt-1 font-semibold">
-                  {L("أو 129 ر.س للبطاقة الفردية للباحثين", "Or 129 SAR individual candidate card")}
+                  {L("أو 129 ر.س للبطاقة الفردية للباحثين", "Or 129 SAR individual candidate card", "या व्यक्तिगत कार्ड के लिए 129 SAR")}
                 </p>
               </div>
 
               <ul className="space-y-2 text-xs text-slate-300 border-t border-[#1E3B75]/50 pt-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  <span>{L("طباعة حرارية فاخرة مقاومة للماء", "Premium durable thermal print")}</span>
+                  <span>{L("طباعة حرارية فاخرة مقاومة للماء", "Premium durable thermal print", "जलरोधी प्रीमियम थर्मल प्रिंट")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  <span>{L("ربط فوري مع محفظة المنشأة", "Instant link to corporate talent hub")}</span>
+                  <span>{L("ربط فوري مع محفظة المنشأة", "Instant link to corporate talent hub", "कंपनी टैलेंट हब से तत्काल लिंक")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  <span>{L("شحن سريع عبر سمسا / أرامكس", "Fast Saudi postal dispatch")}</span>
+                  <span>{L("شحن سريع عبر سمسا / أرامكس", "Fast Saudi postal dispatch", "SMSA / Aramex से तेज़ डिलीवरी")}</span>
                 </li>
               </ul>
             </div>
@@ -772,7 +778,7 @@ export function CompanyBillingPage() {
               className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>{L("طلب حزمة 25 بطاقة (499 ر.س)", "Order 25-Pack Cards (499 SAR)")}</span>
+              <span>{L("طلب حزمة 25 بطاقة (499 ر.س)", "Order 25-Pack Cards (499 SAR)", "25-पैक कार्ड ऑर्डर करें (499 SAR)")}</span>
             </button>
           </div>
 
@@ -784,18 +790,19 @@ export function CompanyBillingPage() {
                   <Crown className="h-5 w-5" />
                 </div>
                 <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-gradient-to-r from-primary to-secondary text-white shadow-sm uppercase">
-                  {L("الباقة الهجينة الشاملة", "HYBRID ALL-IN-ONE")}
+                  {L("الباقة الهجينة الشاملة", "HYBRID ALL-IN-ONE", "हाइब्रिड बंडल")}
                 </span>
               </div>
 
               <div>
                 <h3 className="text-base font-bold text-white">
-                  {L("الباقة الهجينة (عتاد + اشتراك ATS)", "Hybrid Corporate Bundle")}
+                  {L("الباقة الهجينة (عتاد + اشتراك ATS)", "Hybrid Corporate Bundle", "हाइब्रिड कॉर्पोरेट बंडल")}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   {L(
                     "اشتراك نظام التوظيف الاحترافي بالكامل، مع 1 ستاند مكتبي ذكي و5 بطاقات سيرة فائدة ذكية لمسؤولي الاستقطاب.",
-                    "Full Professional ATS software subscription + 1 Desk Stand + 5 Recruiter NFC Cards included."
+                    "Full Professional ATS software subscription + 1 Desk Stand + 5 Recruiter NFC Cards included.",
+                    "पूर्ण प्रोफेशनल ATS सब्सक्रिप्शन + 1 डेस्क स्टैंड + 5 NFC कार्ड शामिल।"
                   )}
                 </p>
               </div>
@@ -806,22 +813,22 @@ export function CompanyBillingPage() {
                   <span className="text-xs text-muted-foreground font-bold">SAR / mo</span>
                 </div>
                 <p className="text-[10px] text-emerald-400 mt-1 font-semibold">
-                  {L("أو 7,490 ر.س سنوياً مع الشحن المجاني", "Or 7,490 SAR annually with free shipping")}
+                  {L("أو 7,490 ر.س سنوياً مع الشحن المجاني", "Or 7,490 SAR annually with free shipping", "या निःशुल्क शिपिंग के साथ 7,490 SAR वार्षिक")}
                 </p>
               </div>
 
               <ul className="space-y-2 text-xs text-slate-300 border-t border-[#1E3B75]/50 pt-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
-                  <span>{L("نشر حتى 25 وظيفة نشطة متزامنة", "25 active job ads + AI ranking")}</span>
+                  <span>{L("نشر حتى 25 وظيفة نشطة متزامنة", "25 active job ads + AI ranking", "25 सक्रिय नौकरी विज्ञापन + एआई रैंकिंग")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
-                  <span>{L("1 ستاند مكتبي ذكي مجاني للمقر", "1 Desk Stand Unit included")}</span>
+                  <span>{L("1 ستاند مكتبي ذكي مجاني للمقر", "1 Desk Stand Unit included", "1 स्मार्ट डेस्क स्टैंड शामिल")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-secondary shrink-0" />
-                  <span>{L("5 بطاقات ذكية لمسؤولي التوظيف", "5 Recruiter NFC Cards included")}</span>
+                  <span>{L("5 بطاقات ذكية لمسؤولي التوظيف", "5 Recruiter NFC Cards included", "5 रिक्रूटर NFC कार्ड शामिल")}</span>
                 </li>
               </ul>
             </div>
@@ -832,7 +839,7 @@ export function CompanyBillingPage() {
               className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white font-black text-xs shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Sparkles className="h-4 w-4" />
-              <span>{L("ترقية للباقة الهجينة الشاملة", "Select Hybrid Bundle")}</span>
+              <span>{L("ترقية للباقة الهجينة الشاملة", "Select Hybrid Bundle", "हाइब्रिड बंडल चुनें")}</span>
             </button>
           </div>
         </div>
@@ -847,25 +854,26 @@ export function CompanyBillingPage() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-white font-heading">
-                {L("سجل المدفوعات والفواتير الضريبية", "Payment History & ZATCA Tax Invoices")}
+                {L("سجل المدفوعات والفواتير الضريبية", "Payment History & ZATCA Tax Invoices", "भुगतान इतिहास और कर इनवॉइस")}
               </h2>
               <p className="text-[11px] text-muted-foreground">
                 {L(
                   "فواتيرك الضريبية الإلكترونية المعتمدة الصادرة عبر بوابة ميسر",
-                  "Approved electronic invoices issued via Moyasar Payment Gateway"
+                  "Approved electronic invoices issued via Moyasar Payment Gateway",
+                  "Moyasar भुगतान गेटवे द्वारा जारी स्वीकृत ई-इनवॉइस"
                 )}
               </p>
             </div>
           </div>
           <span className="text-xs text-muted-foreground font-mono">
-            {invoices.length} {L("فواتير مسجلة", "Invoices")}
+            {invoices.length} {L("فواتير مسجلة", "Invoices", "इनवॉइस")}
           </span>
         </div>
 
         <div className="divide-y divide-border">
           {invoices.length === 0 ? (
             <div className="p-8 text-center text-xs text-muted-foreground">
-              {L("لا توجد فواتير سابقة مسجلة لمنشأتك حتى الآن.", "No previous invoices recorded for this company.")}
+              {L("لا توجد فواتير سابقة مسجلة لمنشأتك حتى الآن.", "No previous invoices recorded for this company.", "इस कंपनी के लिए अभी तक कोई पिछला इनवॉइस दर्ज नहीं है।")}
             </div>
           ) : (
             invoices.map((inv) => (
@@ -883,7 +891,7 @@ export function CompanyBillingPage() {
                         {inv.invoice_number}
                       </p>
                       <span className="text-[10px] text-muted-foreground bg-[#0B1E42]/90 px-2 py-0.5 rounded border border-[#1E3B75]">
-                        {inv.payment_method_label || "مدى / بطاقة"}
+                        {inv.payment_method_label || L("مدى / بطاقة", "Mada / Card", "Mada / कार्ड")}
                       </span>
                     </div>
                     <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
@@ -899,8 +907,8 @@ export function CompanyBillingPage() {
                     </span>
                     <p className="text-[10px] text-muted-foreground">
                       {inv.vat_amount && inv.vat_amount > 0
-                        ? L("شامل ضريبة 15%", "Incl. 15% VAT")
-                        : L("معفى من الضريبة (0% VAT)", "0% VAT (Micro Company)")}
+                        ? L("شامل ضريبة 15%", "Incl. 15% VAT", "15% VAT सहित")
+                        : L("معفى من الضريبة (0% VAT)", "0% VAT (Micro Company)", "0% VAT (छूट प्राप्त)")}
                     </p>
                   </div>
 
@@ -912,8 +920,8 @@ export function CompanyBillingPage() {
                     }`}
                   >
                     {inv.status === "completed" || inv.status === "paid"
-                      ? L("مدفوع معتمد", "Paid")
-                      : L("بانتظار", "Pending")}
+                      ? L("مدفوع معتمد", "Paid", "भुगतान पूर्ण")
+                      : L("بانتظار", "Pending", "लंबित")}
                   </span>
 
                   <button
@@ -922,7 +930,7 @@ export function CompanyBillingPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-secondary border border-primary/20 text-xs font-bold transition-colors cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>{L("عرض الفاتورة", "Tax Invoice")}</span>
+                    <span>{L("عرض الفاتورة", "Tax Invoice", "कर इनवॉइस")}</span>
                   </button>
                 </div>
               </div>
@@ -959,9 +967,9 @@ export function CompanyBillingPage() {
 
       <ContinueJourneyStrip
         items={[
-          { title: L("لوحة الشركة", "Company Dashboard"), description: L("ملخص التوظيف والعمليات", "Hiring summary"), to: ROUTES.COMPANY.DASHBOARD },
-          { title: L("الباقات والدفع", "Plans & Payment"), description: L("مقارنة الباقات والأسعار", "Compare plans"), to: "/plans" },
-          { title: L("إعدادات المنشأة", "Settings"), description: L("تفضيلات الحساب والأمان", "Preferences & security"), to: ROUTES.COMPANY.SETTINGS },
+          { title: L("لوحة الشركة", "Company Dashboard", "कंपनी डैशबोर्ड"), description: L("ملخص التوظيف والعمليات", "Hiring summary", "भर्ती सारांश"), to: ROUTES.COMPANY.DASHBOARD },
+          { title: L("الباقات والدفع", "Plans & Payment", "प्लान और भुगतान"), description: L("مقارنة الباقات والأسعار", "Compare plans", "प्लान की तुलना करें"), to: "/plans" },
+          { title: L("إعدادات المنشأة", "Settings", "सेटिंग्स"), description: L("تفضيلات الحساب والأمان", "Preferences & security", "प्राथमिकताएं और सुरक्षा"), to: ROUTES.COMPANY.SETTINGS },
         ]}
       />
     </div>
