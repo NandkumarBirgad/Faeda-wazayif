@@ -424,8 +424,25 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
 }
 
 /* ── Page 45: Innovations 4-Stage Kanban Band ─────────────────────────────── */
+const KANBAN_STAGE_I18N: Record<string, { en: string; hi: string }> = {
+  idea: { en: "Idea", hi: "विचार" },
+  prototype: { en: "Prototype", hi: "प्रोटोटाइप" },
+  testing: { en: "In Testing", hi: "परीक्षण में" },
+  ready: { en: "Ready to Adopt", hi: "अपनाने हेतु तैयार" },
+}
+
+const KANBAN_ITEM_I18N: Record<number, { titleEn: string; titleHi: string; teamEn: string; teamHi: string; tagEn: string; tagHi: string; noteEn: string; noteHi: string }> = {
+  1: { titleEn: "Water Consumption Monitoring System", titleHi: "जल उपयोग निगरानी प्रणाली", teamEn: "Student Team · Engineering", teamHi: "छात्र टीम · इंजीनियरिंग", tagEn: "IoT", tagHi: "IoT", noteEn: "Seeking industry partner", noteHi: "उद्योग भागीदार की तलाश" },
+  2: { titleEn: "Lab Waste Tracking Platform", titleHi: "प्रयोगशाला अपशिष्ट ट्रैकिंग मंच", teamEn: "Faculty Sample · Sciences", teamHi: "संकाय · विज्ञान", tagEn: "Sustainability", tagHi: "स्थिरता", noteEn: "Seeking funding", noteHi: "फंडिंग की तलाश" },
+  3: { titleEn: "Clinic Appointment App", titleHi: "क्लिनिक अपॉइंटमेंट ऐप", teamEn: "Student Team · Computing", teamHi: "छात्र टीम · कंप्यूटिंग", tagEn: "Apps", tagHi: "ऐप्स", noteEn: "Seeking industry partner", noteHi: "उद्योग भागीदार की तलाश" },
+  4: { titleEn: "Parcel Sorting Robot", titleHi: "पार्सल छँटाई रोबोट", teamEn: "Faculty Sample · Engineering", teamHi: "संकाय · इंजीनियरिंग", tagEn: "Robotics / Auto", tagHi: "रोबोटिक्स / ऑटो", noteEn: "Seeking corporate adoption", noteHi: "कंपनी गोद लेने की तलाश" },
+  5: { titleEn: "Employment KPIs Analytics Board", titleHi: "रोजगार KPI विश्लेषण बोर्ड", teamEn: "Student Team · Business", teamHi: "छात्र टीम · व्यवसाय", tagEn: "Data", tagHi: "डेटा", noteEn: "Seeking pilot employer", noteHi: "पायलट कंपनी की तलाश" },
+  6: { titleEn: "Early Fault Detection System", titleHi: "प्रारंभिक खराबी पहचान प्रणाली", teamEn: "Faculty Sample · Engineering", teamHi: "संकाय · इंजीनियरिंग", tagEn: "Predictive Maint.", tagHi: "रखरखाव", noteEn: "Open for company offers", noteHi: "कंपनियों के प्रस्तावों हेतु खुला" },
+  7: { titleEn: "Graduate Skills Assessment Tool", titleHi: "स्नातक कौशल मूल्यांकन उपकरण", teamEn: "Student Team · Computing", teamHi: "छात्र टीम · कंप्यूटिंग", tagEn: "Skills", tagHi: "कौशल", noteEn: "Open for company offers", noteHi: "कंपनियों के प्रस्तावों हेतु खुला" },
+}
+
 export function UniversityInnovationsKanbanBand({ language }: { language: string }) {
-  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
+  const L = (ar: string, en: string, hi?: string) => (language === "ar" ? ar : language === "hi" ? hi || en : en)
   const navigate = useNavigate()
   const incubatedProjects = useEcosystemStore((s) => s.incubatedProjects)
   const submitProjectToIncubator = useEcosystemStore((s) => s.submitProjectToIncubator)
@@ -492,12 +509,12 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
     <FaedaCard className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FaedaSectionTitle
-          title={L("ابتكارات جامعتك أمام الشركات · مسار النضج (Kanban)", "University Innovations Pipeline (4 Stages)")}
-          subtitle={L("اسحب أو رقِّ المشاريع الطلابية والبحثية، وشكّل فريقاً أو قابل الشركاء مباشرة", "Advance projects, form squads, or schedule corporate interviews")}
+          title={L("ابتكارات جامعتك أمام الشركات · مسار النضج (Kanban)", "University Innovations Pipeline (4 Stages)", "विश्वविद्यालय नवाचार पाइपलाइन (4 चरण)")}
+          subtitle={L("اسحب أو رقِّ المشاريع الطلابية والبحثية، وشكّل فريقاً أو قابل الشركاء مباشرة", "Advance projects, form squads, or schedule corporate interviews", "परियोजनाओं को आगे बढ़ाएं, टीम बनाएं या कंपनियों से सीधे मिलें")}
         />
         <FaedaButton size="sm" onClick={() => setOpenAdd(true)}>
           <Plus className="w-4 h-4" />
-          <span>{L("تسجيل ابتكار", "Register Innovation")}</span>
+          <span>{L("تسجيل ابتكار", "Register Innovation", "नवाचार दर्ज करें")}</span>
         </FaedaButton>
       </div>
 
@@ -505,21 +522,29 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
         {columns.map((col, stageIdx) => (
           <FaedaSubCard key={col.stage} className="space-y-3 p-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-white">{col.title}</span>
+              <span className="text-xs font-extrabold text-white">
+                {language === "ar" ? col.title : language === "hi" ? KANBAN_STAGE_I18N[col.stage]?.hi || col.title : KANBAN_STAGE_I18N[col.stage]?.en || col.title}
+              </span>
               <FaedaStatusBadge tone={stageIdx === 3 ? "success" : "primary"}>{col.count}</FaedaStatusBadge>
             </div>
             <div className="space-y-2.5">
-              {col.items.map((item) => (
+              {col.items.map((item) => {
+                const tr = KANBAN_ITEM_I18N[item.id]
+                const itemTitle = language === "ar" ? item.title : language === "hi" ? tr?.titleHi || item.title : tr?.titleEn || item.title
+                const itemTeam = language === "ar" ? item.team : language === "hi" ? tr?.teamHi || item.team : tr?.teamEn || item.team
+                const itemTag = language === "ar" ? item.tag : language === "hi" ? tr?.tagHi || item.tag : tr?.tagEn || item.tag
+                const itemNote = language === "ar" ? item.note : language === "hi" ? tr?.noteHi || item.note : tr?.noteEn || item.note
+                return (
                 <div key={item.id} className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3 space-y-2">
                   <div className="flex items-center justify-between gap-1">
-                    <FaedaChip active>{item.tag}</FaedaChip>
-                    <span className="text-[10px] text-[#8FB4FF]">{item.views} اهتمام</span>
+                    <FaedaChip active>{itemTag}</FaedaChip>
+                    <span className="text-[10px] text-[#8FB4FF]">{item.views} {L("اهتمام", "interest", "रुचि")}</span>
                   </div>
-                  <div className="text-xs font-extrabold text-white leading-snug">{item.title}</div>
-                  <div className="text-[11px] text-[var(--faeda-ink-muted)]">{item.team} · {item.note}</div>
+                  <div className="text-xs font-extrabold text-white leading-snug">{itemTitle}</div>
+                  <div className="text-[11px] text-[var(--faeda-ink-muted)]">{itemTeam} · {itemNote}</div>
                   {stageIdx < columns.length - 1 && (
                     <FaedaButton size="xs" variant="outline" className="w-full" onClick={() => moveNext(stageIdx, item.id)}>
-                      <span>{L("ترقية للمرحلة التالية", "Advance Stage")}</span>
+                      <span>{L("ترقية للمرحلة التالية", "Advance Stage", "अगले चरण में बढ़ाएं")}</span>
                     </FaedaButton>
                   )}
                   <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#1E3B75]/60">
@@ -529,22 +554,23 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
                       className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-[#091936] hover:bg-[#2F6BF0] border border-[#1E3B75] text-[10px] font-bold text-[#D7E3F8] hover:text-white transition-all cursor-pointer"
                     >
                       <Users className="w-3 h-3" />
-                      <span>{L("تشكيل فريق", "Form Squad")}</span>
+                      <span>{L("تشكيل فريق", "Form Squad", "टीम बनाएं")}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        toast.success(L(`تم فتح غرفة مقابلة وتبني المشروع: ${item.title}`, `Opening adoption room: ${item.title}`))
+                        toast.success(L(`تم فتح غرفة مقابلة وتبني المشروع: ${itemTitle}`, `Opening adoption room: ${itemTitle}`, `बैठक कक्ष खुल रहा है: ${itemTitle}`))
                         navigate("/meeting")
                       }}
                       className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-[#091936] hover:bg-[#2F6BF0] border border-[#1E3B75] text-[10px] font-bold text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
                     >
                       <Video className="w-3 h-3" />
-                      <span>{L("تبنّي / مقابلة", "Adopt / Meet")}</span>
+                      <span>{L("تبنّي / مقابلة", "Adopt / Meet", "अपनाएं / मिलें")}</span>
                     </button>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </FaedaSubCard>
         ))}

@@ -10,11 +10,22 @@ interface CompanyProfileHealthCardProps {
   isRtl?: boolean
 }
 
+const PROFILE_ITEM_HI: Record<string, string> = {
+  "Company Name (AR & EN)": "कंपनी का नाम (AR और EN)",
+  "Company Overview & Description": "कंपनी का परिचय और विवरण",
+  "Industry & Company Field": "उद्योग और कंपनी क्षेत्र",
+  "Location & City": "स्थान और शहर",
+  "Company Size & Type": "कंपनी का आकार और प्रकार",
+  "Contact & HR Info": "संपर्क और HR विवरण",
+  "Official Company Logo": "आधिकारिक कंपनी लोगो",
+  "Website & Social Links": "वेबसाइट और सोशल लिंक",
+}
+
 export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> = ({
   completeness,
   isRtl = true,
 }) => {
-  const { tl } = useTrilingual()
+  const { tl, language } = useTrilingual()
   if (!completeness) return null
 
   const { percentage, items, completedCount, totalCount, isComplete } = completeness
@@ -104,7 +115,13 @@ export const CompanyProfileHealthCard: React.FC<CompanyProfileHealthCardProps> =
             ) : (
               <Circle className="h-4 w-4 shrink-0 text-slate-600" />
             )}
-            <span className="truncate">{isRtl ? item.title_ar : item.title_en}</span>
+            <span className="truncate">
+              {language === "ar"
+                ? item.title_ar
+                : language === "hi"
+                  ? PROFILE_ITEM_HI[item.title_en] || item.title_en
+                  : item.title_en}
+            </span>
           </div>
         ))}
       </div>

@@ -14,6 +14,56 @@ import {
   Loader2,
 } from "lucide-react"
 
+const AUDIT_ACTION_LABELS: Record<string, { en: string; hi: string }> = {
+  create_user: { en: "Create User", hi: "उपयोगकर्ता बनाया" },
+  edit_user: { en: "Edit User", hi: "उपयोगकर्ता संपादित" },
+  delete_user: { en: "Delete User", hi: "उपयोगकर्ता हटाया" },
+  suspend_user: { en: "Suspend User", hi: "उपयोगकर्ता निलंबित" },
+  ban_user: { en: "Ban User", hi: "उपयोगकर्ता प्रतिबंधित" },
+  warn_user: { en: "Warn User", hi: "चेतावनी दी" },
+  activate_user: { en: "Activate User", hi: "उपयोगकर्ता सक्रिय" },
+  verify_user: { en: "Verify User", hi: "उपयोगकर्ता सत्यापित" },
+  reset_password: { en: "Reset Password", hi: "पासवर्ड रीसेट" },
+  verify_company: { en: "Verify Company", hi: "कंपनी सत्यापित" },
+  suspend_company: { en: "Suspend Company", hi: "कंपनी निलंबित" },
+  restore_company: { en: "Restore Company", hi: "कंपनी पुनर्स्थापित" },
+  edit_company: { en: "Edit Company", hi: "कंपनी संपादित" },
+  delete_company: { en: "Delete Company", hi: "कंपनी हटाई" },
+  delete_team: { en: "Delete Team", hi: "टीम हटाई" },
+  transfer_team: { en: "Transfer Team Ownership", hi: "टीम स्वामित्व बदला" },
+  approve_job: { en: "Approve Job", hi: "नौकरी स्वीकृत" },
+  reject_job: { en: "Reject Job", hi: "नौकरी अस्वीकृत" },
+  edit_job: { en: "Edit Job", hi: "नौकरी संपादित" },
+  delete_job: { en: "Delete Job", hi: "नौकरी हटाई" },
+  resolve_report: { en: "Resolve Report", hi: "रिपोर्ट हल की" },
+  dismiss_report: { en: "Dismiss Report", hi: "रिपोर्ट खारिज" },
+  assign_report: { en: "Assign Report", hi: "रिपोर्ट सौंपी" },
+  create_plan: { en: "Create Plan", hi: "प्लान बनाया" },
+  edit_plan: { en: "Edit Plan", hi: "प्लान संपादित" },
+  delete_plan: { en: "Delete Plan", hi: "प्लान हटाया" },
+  update_settings: { en: "Update Settings", hi: "सेटिंग्स अपडेट" },
+  create_admin: { en: "Create Admin", hi: "एडमिन बनाया" },
+  edit_admin: { en: "Edit Admin", hi: "एडमिन संपादित" },
+  delete_admin: { en: "Delete Admin", hi: "एडमिन हटाया" },
+  create_category: { en: "Create Category", hi: "श्रेणी बनाई" },
+  edit_category: { en: "Edit Category", hi: "श्रेणी संपादित" },
+  delete_category: { en: "Delete Category", hi: "श्रेणी हटाई" },
+  backup_database: { en: "Database Backup", hi: "डेटाबेस बैकअप" },
+}
+
+const AUDIT_TARGET_LABELS: Record<string, { en: string; hi: string }> = {
+  customer: { en: "User", hi: "उपयोगकर्ता" },
+  company: { en: "Company", hi: "कंपनी" },
+  team: { en: "Team", hi: "टीम" },
+  job: { en: "Job", hi: "नौकरी" },
+  report: { en: "Report", hi: "रिपोर्ट" },
+  plan: { en: "Plan", hi: "प्लान" },
+  category: { en: "Category", hi: "श्रेणी" },
+  admin: { en: "Admin", hi: "एडमिन" },
+  settings: { en: "Settings", hi: "सेटिंग्स" },
+  database: { en: "Database", hi: "डेटाबेस" },
+}
+
 export function AdminAuditLogsPage() {
   const { language, tl } = useTrilingual()
   const [searchQuery, setSearchQuery] = useState<string>("")
@@ -143,7 +193,11 @@ export function AdminAuditLogsPage() {
                           log.action
                         )}`}
                       >
-                        {log.action_label}
+                        {language === "ar"
+                          ? log.action_label
+                          : language === "hi"
+                            ? AUDIT_ACTION_LABELS[log.action]?.hi || log.action_label
+                            : AUDIT_ACTION_LABELS[log.action]?.en || log.action_label}
                       </span>
                     </td>
 
@@ -151,7 +205,12 @@ export function AdminAuditLogsPage() {
                     <td className="py-4 px-4 text-muted-foreground">
                       {log.target_type ? (
                         <span>
-                          {log.target_type_label}: #{log.target_id}
+                          {language === "ar"
+                            ? log.target_type_label
+                            : language === "hi"
+                              ? AUDIT_TARGET_LABELS[log.target_type]?.hi || log.target_type_label
+                              : AUDIT_TARGET_LABELS[log.target_type]?.en || log.target_type_label}
+                          : #{log.target_id}
                         </span>
                       ) : (
                         "—"

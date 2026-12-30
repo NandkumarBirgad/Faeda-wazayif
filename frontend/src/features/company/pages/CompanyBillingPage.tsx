@@ -144,6 +144,35 @@ const DEFAULT_PLANS: BillingPlan[] = [
   }
 ]
 
+const PLAN_FEATURE_HI: Record<string, string> = {
+  "5 Active Job Postings": "5 सक्रिय नौकरी पोस्ट",
+  "50 Applications / month with ATS parsing": "50 आवेदन / माह (ATS पार्सिंग सहित)",
+  "3 Talent Discovery Campaigns": "3 प्रतिभा खोज अभियान",
+  "Direct In-App Candidate Messaging": "उम्मीदवारों के साथ सीधा इन-ऐप संदेश",
+  "Basic Recruitment Analytics": "बुनियादी भर्ती विश्लेषण",
+  "Standard Email Support": "मानक ईमेल सहायता",
+  "25 Active Job Postings": "25 सक्रिय नौकरी पोस्ट",
+  "500 Applications / month with AI matching": "500 आवेदन / माह (AI मैचिंग सहित)",
+  "20 Advanced Talent Campaigns": "20 उन्नत प्रतिभा अभियान",
+  "Talent Pool & Ready-made Teams Discovery": "प्रतिभा पूल और तैयार टीमों की खोज",
+  "AI Candidate Market Value Scoring": "AI उम्मीदवार बाज़ार मूल्य स्कोरिंग",
+  "Advanced Hiring Pipeline & KPIs": "उन्नत भर्ती पाइपलाइन और KPI",
+  "24/7 Priority Support": "24/7 प्राथमिकता सहायता",
+  "Unlimited Active Job Postings": "असीमित सक्रिय नौकरी पोस्ट",
+  "Unlimited Candidate Applications": "असीमित उम्मीदवार आवेदन",
+  "Unlimited Talent Campaigns": "असीमित प्रतिभा अभियान",
+  "Full Corporate ATS API Integration": "पूर्ण कॉर्पोरेट ATS API एकीकरण",
+  "Dedicated Enterprise Account Manager": "समर्पित एंटरप्राइज खाता प्रबंधक",
+  "Guaranteed 99.9% Enterprise SLA": "99.9% गारंटीकृत एंटरप्राइज SLA",
+  "Custom ZATCA-compliant Consolidated Invoicing": "कस्टम ZATCA-अनुपालक समेकित बिलिंग",
+  "Verified Talent Profile Badge": "सत्यापित प्रतिभा प्रोफ़ाइल बैज",
+  "Unlimited Job & Co-op Applications": "असीमित नौकरी और सहकारी आवेदन",
+  "AI CV Parsing & ATS Optimization Score": "AI रिज्यूमे पार्सिंग और ATS स्कोर",
+  "Live Market Salary & Skills Competitiveness": "लाइव बाज़ार वेतन और कौशल स्कोर",
+  "Top Priority Recruiter Search Visibility": "रिक्रूटर खोज में शीर्ष प्राथमिकता",
+  "AI Mock Technical Interview Simulator": "AI मॉक तकनीकी साक्षात्कार सिमुलेटर",
+}
+
 const HARDWARE_PRODUCTS: HardwareProductPayload[] = [
   {
     isHardware: true,
@@ -498,7 +527,12 @@ export function CompanyBillingPage() {
         {plans.map((p) => {
           const isCurrent = (subscription?.plan?.slug || "professional") === p.slug
           const price = billing === "yearly" ? Math.round(p.price_yearly / 12) : p.price_monthly
-          const features = language === "ar" ? p.features_ar : p.features_en
+          const features =
+            language === "ar"
+              ? p.features_ar
+              : language === "hi"
+                ? p.features_en.map((f) => PLAN_FEATURE_HI[f] || f)
+                : p.features_en
           const Icon = p.slug === "starter" ? Zap : p.slug === "enterprise" ? Crown : Star
 
           return (
