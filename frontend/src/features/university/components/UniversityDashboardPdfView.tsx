@@ -31,6 +31,7 @@ import {
   LayoutGrid,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
 import { UNIVERSITY_DASHBOARD_DEMO } from "@/mocks/universityDashboardDemo"
 import type {
@@ -107,8 +108,9 @@ function SectorDonut({
 }
 
 export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboardData }: Props) {
+  const { tl, language } = useTrilingual()
   const [cohort, setCohort] = useState(UNIVERSITY_DASHBOARD_DEMO.cohortOptions[0])
-  const fmt = (v: string | number | null | undefined) => (isRTL ? toArabicIndicDigits(v) : String(v ?? ""))
+  const fmt = (v: string | number | null | undefined) => (language === "ar" ? toArabicIndicDigits(v) : String(v ?? ""))
 
   const stats = dashboardData.stats
   const realStudents: UniversityStudentItem[] = dashboardData.recent_students || []
@@ -125,33 +127,53 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
       ]
     : [
         {
-          label: "الخريجون المتابعون",
+          label: tl("الخريجون المتابعون", "Tracked Graduates", "ट्रैक किए गए स्नातक"),
           value: fmt(kpis.overall_metrics.total_graduates_surveyed || stats.graduates_count || 0),
-          sub: `في ${fmt(deptRates.length || stats.departments_count || 0)} تخصصات`,
+          sub: tl(
+            `في ${fmt(deptRates.length || stats.departments_count || 0)} تخصصات`,
+            `across ${fmt(deptRates.length || stats.departments_count || 0)} majors`,
+            `${fmt(deptRates.length || stats.departments_count || 0)} शाखाओं में`
+          ),
           icon: Users,
         },
         {
-          label: "موظفون خلال ٦ أشهر",
-          value: `٪${fmt(Math.round(kpis.overall_metrics.in_field_employment_rate || 0))}`,
-          sub: `${fmt(kpis.overall_metrics.total_employed || 0)} موظف`,
+          label: tl("موظفون خلال ٦ أشهر", "Employed in 6 mo", "6 माह में नियोजित"),
+          value: language === "ar"
+            ? `٪${fmt(Math.round(kpis.overall_metrics.in_field_employment_rate || 0))}`
+            : `${Math.round(kpis.overall_metrics.in_field_employment_rate || 0)}%`,
+          sub: tl(
+            `${fmt(kpis.overall_metrics.total_employed || 0)} موظف`,
+            `${kpis.overall_metrics.total_employed || 0} employed`,
+            `${kpis.overall_metrics.total_employed || 0} नियोजित`
+          ),
           icon: Briefcase,
         },
         {
-          label: "يعملون في تخصصهم",
-          value: `٪${fmt(kpis.labor_market_status?.employed_in_field_pct ?? 0)}`,
-          sub: `مستهدف ٢٠٣٠: ٪${fmt(kpis.overall_metrics.vision_2030_target ?? 75)}`,
+          label: tl("يعملون في تخصصهم", "Working in Major", "अपने क्षेत्र में कार्यरत"),
+          value: language === "ar"
+            ? `٪${fmt(kpis.labor_market_status?.employed_in_field_pct ?? 0)}`
+            : `${kpis.labor_market_status?.employed_in_field_pct ?? 0}%`,
+          sub: tl(
+            `مستهدف ٢٠٣٠: ٪${fmt(kpis.overall_metrics.vision_2030_target ?? 75)}`,
+            `2030 Target: ${kpis.overall_metrics.vision_2030_target ?? 75}%`,
+            `लक्ष्य 2030: ${kpis.overall_metrics.vision_2030_target ?? 75}%`
+          ),
           icon: Target,
         },
         {
-          label: "شركات موظِّفة",
+          label: tl("شركات موظِّفة", "Hiring Companies", "नियुक्त करने वाली कंपनियां"),
           value: "—",
-          sub: "غير متوفر حالياً",
+          sub: tl("غير متوفر حالياً", "Unavailable", "वर्तमान में अनुपलब्ध"),
           icon: Building2,
         },
         {
-          label: "متوسط مدة التوظيف",
-          value: `${fmt(kpis.unemployment_duration?.average_months_to_employment ?? 0)} شهر`,
-          sub: "بعد التخرج",
+          label: tl("متوسط مدة التوظيف", "Avg Time to Hire", "औसत रोजगार समय"),
+          value: tl(
+            `${fmt(kpis.unemployment_duration?.average_months_to_employment ?? 0)} شهر`,
+            `${kpis.unemployment_duration?.average_months_to_employment ?? 0} mo`,
+            `${kpis.unemployment_duration?.average_months_to_employment ?? 0} माह`
+          ),
+          sub: tl("بعد التخرج", "Post-graduation", "स्नातक के बाद"),
           icon: Clock,
         },
       ]
@@ -164,37 +186,65 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
         employed: fmt(d.employed_count),
         inMajor: "—",
         rate: Math.round(d.rate),
-        displayRate: `٪${fmt(Math.round(d.rate))}`,
+        displayRate: language === "ar" ? `٪${fmt(Math.round(d.rate))}` : `${Math.round(d.rate)}%`,
         tone: d.rate >= 70 ? ("blue" as const) : ("amber" as const),
       }))
 
   const trendPoints = useDemoMode
     ? UNIVERSITY_DASHBOARD_DEMO.cohortTrend
-    : [{ year: "٢٠٢٦", pct: Math.round(kpis.overall_metrics.in_field_employment_rate || 0), display: `٪${fmt(Math.round(kpis.overall_metrics.in_field_employment_rate || 0))}` }]
+    : [{
+        year: language === "ar" ? "٢٠٢٦" : "2026",
+        pct: Math.round(kpis.overall_metrics.in_field_employment_rate || 0),
+        display: language === "ar"
+          ? `٪${fmt(Math.round(kpis.overall_metrics.in_field_employment_rate || 0))}`
+          : `${Math.round(kpis.overall_metrics.in_field_employment_rate || 0)}%`,
+      }]
 
   const sectorSegments = useDemoMode
     ? UNIVERSITY_DASHBOARD_DEMO.sectors
     : [
-        { label: "في التخصص", pct: kpis.labor_market_status?.employed_in_field_pct ?? 0, display: `٪${fmt(kpis.labor_market_status?.employed_in_field_pct ?? 0)}`, color: "#2F6BF0" },
-        { label: "تخصص مجاور", pct: kpis.labor_market_status?.employed_adjacent_pct ?? 0, display: `٪${fmt(kpis.labor_market_status?.employed_adjacent_pct ?? 0)}`, color: "#14B8A6" },
-        { label: "يبحث عن عمل", pct: kpis.labor_market_status?.actively_seeking_work_pct ?? 0, display: `٪${fmt(kpis.labor_market_status?.actively_seeking_work_pct ?? 0)}`, color: "#F59E0B" },
-        { label: "دراسات عليا", pct: kpis.labor_market_status?.continuing_higher_education_pct ?? 0, display: `٪${fmt(kpis.labor_market_status?.continuing_higher_education_pct ?? 0)}`, color: "#60A5FA" },
+        {
+          label: tl("في التخصص", "In Field", "अपने क्षेत्र में"),
+          pct: kpis.labor_market_status?.employed_in_field_pct ?? 0,
+          display: language === "ar" ? `٪${fmt(kpis.labor_market_status?.employed_in_field_pct ?? 0)}` : `${kpis.labor_market_status?.employed_in_field_pct ?? 0}%`,
+          color: "#2F6BF0",
+        },
+        {
+          label: tl("تخصص مجاور", "Adjacent Field", "संबंधित क्षेत्र"),
+          pct: kpis.labor_market_status?.employed_adjacent_pct ?? 0,
+          display: language === "ar" ? `٪${fmt(kpis.labor_market_status?.employed_adjacent_pct ?? 0)}` : `${kpis.labor_market_status?.employed_adjacent_pct ?? 0}%`,
+          color: "#14B8A6",
+        },
+        {
+          label: tl("يبحث عن عمل", "Seeking Work", "रोजगार की तलाश"),
+          pct: kpis.labor_market_status?.actively_seeking_work_pct ?? 0,
+          display: language === "ar" ? `٪${fmt(kpis.labor_market_status?.actively_seeking_work_pct ?? 0)}` : `${kpis.labor_market_status?.actively_seeking_work_pct ?? 0}%`,
+          color: "#F59E0B",
+        },
+        {
+          label: tl("دراسات عليا", "Higher Education", "उच्च शिक्षा"),
+          pct: kpis.labor_market_status?.continuing_higher_education_pct ?? 0,
+          display: language === "ar" ? `٪${fmt(kpis.labor_market_status?.continuing_higher_education_pct ?? 0)}` : `${kpis.labor_market_status?.continuing_higher_education_pct ?? 0}%`,
+          color: "#60A5FA",
+        },
       ]
 
   const graduateRows = useDemoMode
     ? UNIVERSITY_DASHBOARD_DEMO.recentGraduates
     : realStudents.slice(0, 5).map((st) => ({
-        initial: (st.fullname || "خ").slice(0, 1),
+        initial: (st.fullname || (language === "ar" ? "خ" : "G")).slice(0, 1),
         name: st.fullname,
-        major: st.department || "غير محدد",
-        degree: st.educational_qualification || "بكالوريوس",
+        major: st.department || tl("غير محدد", "Unspecified", "निर्दिष्ट नहीं"),
+        degree: st.educational_qualification || tl("بكالوريوس", "Bachelor", "स्नातक"),
         company: st.preferred_field || "—",
-        status: st.verification?.status === "verified" ? "موثّق" : "قيد المراجعة",
+        status: st.verification?.status === "verified"
+          ? tl("موثّق", "Verified", "सत्यापित")
+          : tl("قيد المراجعة", "In Review", "समीक्षाधीन"),
         inField: st.verification?.status === "verified",
       }))
 
   const handleExport = () => {
-    toast.success("جاري تحضير التقرير للطباعة / PDF...")
+    toast.success(tl("جاري تحضير التقرير للطباعة / PDF...", "Preparing report for print / PDF...", "रिपोर्ट प्रिंट / PDF के लिए तैयार हो रही है..."))
     setTimeout(() => window.print(), 200)
   }
 
@@ -203,16 +253,20 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
       {/* 1. Header Row matching PDF p.42 */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#A9BCDC]">الجامعات / لوحة المتابعة</p>
+          <p className="text-[11px] font-semibold text-[#A9BCDC]">{tl("الجامعات / لوحة المتابعة", "Universities / Dashboard", "विश्वविद्यालय / डैशबोर्ड")}</p>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#244482] bg-[#0B1E42] px-3 py-1 text-[11px] font-bold text-[#D7E3F8]">
             <GraduationCap className="w-3.5 h-3.5 text-[#8FB4FF]" />
-            <span>حساب جهة تعليمية</span>
+            <span>{tl("حساب جهة تعليمية", "Academic Account", "शैक्षणिक खाता")}</span>
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight pt-1">
-            أين يعمل خريجوك اليوم؟
+            {tl("أين يعمل خريجوك اليوم؟", "Where Do Your Graduates Work Today?", "आपके स्नातक आज कहाँ काम कर रहे हैं?")}
           </h1>
           <p className="text-xs sm:text-sm text-[#A9BCDC] max-w-2xl">
-            تابع توظيف الخريجين بحسب التخصص والمؤهل والشركة، وقس أثر برامجك على سوق العمل بمؤشرات حقيقية.
+            {tl(
+              "تابع توظيف الخريجين بحسب التخصص والمؤهل والشركة، وقس أثر برامجك على سوق العمل بمؤشرات حقيقية.",
+              "Track graduate employment by major, degree, and employer, and measure real labor-market impact.",
+              "मेजर, डिग्री और कंपनी के अनुसार स्नातक रोजगार ट्रैक करें और वास्तविक श्रम-बाजार प्रभाव मापें।"
+            )}
           </p>
         </div>
 
@@ -222,10 +276,10 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             onChange={(e) => {
               setCohort(e.target.value)
               if (!useDemoMode) {
-                toast("تصفية الدفعة غير متاحة على السجلات المباشرة بعد.")
+                toast(tl("تصفية الدفعة غير متاحة على السجلات المباشرة بعد.", "Cohort filtering is not yet available on live records.", "लाइव रिकॉर्ड पर बैच फ़िल्टर अभी उपलब्ध नहीं है।"))
               }
             }}
-            aria-label="الدفعة"
+            aria-label={tl("الدفعة", "Cohort", "बैच")}
             className="rounded-xl border border-[#1E3B75] bg-[#0B1E42] px-3.5 py-2 text-xs font-bold text-white focus:border-[#2F6BF0] focus:outline-none"
           >
             {UNIVERSITY_DASHBOARD_DEMO.cohortOptions.map((c) => (
@@ -238,14 +292,14 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>تصدير التقرير</span>
+            <span>{tl("تصدير التقرير", "Export Report", "रिपोर्ट निर्यात करें")}</span>
           </button>
           <Link
             to="/university/students"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]"
           >
             <Users className="w-3.5 h-3.5" />
-            <span>قائمة الخريجين</span>
+            <span>{tl("قائمة الخريجين", "Graduates List", "स्नातक सूची")}</span>
           </Link>
         </div>
       </section>
@@ -279,8 +333,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             <GraduationCap className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-white">التوظيف بحسب التخصص</h2>
-            <p className="text-[11px] text-[#A9BCDC]">عدد الخريجين الموظفين ونسبة من يعملون في مجال دراستهم</p>
+            <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("التوظيف بحسب التخصص", "Employment by Major", "मेजर के अनुसार रोजगार")}</h2>
+            <p className="text-[11px] text-[#A9BCDC]">{tl("عدد الخريجين الموظفين ونسبة من يعملون في مجال دراستهم", "Employed graduates and share working in their field", "नियोजित स्नातक और अपने क्षेत्र में कार्यरत प्रतिशत")}</p>
           </div>
         </div>
 
@@ -288,18 +342,18 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-[#1E3B75] text-[#A9BCDC]">
-                <th className="py-2.5 px-3 font-semibold text-start">التخصص</th>
-                <th className="py-2.5 px-3 font-semibold text-center">خريجو الدفعة</th>
-                <th className="py-2.5 px-3 font-semibold text-center">موظفون</th>
-                <th className="py-2.5 px-3 font-semibold text-center">في التخصص نفسه</th>
-                <th className="py-2.5 px-3 font-semibold text-start">نسبة التوظيف في التخصص</th>
+                <th className="py-2.5 px-3 font-semibold text-start">{tl("التخصص", "Major", "मेजर")}</th>
+                <th className="py-2.5 px-3 font-semibold text-center">{tl("خريجو الدفعة", "Graduates", "स्नातक")}</th>
+                <th className="py-2.5 px-3 font-semibold text-center">{tl("موظفون", "Employed", "नियोजित")}</th>
+                <th className="py-2.5 px-3 font-semibold text-center">{tl("في التخصص نفسه", "In Major", "उसी क्षेत्र में")}</th>
+                <th className="py-2.5 px-3 font-semibold text-start">{tl("نسبة التوظيف في التخصص", "In-Field Rate", "इन-फील्ड दर")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1E3B75]/60">
               {majorRows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-6 text-center text-[#A9BCDC]">
-                    لا توجد بيانات تخصصات متاحة حالياً.
+                    {tl("لا توجد بيانات تخصصات متاحة حالياً.", "No major breakdown available yet.", "अभी कोई मेजर डेटा उपलब्ध नहीं है।")}
                   </td>
                 </tr>
               ) : (
@@ -336,8 +390,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white">اتجاه التوظيف عبر الدفعات</h2>
-              <p className="text-[11px] text-[#A9BCDC]">نسبة الموظفين خلال ٦ أشهر من التخرج</p>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("اتجاه التوظيف عبر الدفعات", "Employment Trend Across Cohorts", "बैचों के अनुसार रोजगार रुझान")}</h2>
+              <p className="text-[11px] text-[#A9BCDC]">{tl("نسبة الموظفين خلال ٦ أشهر من التخرج", "Share employed within 6 months of graduation", "स्नातक के 6 महीनों के भीतर नियोजित दर")}</p>
             </div>
           </div>
 
@@ -383,7 +437,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             ) : (
               <div className="h-44 rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 flex flex-col items-center justify-center text-center gap-1">
                 <p className="text-2xl font-black text-white">{trendPoints[0]?.display || "—"}</p>
-                <p className="text-xs text-[#A9BCDC]">معدل توظيف الدفعة الحالية (تاريخ الدفعات السابقة غير متوفر)</p>
+                <p className="text-xs text-[#A9BCDC]">{tl("معدل توظيف الدفعة الحالية (تاريخ الدفعات السابقة غير متوفر)", "Current cohort employment rate (prior cohort history unavailable)", "वर्तमान बैच रोजगार दर (पिछले बैचों का इतिहास अनुपलब्ध)")}</p>
               </div>
             )}
           </div>
@@ -395,9 +449,11 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               <LayoutGrid className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white">القطاعات التي توظف خريجيك</h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("القطاعات التي توظف خريجيك", "Sectors Hiring Your Graduates", "स्नातकों को नियुक्त करने वाले क्षेत्र")}</h2>
               <p className="text-[11px] text-[#A9BCDC]">
-                {useDemoMode ? "توزيع الخريجين الموظفين بحسب القطاع" : "توزيع حالة الخريجين في سوق العمل"}
+                {useDemoMode
+                  ? tl("توزيع الخريجين الموظفين بحسب القطاع", "Employed graduates by sector", "क्षेत्र के अनुसार नियोजित स्नातक")
+                  : tl("توزيع حالة الخريجين في سوق العمل", "Graduate labor market status distribution", "श्रम बाजार स्थिति वितरण")}
               </p>
             </div>
           </div>
@@ -405,7 +461,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
           <SectorDonut
             segments={sectorSegments}
             centerValue={useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.sectorsTotal : fmt(kpis.overall_metrics.total_employed || 0)}
-            centerLabel={useDemoMode ? "شركة" : "موظف"}
+            centerLabel={useDemoMode ? tl("شركة", "Companies", "कंपनियां") : tl("موظف", "Employed", "नियोजित")}
           />
         </section>
       </div>
@@ -418,8 +474,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white">أبرز الشركات الموظِّفة</h2>
-              <p className="text-[11px] text-[#A9BCDC]">الأكثر توظيفاً لخريجيك</p>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("أبرز الشركات الموظِّفة", "Top Hiring Companies", "शीर्ष भर्ती कंपनियां")}</h2>
+              <p className="text-[11px] text-[#A9BCDC]">{tl("الأكثر توظيفاً لخريجيك", "Most active employers of your graduates", "आपके स्नातकों के प्रमुख नियोक्ता")}</p>
             </div>
           </div>
 
@@ -448,7 +504,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 px-4 py-10 text-center text-xs text-[#A9BCDC]">
-              بيانات الشركات الموظِّفة غير متوفرة حالياً من السجلات المباشرة.
+              {tl("بيانات الشركات الموظِّفة غير متوفرة حالياً من السجلات المباشرة.", "Hiring employer breakdown is not yet available from live records.", "लाइव रिकॉर्ड से भर्ती कंपनियों का डेटा अभी उपलब्ध नहीं है।")}
             </div>
           )}
         </section>
@@ -460,9 +516,11 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-white">أحدث الخريجين الموظفين</h2>
+                <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("أحدث الخريجين الموظفين", "Recent Employed Graduates", "हाल ही में नियोजित स्नातक")}</h2>
                 <p className="text-[11px] text-[#A9BCDC]">
-                  {useDemoMode ? "آخر من أعلنوا وظيفتهم الجديدة" : "أحدث الخريجين المسجلين في نظام الجامعة"}
+                  {useDemoMode
+                    ? tl("آخر من أعلنوا وظيفتهم الجديدة", "Latest reported hires", "नवीनतम घोषित नियुक्तियां")
+                    : tl("أحدث الخريجين المسجلين في نظام الجامعة", "Latest graduates registered in the university portal", "विश्वविद्यालय पोर्टल में नवीनतम पंजीकृत स्नातक")}
                 </p>
               </div>
             </div>
@@ -470,7 +528,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               to="/university/students"
               className="rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white shrink-0"
             >
-              عرض الكل
+              {tl("عرض الكل", "View All", "सभी देखें")}
             </Link>
           </div>
 
@@ -478,18 +536,18 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-[#1E3B75] text-[#A9BCDC]">
-                  <th className="py-2.5 px-3 font-semibold text-start">الاسم</th>
-                  <th className="py-2.5 px-3 font-semibold text-start">التخصص</th>
-                  <th className="py-2.5 px-3 font-semibold text-start">المؤهل العلمي</th>
-                  <th className="py-2.5 px-3 font-semibold text-start">{useDemoMode ? "الشركة" : "المسار"}</th>
-                  <th className="py-2.5 px-3 font-semibold text-start">الحالة</th>
+                  <th className="py-2.5 px-3 font-semibold text-start">{tl("الاسم", "Name", "नाम")}</th>
+                  <th className="py-2.5 px-3 font-semibold text-start">{tl("التخصص", "Major", "मेजर")}</th>
+                  <th className="py-2.5 px-3 font-semibold text-start">{tl("المؤهل العلمي", "Degree", "डिग्री")}</th>
+                  <th className="py-2.5 px-3 font-semibold text-start">{useDemoMode ? tl("الشركة", "Company", "कंपनी") : tl("المسار", "Track", "क्षेत्र")}</th>
+                  <th className="py-2.5 px-3 font-semibold text-start">{tl("الحالة", "Status", "स्थिति")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1E3B75]/60">
                 {graduateRows.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-6 text-center text-[#A9BCDC]">
-                      لا يوجد خريجون مسجلون حالياً.
+                      {tl("لا يوجد خريجون مسجلون حالياً.", "No graduates registered yet.", "अभी कोई स्नातक पंजीकृत नहीं है।")}
                     </td>
                   </tr>
                 ) : (
@@ -535,8 +593,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               <Briefcase className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold text-white">الوظائف المستحدثة</h2>
-              <p className="text-[11px] text-[#A9BCDC]">وظائف أنشأتها الجهات لخريجيك خلال الدفعة</p>
+              <h2 className="text-sm font-extrabold text-white">{tl("الوظائف المستحدثة", "New Jobs Created", "सृजित नई नौकरियां")}</h2>
+              <p className="text-[11px] text-[#A9BCDC]">{tl("وظائف أنشأتها الجهات لخريجيك خلال الدفعة", "Roles created by employers for this cohort", "इस बैच के लिए नियोक्ताओं द्वारा सृजित पद")}</p>
             </div>
           </div>
 
@@ -545,7 +603,9 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               {useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.newJobs.total : fmt(stats.career_opportunities_count || 0)}
             </span>
             <span className="text-[11px] text-[#A9BCDC]">
-              {useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.newJobs.sub : "فرصة وظيفية مرتبطة بالجامعة"}
+              {useDemoMode
+                ? UNIVERSITY_DASHBOARD_DEMO.newJobs.sub
+                : tl("فرصة وظيفية مرتبطة بالجامعة", "opportunities linked to the university", "विश्वविद्यालय से जुड़े अवसर")}
             </span>
           </div>
 
@@ -568,7 +628,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             </div>
           ) : (
             <p className="text-xs text-[#A9BCDC] rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 p-4 text-center">
-              تفاصيل الوظائف المستحدثة بحسب القطاع غير متوفرة حالياً.
+              {tl("تفاصيل الوظائف المستحدثة بحسب القطاع غير متوفرة حالياً.", "Sector breakdown for new jobs is not yet available.", "नई नौकरियों का क्षेत्र-वार विवरण अभी उपलब्ध नहीं है।")}
             </p>
           )}
         </section>
@@ -580,8 +640,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold text-white">الحاضنات</h2>
-              <p className="text-[11px] text-[#A9BCDC]">مشاريع طلابك وخريجيك داخل الحاضنات</p>
+              <h2 className="text-sm font-extrabold text-white">{tl("الحاضنات", "Incubators", "इनक्यूबेटर")}</h2>
+              <p className="text-[11px] text-[#A9BCDC]">{tl("مشاريع طلابك وخريجيك داخل الحاضنات", "Student & graduate ventures in incubators", "इनक्यूबेटर में छात्र और स्नातक प्रोजेक्ट्स")}</p>
             </div>
           </div>
 
@@ -590,7 +650,9 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               {useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.incubators.total : fmt(stats.incubator_ventures_count || 0)}
             </span>
             <span className="text-[11px] text-[#A9BCDC]">
-              {useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.incubators.sub : "مشروعاً مسجلاً في الحاضنة"}
+              {useDemoMode
+                ? UNIVERSITY_DASHBOARD_DEMO.incubators.sub
+                : tl("مشروعاً مسجلاً في الحاضنة", "ventures registered in incubator", "इनक्यूबेटर में पंजीकृत प्रोजेक्ट्स")}
             </span>
           </div>
 
@@ -611,7 +673,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             </div>
           ) : (
             <p className="text-xs text-[#A9BCDC] rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 p-4 text-center">
-              توزيع الحاضنات الفرعية غير متوفر حالياً.
+              {tl("توزيع الحاضنات الفرعية غير متوفر حالياً.", "Sub-incubator breakdown is not yet available.", "उप-इनक्यूबेटर वितरण अभी उपलब्ध नहीं है।")}
             </p>
           )}
         </section>
@@ -624,8 +686,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
                 <Lightbulb className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-sm font-extrabold text-white">الابتكارات</h2>
-                <p className="text-[11px] text-[#A9BCDC]">ابتكارات الجامعة في كل مرحلة</p>
+                <h2 className="text-sm font-extrabold text-white">{tl("الابتكارات", "Innovations", "नवाचार")}</h2>
+                <p className="text-[11px] text-[#A9BCDC]">{tl("ابتكارات الجامعة في كل مرحلة", "University innovations at every stage", "हर चरण में विश्वविद्यालय नवाचार")}</p>
               </div>
             </div>
 
@@ -634,7 +696,9 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
                 {useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.innovations.total : fmt(stats.academic_projects_count || 0)}
               </span>
               <span className="text-[11px] text-[#A9BCDC]">
-                {useDemoMode ? UNIVERSITY_DASHBOARD_DEMO.innovations.sub : "مشروعاً وابتكاراً مسجلاً"}
+                {useDemoMode
+                  ? UNIVERSITY_DASHBOARD_DEMO.innovations.sub
+                  : tl("مشروعاً وابتكاراً مسجلاً", "registered projects & innovations", "पंजीकृत प्रोजेक्ट और नवाचार")}
               </span>
             </div>
 
@@ -657,7 +721,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
               </div>
             ) : (
               <p className="text-xs text-[#A9BCDC] rounded-xl border border-dashed border-[#1E3B75] bg-[#091936]/50 p-4 text-center">
-                تفاصيل المراحل متاحة داخل صفحة الابتكارات.
+                {tl("تفاصيل المراحل متاحة داخل صفحة الابتكارات.", "Stage breakdown is available on the Innovations page.", "चरण विवरण नवाचार पृष्ठ पर उपलब्ध है।")}
               </p>
             )}
           </div>
@@ -666,7 +730,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             to="/university/incubator"
             className="w-full rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-white text-center"
           >
-            فتح صفحة الابتكارات
+            {tl("فتح صفحة الابتكارات", "Open Innovations Page", "नवाचार पृष्ठ खोलें")}
           </Link>
         </section>
       </div>
@@ -678,8 +742,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             <Zap className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-white">تنبيهات وتوصيات</h2>
-            <p className="text-[11px] text-[#A9BCDC]">قراءة سريعة تساعدك على اتخاذ القرار</p>
+            <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("تنبيهات وتوصيات", "Alerts & Recommendations", "अलर्ट और सिफारिशें")}</h2>
+            <p className="text-[11px] text-[#A9BCDC]">{tl("قراءة سريعة تساعدك على اتخاذ القرار", "Quick insights to support decisions", "निर्णय लेने में सहायक त्वरित जानकारी")}</p>
           </div>
         </div>
 
@@ -688,18 +752,36 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             ? UNIVERSITY_DASHBOARD_DEMO.alerts
             : [
                 {
-                  title: `نسبة التوظيف في التخصص: ٪${fmt(Math.round(kpis.overall_metrics.in_field_employment_rate || 0))}`,
-                  desc: kpis.overall_metrics.performance_status || "مقارنة بمستهدف رؤية ٢٠٣٠.",
+                  title: language === "ar"
+                    ? `نسبة التوظيف في التخصص: ٪${fmt(Math.round(kpis.overall_metrics.in_field_employment_rate || 0))}`
+                    : tl("", `In-field employment rate: ${Math.round(kpis.overall_metrics.in_field_employment_rate || 0)}%`, `इन-फील्ड रोजगार दर: ${Math.round(kpis.overall_metrics.in_field_employment_rate || 0)}%`),
+                  desc: kpis.overall_metrics.performance_status || tl("مقارنة بمستهدف رؤية ٢٠٣٠.", "Compared against Vision 2030 target.", "विज़न 2030 लक्ष्य की तुलना में।"),
                   tone: "teal" as const,
                 },
                 {
-                  title: `${fmt(stats.pending_verifications || 0)} طلبات توثيق أكاديمي بانتظار المراجعة`,
-                  desc: "راجع طلبات التوثيق لضمان سرعة ربط الخريجين بالفرص.",
+                  title: tl(
+                    `${fmt(stats.pending_verifications || 0)} طلبات توثيق أكاديمي بانتظار المراجعة`,
+                    `${stats.pending_verifications || 0} verification requests pending review`,
+                    `${stats.pending_verifications || 0} सत्यापन अनुरोध समीक्षा लंबित`
+                  ),
+                  desc: tl(
+                    "راجع طلبات التوثيق لضمان سرعة ربط الخريجين بالفرص.",
+                    "Review pending verifications to connect graduates faster.",
+                    "स्नातकों को जल्दी जोड़ने के लिए लंबित सत्यापनों की समीक्षा करें।"
+                  ),
                   tone: "amber" as const,
                 },
                 {
-                  title: `${fmt(stats.coop_students_count || 0)} متدربين في مسار التدريب التعاوني`,
-                  desc: "تابع التقارير الأسبوعية والزيارات الإشرافية من قسم التدريب.",
+                  title: tl(
+                    `${fmt(stats.coop_students_count || 0)} متدربين في مسار التدريب التعاوني`,
+                    `${stats.coop_students_count || 0} trainees in Co-op track`,
+                    `सहकारी प्रशिक्षण में ${stats.coop_students_count || 0} प्रशिक्षु`
+                  ),
+                  desc: tl(
+                    "تابع التقارير الأسبوعية والزيارات الإشرافية من قسم التدريب.",
+                    "Track weekly reports and supervisory visits in Co-op.",
+                    "प्रशिक्षण विभाग में साप्ताहिक रिपोर्ट और दौरे ट्रैक करें।"
+                  ),
                   tone: "blue" as const,
                 },
               ]
@@ -732,8 +814,8 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
       {/* 8. Data Notice */}
       <p className="text-[11px] text-[#A9BCDC] text-start">
         {useDemoMode
-          ? "البيانات والأسماء في هذه الصفحة أمثلة للعرض فقط، وتظهر بيانات الخريج بموافقته."
-          : "البيانات والأرقام المباشرة تعكس السجلات المتاحة للجامعة حالياً."}
+          ? tl("البيانات والأسماء في هذه الصفحة أمثلة للعرض فقط، وتظهر بيانات الخريج بموافقته.", "Sample data shown on this page is illustrative; graduate data appears with consent.", "इस पृष्ठ पर दिखाया गया डेटा उदाहरण है; स्नातक डेटा सहमति से दिखता है।")
+          : tl("البيانات والأرقام المباشرة تعكس السجلات المتاحة للجامعة حالياً.", "Live figures reflect records currently available to the university.", "लाइव आंकड़े वर्तमान में विश्वविद्यालय के लिए उपलब्ध रिकॉर्ड दर्शाते हैं।")}
       </p>
     </div>
   )

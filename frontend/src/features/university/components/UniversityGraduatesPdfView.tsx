@@ -26,6 +26,7 @@ import {
   ExternalLink,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
 import { localizeCodeLabel } from "@/lib/domain-labels"
 import {
@@ -78,8 +79,16 @@ export function UniversityGraduatesPdfView({
   isLoading,
   onVerifyDirect,
 }: Props) {
+  const { tl } = useTrilingual()
   const fmt = (v: string | number | null | undefined) =>
-    isRTL ? toArabicIndicDigits(v) : String(v ?? "")
+    language === "ar" ? toArabicIndicDigits(v) : String(v ?? "")
+
+  const localizeStatus = (status: string) => {
+    if (status === "في التخصص") return tl("في التخصص", "In Field", "अपने क्षेत्र में")
+    if (status === "خارج التخصص") return tl("خارج التخصص", "Outside Field", "अन्य क्षेत्र")
+    if (status === "يبحث عن عمل") return tl("يبحث عن عمل", "Seeking Work", "रोजगार की तलाश")
+    return status
+  }
 
   const [viewScope, setViewScope] = useState<"structure" | "college">("college")
   const [search, setSearch] = useState("")
@@ -116,8 +125,10 @@ export function UniversityGraduatesPdfView({
         studentRef: st,
         timeline: [
           {
-            title: verified ? "سجل أكاديمي موثق من الجامعة" : "سجل طالب مسجل بانتظار التوثيق الأكاديمي",
-            date: st.graduation_date ? fmt(st.graduation_date) : "حالياً",
+            title: verified
+              ? tl("سجل أكاديمي موثق من الجامعة", "Verified academic record by university", "विश्वविद्यालय द्वारा सत्यापित शैक्षणिक रिकॉर्ड")
+              : tl("سجل طالب مسجل بانتظار التوثيق الأكاديمي", "Registered student record pending verification", "सत्यापन लंबित पंजीकृत छात्र रिकॉर्ड"),
+            date: st.graduation_date ? fmt(st.graduation_date) : tl("حالياً", "Current", "वर्तमान"),
           },
         ],
       }
@@ -158,22 +169,22 @@ export function UniversityGraduatesPdfView({
       ]
     : [
         {
-          label: "يعملون في تخصصهم",
+          label: tl("يعملون في تخصصهم", "Working in Major", "अपने क्षेत्र में कार्यरत"),
           value: "—",
           icon: Users,
         },
         {
-          label: "يعملون خارج التخصص",
+          label: tl("يعملون خارج التخصص", "Outside Major", "अन्य क्षेत्र में कार्यरत"),
           value: "—",
           icon: Briefcase,
         },
         {
-          label: "يبحثون عن عمل",
+          label: tl("يبحثون عن عمل", "Seeking Work", "रोजगार की तलाश"),
           value: fmt(baseRows.length),
           icon: Target,
         },
         {
-          label: "شركة موظِّفة",
+          label: tl("شركة موظِّفة", "Hiring Companies", "भर्ती कंपनियां"),
           value: "—",
           icon: Building2,
         },
@@ -181,14 +192,20 @@ export function UniversityGraduatesPdfView({
 
   const handleExport = () => {
     if (filteredRows.length === 0) {
-      toast.error("لا توجد سجلات لتصديرها.")
+      toast.error(tl("لا توجد سجلات لتصديرها.", "No records to export.", "निर्यात करने के लिए कोई रिकॉर्ड नहीं।"))
       return
     }
     downloadCsvExcel(
       filteredRows,
       useDemoMode ? "graduates_demo_export.csv" : "graduates_export.csv"
     )
-    toast.success(`تم تصدير ${fmt(filteredRows.length)} سجل بصيغة CSV متوافقة مع Excel.`)
+    toast.success(
+      tl(
+        `تم تصدير ${fmt(filteredRows.length)} سجل بصيغة CSV متوافقة مع Excel.`,
+        `Exported ${filteredRows.length} records to Excel-compatible CSV.`,
+        `${filteredRows.length} रिकॉर्ड Excel CSV में निर्यात किए गए।`
+      )
+    )
   }
 
   return (
@@ -196,12 +213,16 @@ export function UniversityGraduatesPdfView({
       {/* 1. Header Row matching PDF p.43 */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#A9BCDC]">لوحة الجامعة / الخريجون</p>
+          <p className="text-[11px] font-semibold text-[#A9BCDC]">{tl("لوحة الجامعة / الخريجون", "University Dashboard / Graduates", "विश्वविद्यालय डैशबोर्ड / स्नातक")}</p>
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">
-            متابعة الخريجين
+            {tl("متابعة الخريجين", "Graduate Tracking", "स्नातक ट्रैकिंग")}
           </h1>
           <p className="text-xs sm:text-sm text-[#A9BCDC] max-w-2xl">
-            كل خريج بتخصصه ومؤهله والشركة التي يعمل بها، مع فلاتر تكشف لك أين يعمل كل تخصص.
+            {tl(
+              "كل خريج بتخصصه ومؤهله والشركة التي يعمل بها، مع فلاتر تكشف لك أين يعمل كل تخصص.",
+              "Every graduate with major, degree, and employer, with filters showing where each major lands.",
+              "प्रत्येक स्नातक का मेजर, डिग्री और कंपनी विवरण, फ़िल्टर के साथ कि कौन सा मेजर कहाँ काम कर रहा है।"
+            )}
           </p>
         </div>
 
@@ -212,14 +233,14 @@ export function UniversityGraduatesPdfView({
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>تصدير Excel</span>
+            <span>{tl("تصدير Excel", "Export Excel", "Excel निर्यात करें")}</span>
           </button>
           <Link
             to="/university/mail/compose"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)]"
           >
             <Mail className="w-3.5 h-3.5" />
-            <span>مراسلة الخريجين</span>
+            <span>{tl("مراسلة الخريجين", "Message Graduates", "स्नातकों को संदेश भेजें")}</span>
           </Link>
         </div>
       </section>
@@ -257,7 +278,7 @@ export function UniversityGraduatesPdfView({
                 viewScope === "structure" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
               }`}
             >
-              هيكل الجامعة
+              {tl("هيكل الجامعة", "University Structure", "विश्वविद्यालय संरचना")}
             </button>
             <button
               type="button"
@@ -266,7 +287,7 @@ export function UniversityGraduatesPdfView({
                 viewScope === "college" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
               }`}
             >
-              الكلية
+              {tl("الكلية", "College", "कॉलेज")}
             </button>
           </div>
 
@@ -277,7 +298,7 @@ export function UniversityGraduatesPdfView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="ابحث باسم الخريج أو الشركة"
+              placeholder={tl("ابحث باسم الخريج أو الشركة", "Search by graduate name or company", "स्नातक या कंपनी नाम से खोजें")}
               className={`w-full rounded-xl border border-[#1E3B75] bg-[#091936] py-2 ${isRTL ? "pr-9 pl-3" : "pl-9 pr-3"} text-xs text-white placeholder:text-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none`}
             />
           </div>
@@ -285,30 +306,30 @@ export function UniversityGraduatesPdfView({
           <select
             value={batchFilter}
             onChange={(e) => setBatchFilter(e.target.value)}
-            aria-label="الدفعة"
+            aria-label={tl("الدفعة", "Cohort", "बैच")}
             className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
           >
-            <option value="الكل">الدفعة: الكل</option>
+            <option value="الكل">{tl("الدفعة: الكل", "Cohort: All", "बैच: सभी")}</option>
             {filterOptions.batches.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
 
           <select
             value={collegeFilter}
             onChange={(e) => setCollegeFilter(e.target.value)}
-            aria-label="الكلية"
+            aria-label={tl("الكلية", "College", "कॉलेज")}
             className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
           >
-            <option value="الكل">الكلية: الكل</option>
+            <option value="الكل">{tl("الكلية: الكل", "College: All", "कॉलेज: सभी")}</option>
             {filterOptions.colleges.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
 
           <select
             value={majorFilter}
             onChange={(e) => setMajorFilter(e.target.value)}
-            aria-label="التخصص"
+            aria-label={tl("التخصص", "Major", "मेजर")}
             className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
           >
-            <option value="الكل">التخصص: الكل</option>
+            <option value="الكل">{tl("التخصص: الكل", "Major: All", "मेजर: सभी")}</option>
             {filterOptions.majors.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </div>
@@ -317,23 +338,23 @@ export function UniversityGraduatesPdfView({
           <select
             value={degreeFilter}
             onChange={(e) => setDegreeFilter(e.target.value)}
-            aria-label="المؤهل"
+            aria-label={tl("المؤهل", "Degree", "डिग्री")}
             className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
           >
-            <option value="الكل">المؤهل: الكل</option>
+            <option value="الكل">{tl("المؤهل: الكل", "Degree: All", "डिग्री: सभी")}</option>
             {filterOptions.degrees.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="الحالة"
+            aria-label={tl("الحالة", "Status", "स्थिति")}
             className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
           >
-            <option value="الكل">الحالة: الكل</option>
-            <option value="في التخصص">في التخصص</option>
-            <option value="خارج التخصص">خارج التخصص</option>
-            <option value="يبحث عن عمل">يبحث عن عمل</option>
+            <option value="الكل">{tl("الحالة: الكل", "Status: All", "स्थिति: सभी")}</option>
+            <option value="في التخصص">{tl("في التخصص", "In Field", "अपने क्षेत्र में")}</option>
+            <option value="خارج التخصص">{tl("خارج التخصص", "Outside Field", "अन्य क्षेत्र")}</option>
+            <option value="يبحث عن عمل">{tl("يبحث عن عمل", "Seeking Work", "रोजगार की तलाश")}</option>
           </select>
 
           {(search || batchFilter !== "الكل" || collegeFilter !== "الكل" || majorFilter !== "الكل" || degreeFilter !== "الكل" || statusFilter !== "الكل") && (
@@ -349,7 +370,7 @@ export function UniversityGraduatesPdfView({
               }}
               className="text-xs font-bold text-[#8FB4FF] hover:text-white cursor-pointer"
             >
-              مسح الفلاتر
+              {tl("مسح الفلاتر", "Clear Filters", "फ़िल्टर साफ़ करें")}
             </button>
           )}
         </div>
@@ -363,23 +384,23 @@ export function UniversityGraduatesPdfView({
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-[#1E3B75] text-[#A9BCDC] bg-[#091936]/70">
-                  <th className="py-3 px-4 font-semibold text-start">الخريج والمسمى</th>
-                  <th className="py-3 px-3 font-semibold text-start">التخصص</th>
-                  <th className="py-3 px-3 font-semibold text-center">المؤهل العلمي</th>
-                  <th className="py-3 px-3 font-semibold text-start">الشركة والقطاع</th>
-                  <th className="py-3 px-3 font-semibold text-start">تاريخ التوظيف</th>
-                  <th className="py-3 px-3 font-semibold text-center">الحالة</th>
+                  <th className="py-3 px-4 font-semibold text-start">{tl("الخريج والمسمى", "Graduate & Role", "स्नातक और भूमिका")}</th>
+                  <th className="py-3 px-3 font-semibold text-start">{tl("التخصص", "Major", "मेजर")}</th>
+                  <th className="py-3 px-3 font-semibold text-center">{tl("المؤهل العلمي", "Degree", "डिग्री")}</th>
+                  <th className="py-3 px-3 font-semibold text-start">{tl("الشركة والقطاع", "Company & Sector", "कंपनी और क्षेत्र")}</th>
+                  <th className="py-3 px-3 font-semibold text-start">{tl("تاريخ التوظيف", "Hire Date", "नियुक्ति तिथि")}</th>
+                  <th className="py-3 px-3 font-semibold text-center">{tl("الحالة", "Status", "स्थिति")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1E3B75]/60">
                 {!useDemoMode && isLoading ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-[#A9BCDC]">جاري تحميل بيانات الخريجين...</td>
+                    <td colSpan={6} className="py-10 text-center text-[#A9BCDC]">{tl("جاري تحميل بيانات الخريجين...", "Loading graduates...", "स्नातक डेटा लोड हो रहा है...")}</td>
                   </tr>
                 ) : filteredRows.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 text-center text-[#A9BCDC]">
-                      لا توجد سجلات خريجين مطابقة للتصفية الحالية.
+                      {tl("لا توجد سجلات خريجين مطابقة للتصفية الحالية.", "No graduate records match the current filters.", "वर्तमान फ़िल्टर से मेल खाने वाला कोई स्नातक रिकॉर्ड नहीं।")}
                     </td>
                   </tr>
                 ) : (
@@ -425,7 +446,7 @@ export function UniversityGraduatesPdfView({
                         <td className="py-3 px-3 text-[#A9BCDC] whitespace-nowrap">{g.hiredDate}</td>
                         <td className="py-3 px-3 text-center">
                           <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap ${badgeCls}`}>
-                            {g.status}
+                            {localizeStatus(g.status)}
                           </span>
                         </td>
                       </tr>
@@ -439,8 +460,16 @@ export function UniversityGraduatesPdfView({
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-[#1E3B75] bg-[#091936]/50">
             <p className="text-[11px] text-[#A9BCDC]">
               {useDemoMode
-                ? `عرض ${fmt(filteredRows.length)} من ${UNIVERSITY_GRADUATES_DEMO.totalCountDisplay} خريجاً`
-                : `عرض ${fmt(filteredRows.length)} من ${fmt(baseRows.length)} سجل`}
+                ? tl(
+                    `عرض ${fmt(filteredRows.length)} من ${UNIVERSITY_GRADUATES_DEMO.totalCountDisplay} خريجاً`,
+                    `Showing ${filteredRows.length} of ${UNIVERSITY_GRADUATES_DEMO.totalCountDisplay} graduates`,
+                    `${UNIVERSITY_GRADUATES_DEMO.totalCountDisplay} में से ${filteredRows.length} स्नातक दिखाए गए`
+                  )
+                : tl(
+                    `عرض ${fmt(filteredRows.length)} من ${fmt(baseRows.length)} سجل`,
+                    `Showing ${filteredRows.length} of ${baseRows.length} records`,
+                    `${baseRows.length} में से ${filteredRows.length} रिकॉर्ड`
+                  )}
             </p>
             <div className="flex items-center gap-1.5">
               {(useDemoMode ? [1, 2, 3, 4] : [1]).map((p) => (
@@ -449,7 +478,7 @@ export function UniversityGraduatesPdfView({
                   type="button"
                   onClick={() => {
                     setPage(p)
-                    if (useDemoMode && p > 1) toast("الصفحات الإضافية متاحة للعرض النموذجي فقط.")
+                    if (useDemoMode && p > 1) toast(tl("الصفحات الإضافية متاحة للعرض النموذجي فقط.", "Extra pages are only available in demo preview.", "अतिरिक्त पृष्ठ केवल डेमो में उपलब्ध हैं।"))
                   }}
                   className={`w-8 h-8 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
                     page === p
@@ -467,17 +496,17 @@ export function UniversityGraduatesPdfView({
         {/* Selected Graduate Dossier */}
         <aside className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-extrabold text-[#A9BCDC]">ملف الخريج المحدد</h2>
+            <h2 className="text-xs font-extrabold text-[#A9BCDC]">{tl("ملف الخريج المحدد", "Selected Graduate Profile", "चयनित स्नातक प्रोफ़ाइल")}</h2>
             {active?.isVerified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                 <ShieldCheck className="w-3 h-3" />
-                موثق
+                {tl("موثق", "Verified", "सत्यापित")}
               </span>
             )}
           </div>
 
           {!active ? (
-            <p className="text-xs text-[#A9BCDC] py-8 text-center">اختر خريجاً من الجدول لعرض ملفه ومساره.</p>
+            <p className="text-xs text-[#A9BCDC] py-8 text-center">{tl("اختر خريجاً من الجدول لعرض ملفه ومساره.", "Select a graduate from the table to inspect their profile.", "प्रोफ़ाइल देखने के लिए तालिका से एक स्नातक चुनें।")}</p>
           ) : (
             <>
               <div className="flex items-center gap-3">
@@ -495,25 +524,25 @@ export function UniversityGraduatesPdfView({
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3">
-                  <p className="text-[10px] text-[#A9BCDC]">التخصص</p>
+                  <p className="text-[10px] text-[#A9BCDC]">{tl("التخصص", "Major", "मेजर")}</p>
                   <p className="font-bold text-white mt-0.5">{active.major}</p>
                 </div>
                 <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3">
-                  <p className="text-[10px] text-[#A9BCDC]">المؤهل</p>
+                  <p className="text-[10px] text-[#A9BCDC]">{tl("المؤهل", "Degree", "डिग्री")}</p>
                   <p className="font-bold text-white mt-0.5">{active.degree}</p>
                 </div>
                 <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3">
-                  <p className="text-[10px] text-[#A9BCDC]">التخرج</p>
+                  <p className="text-[10px] text-[#A9BCDC]">{tl("التخرج", "Graduation", "स्नातक वर्ष")}</p>
                   <p className="font-bold text-white mt-0.5">{active.batch}</p>
                 </div>
                 <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3">
-                  <p className="text-[10px] text-[#A9BCDC]">مدة التوظيف</p>
+                  <p className="text-[10px] text-[#A9BCDC]">{tl("مدة التوظيف", "Time to Hire", "रोजगार समय")}</p>
                   <p className="font-bold text-white mt-0.5">{active.durationToHire}</p>
                 </div>
               </div>
 
               <div className="space-y-2.5 pt-1">
-                <p className="text-xs font-extrabold text-white">المسار بعد التخرج</p>
+                <p className="text-xs font-extrabold text-white">{tl("المسار بعد التخرج", "Post-Graduation Journey", "स्नातक के बाद की यात्रा")}</p>
                 <div className="space-y-3 border-s border-[#1E3B75] ps-4">
                   {active.timeline.map((step, idx) => (
                     <div key={idx} className="relative">
@@ -532,7 +561,7 @@ export function UniversityGraduatesPdfView({
                     className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3 py-2 text-[11px] font-bold text-white"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    <span>عرض السجل الأكاديمي</span>
+                    <span>{tl("عرض السجل الأكاديمي", "View Academic Record", "शैक्षणिक रिकॉर्ड देखें")}</span>
                   </Link>
                   {!active.isVerified && (
                     <button
@@ -541,7 +570,7 @@ export function UniversityGraduatesPdfView({
                       className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-3 py-2 text-[11px] font-bold text-white cursor-pointer"
                     >
                       <ShieldCheck className="w-3 h-3" />
-                      <span>توثيق رسمي</span>
+                      <span>{tl("توثيق رسمي", "Verify Officially", "आधिकारिक सत्यापन")}</span>
                     </button>
                   )}
                 </div>
@@ -549,7 +578,7 @@ export function UniversityGraduatesPdfView({
 
               <div className="rounded-xl border border-[#1E3B75] bg-[#091936]/70 p-3 flex items-start gap-2 text-[11px] text-[#A9BCDC]">
                 <ShieldCheck className="w-4 h-4 text-[#8FB4FF] shrink-0 mt-0.5" />
-                <span>تظهر هذه البيانات لأن الخريج وافق على مشاركتها مع جامعته.</span>
+                <span>{tl("تظهر هذه البيانات لأن الخريج وافق على مشاركتها مع جامعته.", "This data is visible because the graduate consented to share it.", "यह डेटा इसलिए दिख रहा है क्योंकि स्नातक ने इसे साझा करने की सहमति दी है।")}</span>
               </div>
             </>
           )}
@@ -559,8 +588,8 @@ export function UniversityGraduatesPdfView({
       {/* 5. Honest Notice */}
       <p className="text-[11px] text-[#A9BCDC]">
         {useDemoMode
-          ? "البيانات والأسماء في هذه الصفحة أمثلة للعرض فقط."
-          : "البيانات المعروضة تعكس الطلاب والخريجين المسجلين للجامعة فعلياً في قاعدة البيانات."}
+          ? tl("البيانات والأسماء في هذه الصفحة أمثلة للعرض فقط.", "Sample data and names on this page are illustrative only.", "इस पृष्ठ पर दिखाया गया डेटा और नाम केवल उदाहरण हैं।")
+          : tl("البيانات المعروضة تعكس الطلاب والخريجين المسجلين للجامعة فعلياً في قاعدة البيانات.", "Displayed data reflects students and graduates registered in the live database.", "दिखाया गया डेटा डेटाबेस में विश्वविद्यालय के वास्तविक छात्रों और स्नातकों को दर्शाता है।")}
       </p>
     </div>
   )

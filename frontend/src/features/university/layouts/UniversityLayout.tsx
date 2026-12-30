@@ -168,19 +168,19 @@ export function UniversityLayout() {
             <Link
               to={ROUTES.UNIVERSITY.PROFILE}
               className="flex items-center gap-2 rounded-full border border-[#1E3B75] bg-[#0C1F44] px-2.5 py-1 hover:border-[#2F6BF0] transition-colors"
-              title={user?.name || L("حساب جهة تعليمية", "University Profile")}
+              title={user?.name || L("حساب جهة تعليمية", "University Profile", "विश्वविद्यालय प्रोफ़ाइल")}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E2ECFF] text-xs font-black text-[#07152E]">
-                ج
+                {language === "ar" ? "ج" : "U"}
               </span>
               <span className="hidden sm:block text-start leading-tight max-w-[140px]">
                 <span className="block text-[11px] font-bold text-white truncate">
-                  {user?.name || L("جامعة — نموذج", "University Hub")}
+                  {user?.name || L("جامعة — نموذج", "University Hub", "विश्वविद्यालय केंद्र")}
                 </span>
                 <span className="block text-[9px] text-[#A9BCDC] truncate">
                   {user?.email?.includes("sulaiman")
-                    ? L("مشرف التدريب التعاوني", "Co-op Supervisor")
-                    : L("حساب جهة تعليمية", "Academic Account")}
+                    ? L("مشرف التدريب التعاوني", "Co-op Supervisor", "प्रशिक्षण पर्यवेक्षक")
+                    : L("حساب جهة تعليمية", "Academic Account", "शैक्षणिक खाता")}
                 </span>
               </span>
             </Link>
@@ -237,7 +237,7 @@ export function UniversityLayout() {
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10"
             >
               <LogOut className="w-4 h-4" />
-              <span>{L("تسجيل الخروج", "Sign Out")}</span>
+              <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
             </button>
           </div>
         </div>

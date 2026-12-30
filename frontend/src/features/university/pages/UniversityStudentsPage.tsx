@@ -81,8 +81,8 @@ export function UniversityStudentsPage() {
           className="px-4 py-2 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-xs font-bold text-[#8FB4FF] cursor-pointer transition-all"
         >
           {showLegacyDirectory
-            ? tl(language, "إخفاء بطاقات الطلاب والستاند الجامعي", "Hide Detailed Cards & Smart Stand Feed")
-            : tl(language, "عرض بطاقات الطلاب التفصيلية والستاند الجامعي", "Show Detailed Student Cards & Smart Stand Feed")}
+            ? tl(language, "إخفاء بطاقات الطلاب والستاند الجامعي", "Hide Detailed Cards & Smart Stand Feed", "विस्तृत छात्र कार्ड और स्मार्ट स्टैंड छुपाएं")
+            : tl(language, "عرض بطاقات الطلاب التفصيلية والستاند الجامعي", "Show Detailed Student Cards & Smart Stand Feed", "विस्तृत छात्र कार्ड और स्मार्ट स्टैंड दिखाएं")}
         </button>
       </div>
 
@@ -293,20 +293,20 @@ export function UniversityStudentsPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: "التدريب التعاوني",
-            description: "التدريب التعاوني: الطلاب والجهات والمشرفون والمواقع",
+            title: tl(language, "التدريب التعاوني", "Co-op Training", "सहकारी प्रशिक्षण"),
+            description: tl(language, "التدريب التعاوني: الطلاب والجهات والمشرفون والمواقع", "Students, employers, supervisors & locations", "छात्र, कंपनियां, पर्यवेक्षक और स्थान"),
             to: "/university/coop-supervision",
             accent: "cobalt",
           },
           {
-            title: "الابتكارات",
-            description: "ابتكارات الجامعة ومراحلها وربطها بالجهات",
+            title: tl(language, "الابتكارات", "Innovations", "नवाचार"),
+            description: tl(language, "ابتكارات الجامعة ومراحلها وربطها بالجهات", "University innovations & partner links", "विश्वविद्यालय के नवाचार और साझेदार"),
             to: "/university/incubator",
             accent: "sky",
           },
           {
-            title: "صفحة الجامعة",
-            description: "الصفحة العامة للجامعة",
+            title: tl(language, "صفحة الجامعة", "University Profile", "विश्वविद्यालय प्रोफ़ाइल"),
+            description: tl(language, "الصفحة العامة للجامعة", "Public university page", "सार्वजनिक विश्वविद्यालय पृष्ठ"),
             to: "/university/profile",
             accent: "emerald",
           },

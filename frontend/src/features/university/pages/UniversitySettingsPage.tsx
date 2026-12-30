@@ -5,7 +5,7 @@
  * Matches the existing Faeda dark design system (University layout style).
  */
 import { useState, useEffect } from "react"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { universityService } from "../services/university.service"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
@@ -72,8 +72,7 @@ function SelectRow({ icon: Icon, label, value, options, onChange }: {
 }
 
 export function UniversitySettingsPage() {
-  const { language, isRTL } = useTranslation()
-  const L = (ar: string, en: string) => language === "ar" ? ar : en
+  const { language, isRTL, tl } = useTrilingual()
 
   const [notif, setNotif] = useState({
     studentVerifications: true, coopSupervision: true, campaignActivity: true,
@@ -114,10 +113,10 @@ export function UniversitySettingsPage() {
         security,
         preferences: prefs,
       })
-      setSuccessMsg(L("تم حفظ إعدادات المؤسسة بنجاح", "Institution settings saved successfully"))
+      setSuccessMsg(tl("تم حفظ إعدادات المؤسسة بنجاح", "Institution settings saved successfully", "संस्थान की सेटिंग्स सफलतापूर्वक सहेजी गईं"))
       setTimeout(() => setSuccessMsg(null), 4000)
     } catch {
-      setErrorMsg(L("حدث خطأ أثناء حفظ الإعدادات", "Failed to save settings"))
+      setErrorMsg(tl("حدث خطأ أثناء حفظ الإعدادات", "Failed to save settings", "सेटिंग्स सहेजने में त्रुटि हुई"))
       setTimeout(() => setErrorMsg(null), 4000)
     } finally {
       setSaving(false)
@@ -127,26 +126,26 @@ export function UniversitySettingsPage() {
   const handlePwd = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!pwdForm.current) {
-      setPwdMsg({ text: L("يرجى إدخال كلمة المرور الحالية", "Please enter current password"), ok: false })
+      setPwdMsg({ text: tl("يرجى إدخال كلمة المرور الحالية", "Please enter current password", "कृपया वर्तमान पासवर्ड दर्ज करें"), ok: false })
       return
     }
     if (pwdForm.next !== pwdForm.confirm) {
-      setPwdMsg({ text: L("كلمتا المرور غير متطابقتين", "Passwords do not match"), ok: false })
+      setPwdMsg({ text: tl("كلمتا المرور غير متطابقتين", "Passwords do not match", "पासवर्ड मेल नहीं खाते"), ok: false })
       return
     }
     if (pwdForm.next.length < 6) {
-      setPwdMsg({ text: L("6 أحرف على الأقل", "At least 6 characters"), ok: false })
+      setPwdMsg({ text: tl("6 أحرف على الأقل", "At least 6 characters", "कम से कम 6 अक्षर आवश्यक हैं"), ok: false })
       return
     }
     setPwdSaving(true)
     setPwdMsg(null)
     try {
       await universityService.changePassword(pwdForm.current, pwdForm.next)
-      setPwdMsg({ text: L("تم تحديث كلمة المرور بنجاح", "Password updated successfully"), ok: true })
+      setPwdMsg({ text: tl("تم تحديث كلمة المرور بنجاح", "Password updated successfully", "पासवर्ड सफलतापूर्वक अपडेट हो गया"), ok: true })
       setPwdForm({ current: "", next: "", confirm: "" })
       setTimeout(() => setPwdMsg(null), 4000)
     } catch (err: any) {
-      const msg = err?.response?.data?.message || L("كلمة المرور الحالية غير صحيحة", "Current password is incorrect")
+      const msg = err?.response?.data?.message || tl("كلمة المرور الحالية غير صحيحة", "Current password is incorrect", "वर्तमान पासवर्ड गलत है")
       setPwdMsg({ text: msg, ok: false })
     } finally {
       setPwdSaving(false)
@@ -159,16 +158,16 @@ export function UniversitySettingsPage() {
         <div>
           <h1 className="text-xl font-bold text-white font-heading flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-secondary" />
-            {L("إعدادات المؤسسة الأكاديمية", "Academic Institution Settings")}
+            {tl("إعدادات المؤسسة الأكاديمية", "Academic Institution Settings", "शैक्षणिक संस्थान सेटिंग्स")}
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            {L("تحكم في إعدادات مؤسستك الأكاديمية وخصوصيتها.", "Manage your academic institution settings and privacy.")}
+            {tl("تحكم في إعدادات مؤسستك الأكاديمية وخصوصيتها.", "Manage your academic institution settings and privacy.", "अपने शैक्षणिक संस्थान की सेटिंग्स और गोपनीयता प्रबंधित करें।")}
           </p>
         </div>
         <button type="button" onClick={handleSave} disabled={saving}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 text-secondary border border-primary/30 text-xs font-bold transition-all disabled:opacity-60">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {L("حفظ التغييرات", "Save Changes")}
+          {tl("حفظ التغييرات", "Save Changes", "परिवर्तन सहेजें")}
         </button>
       </div>
 
@@ -185,56 +184,56 @@ export function UniversitySettingsPage() {
       )}
 
       {/* Notifications */}
-      <SectionCard icon={Bell} title={L("الإشعارات", "Notifications")} subtitle={L("تحكم في تنبيهات مؤسستك", "Manage institutional notifications")}>
-        <ToggleRow icon={CheckCircle2} label={L("طلبات التوثيق الأكاديمي", "Academic Verification Requests")} description={L("إشعار عند ورود طلبات توثيق الشهادات", "Alert when degree verification requests arrive")} checked={notif.studentVerifications} onChange={(v) => setNotif(p => ({ ...p, studentVerifications: v }))} />
+      <SectionCard icon={Bell} title={tl("الإشعارات", "Notifications", "सूचनाएं")} subtitle={tl("تحكم في تنبيهات مؤسستك", "Manage institutional notifications", "संस्थान की सूचनाएं प्रबंधित करें")}>
+        <ToggleRow icon={CheckCircle2} label={tl("طلبات التوثيق الأكاديمي", "Academic Verification Requests", "शैक्षणिक सत्यापन अनुरोध")} description={tl("إشعار عند ورود طلبات توثيق الشهادات", "Alert when degree verification requests arrive", "डिग्री सत्यापन अनुरोध आने पर अलर्ट")} checked={notif.studentVerifications} onChange={(v) => setNotif(p => ({ ...p, studentVerifications: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={BookOpen} label={L("التدريب التعاوني والإشراف", "Co-op Supervision & Training")} description={L("تحديثات إشراف الأساتذة والطلاب", "Professor supervision and student updates")} checked={notif.coopSupervision} onChange={(v) => setNotif(p => ({ ...p, coopSupervision: v }))} />
+        <ToggleRow icon={BookOpen} label={tl("التدريب التعاوني والإشراف", "Co-op Supervision & Training", "सहकारी प्रशिक्षण और पर्यवेक्षण")} description={tl("تحديثات إشراف الأساتذة والطلاب", "Professor supervision and student updates", "पर्यवेक्षक और छात्र अपडेट")} checked={notif.coopSupervision} onChange={(v) => setNotif(p => ({ ...p, coopSupervision: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={Rocket} label={L("نشاط الحملات البحثية", "Research Campaign Activity")} description={L("تفاعل مع حملات الأطروحات والابتكار", "Engagement on thesis and innovation campaigns")} checked={notif.campaignActivity} onChange={(v) => setNotif(p => ({ ...p, campaignActivity: v }))} />
+        <ToggleRow icon={Rocket} label={tl("نشاط الحملات البحثية", "Research Campaign Activity", "शोध अभियान गतिविधि")} description={tl("تفاعل مع حملات الأطروحات والابتكار", "Engagement on thesis and innovation campaigns", "थीसिस और नवाचार अभियानों पर सहभागिता")} checked={notif.campaignActivity} onChange={(v) => setNotif(p => ({ ...p, campaignActivity: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={MessageSquare} label={L("رسائل الشركاء والمستثمرين", "Partner & Investor Messages")} checked={notif.messageAlerts} onChange={(v) => setNotif(p => ({ ...p, messageAlerts: v }))} />
+        <ToggleRow icon={MessageSquare} label={tl("رسائل الشركاء والمستثمرين", "Partner & Investor Messages", "साझेदार और निवेशक संदेश")} checked={notif.messageAlerts} onChange={(v) => setNotif(p => ({ ...p, messageAlerts: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={BarChart3} label={L("تحديثات التصنيفات الدولية", "International Rankings Updates")} description={L("تنبيهات تصنيفات QS و THE", "QS and THE rankings alerts")} checked={notif.rankingUpdates} onChange={(v) => setNotif(p => ({ ...p, rankingUpdates: v }))} />
+        <ToggleRow icon={BarChart3} label={tl("تحديثات التصنيفات الدولية", "International Rankings Updates", "अंतर्राष्ट्रीय रैंकिंग अपडेट")} description={tl("تنبيهات تصنيفات QS و THE", "QS and THE rankings alerts", "QS और THE रैंकिंग अलर्ट")} checked={notif.rankingUpdates} onChange={(v) => setNotif(p => ({ ...p, rankingUpdates: v }))} />
       </SectionCard>
 
       {/* Privacy */}
-      <SectionCard icon={Eye} title={L("الخصوصية", "Privacy")} subtitle={L("تحكم في ظهور ملف مؤسستك", "Control your institution profile visibility")}>
-        <SelectRow icon={Eye} label={L("ظهور ملف المؤسسة", "Institution Profile Visibility")} value={privacy.profileVisibility}
+      <SectionCard icon={Eye} title={tl("الخصوصية", "Privacy", "गोपनीयता")} subtitle={tl("تحكم في ظهور ملف مؤسستك", "Control your institution profile visibility", "संस्थान प्रोफ़ाइल दृश्यता नियंत्रित करें")}>
+        <SelectRow icon={Eye} label={tl("ظهور ملف المؤسسة", "Institution Profile Visibility", "संस्थान प्रोफ़ाइल दृश्यता")} value={privacy.profileVisibility}
           options={[
-            { value: "public", label: L("عام للجميع", "Public — Everyone") },
-            { value: "registered", label: L("للمستخدمين المسجلين", "Registered Users") },
-            { value: "private", label: L("خاص", "Private") },
+            { value: "public", label: tl("عام للجميع", "Public — Everyone", "सार्वजनिक — सभी") },
+            { value: "registered", label: tl("للمستخدمين المسجلين", "Registered Users", "पंजीकृत उपयोगकर्ता") },
+            { value: "private", label: tl("خاص", "Private", "निजी") },
           ]} onChange={(v) => setPrivacy(p => ({ ...p, profileVisibility: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={MessageSquare} label={L("السماح بالتواصل المباشر مع الباحثين", "Allow Direct Contact with Researchers")} checked={privacy.allowDirectContact} onChange={(v) => setPrivacy(p => ({ ...p, allowDirectContact: v }))} />
+        <ToggleRow icon={MessageSquare} label={tl("السماح بالتواصل المباشر مع الباحثين", "Allow Direct Contact with Researchers", "शोधकर्ताओं से सीधे संपर्क की अनुमति दें")} checked={privacy.allowDirectContact} onChange={(v) => setPrivacy(p => ({ ...p, allowDirectContact: v }))} />
         <div className="border-t border-[#1E3B75]" />
-        <ToggleRow icon={BarChart3} label={L("مشاركة بيانات الأبحاث (مجهول)", "Share Research Data Anonymously")} checked={privacy.shareResearchData} onChange={(v) => setPrivacy(p => ({ ...p, shareResearchData: v }))} />
+        <ToggleRow icon={BarChart3} label={tl("مشاركة بيانات الأبحاث (مجهول)", "Share Research Data Anonymously", "शोध डेटा गुमनाम रूप से साझा करें")} checked={privacy.shareResearchData} onChange={(v) => setPrivacy(p => ({ ...p, shareResearchData: v }))} />
       </SectionCard>
 
       {/* Security */}
-      <SectionCard icon={Shield} title={L("الأمان", "Security")} subtitle={L("حافظ على أمان حساب مؤسستك", "Keep your institution account secure")}>
-        <ToggleRow icon={Shield} label={L("التحقق بخطوتين", "Two-Step Verification")} description={L("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)")} checked={false} disabled onChange={() => {}} />
+      <SectionCard icon={Shield} title={tl("الأمان", "Security", "सुरक्षा")} subtitle={tl("حافظ على أمان حساب مؤسستك", "Keep your institution account secure", "अपना संस्थान खाता सुरक्षित रखें")}>
+        <ToggleRow icon={Shield} label={tl("التحقق بخطوتين", "Two-Step Verification", "दो-चरणीय सत्यापन")} description={tl("غير متاح حالياً (قيد التطوير)", "Currently unavailable (in development)", "वर्तमान में अनुपलब्ध (विकासधीन)")} checked={false} disabled onChange={() => {}} />
         <div className="border-t border-[#1E3B75]" />
-        <SelectRow icon={Clock} label={L("مهلة انتهاء الجلسة", "Session Timeout")} value={security.sessionTimeout}
+        <SelectRow icon={Clock} label={tl("مهلة انتهاء الجلسة", "Session Timeout", "सत्र समय समाप्ति")} value={security.sessionTimeout}
           options={[
-            { value: 30, label: L("30 دقيقة", "30 min") },
-            { value: 60, label: L("ساعة", "1 hour") },
-            { value: 120, label: L("ساعتان", "2 hours") },
-            { value: 480, label: L("8 ساعات", "8 hours") },
+            { value: 30, label: tl("30 دقيقة", "30 min", "30 मिनट") },
+            { value: 60, label: tl("ساعة", "1 hour", "1 घंटा") },
+            { value: 120, label: tl("ساعتان", "2 hours", "2 घंटे") },
+            { value: 480, label: tl("8 ساعات", "8 hours", "8 घंटे") },
           ]} onChange={(v) => setSecurity(p => ({ ...p, sessionTimeout: parseInt(v) }))} />
         <div className="border-t border-[#1E3B75] pt-5">
           <div className="flex items-center gap-2 mb-4">
             <Lock className="w-4 h-4 text-muted-foreground" />
-            <p className="text-xs font-bold text-foreground">{L("تغيير كلمة المرور", "Change Password")}</p>
+            <p className="text-xs font-bold text-foreground">{tl("تغيير كلمة المرور", "Change Password", "पासवर्ड बदलें")}</p>
           </div>
           <form onSubmit={handlePwd} className="space-y-3">
-            <input type="password" placeholder={L("كلمة المرور الحالية", "Current password")} value={pwdForm.current}
+            <input type="password" placeholder={tl("كلمة المرور الحالية", "Current password", "वर्तमान पासवर्ड")} value={pwdForm.current}
               onChange={(e) => setPwdForm(p => ({ ...p, current: e.target.value }))} required
               className="w-full bg-background border border-[#1E3B75] text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
-            <input type="password" placeholder={L("كلمة المرور الجديدة", "New password")} value={pwdForm.next}
+            <input type="password" placeholder={tl("كلمة المرور الجديدة", "New password", "नया पासवर्ड")} value={pwdForm.next}
               onChange={(e) => setPwdForm(p => ({ ...p, next: e.target.value }))} required
               className="w-full bg-background border border-[#1E3B75] text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
-            <input type="password" placeholder={L("تأكيد كلمة المرور", "Confirm new password")} value={pwdForm.confirm}
+            <input type="password" placeholder={tl("تأكيد كلمة المرور", "Confirm new password", "नए पासवर्ड की पुष्टि करें")} value={pwdForm.confirm}
               onChange={(e) => setPwdForm(p => ({ ...p, confirm: e.target.value }))} required
               className="w-full bg-background border border-[#1E3B75] text-foreground placeholder-muted-foreground text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary/60 transition-colors" />
             {pwdMsg && (
@@ -245,15 +244,15 @@ export function UniversitySettingsPage() {
             <button type="submit" disabled={pwdSaving}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1E42] hover:bg-[#0B1E42]/90 text-foreground text-xs font-semibold border border-[#1E3B75] transition-colors disabled:opacity-60">
               {pwdSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
-              {L("تحديث كلمة المرور", "Update Password")}
+              {tl("تحديث كلمة المرور", "Update Password", "पासवर्ड अपडेट करें")}
             </button>
           </form>
         </div>
       </SectionCard>
 
       {/* Preferences */}
-      <SectionCard icon={Globe} title={L("التفضيلات", "Preferences")} subtitle={L("خصّص تجربة مؤسستك", "Customize your institution experience")}>
-        <SelectRow icon={Globe} label={L("اللغة", "Language")} value={prefs.language}
+      <SectionCard icon={Globe} title={tl("التفضيلات", "Preferences", "प्राथमिकताएं")} subtitle={tl("خصّص تجربة مؤسستك", "Customize your institution experience", "अपने संस्थान अनुभव को अनुकूलित करें")}>
+        <SelectRow icon={Globe} label={tl("اللغة", "Language", "भाषा")} value={prefs.language}
           options={[{ value: "ar", label: "العربية" }, { value: "en", label: "English" }, { value: "hi", label: "हिंदी" }]}
           onChange={(v) => setPrefs(p => ({ ...p, language: v as any }))} />
       </SectionCard>
@@ -262,27 +261,27 @@ export function UniversitySettingsPage() {
         <button type="button" onClick={handleSave} disabled={saving}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 text-secondary border border-primary/30 text-xs font-bold transition-all disabled:opacity-60">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {L("حفظ جميع الإعدادات", "Save All Settings")}
+          {tl("حفظ جميع الإعدادات", "Save All Settings", "सभी सेटिंग्स सहेजें")}
         </button>
       </div>
 
       <ContinueJourneyStrip
         items={[
           {
-            title: "متابعة الخريجين",
-            description: "لوحة متابعة توظيف الخريجين بحسب التخصص",
+            title: tl("متابعة الخريجين", "Graduate Tracking", "स्नातक ट्रैकिंग"),
+            description: tl("لوحة متابعة توظيف الخريجين بحسب التخصص", "Track graduate employment by major", "मेजर के अनुसार स्नातक रोजगार ट्रैक करें"),
             to: "/university/students",
             accent: "cobalt",
           },
           {
-            title: "التدريب التعاوني",
-            description: "جهات التدريب والمشرفون وساعات الحضور",
+            title: tl("التدريب التعاوني", "Co-op Training", "सहकारी प्रशिक्षण"),
+            description: tl("جهات التدريب والمشرفون وساعات الحضور", "Training partners, supervisors & hours", "प्रशिक्षण साझेदार, पर्यवेक्षक और घंटे"),
             to: "/university/coop-supervision",
             accent: "sky",
           },
           {
-            title: "الابتكارات",
-            description: "ابتكارات الجامعة ومراحلها وربطها بالجهات",
+            title: tl("الابتكارات", "Innovations", "नवाचार"),
+            description: tl("ابتكارات الجامعة ومراحلها وربطها بالجهات", "University innovations & partners", "विश्वविद्यालय नवाचार और साझेदार"),
             to: "/university/incubator",
             accent: "emerald",
           },
