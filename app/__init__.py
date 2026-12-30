@@ -38,9 +38,28 @@ def create_app():
     from services.rate_limiter import init_rate_limiter
     rate_limiter = init_rate_limiter(app)
 
+    allowed_origins = []
+    for raw_env in (
+        os.environ.get('FRONTEND_ORIGIN', ''),
+        os.environ.get('ALLOWED_ORIGINS', ''),
+        os.environ.get('RENDER_EXTERNAL_URL', ''),
+    ):
+        for origin in raw_env.split(','):
+            cleaned = origin.strip().rstrip('/')
+            if cleaned and cleaned not in allowed_origins:
+                allowed_origins.append(cleaned)
+
+    if env == 'production':
+        cors_origins = allowed_origins
+    else:
+        cors_origins = allowed_origins + [
+            r"^https?://localhost(:\d+)?$",
+            r"^https?://127\.0\.0\.1(:\d+)?$",
+        ]
+
     CORS(
         app,
-        resources={r"/*": {"origins": [r"^https?://.*"]}},
+        resources={r"/*": {"origins": cors_origins}},
         supports_credentials=True,
         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
         allow_headers=["Content-Type", "Authorization", "Accept", "X-Requested-With", "Origin", "X-CSRFToken", "X-CSRF-Token", "X-CSRF-TOKEN", "X-XSRF-TOKEN"]
@@ -192,24 +211,33 @@ def create_app():
         @app.after_request
         def enforce_security_and_cors_headers(response):
             from flask import request
+            from urllib.parse import urlparse
             origin = request.headers.get('Origin')
             if origin:
-                allowed_env = os.environ.get('ALLOWED_ORIGINS', '')
-                allowed_list = [o.strip() for o in allowed_env.split(',') if o.strip()]
+                norm_origin = origin.strip().rstrip('/')
+                parsed = urlparse(norm_origin)
+                is_local_dev = (
+                    env != 'production'
+                    and parsed.scheme in ('http', 'https')
+                    and parsed.hostname in ('localhost', '127.0.0.1')
+                )
                 is_allowed = (
-                    app.debug or 
-                    app.config.get('TESTING') or 
-                    not allowed_list or 
-                    origin in allowed_list or 
-                    'localhost' in origin or 
-                    '127.0.0.1' in origin
+                    app.config.get('TESTING')
+                    or norm_origin in allowed_origins
+                    or is_local_dev
                 )
                 if is_allowed:
-                    response.headers['Access-Control-Allow-Origin'] = origin
+                    response.headers['Access-Control-Allow-Origin'] = norm_origin
                     response.headers['Access-Control-Allow-Credentials'] = 'true'
                     response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, Accept, X-Requested-With, Origin, X-CSRFToken, X-CSRF-Token, X-CSRF-TOKEN, X-XSRF-TOKEN'
                     response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS, PATCH'
                     response.headers['Access-Control-Max-Age'] = '86400'
+                    vary = response.headers.get('Vary', '')
+                    if 'Origin' not in vary:
+                        response.headers['Vary'] = f"{vary}, Origin".strip(', ')
+                else:
+                    response.headers.pop('Access-Control-Allow-Origin', None)
+                    response.headers.pop('Access-Control-Allow-Credentials', None)
 
             # OWASP Hardened Security Headers
             response.headers['X-Content-Type-Options'] = 'nosniff'

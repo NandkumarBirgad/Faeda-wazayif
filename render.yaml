@@ -2,7 +2,7 @@ services:
   - type: web
     name: faeda-jobs-backend
     env: python
-    region: ohio
+    region: virginia
     plan: free
     buildCommand: "pip install -r requirements.txt"
     startCommand: "gunicorn wsgi:app"
@@ -19,7 +19,7 @@ services:
   - type: web
     name: faeda-jobs-frontend
     env: static
-    region: ohio
+    region: virginia
     plan: free
     rootDir: frontend
     buildCommand: "npm run build"
