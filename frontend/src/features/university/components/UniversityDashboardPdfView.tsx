@@ -282,9 +282,16 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
             aria-label={tl("الدفعة", "Cohort", "बैच")}
             className="rounded-xl border border-[#1E3B75] bg-[#0B1E42] px-3.5 py-2 text-xs font-bold text-white focus:border-[#2F6BF0] focus:outline-none"
           >
-            {UNIVERSITY_DASHBOARD_DEMO.cohortOptions.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
+            {UNIVERSITY_DASHBOARD_DEMO.cohortOptions.map((c) => {
+              const year = c
+                .replace("دفعة ", "")
+                .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+              return (
+                <option key={c} value={c}>
+                  {tl(c, `Cohort ${year}`, `बैच ${year}`)}
+                </option>
+              )
+            })}
           </select>
           <button
             type="button"

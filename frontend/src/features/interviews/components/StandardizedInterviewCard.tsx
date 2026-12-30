@@ -228,7 +228,15 @@ export function StandardizedInterviewCard({
         )}
 
         <Link
-          to={`/${userRole === "company" ? "company" : "candidate"}/interviews/${interview.id}/report`}
+          to={
+            userRole === "company"
+              ? `/company/interviews/${interview.id}/report`
+              : userRole === "admin"
+              ? `/admin/interviews/${interview.id}/report`
+              : userRole === "candidate"
+              ? `/candidate/interviews/${interview.id}/report`
+              : `/interviews/${interview.id}/report`
+          }
           className="px-3 py-2.5 rounded-xl bg-[#2F6BF0]/15 hover:bg-[#2F6BF0]/25 border border-[#2F6BF0]/35 text-[#8FB4FF] hover:text-white text-xs font-bold whitespace-nowrap transition-colors shrink-0"
         >
           {L("محضر المقابلة", "Report")}

@@ -24,6 +24,7 @@ import {
   Users,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { apiClient } from "@/lib/api-client"
 
 export interface OfficialMailItem {
@@ -66,13 +67,15 @@ interface MailCounts {
 }
 
 interface FaedaMailPanelProps {
-  isAr: boolean
+  isAr?: boolean
 }
 
 type MailFolderKey = "inbox" | "starred" | "sent" | "drafts" | "archived" | "trash"
 
-export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
-  const L = (ar: string, en: string) => (isAr ? ar : en)
+export function FaedaMailPanel(_props: FaedaMailPanelProps) {
+  const { language, tl } = useTrilingual()
+  const isAr = language === "ar"
+  const L = tl
 
   const [mails, setMails] = useState<OfficialMailItem[]>([])
   const [threadsMap, setThreadsMap] = useState<Record<string, OfficialMailItem[]>>({})
@@ -146,7 +149,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
         setSelectedId(null)
       }
     } catch {
-      toast.error(L("تعذر تحميل رسائل البريد", "Failed to load mail inbox"))
+      toast.error(L("تعذر تحميل رسائل البريد", "Failed to load mail inbox", "मेल इनबॉक्स लोड नहीं हो सका"))
     } finally {
       setIsLoading(false)
     }
@@ -170,8 +173,8 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
       const today = new Date()
       const isToday = d.toDateString() === today.toDateString()
       return isToday
-        ? d.toLocaleTimeString(isAr ? "ar-SA" : "en-US", { hour: "2-digit", minute: "2-digit" })
-        : d.toLocaleDateString(isAr ? "ar-SA" : "en-US", { month: "short", day: "numeric" })
+        ? d.toLocaleTimeString(isAr ? "ar-SA" : language === "hi" ? "hi-IN" : "en-US", { hour: "2-digit", minute: "2-digit" })
+        : d.toLocaleDateString(isAr ? "ar-SA" : language === "hi" ? "hi-IN" : "en-US", { month: "short", day: "numeric" })
     } catch {
       return ""
     }
@@ -214,7 +217,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
       await apiClient.patch(`/api/v1/mail/${mail.id}`, { is_starred: nextStar })
       fetchMails()
     } catch {
-      toast.error(L("تعذر تحديث النجمة", "Failed to update star"))
+      toast.error(L("تعذر تحديث النجمة", "Failed to update star", "स्टार अपडेट नहीं हो सका"))
     }
   }
 
@@ -222,10 +225,10 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
     const nextRead = !mail.is_read
     try {
       await apiClient.patch(`/api/v1/mail/${mail.id}`, { is_read: nextRead })
-      toast.success(nextRead ? L("تم التعيين كمقروء", "Marked as read") : L("تم التعيين كغير مقروء", "Marked as unread"))
+      toast.success(nextRead ? L("تم التعيين كمقروء", "Marked as read", "पढ़ा हुआ चिह्नित") : L("تم التعيين كغير مقروء", "Marked as unread", "अपठित चिह्नित"))
       fetchMails()
     } catch {
-      toast.error(L("تعذر التحديث", "Update failed"))
+      toast.error(L("تعذر التحديث", "Update failed", "अपडेट विफल"))
     }
   }
 
@@ -235,7 +238,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
       toast.success(msg)
       fetchMails()
     } catch {
-      toast.error(L("تعذر نقل الرسالة", "Failed to move message"))
+      toast.error(L("تعذر نقل الرسالة", "Failed to move message", "संदेश स्थानांतरित नहीं हो सका"))
     }
   }
 
@@ -244,12 +247,12 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
       await apiClient.delete(`/api/v1/mail/${mail.id}`)
       toast.success(
         mail.folder === "trash"
-          ? L("تم حذف الرسالة نهائياً", "Deleted permanently")
-          : L("تم نقل الرسالة إلى المهملات", "Moved to Trash")
+          ? L("تم حذف الرسالة نهائياً", "Deleted permanently", "स्थायी रूप से हटाया गया")
+          : L("تم نقل الرسالة إلى المهملات", "Moved to Trash", "ट्रैश में भेजा गया")
       )
       fetchMails()
     } catch {
-      toast.error(L("تعذر الحذف", "Delete failed"))
+      toast.error(L("تعذر الحذف", "Delete failed", "हटाना विफल"))
     }
   }
 
@@ -259,11 +262,11 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
     if (checkedIds.length === 0) return
     try {
       await apiClient.post("/api/v1/mail/bulk", { ids: checkedIds, action })
-      toast.success(L(`تم تطبيق الإجراء على ${checkedIds.length} رسالة`, `Updated ${checkedIds.length} message(s)`))
+      toast.success(L(`تم تطبيق الإجراء على ${checkedIds.length} رسالة`, `Updated ${checkedIds.length} message(s)`, `${checkedIds.length} संदेश अपडेट किए गए`))
       setCheckedIds([])
       fetchMails()
     } catch {
-      toast.error(L("تعذر تنفيذ الإجراء الجماعي", "Bulk action failed"))
+      toast.error(L("تعذر تنفيذ الإجراء الجماعي", "Bulk action failed", "सामूहिक कार्रवाई विफल"))
     }
   }
 
@@ -322,10 +325,10 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
       })
       setReplyText("")
       setReplyAttachment(null)
-      toast.success(L("تم إرسال الرد عبر بريد فائدة", "Reply sent via Faeda Mail"))
+      toast.success(L("تم إرسال الرد عبر بريد فائدة", "Reply sent via Faeda Mail", "फ़ायदा मेल द्वारा उत्तर भेजा गया"))
       fetchMails()
     } catch {
-      toast.error(L("تعذر إرسال الرد", "Failed to send reply"))
+      toast.error(L("تعذر إرسال الرد", "Failed to send reply", "उत्तर भेजने में विफल"))
     }
   }
 
@@ -339,9 +342,9 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
     setShowCcBcc(false)
     setComposeSubject(mail.subject.startsWith("Fwd:") ? mail.subject : `Fwd: ${mail.subject}`)
     setComposeBody(
-      `\n\n---------- ${L("رسالة معاد توجيهها", "Forwarded message")} ----------\n` +
-        `${L("من:", "From:")} ${mail.sender_name} <${mail.sender_email}>\n` +
-        `${L("الموضوع:", "Subject:")} ${mail.subject}\n\n${mail.body}`
+      `\n\n---------- ${L("رسالة معاد توجيهها", "Forwarded message", "अग्रेषित संदेश")} ----------\n` +
+        `${L("من:", "From:", "प्रेषक:")} ${mail.sender_name} <${mail.sender_email}>\n` +
+        `${L("الموضوع:", "Subject:", "विषय:")} ${mail.subject}\n\n${mail.body}`
     )
     setComposeAttachment(
       mail.attachment_name ? { name: mail.attachment_name, size: mail.attachment_size || "FILE" } : null
@@ -365,7 +368,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
 
   const handleComposeSubmit = async (isDraft: boolean) => {
     if (!isDraft && (!composeTo.trim() || !composeBody.trim())) {
-      toast.error(L("يرجى إدخال المستلم ونص الرسالة", "Recipient and message body are required"))
+      toast.error(L("يرجى إدخال المستلم ونص الرسالة", "Recipient and message body are required", "प्राप्तकर्ता और संदेश आवश्यक हैं"))
       return
     }
     try {
@@ -377,7 +380,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
         recipient_name: composeToName.trim() || composeTo.trim(),
         cc: composeCc.trim(),
         bcc: composeBcc.trim(),
-        subject: composeSubject.trim() || L("(بدون موضوع)", "(No Subject)"),
+        subject: composeSubject.trim() || L("(بدون موضوع)", "(No Subject)", "(बिना विषय)"),
         body: composeBody.trim(),
         attachment_name: composeAttachment?.name,
         attachment_size: composeAttachment?.size,
@@ -387,26 +390,26 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
       setEditingDraftId(null)
       toast.success(
         isDraft
-          ? L("تم حفظ الرسالة في المسودات", "Saved to Drafts")
-          : L("تم إرسال الرسالة البريدية بنجاح", "Email sent successfully")
+          ? L("تم حفظ الرسالة في المسودات", "Saved to Drafts", "ड्राफ्ट में सहेजा गया")
+          : L("تم إرسال الرسالة البريدية بنجاح", "Email sent successfully", "ईमेल सफलतापूर्वक भेजा गया")
       )
       setActiveFolder(isDraft ? "drafts" : "sent")
       fetchMails()
     } catch {
-      toast.error(L("تعذر تنفيذ العملية", "Failed to save or send mail"))
+      toast.error(L("تعذر تنفيذ العملية", "Failed to save or send mail", "मेल सहेजने या भेजने में विफल"))
     }
   }
 
   const handleAddLabel = async (mail: OfficialMailItem) => {
-    const labelText = window.prompt(L("أدخل اسم التصنيف (مثال: عاجل، التوظيف):", "Enter label name:"))
+    const labelText = window.prompt(L("أدخل اسم التصنيف (مثال: عاجل، التوظيف):", "Enter label name:", "लेबल नाम दर्ज करें:"))
     if (!labelText || !labelText.trim()) return
     const nextLabels = Array.from(new Set([...(mail.labels || []), labelText.trim()]))
     try {
       await apiClient.patch(`/api/v1/mail/${mail.id}`, { labels: nextLabels })
-      toast.success(L("تم إضافة التصنيف", "Label added"))
+      toast.success(L("تم إضافة التصنيف", "Label added", "लेबल जोड़ा गया"))
       fetchMails()
     } catch {
-      toast.error(L("تعذر إضافة التصنيف", "Failed to add label"))
+      toast.error(L("تعذر إضافة التصنيف", "Failed to add label", "लेबल जोड़ने में विफल"))
     }
   }
 
@@ -417,12 +420,12 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
   })
 
   const folders: { id: MailFolderKey; label: string; icon: any; count: number; highlight?: boolean }[] = [
-    { id: "inbox", label: L("الوارد", "Inbox"), icon: Inbox, count: counts.inbox_unread, highlight: counts.inbox_unread > 0 },
-    { id: "starred", label: L("المميّز بنجمة", "Starred"), icon: Star, count: counts.starred },
-    { id: "sent", label: L("الصادر", "Sent"), icon: Send, count: counts.sent },
-    { id: "drafts", label: L("المسودات", "Drafts"), icon: FileText, count: counts.drafts },
-    { id: "archived", label: L("المؤرشف", "Archived"), icon: Archive, count: counts.archived },
-    { id: "trash", label: L("المهملات", "Trash"), icon: Trash2, count: counts.trash },
+    { id: "inbox", label: L("الوارد", "Inbox", "इनबॉक्स"), icon: Inbox, count: counts.inbox_unread, highlight: counts.inbox_unread > 0 },
+    { id: "starred", label: L("المميّز بنجمة", "Starred", "स्टारर्ड"), icon: Star, count: counts.starred },
+    { id: "sent", label: L("الصادر", "Sent", "भेजे गए"), icon: Send, count: counts.sent },
+    { id: "drafts", label: L("المسودات", "Drafts", "ड्राफ्ट"), icon: FileText, count: counts.drafts },
+    { id: "archived", label: L("المؤرشف", "Archived", "संग्रहीत"), icon: Archive, count: counts.archived },
+    { id: "trash", label: L("المهملات", "Trash", "ट्रैश"), icon: Trash2, count: counts.trash },
   ]
 
   return (
@@ -458,10 +461,10 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
             </div>
             <div className="hidden sm:block">
               <h2 className="text-sm font-extrabold text-white font-heading">
-                {L("بريد فائدة", "Faeda Mail")}
+                {L("بريد فائدة", "Faeda Mail", "फ़ायदा मेल")}
               </h2>
               <p className="text-[10px] text-[#A9BCDC]">
-                {L("تصفية، نجوم، مسودات، وردود متسلسلة", "Gmail-style threads, labels & drafts")}
+                {L("تصفية، نجوم، مسودات، وردود متسلسلة", "Gmail-style threads, labels & drafts", "थ्रेड्स, लेबल और ड्राफ्ट")}
               </p>
             </div>
           </div>
@@ -472,7 +475,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={L("ابحث في البريد: المرسل، الموضوع، أو النص...", "Search mail: sender, subject, body...")}
+              placeholder={L("ابحث في البريد: المرسل، الموضوع، أو النص...", "Search mail: sender, subject, body...", "मेल खोजें: प्रेषक, विषय या पाठ...")}
               className="w-full ps-9 pe-8 py-2 rounded-xl border border-[#1E3B75] bg-[#07152E] text-xs text-white placeholder-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none"
             />
             {searchQuery && (
@@ -497,13 +500,13 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                 : "bg-[#0C1F44] border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
             }`}
           >
-            {L("غير مقروء فقط", "Unread Only")}
+            {L("غير مقروء فقط", "Unread Only", "केवल अपठित")}
           </button>
 
           <button
             type="button"
             onClick={fetchMails}
-            title={L("تحديث البريد", "Refresh")}
+            title={L("تحديث البريد", "Refresh", "ताज़ा करें")}
             className="p-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] text-[#8FB4FF] hover:text-white hover:border-[#2F6BF0] cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -515,7 +518,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#2F6BF0]/25 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>{L("رسالة جديدة", "Compose")}</span>
+            <span>{L("رسالة جديدة", "Compose", "लिखें")}</span>
           </button>
         </div>
       </div>
@@ -533,7 +536,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
             ) : (
               <Square className="w-4 h-4 text-[#7C95BC]" />
             )}
-            <span>{checkedIds.length > 0 ? L(`${checkedIds.length} محددة`, `${checkedIds.length} selected`) : L("تحديد الكل", "Select All")}</span>
+            <span>{checkedIds.length > 0 ? L(`${checkedIds.length} محددة`, `${checkedIds.length} selected`, `${checkedIds.length} चयनित`) : L("تحديد الكل", "Select All", "सभी चुनें")}</span>
           </button>
 
           {checkedIds.length > 0 && (
@@ -543,21 +546,21 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                 onClick={() => handleBulkAction("read")}
                 className="px-2.5 py-1 rounded-lg bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
               >
-                {L("كمقروء", "Mark Read")}
+                {L("كمقروء", "Mark Read", "पढ़ा हुआ")}
               </button>
               <button
                 type="button"
                 onClick={() => handleBulkAction("unread")}
                 className="px-2.5 py-1 rounded-lg bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
               >
-                {L("غير مقروء", "Unread")}
+                {L("غير مقروء", "Unread", "अपठित")}
               </button>
               <button
                 type="button"
                 onClick={() => handleBulkAction("star")}
                 className="px-2.5 py-1 rounded-lg bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-[11px] font-bold text-amber-300 cursor-pointer"
               >
-                {L("تمييز بنجمة", "Star")}
+                {L("تمييز بنجمة", "Star", "स्टार")}
               </button>
               {activeFolder !== "archived" && activeFolder !== "trash" && (
                 <button
@@ -565,7 +568,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                   onClick={() => handleBulkAction("archive")}
                   className="px-2.5 py-1 rounded-lg bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
                 >
-                  {L("أرشفة", "Archive")}
+                  {L("أرشفة", "Archive", "संग्रहीत")}
                 </button>
               )}
               {activeFolder === "trash" ? (
@@ -575,14 +578,14 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     onClick={() => handleBulkAction("restore")}
                     className="px-2.5 py-1 rounded-lg bg-[#2F6BF0] text-[11px] font-bold text-white cursor-pointer"
                   >
-                    {L("استعادة للوارد", "Restore")}
+                    {L("استعادة للوارد", "Restore", "पुनर्स्थापित करें")}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleBulkAction("delete_forever")}
                     className="px-2.5 py-1 rounded-lg bg-rose-600/20 border border-rose-500/40 text-[11px] font-bold text-rose-300 cursor-pointer"
                   >
-                    {L("حذف نهائي", "Delete Forever")}
+                    {L("حذف نهائي", "Delete Forever", "स्थायी हटाएं")}
                   </button>
                 </>
               ) : (
@@ -591,7 +594,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                   onClick={() => handleBulkAction("trash")}
                   className="px-2.5 py-1 rounded-lg bg-rose-600/15 border border-rose-500/30 hover:bg-rose-600/25 text-[11px] font-bold text-rose-300 cursor-pointer"
                 >
-                  {L("نقل للمهملات", "Trash")}
+                  {L("نقل للمهملات", "Trash", "ट्रैश")}
                 </button>
               )}
             </div>
@@ -599,7 +602,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
         </div>
 
         <div className="text-[11px] text-[#A9BCDC] font-mono tabular-nums">
-          {mails.length > 0 ? L(`1-${mails.length} من ${mails.length}`, `1-${mails.length} of ${mails.length}`) : "0"}
+          {mails.length > 0 ? L(`1-${mails.length} من ${mails.length}`, `1-${mails.length} of ${mails.length}`, `1-${mails.length} / ${mails.length}`) : "0"}
         </div>
       </div>
 
@@ -646,10 +649,10 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
           {/* Category Tabs (Primary / Internal / Clients & Companies / Universities) */}
           <div className="grid grid-cols-4 gap-1 p-2.5 border-b border-[#1E3B75] bg-[#091936]">
             {[
-              { id: "all" as const, label: L("الكل", "All") },
-              { id: "internal" as const, label: L("داخلي", "Internal") },
-              { id: "clients" as const, label: L("شركات", "Clients") },
-              { id: "universities" as const, label: L("جامعات", "Edu") },
+              { id: "all" as const, label: L("الكل", "All", "सभी") },
+              { id: "internal" as const, label: L("داخلي", "Internal", "आंतरिक") },
+              { id: "clients" as const, label: L("شركات", "Clients", "कंपनियां") },
+              { id: "universities" as const, label: L("جامعات", "Edu", "विश्वविद्यालय") },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -670,7 +673,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
             {mails.length === 0 ? (
               <div className="p-10 text-center space-y-2 text-xs text-[#A9BCDC]">
                 <Inbox className="w-8 h-8 text-[#8FB4FF]/50 mx-auto" />
-                <p>{L("لا توجد رسائل مطابقة في هذا المجلد", "No messages in this folder")}</p>
+                <p>{L("لا توجد رسائل مطابقة في هذا المجلد", "No messages in this folder", "इस फ़ोल्डर में कोई संदेश नहीं")}</p>
               </div>
             ) : (
               mails.map((mail) => {
@@ -768,10 +771,10 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded-md bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 px-2 py-0.5 text-[10px] font-bold text-[#8FB4FF]">
                         {activeMail.category === "internal"
-                          ? L("داخلي", "Internal")
+                          ? L("داخلي", "Internal", "आंतरिक")
                           : activeMail.category === "universities"
-                          ? L("جهات تعليمية", "Universities")
-                          : L("شركاء وعملاء", "Partners")}
+                          ? L("جهات تعليمية", "Universities", "विश्वविद्यालय")
+                          : L("شركاء وعملاء", "Partners", "साझेदार")}
                       </span>
                       {(activeMail.labels || []).map((lbl) => (
                         <span
@@ -812,7 +815,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     <button
                       type="button"
                       onClick={() => handleToggleRead(activeMail)}
-                      title={activeMail.is_read ? L("تعيين كغير مقروء", "Mark unread") : L("تعيين كمقروء", "Mark read")}
+                      title={activeMail.is_read ? L("تعيين كغير مقروء", "Mark unread", "अपठित चिह्नित") : L("تعيين كمقروء", "Mark read", "पढ़ा हुआ चिह्नित")}
                       className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#A9BCDC] hover:text-white cursor-pointer"
                     >
                       <MailOpen className="w-4 h-4" />
@@ -821,9 +824,9 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                       <button
                         type="button"
                         onClick={() =>
-                          handleMoveFolder(activeMail.id, "archived", L("تمت أرشفة الرسالة", "Archived"))
+                          handleMoveFolder(activeMail.id, "archived", L("تمت أرشفة الرسالة", "Archived", "संग्रहीत किया गया"))
                         }
-                        title={L("أرشفة", "Archive")}
+                        title={L("أرشفة", "Archive", "संग्रहीत करें")}
                         className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#A9BCDC] hover:text-white cursor-pointer"
                       >
                         <Archive className="w-4 h-4" />
@@ -833,9 +836,9 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                       <button
                         type="button"
                         onClick={() =>
-                          handleMoveFolder(activeMail.id, "inbox", L("تمت استعادة الرسالة للوارد", "Restored to Inbox"))
+                          handleMoveFolder(activeMail.id, "inbox", L("تمت استعادة الرسالة للوارد", "Restored to Inbox", "इनबॉक्स में पुनर्स्थापित"))
                         }
-                        title={L("استعادة", "Restore")}
+                        title={L("استعادة", "Restore", "पुनर्स्थापित करें")}
                         className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#8FB4FF] cursor-pointer"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -844,7 +847,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      title={L("طباعة", "Print")}
+                      title={L("طباعة", "Print", "प्रिंट")}
                       className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[#A9BCDC] hover:text-white cursor-pointer"
                     >
                       <Printer className="w-4 h-4" />
@@ -852,7 +855,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteMail(activeMail)}
-                      title={activeMail.folder === "trash" ? L("حذف نهائي", "Delete forever") : L("حذف", "Delete")}
+                      title={activeMail.folder === "trash" ? L("حذف نهائي", "Delete forever", "स्थायी हटाएं") : L("حذف", "Delete", "हटाएं")}
                       className="p-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-rose-500/50 text-rose-300 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -931,7 +934,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     }`}
                   >
                     <Reply className="w-3.5 h-3.5" />
-                    <span>{L("رد", "Reply")}</span>
+                    <span>{L("رد", "Reply", "उत्तर दें")}</span>
                   </button>
                   {activeMail.cc_emails && (
                     <button
@@ -944,7 +947,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                       }`}
                     >
                       <ReplyAll className="w-3.5 h-3.5" />
-                      <span>{L("رد على الكل", "Reply All")}</span>
+                      <span>{L("رد على الكل", "Reply All", "सभी को उत्तर दें")}</span>
                     </button>
                   )}
                   <button
@@ -953,7 +956,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2 text-xs font-bold text-[#D7E3F8] cursor-pointer"
                   >
                     <Forward className="w-3.5 h-3.5" />
-                    <span>{L("إعادة توجيه", "Forward")}</span>
+                    <span>{L("إعادة توجيه", "Forward", "अग्रेषित करें")}</span>
                   </button>
                 </div>
               </div>
@@ -973,7 +976,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                   <button
                     type="button"
                     onClick={() => replyFileRef.current?.click()}
-                    title={L("إرفاق ملف", "Attach file")}
+                    title={L("إرفاق ملف", "Attach file", "फ़ाइल संलग्न करें")}
                     className="p-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] text-[#8FB4FF] hover:text-white cursor-pointer"
                   >
                     <Paperclip className="w-4 h-4" />
@@ -984,8 +987,8 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder={
                       replyMode === "reply_all"
-                        ? L("اكتب رداً للجميع (مع نسخة CC)...", "Write a Reply All message...")
-                        : L("اكتب رداً رسمياً سريعاً...", "Write a quick official reply...")
+                        ? L("اكتب رداً للجميع (مع نسخة CC)...", "Write a Reply All message...", "सभी को उत्तर लिखें (CC सहित)...")
+                        : L("اكتب رداً رسمياً سريعاً...", "Write a quick official reply...", "त्वरित आधिकारिक उत्तर लिखें...")
                     }
                     className="flex-1 rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2.5 text-xs text-white placeholder-[#7A94C2] focus:border-[#2F6BF0] focus:outline-none"
                   />
@@ -994,14 +997,14 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2.5 text-xs font-extrabold text-white cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>{L("إرسال", "Send")}</span>
+                    <span>{L("إرسال", "Send", "भेजें")}</span>
                   </button>
                 </div>
               </form>
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-[#A9BCDC]">
-              {L("اختر رسالة لعرض المحادثة البريدية الكاملة", "Select a message to view the email thread")}
+              {L("اختر رسالة لعرض المحادثة البريدية الكاملة", "Select a message to view the email thread", "पूरा ईमेल थ्रेड देखने के लिए संदेश चुनें")}
             </div>
           )}
         </div>
@@ -1015,7 +1018,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#8FB4FF]" />
                 <span className="text-sm font-extrabold text-white">
-                  {editingDraftId ? L("تحرير مسودة بريد", "Edit Draft") : L("رسالة بريد جديدة", "New Official Mail")}
+                  {editingDraftId ? L("تحرير مسودة بريد", "Edit Draft", "ड्राफ्ट संपादित करें") : L("رسالة بريد جديدة", "New Official Mail", "नया आधिकारिक मेल")}
                 </span>
               </div>
               <button type="button" onClick={() => setIsComposeOpen(false)} className="text-[#A9BCDC] hover:text-white cursor-pointer">
@@ -1037,7 +1040,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                         setComposeToName(e.target.value)
                         setShowToSuggestions(true)
                       }}
-                      placeholder={L("إلى (اختر جهة أو اكتب البريد الإلكتروني)", "To (Select contact or enter email)")}
+                      placeholder={L("إلى (اختر جهة أو اكتب البريد الإلكتروني)", "To (Select contact or enter email)", "प्राप्तकर्ता (संपर्क चुनें या ईमेल लिखें)")}
                       className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2.5 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
                     />
                   </div>
@@ -1082,14 +1085,14 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     type="text"
                     value={composeCc}
                     onChange={(e) => setComposeCc(e.target.value)}
-                    placeholder={L("نسخة (CC)", "CC emails")}
+                    placeholder={L("نسخة (CC)", "CC emails", "CC ईमेल")}
                     className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={composeBcc}
                     onChange={(e) => setComposeBcc(e.target.value)}
-                    placeholder={L("نسخة مخفية (BCC)", "BCC emails")}
+                    placeholder={L("نسخة مخفية (BCC)", "BCC emails", "BCC ईमेल")}
                     className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
                   />
                 </div>
@@ -1099,7 +1102,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                 type="text"
                 value={composeSubject}
                 onChange={(e) => setComposeSubject(e.target.value)}
-                placeholder={L("الموضوع", "Subject")}
+                placeholder={L("الموضوع", "Subject", "विषय")}
                 className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2.5 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
               />
 
@@ -1107,7 +1110,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                 rows={5}
                 value={composeBody}
                 onChange={(e) => setComposeBody(e.target.value)}
-                placeholder={L("اكتب نص الرسالة الرسمية...", "Write your official message...")}
+                placeholder={L("اكتب نص الرسالة الرسمية...", "Write your official message...", "अपना आधिकारिक संदेश लिखें...")}
                 className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
               />
 
@@ -1133,7 +1136,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2 text-xs font-bold text-[#8FB4FF] cursor-pointer"
                 >
                   <Paperclip className="w-3.5 h-3.5" />
-                  <span>{L("إرفاق ملف", "Attach File")}</span>
+                  <span>{L("إرفاق ملف", "Attach File", "फ़ाइल संलग्न करें")}</span>
                 </button>
 
                 <div className="flex items-center gap-2">
@@ -1142,7 +1145,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     onClick={() => handleComposeSubmit(true)}
                     className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] cursor-pointer"
                   >
-                    {L("حفظ كمسودة", "Save Draft")}
+                    {L("حفظ كمسودة", "Save Draft", "ड्राफ्ट सहेजें")}
                   </button>
                   <button
                     type="button"
@@ -1150,7 +1153,7 @@ export function FaedaMailPanel({ isAr }: FaedaMailPanelProps) {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-5 py-2 text-xs font-extrabold text-white cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>{L("إرسال", "Send Mail")}</span>
+                    <span>{L("إرسال", "Send Mail", "मेल भेजें")}</span>
                   </button>
                 </div>
               </div>

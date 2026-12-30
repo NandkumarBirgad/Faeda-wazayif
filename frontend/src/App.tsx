@@ -404,6 +404,7 @@ function App() {
               <Route path="sites" element={<AdminConnectedSitesPage />} />
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="interviews" element={<AdminInterviewsPage />} />
+              <Route path="interviews/:id/report" element={<InterviewReportPage />} />
               <Route path="mail" element={<AdminMailPage />} />
               <Route path="chat" element={<ChatPage />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />

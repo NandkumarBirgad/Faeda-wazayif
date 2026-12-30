@@ -89,10 +89,10 @@ def get_current_user_identity():
         return {
             "user_type": "admin",
             "user_id": admin.id if admin else admin_id,
-            "name": admin.name if (admin and admin.name) else "مدير النظام (Admin)",
+            "name": (getattr(admin, "name", None) or getattr(admin, "username", None) or getattr(admin, "email", None) or "مدير النظام (Admin)") if admin else "مدير النظام (Admin)",
             "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop",
             "title": "إدارة منصة فائدة وظائف",
-            "username": "admin",
+            "username": getattr(admin, "username", None) or "admin",
             "is_admin": True
         }
 
