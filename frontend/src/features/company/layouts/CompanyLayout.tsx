@@ -11,6 +11,7 @@ import { RouteFallback } from "@/shared/components/RouteFallback"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
+import { getAvatarInitial } from "@/lib/utils"
 import {
   LayoutDashboard,
   Newspaper,
@@ -178,7 +179,7 @@ export function CompanyLayout() {
               title={user?.name || L("حساب الشركة", "Company Profile", "कंपनी प्रोफ़ाइल")}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E2ECFF] text-xs font-black text-[#07152E]">
-                {user?.name ? user.name.slice(0, 1).toUpperCase() : <Building2 className="w-3.5 h-3.5" />}
+                {getAvatarInitial(user?.name, language) || <Building2 className="w-3.5 h-3.5" />}
               </span>
               <span className="hidden sm:block text-start leading-tight max-w-[140px]">
                 <span className="block text-[11px] font-bold text-white truncate">{user?.name || L("حساب شركة", "Company", "कंपनी")}</span>
@@ -190,7 +191,7 @@ export function CompanyLayout() {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 py-6">
+        <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 pt-6 pb-24">
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>

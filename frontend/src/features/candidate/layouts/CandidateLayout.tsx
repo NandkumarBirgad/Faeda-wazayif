@@ -11,6 +11,7 @@ import { RouteFallback } from "@/shared/components/RouteFallback"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
+import { getAvatarInitial } from "@/lib/utils"
 import {
   LayoutDashboard,
   Newspaper,
@@ -198,7 +199,7 @@ export function CandidateLayout() {
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#244482] bg-[#E2ECFF] text-xs font-black text-[#07152E] hover:border-[#2F6BF0] transition-colors cursor-pointer"
                 title={user?.name || L("الملف الشخصي", "Profile")}
               >
-                {user?.name ? user.name.slice(0, 1).toUpperCase() : <User className="w-4 h-4" />}
+                {getAvatarInitial(user?.name, language) || <User className="w-4 h-4" />}
               </button>
 
               {avatarMenuOpen && (

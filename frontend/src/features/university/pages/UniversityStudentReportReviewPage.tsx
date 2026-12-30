@@ -168,7 +168,11 @@ export function UniversityStudentReportReviewPage() {
               />
               <FaedaStatusBadge tone="success">{L("مطابق لمتطلبات الأسبوع", "Meets Target")}</FaedaStatusBadge>
             </div>
-            <FaedaProgressBar value={32} max={40} valueText="32 / 40 ساعة" />
+            <FaedaProgressBar
+              value={32}
+              max={40}
+              valueText={<span dir="ltr">32 / 40 {L("ساعة", "hrs")}</span>}
+            />
 
             <CoopAttendanceTimeline days={MOCK_WEEKLY_SCHEDULE_DAYS} />
 
@@ -239,7 +243,7 @@ export function UniversityStudentReportReviewPage() {
                   <FaedaSubCard key={crit.key} className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-white">{crit.label}</span>
-                      <span className="font-extrabold text-[#8FB4FF]">{score} / 5</span>
+                      <span className="font-extrabold text-[#8FB4FF]" dir="ltr">{score} / 5</span>
                     </div>
                     <div className="flex items-center gap-2">
                       {[1, 2, 3, 4, 5].map((dot) => (

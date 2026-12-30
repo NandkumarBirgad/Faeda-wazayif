@@ -23,6 +23,7 @@ import { ROUTES } from "@/config/routes"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { localizeCodeLabel } from "@/lib/domain-labels"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
+import { getAvatarInitial } from "@/lib/utils"
 import { CANDIDATE_DASHBOARD_DEMO } from "@/mocks/candidateDashboardDemo"
 import {
   User,
@@ -310,7 +311,9 @@ export function CandidateDashboardPage() {
             ) : candidate?.avatar ? (
               <img src={candidate.avatar} alt={candidate.name} className="w-full h-full object-cover" />
             ) : (
-              (candidate?.name || "F").charAt(0)
+              getAvatarInitial(candidate?.name, language) || (
+                <User className="w-9 h-9 text-[#0B1E42] fill-[#0B1E42]/85 mt-1" />
+              )
             )}
           </div>
           <div className="space-y-1 min-w-0">

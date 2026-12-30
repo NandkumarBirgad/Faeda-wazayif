@@ -146,7 +146,7 @@ export function CandidateCampaignStudio({
               rows={2}
               value={adCopy}
               onChange={(e) => setAdCopy(e.target.value)}
-              className="w-full rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
+              className="w-full rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3 text-xs text-white focus:border-[#2F6BF0] focus:outline-none resize-none"
             />
             <div className="grid grid-cols-2 gap-3">
               <select
@@ -217,6 +217,26 @@ export function CandidateCampaignStudio({
               <span>{tl("إطلاق الحملة الآن", "Launch Campaign", "अभियान शुरू करें")}</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Offered Services Row (PDF p.70) */}
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
+        <h3 className="text-sm font-bold text-white flex items-center gap-2">
+          <span className="h-4 w-1 rounded-full bg-[#2F6BF0]" />
+          {tl("خدماتي المعروضة للشركات", "Services Offered to Companies", "कंपनियों के लिए मेरी सेवाएँ")}
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { t: tl("تطوير المواقع", "Web Development", "वेब विकास"), d: tl("من الفكرة حتى الإطلاق.", "From concept to launch.", "विचार से लॉन्च तक।") },
+            { t: tl("تصميم الواجهات", "UI/UX Design", "यूआई/यूएक्स डिज़ाइन"), d: tl("واجهات واضحة وسهلة الاستخدام.", "Clear, intuitive interfaces.", "स्पष्ट और सरल इंटरफ़ेस।") },
+            { t: tl("استشارات تقنية", "Technical Consulting", "तकनीकी परामर्श"), d: tl("مراجعة وتقدير المشاريع.", "Architecture review & estimation.", "प्रोजेक्ट समीक्षा और अनुमान।") },
+          ].map((svc) => (
+            <div key={svc.t} className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3.5 space-y-1">
+              <div className="text-xs font-bold text-white">{svc.t}</div>
+              <div className="text-[11px] text-[#A9BCDC]">{svc.d}</div>
+            </div>
+          ))}
         </div>
       </div>
 

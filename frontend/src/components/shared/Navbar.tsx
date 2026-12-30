@@ -32,7 +32,7 @@ import {
   GraduationCap,
   ShoppingBag,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn, getAvatarInitial } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
 import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
@@ -232,8 +232,8 @@ export function Navbar() {
               title={isAuthenticated && user ? user.name || dashboardLabel : t("common.nav.login")}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-[#1E3B75] bg-[#0C1F44] text-xs font-extrabold text-white hover:border-[#2F6BF0] transition-colors overflow-hidden cursor-pointer"
             >
-              {isAuthenticated && user?.name ? (
-                user.name.slice(0, 1).toUpperCase()
+              {isAuthenticated && getAvatarInitial(user?.name, language) ? (
+                getAvatarInitial(user?.name, language)
               ) : (
                 <User className="w-4 h-4 text-[#8FB4FF]" />
               )}

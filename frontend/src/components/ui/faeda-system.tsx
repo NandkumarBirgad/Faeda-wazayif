@@ -638,7 +638,7 @@ export function FaedaProgressBar({
   tone?: "primary" | "success" | "warning"
   height?: "xs" | "sm" | "md"
   label?: string
-  valueText?: string
+  valueText?: React.ReactNode
 }) {
   const pct = Math.max(0, Math.min(100, Math.round((value / Math.max(1, max)) * 100)))
   const barTone = {
@@ -653,7 +653,7 @@ export function FaedaProgressBar({
       {(label || valueText) && (
         <div className="flex items-center justify-between gap-2 text-xs">
           {label && <span className="font-semibold text-[var(--faeda-ink-soft)] truncate">{label}</span>}
-          {valueText && <span className="font-bold text-[var(--faeda-brand-soft)] tabular-nums shrink-0">{valueText}</span>}
+          {valueText && <span className="font-bold text-[var(--faeda-brand-soft)] tabular-nums shrink-0" dir="auto">{valueText}</span>}
         </div>
       )}
       <div className={cn("w-full rounded-full bg-[var(--faeda-surface-sub)] border border-[var(--faeda-stroke)]/60 overflow-hidden", barH)}>

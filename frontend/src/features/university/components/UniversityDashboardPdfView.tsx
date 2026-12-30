@@ -15,6 +15,7 @@
  */
 import { useState } from "react"
 import { Link } from "react-router-dom"
+import { getAvatarInitial } from "@/lib/utils"
 import {
   Users,
   Briefcase,
@@ -232,7 +233,7 @@ export function UniversityDashboardPdfView({ useDemoMode, isRTL, kpis, dashboard
   const graduateRows = useDemoMode
     ? UNIVERSITY_DASHBOARD_DEMO.recentGraduates
     : realStudents.slice(0, 5).map((st) => ({
-        initial: (st.fullname || (language === "ar" ? "خ" : "G")).slice(0, 1),
+        initial: getAvatarInitial(st.fullname, language) || (language === "ar" ? "خ" : "G"),
         name: st.fullname,
         major: st.department || tl("غير محدد", "Unspecified", "निर्दिष्ट नहीं"),
         degree: st.educational_qualification || tl("بكالوريوس", "Bachelor", "स्नातक"),

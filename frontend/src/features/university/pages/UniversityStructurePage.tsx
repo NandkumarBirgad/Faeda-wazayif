@@ -50,6 +50,7 @@ export function UniversityStructurePage() {
       .catch(() => {})
   }, [])
   const [staffName, setStaffName] = useState("")
+  const [staffRole, setStaffRole] = useState("مشرف أكاديمي")
   const [staffList, setStaffList] = useState([
     { id: "st1", name: "د. عبدالله السالم", role: "رئيس القسم", perms: "عرض الطلاب، اعتماد التقارير، إدارة المستخدمين" },
     { id: "st2", name: "أ. محمد الغامدي", role: "مسؤول التدريب", perms: "عرض الطلاب، اعتماد التقارير، عرض التقييمات" },
@@ -72,7 +73,7 @@ export function UniversityStructurePage() {
   const addStaff = (e: React.FormEvent) => {
     e.preventDefault()
     if (!staffName.trim()) return
-    setStaffList((p) => [...p, { id: `st-${Date.now()}`, name: staffName.trim(), role: "مشرف أكاديمي", perms: "عرض الطلاب، عرض التقييمات" }])
+    setStaffList((p) => [...p, { id: `st-${Date.now()}`, name: staffName.trim(), role: staffRole, perms: "عرض الطلاب، عرض التقييمات" }])
     setStaffName("")
     toast.success(L("تمت إضافة الموظف للقسم", "Staff member added"))
   }
@@ -159,11 +160,30 @@ export function UniversityStructurePage() {
         <h2 className="text-base font-extrabold text-white faeda-section-title">
           {L(`موظفو قسم ${selectedDeptName}`, `${selectedDeptName} — Staff Roster`)}
         </h2>
-        <form onSubmit={addStaff} className="flex gap-2">
-          <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder={L("اسم الموظف أو العضو", "Staff or faculty name")} className="flex-1 px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-[#2F6BF0]" />
-          <button type="submit" className="px-4 py-2 rounded-xl faeda-btn-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
-            <Plus className="w-3.5 h-3.5" /> {L("إضافة للقسم", "Add")}
-          </button>
+        <form onSubmit={addStaff} className="space-y-3">
+          <div className="flex gap-2">
+            <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder={L("اسم الموظف أو العضو", "Staff or faculty name")} className="flex-1 px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white focus:outline-none focus:border-[#2F6BF0]" />
+            <button type="submit" className="px-4 py-2 rounded-xl faeda-btn-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
+              <Plus className="w-3.5 h-3.5" /> {L("إضافة للقسم", "Add")}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-[#7C95BC] font-bold me-1">{L("الدور:", "Role:")}</span>
+            {["رئيس القسم", "مسؤول التدريب", "مشرف أكاديمي", "منسق التوظيف", "موظف إداري"].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setStaffRole(r)}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                  staffRole === r
+                    ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                    : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC] hover:text-white"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
         </form>
         <div className="space-y-2">
           {staffList.map((st) => (

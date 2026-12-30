@@ -286,26 +286,47 @@ export function UniversityCoopCoordinatorPage() {
         </div>
 
         {/* Side Workflow Card */}
-        <aside className="lg:col-span-4 faeda-card p-6 space-y-4 sticky top-20">
-          <h2 className="text-base font-extrabold text-white faeda-section-title">
-            {L("مسار التقييم", "Evaluation Workflow")}
-          </h2>
-          {[
-            { n: "1", t: L("الطالب يرفع تقاريره", "Student submits weekly reports"), d: L("مع ساعات الحضور اليومية", "with daily check-in hours") },
-            { n: "2", t: L("المشرف الأكاديمي يتابع ويقيّم", "Academic supervisor evaluates"), d: L("يزور الجهة ويقيّم المخرجات", "visits host & grades outcomes") },
-            { n: "3", t: L("مسؤول التدريب يراجع", "Coordinator reviews"), d: L("يطلع على التقييم وسجل الزيارات", "checks score & visit log") },
-            { n: "4", t: L("رئيس القسم يعتمد", "Department head approves"), d: L("الاعتماد النهائي في سجل الطالب", "final approval in record") },
-          ].map((step) => (
-            <div key={step.n} className="flex items-start gap-3">
-              <span className="w-6 h-6 rounded-full bg-[#2F6BF0]/25 border border-[#2F6BF0] text-[11px] font-black text-white flex items-center justify-center shrink-0">
-                {step.n}
-              </span>
-              <div>
-                <div className="text-xs font-bold text-white">{step.t}</div>
-                <div className="text-[11px] text-[#A9BCDC]">{step.d}</div>
+        <aside className="lg:col-span-4 space-y-4 sticky top-20">
+          <div className="faeda-card p-6 space-y-4">
+            <h2 className="text-base font-extrabold text-white faeda-section-title">
+              {L("مسار التقييم", "Evaluation Workflow")}
+            </h2>
+            {[
+              { n: "1", t: L("الطالب يرفع تقاريره", "Student submits weekly reports"), d: L("مع ساعات الحضور اليومية", "with daily check-in hours") },
+              { n: "2", t: L("المشرف الأكاديمي يتابع ويقيّم", "Academic supervisor evaluates"), d: L("يزور الجهة ويقيّم المخرجات", "visits host & grades outcomes") },
+              { n: "3", t: L("مسؤول التدريب يراجع", "Coordinator reviews"), d: L("يطلع على التقييم وسجل الزيارات", "checks score & visit log") },
+              { n: "4", t: L("رئيس القسم يعتمد", "Department head approves"), d: L("الاعتماد النهائي في سجل الطالب", "final approval in record") },
+            ].map((step) => (
+              <div key={step.n} className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-[#2F6BF0]/25 border border-[#2F6BF0] text-[11px] font-black text-white flex items-center justify-center shrink-0">
+                  {step.n}
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-white">{step.t}</div>
+                  <div className="text-[11px] text-[#A9BCDC]">{step.d}</div>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          <div className="faeda-card p-6 space-y-3">
+            <h3 className="text-sm font-extrabold text-white">
+              {L("ما يصلك مع كل تقييم", "Included With Every Evaluation")}
+            </h3>
+            <ul className="space-y-2.5 text-xs text-[#D7E3F8]">
+              {[
+                L("هل زار المشرف الجهة التدريبية", "Whether supervisor visited the host site"),
+                L("المتابعة مع المتدرب ومع مشرف الجهة", "Follow-up log with trainee & host lead"),
+                L("مخرجات الطالب المعرفية والأثر", "Student learning outcomes & impact"),
+                L("الملاحظات والتوصيات", "Supervisor notes & recommendations"),
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
       </div>
       <ContinueJourneyStrip

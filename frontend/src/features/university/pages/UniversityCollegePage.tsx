@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { GraduationCap, Briefcase, Users, Clock, Zap } from "lucide-react"
+import { GraduationCap, Briefcase, Users, Clock, Zap, CheckCircle2 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { portalService } from "@/shared/services/portal.service"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
@@ -89,46 +89,92 @@ export function UniversityCollegePage() {
         ))}
       </div>
 
-      {/* Employment Table */}
-      <div className="faeda-card p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-extrabold text-white faeda-section-title">
-            {L("التوظيف بعد التدريب", "Employment After Training")}
-          </h2>
-          <div className="flex flex-wrap gap-1.5">
-            {["كل الأقسام", "علوم الحاسب", "نظم المعلومات", "الأمن السيبراني", "الذكاء الاصطناعي"].map((d) => (
-              <button key={d} type="button" onClick={() => setDeptFilter(d)} className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${deptFilter === d ? "bg-[#2F6BF0] border-[#2F6BF0] text-white" : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC]"}`}>
-                {d}
-              </button>
-            ))}
+      {/* Employment Table + Side Departments Rail (PDF p.53) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-8 faeda-card p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-extrabold text-white faeda-section-title">
+              {L("التوظيف بعد التدريب", "Employment After Training")}
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {["كل الأقسام", "علوم الحاسب", "نظم المعلومات", "الأمن السيبراني", "الذكاء الاصطناعي"].map((d) => (
+                <button key={d} type="button" onClick={() => setDeptFilter(d)} className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${deptFilter === d ? "bg-[#2F6BF0] border-[#2F6BF0] text-white" : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC]"}`}>
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-[#7C95BC] border-b border-[#1E3B75]">
+                  <th className="py-2.5 text-start">{L("الخريج", "Graduate")}</th>
+                  <th className="py-2.5 text-start">{L("القسم والتخصص", "Department")}</th>
+                  <th className="py-2.5 text-start">{L("جهة العمل", "Employer")}</th>
+                  <th className="py-2.5 text-center">{L("المدة حتى التوظيف", "Time to Hire")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1E3B75]/50">
+                {visibleGrads.map((g, i) => (
+                  <tr key={i}>
+                    <td className="py-3 font-bold text-white">{g.name}</td>
+                    <td className="py-3 text-[#D7E3F8]">{g.dept} · <span className="text-[#A9BCDC]">{g.sub}</span></td>
+                    <td className="py-3 text-[#A9BCDC]">{g.company}</td>
+                    <td className="py-3 text-center">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                        {g.duration}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="text-[#7C95BC] border-b border-[#1E3B75]">
-                <th className="py-2.5 text-start">{L("الخريج", "Graduate")}</th>
-                <th className="py-2.5 text-start">{L("القسم والتخصص", "Department")}</th>
-                <th className="py-2.5 text-start">{L("جهة العمل", "Employer")}</th>
-                <th className="py-2.5 text-center">{L("المدة حتى التوظيف", "Time to Hire")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1E3B75]/50">
-              {visibleGrads.map((g, i) => (
-                <tr key={i}>
-                  <td className="py-3 font-bold text-white">{g.name}</td>
-                  <td className="py-3 text-[#D7E3F8]">{g.dept} · <span className="text-[#A9BCDC]">{g.sub}</span></td>
-                  <td className="py-3 text-[#A9BCDC]">{g.company}</td>
-                  <td className="py-3 text-center">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
-                      {g.duration}
+
+        <aside className="lg:col-span-4 space-y-4">
+          <div className="faeda-card p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-white">{L("أقسام الكلية", "College Departments")}</h3>
+            <div className="space-y-2.5 text-xs">
+              {[
+                { name: "علوم الحاسب", head: "د. عبدالله السالم", hired: 58, seekers: 12 },
+                { name: "نظم المعلومات", head: "د. منى الحربي", hired: 50, seekers: 14 },
+                { name: "الأمن السيبراني", head: "د. فهد العتيبي", hired: 41, seekers: 11 },
+                { name: "الذكاء الاصطناعي", head: "د. سارة القحطاني", hired: 43, seekers: 11 },
+              ].map((dep) => (
+                <div key={dep.name} className="rounded-xl bg-[#091936] border border-[#1E3B75] p-3 space-y-1.5">
+                  <div className="font-bold text-white">{dep.name}</div>
+                  <div className="text-[11px] text-[#7C95BC]">{L("رئيس القسم:", "Head:")} {dep.head}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+                      {dep.hired} {L("موظف", "hired")}
                     </span>
-                  </td>
-                </tr>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold">
+                      {dep.seekers} {L("باحث", "seeking")}
+                    </span>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </div>
+          <div className="faeda-card p-5 space-y-2.5">
+            <h3 className="text-sm font-extrabold text-white">{L("ما تعرضه هذه الصفحة", "What This Page Shows")}</h3>
+            <ul className="space-y-2 text-[11px] text-[#D7E3F8]">
+              {[
+                L("عدد من وظفوا في تخصصاتهم وأعمالهم وسيرهم", "Graduates hired in major and time to hire"),
+                L("من وظف ومن بقي باحثاً بعد التدريب والمدة", "Post-training employed vs active job seekers"),
+                L("ابتكارات الطلاب والمشاكل التي حلتها", "Student innovations and problems solved"),
+                L("ابتكارات أعضاء هيئة التدريس", "Faculty applied research innovations"),
+                L("أثر كل حل بعد تجربته مع العملاء", "Measured impact from real pilot trials"),
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0 mt-0.5" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
 
       {/* Job Seekers Bars */}

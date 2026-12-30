@@ -171,6 +171,13 @@ export function UniversityStudentEvaluationPage() {
                   </div>
                 </div>
               ))}
+              <div className="pt-3 mt-2 border-t border-[#1E3B75] flex items-center justify-between gap-4">
+                <span className="text-xs font-extrabold text-[#A9BCDC]">{L("المتوسط", "Average")}</span>
+                <div className="flex-1 max-w-xs h-2 rounded-full bg-[#091936] overflow-hidden">
+                  <div className="h-full rounded-full bg-[#2F6BF0] transition-all" style={{ width: `${avgPct}%` }} />
+                </div>
+                <span className="text-sm font-black text-white tabular-nums">{avgPct}%</span>
+              </div>
             </div>
           </div>
 
@@ -216,11 +223,11 @@ export function UniversityStudentEvaluationPage() {
             <div className="text-xs text-[#A9BCDC]">{student.major}</div>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] text-center">
-                <div className="text-lg font-black text-white">{student.visits}</div>
+                <div className="text-lg font-black text-white" dir="ltr">{student.visits}</div>
                 <div className="text-[10px] text-[#7C95BC]">{L("زيارات الفصل", "Visits")}</div>
               </div>
               <div className="p-3 rounded-xl bg-[#091936] border border-[#1E3B75] text-center">
-                <div className="text-lg font-black text-[#8FB4FF]">{student.hours}/{student.totalHours}</div>
+                <div className="text-lg font-black text-[#8FB4FF]" dir="ltr">{student.hours}/{student.totalHours}</div>
                 <div className="text-[10px] text-[#7C95BC]">{L("ساعات التدريب", "Hours")}</div>
               </div>
             </div>
@@ -232,6 +239,39 @@ export function UniversityStudentEvaluationPage() {
             </div>
             <div className="font-bold text-[#D7E3F8]">{student.company}</div>
             <div className="text-[#A9BCDC]">{L("الرياض · شركة تقنية تقدم حلولاً سحابية وتطبيقات للقطاع الحكومي.", "Riyadh · Cloud solutions & digital platforms.")}</div>
+          </div>
+          <div className="faeda-card p-5 space-y-3 text-xs">
+            <div className="font-bold text-white">{L("مشرف الجهة", "Host Supervisor")}</div>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#132C5C] border border-[#2F6BF0]/40 text-xs font-black text-[#8FB4FF]">م</span>
+              <div>
+                <div className="font-bold text-white">{L("م. سعد الحربي", "Eng. Saad Al-Harbi")}</div>
+                <div className="text-[11px] text-[#A9BCDC]">{L("قائد فريق التطوير", "Engineering Team Lead")}</div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-[11px]">
+              <div className="rounded-xl bg-[#091936] border border-[#1E3B75] p-2.5">
+                <div className="text-[#7C95BC]">{L("المؤهل العلمي", "Degree")}</div>
+                <div className="font-bold text-[#D7E3F8] mt-0.5">{L("ماجستير هندسة برمجيات", "M.Sc. Software Eng.")}</div>
+              </div>
+              <div className="rounded-xl bg-[#091936] border border-[#1E3B75] p-2.5">
+                <div className="text-[#7C95BC]">{L("الخبرة في المجال", "Experience")}</div>
+                <div className="font-bold text-white mt-0.5">{L("12 سنة", "12 yrs")}</div>
+              </div>
+            </div>
+            <div className="space-y-1.5 text-[11px] text-[#D7E3F8]">
+              <div className="text-[#7C95BC] font-bold">{L("الخبرات العملية", "Key Expertise")}</div>
+              {[
+                L("قيادة فرق تضم أكثر من 15 مهندساً", "Leading teams of 15+ engineers"),
+                L("إدارة مشاريع تحول رقمي للجهات الحكومية", "Government digital transformation delivery"),
+                L("تدريب خريجين لمدة أكثر من ست سنوات", "6+ years mentoring graduates"),
+              ].map((b) => (
+                <div key={b} className="flex items-start gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{b}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </aside>
       </div>

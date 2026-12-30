@@ -15,6 +15,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
+import { getAvatarInitial } from "@/lib/utils"
 import { ROUTES } from "@/config/routes"
 import { useCompanyDashboard } from "../hooks/useCompanyDashboard"
 import { useCompanyActions } from "../hooks/useCompanyActions"
@@ -91,7 +92,7 @@ function CompanyCompletionRing({
 
 export function CompanyDashboardPage() {
   const [searchParams] = useSearchParams()
-  const { isRTL, tl } = useTrilingual()
+  const { isRTL, tl, language } = useTrilingual()
   const { data: dashboard, isLoading } = useCompanyDashboard()
   const { createJobMutation, updateApplicationStatusMutation, deleteJobMutation } =
     useCompanyActions()
@@ -330,9 +331,9 @@ export function CompanyDashboardPage() {
             {!useDemoMode && company.logoUrl ? (
               <img src={company.logoUrl} alt={company.name} className="h-full w-full object-cover" />
             ) : useDemoMode ? (
-              "ش"
+              language === "ar" ? "ش" : "C"
             ) : (
-              (company.name || "C").slice(0, 1).toUpperCase()
+              getAvatarInitial(company.name, language) || <Building2 className="w-7 h-7" />
             )}
           </div>
 
@@ -516,7 +517,7 @@ export function CompanyDashboardPage() {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-full bg-[#2459C7] text-white text-xs font-black flex items-center justify-center shrink-0">
-                          {candName.slice(0, 1)}
+                          {getAvatarInitial(candName, language) || <User className="w-4 h-4" />}
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-extrabold text-white truncate">{candName}</p>

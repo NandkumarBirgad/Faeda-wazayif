@@ -13,6 +13,7 @@ import { RouteFallback } from "@/shared/components/RouteFallback"
 import { ROUTES } from "@/config/routes"
 import { useAuthStore } from "@/store/auth.store"
 import { useTranslation } from "@/i18n"
+import { getAvatarInitial } from "@/lib/utils"
 import { useQuery } from "@tanstack/react-query"
 import { adminService } from "../services/admin.service"
 import {
@@ -222,7 +223,7 @@ export function AdminLayout() {
         <div className="pt-4 mt-4 border-t border-[#1E3B75] space-y-2">
           <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-[#0C1F44] border border-[#1E3B75]">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2F6BF0] text-white font-bold text-xs">
-              {user?.name ? user.name.slice(0, 1).toUpperCase() : "م"}
+              {getAvatarInitial(user?.name, language) || (language === "ar" ? "م" : "A")}
             </div>
             <div className="min-w-0 flex-1 text-start">
               <div className="text-xs font-bold text-white truncate">
