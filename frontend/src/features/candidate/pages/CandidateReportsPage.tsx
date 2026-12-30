@@ -1,16 +1,11 @@
 /**
  * features/candidate/pages/CandidateReportsPage.tsx
- *
- * Matches PDF Page 24 — "تقاريري" (Candidate & Team Analytics Command Center):
- * - PDF Export & Share Report actions
- * - 4 KPI cards (مشاهدات الملف، طلبات الفريق، أداء الحملة، القيمة السوقية)
- * - 8-Week Profile Views trend, Team Pipeline funnel bars,
- *   6-Month Market Value trend, Campaign Performance bar chart
+ * Screen #13 — My Reports (Trilingual AR / EN / HI).
  */
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Download, Mail, Eye, Briefcase, Megaphone, TrendingUp } from "lucide-react"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { ROUTES } from "@/config/routes"
 import { MOCK_MY_REPORTS_DATA } from "@/mocks/marketAndReports.mock"
 import { portalService } from "@/shared/services/portal.service"
@@ -28,9 +23,8 @@ import toast from "react-hot-toast"
 
 export function CandidateReportsPage() {
   const navigate = useNavigate()
-  const { language, isRTL } = useTranslation()
-  const L = (ar: string, en: string) => (language === "ar" ? ar : en)
-  const fmtDigits = (v: string | number) => (isRTL ? toArabicIndicDigits(v) : String(v))
+  const { tl, language, isRTL } = useTrilingual()
+  const fmtDigits = (v: string | number) => (language === "ar" ? toArabicIndicDigits(v) : String(v))
   const [liveData, setLiveData] = useState<any>(null)
 
   useEffect(() => {
@@ -54,29 +48,32 @@ export function CandidateReportsPage() {
   const campaignPerformanceBars = liveData?.campaignPerformanceBars || MOCK_MY_REPORTS_DATA.campaignPerformanceBars
 
   const handleExportPdf = () => {
-    toast.success(L("جاري تحضير التقرير بصيغة PDF للطباعة والحفظ...", "Preparing PDF report..."))
+    toast.success(tl("جاري تحضير التقرير بصيغة PDF للطباعة والحفظ...", "Preparing PDF report...", "PDF रिपोर्ट तैयार हो रही है..."))
     setTimeout(() => window.print(), 250)
   }
 
   return (
     <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
-      {/* Header matching PDF Page 24 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">{L("تقاريري", "My Reports")}</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-white">{tl("تقاريري", "My Reports", "मेरी रिपोर्ट")}</h1>
           <p className="text-xs sm:text-sm text-[var(--faeda-ink-muted)] mt-1">
-            {L("أداء ملفك وفريقك وحملاتك وقيمتك السوقية في مكان واحد", "Profile, team, campaigns, and market value performance in one hub.")}
+            {tl(
+              "أداء ملفك وفريقك وحملاتك وقيمتك السوقية في مكان واحد",
+              "Profile, team, campaigns, and market value performance in one hub.",
+              "एक ही जगह पर आपकी प्रोफ़ाइल, टीम, अभियान और बाज़ार मूल्य का प्रदर्शन।"
+            )}
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <FaedaButton variant="outline" size="sm" onClick={() => navigate("/candidate/mail/compose")}>
             <Mail className="w-3.5 h-3.5" />
-            <span>{L("إرسال التقرير", "Send Report")}</span>
+            <span>{tl("إرسال التقرير", "Send Report", "रिपोर्ट भेजें")}</span>
           </FaedaButton>
           <FaedaButton size="sm" onClick={handleExportPdf}>
             <Download className="w-3.5 h-3.5" />
-            <span>{L("تصدير PDF", "Export PDF")}</span>
+            <span>{tl("تصدير PDF", "Export PDF", "PDF निर्यात")}</span>
           </FaedaButton>
         </div>
       </div>
@@ -84,10 +81,10 @@ export function CandidateReportsPage() {
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: L("مشاهدات الملف", "Profile Views"), val: fmtDigits(Number(kpis.profile_views || 1240).toLocaleString("en-US")), sub: L("آخر ٨ أسابيع", "Last 8 weeks"), icon: Eye },
-          { label: L("طلبات الفريق", "Team Applications"), val: fmtDigits(kpis.team_applications || 5), sub: L("أُرسلت للشركات", "Sent to employers"), icon: Briefcase },
-          { label: L("أداء الحملة", "Campaign Clicks"), val: fmtDigits(Number(kpis.campaign_clicks || 480).toLocaleString("en-US")), sub: L("نقرة", "Clicks"), icon: Megaphone },
-          { label: L("القيمة السوقية", "Market Value"), val: fmtDigits(Number(kpis.market_value || 10000).toLocaleString("en-US")), sub: L("ريال شهرياً (الوسيط)", "SAR/month (median)"), icon: TrendingUp },
+          { label: tl("مشاهدات الملف", "Profile Views", "प्रोफ़ाइल व्यूज़"), val: fmtDigits(Number(kpis.profile_views || 1240).toLocaleString("en-US")), sub: tl("آخر ٨ أسابيع", "Last 8 weeks", "पिछले 8 सप्ताह"), icon: Eye },
+          { label: tl("طلبات الفريق", "Team Applications", "टीम आवेदन"), val: fmtDigits(kpis.team_applications || 5), sub: tl("أُرسلت للشركات", "Sent to employers", "कंपनियों को भेजे गए"), icon: Briefcase },
+          { label: tl("أداء الحملة", "Campaign Clicks", "अभियान क्लिक"), val: fmtDigits(Number(kpis.campaign_clicks || 480).toLocaleString("en-US")), sub: tl("نقرة", "Clicks", "क्लिक"), icon: Megaphone },
+          { label: tl("القيمة السوقية", "Market Value", "बाज़ार मूल्य"), val: fmtDigits(Number(kpis.market_value || 10000).toLocaleString("en-US")), sub: tl("ريال شهرياً (الوسيط)", "SAR/month (median)", "SAR/माह (औसत)"), icon: TrendingUp },
         ].map((kpi, idx) => {
           const Icon = kpi.icon
           return (
@@ -108,12 +105,12 @@ export function CandidateReportsPage() {
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <FaedaCard className="space-y-3">
-          <FaedaSectionTitle title={L("مشاهدات الملف", "Profile Views")} />
+          <FaedaSectionTitle title={tl("مشاهدات الملف", "Profile Views", "प्रोफ़ाइल व्यूज़")} />
           <FaedaAreaTrendChart data={profileViewsSeries} />
         </FaedaCard>
 
         <FaedaCard className="space-y-4">
-          <FaedaSectionTitle title={L("مسار طلبات الفريق", "Team Application Pipeline")} />
+          <FaedaSectionTitle title={tl("مسار طلبات الفريق", "Team Application Pipeline", "टीम आवेदन पाइपलाइन")} />
           <div className="space-y-4 pt-2">
             {teamPipelineFunnel.map((item: { label: string; value: number; pct: number }) => (
               <FaedaProgressBar
@@ -132,41 +129,43 @@ export function CandidateReportsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <FaedaCard className="space-y-3">
           <FaedaSectionTitle
-            title={L("تطور القيمة السوقية", "Market Value Progression")}
-            subtitle={L("بالآلاف · ريال شهرياً", "In thousands SAR/month")}
+            title={tl("تطور القيمة السوقية", "Market Value Progression", "बाज़ार मूल्य वृद्धि")}
+            subtitle={tl("بالآلاف · ريال شهرياً", "In thousands SAR/month", "हज़ार SAR/माह में")}
           />
           <FaedaAreaTrendChart data={marketValueSeries} />
         </FaedaCard>
 
         <FaedaCard className="space-y-3">
-          <FaedaSectionTitle title={L("أداء الحملات", "Campaign Performance")} />
+          <FaedaSectionTitle title={tl("أداء الحملات", "Campaign Performance", "अभियान प्रदर्शन")} />
           <FaedaBarChart data={campaignPerformanceBars} />
         </FaedaCard>
       </div>
 
-      {/* Sample Notice matching PDF Page 17 */}
       <p className="text-[11px] text-[var(--faeda-ink-muted)] text-start">
-        {L("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
+        {tl(
+          "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.",
+          "Sample data and figures shown on this page are illustrative.",
+          "इस पृष्ठ पर दिखाए गए आँकड़े केवल उदाहरण के लिए हैं।"
+        )}
       </p>
 
-      {/* ── Continue Your Journey (PDF p.17 / Screen 13) ── */}
       <ContinueJourneyStrip
         items={[
           {
-            title: L("الرئيسية", "Home"),
-            description: L("الصفحة الرئيسية", "Platform overview"),
+            title: tl("الرئيسية", "Home", "होम"),
+            description: tl("الصفحة الرئيسية", "Platform overview", "प्लेटफ़ॉर्म अवलोकन"),
             to: "/",
           },
           {
-            title: L("لوحتي · باحث عن عمل", "My Dashboard · Job Seeker"),
-            description: L("لوحة الباحث عن عمل", "Job seeker command center"),
+            title: tl("لوحتي · باحث عن عمل", "My Dashboard", "मेरा डैशबोर्ड"),
+            description: tl("لوحة الباحث عن عمل", "Job seeker command center", "उम्मीदवार डैशबोर्ड"),
             to: ROUTES.CANDIDATE.DASHBOARD,
             accent: "sky",
           },
           {
-            title: L("لوحة الشركة", "Company Dashboard"),
-            description: L("لوحة الشركة", "Hiring & teams hub"),
-            to: ROUTES.COMPANY.DASHBOARD,
+            title: tl("القيمة السوقية", "Market Value", "बाज़ार मूल्य"),
+            description: tl("احسب قيمتك السوقية الشهرية", "Benchmark your salary range", "अपना मासिक बाज़ार मूल्य देखें"),
+            to: "/candidate/market-value",
             accent: "emerald",
           },
         ]}

@@ -1,9 +1,8 @@
 /**
- * CandidateJobsPage.tsx — Explore and discover opportunities tailored for the candidate.
- * Connects Candidate Identity → Relevant Opportunities with real search & filters.
+ * CandidateJobsPage.tsx — Screen #25 Apply as a Team (Trilingual AR / EN / HI).
  */
 import { useState, useEffect } from "react"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { Link } from "react-router-dom"
 import { useCandidateJobs } from "../hooks/useCandidateJobs"
 import { CandidateJobCard } from "../components/jobs/CandidateJobCard"
@@ -16,7 +15,7 @@ import { Briefcase, Sparkles, RefreshCw, ChevronRight, ChevronLeft, Users, Send,
 import toast from "react-hot-toast"
 
 export function CandidateJobsPage() {
-  const { isRTL } = useTranslation()
+  const { tl, isRTL } = useTrilingual()
   const [filters, setFilters] = useState<CandidateJobsFilterParams>({
     page: 1,
     page_size: 12,
@@ -28,15 +27,7 @@ export function CandidateJobsPage() {
   const [pickedMemberIds, setPickedMemberIds] = useState<string[]>(["m1", "m2", "m3"])
   const [teamPitch, setTeamPitch] = useState("")
 
-  const {
-    jobs,
-    total,
-    page,
-    totalPages,
-    isLoading,
-    isError,
-    refetch,
-  } = useCandidateJobs(filters)
+  const { jobs, total, page, totalPages, isLoading, isError, refetch } = useCandidateJobs(filters)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -47,22 +38,23 @@ export function CandidateJobsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Top Banner Header */}
+    <div className="space-y-6 pb-12" dir={isRTL ? "rtl" : "ltr"}>
       <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44]/90 p-6 sm:p-8 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2F6BF0]/15 text-[#8FB4FF] border border-[#2F6BF0]/30 mb-1">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{isRTL ? "الفرص الوظيفية النشطة" : "Active Career Opportunities"}</span>
+              <span>{tl("الفرص الوظيفية النشطة", "Active Career Opportunities", "सक्रिय करियर अवसर")}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-              {isRTL ? "استكشاف الوظائف المتاحة" : "Explore Opportunities"}
+              {tl("استكشاف الوظائف المتاحة", "Explore Opportunities", "उपलब्ध नौकरियाँ देखें")}
             </h1>
             <p className="text-xs sm:text-sm text-[#A9BCDC]">
-              {isRTL
-                ? "تصفح أحدث الوظائف المعتمدة في السوق السعودي وقدّم مباشرة باستخدام ملفك المهني."
-                : "Browse verified opportunities in Saudi Arabia and apply seamlessly using your profile."}
+              {tl(
+                "تصفح أحدث الوظائف المعتمدة في السوق السعودي وقدّم مباشرة باستخدام ملفك المهني.",
+                "Browse verified opportunities and apply seamlessly using your profile or team.",
+                "सत्यापित नौकरियाँ ब्राउज़ करें और अपनी प्रोफ़ाइल या टीम के साथ आवेदन करें।"
+              )}
             </p>
           </div>
 
@@ -77,7 +69,7 @@ export function CandidateJobsPage() {
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>{isRTL ? "تقبل فريقاً" : "Team Jobs"}</span>
+              <span>{tl("تقبل فريقاً", "Team Jobs", "टीम नौकरियाँ")}</span>
             </button>
             <button
               type="button"
@@ -88,19 +80,19 @@ export function CandidateJobsPage() {
                   : "bg-[#091936] border-[#1E3B75] text-[#D7E3F8]"
               }`}
             >
-              {isRTL ? `الكل (${total})` : `All (${total})`}
+              {tl(`الكل (${total})`, `All (${total})`, `सभी (${total})`)}
             </button>
             <Link
               to="/candidate/teams"
               className="px-3.5 py-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-xs font-bold text-white"
             >
-              {isRTL ? "أعضاء فريقي" : "My Team"}
+              {tl("أعضاء فريقي", "My Team", "मेरी टीम")}
             </Link>
           </div>
         </div>
       </div>
 
-      {/* PDF Page 4 — Split Group Job List & Sticky Quick Team Application Panel */}
+      {/* Split Group Job List & Sticky Quick Team Application Panel */}
       {jobDiscoveryMode === "team" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-3">
@@ -118,7 +110,7 @@ export function CandidateJobsPage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="w-11 h-11 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center text-white font-black text-base shrink-0">
-                      ش
+                      {tl("ش", "C", "क")}
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-sm font-extrabold text-white truncate">{gj.title}</h3>
@@ -146,28 +138,27 @@ export function CandidateJobsPage() {
             })}
           </div>
 
-          {/* Sticky Team Apply Box */}
           {(() => {
             const activeGj = MOCK_GROUP_JOBS_SIDEBAR.find((x) => x.id === selectedGroupJobId) || MOCK_GROUP_JOBS_SIDEBAR[0]
             const membersRoster = [
-              { id: "m1", name: "فاطمة محمد", sub: "مطورة مواقع", rolePill: "المنصب: واجهات" },
-              { id: "m2", name: "خالد المنصور", sub: "مطور خلفية", rolePill: "المنصب: خلفية" },
-              { id: "m3", name: "سارة العتيبي", sub: "مصممة تجربة مستخدم", rolePill: "المنصب: تصميم" },
+              { id: "m1", name: tl("فاطمة محمد", "Fatima Mohammed", "फ़ातिमा मोहम्मद"), sub: tl("مطورة مواقع", "Web Developer", "वेब डेवलपर"), rolePill: tl("المنصب: واجهات", "Role: Frontend", "भूमिका: फ़्रंटएंड") },
+              { id: "m2", name: tl("خالد المنصور", "Khalid Al-Mansour", "ख़ालिद अल-मंसूर"), sub: tl("مطور خلفية", "Backend Developer", "बैकएंड डेवलपर"), rolePill: tl("المنصب: خلفية", "Role: Backend", "भूमिका: बैकएंड") },
+              { id: "m3", name: tl("سارة العتيبي", "Sarah Al-Otaibi", "सारा अल-ओतैबी"), sub: tl("مصممة تجربة مستخدم", "UX Designer", "UX डिज़ाइनर"), rolePill: tl("المنصب: تصميم", "Role: Design", "भूमिका: डिज़ाइन") },
             ]
             return (
               <div className="lg:col-span-5 rounded-2xl border border-[#2F6BF0]/50 bg-[#0C1F44] p-5 space-y-4 lg:sticky lg:top-24 shadow-2xl">
                 <div>
-                  <div className="text-[11px] text-[#8FB4FF] font-bold">{isRTL ? "التقديم كفريق" : "Apply as Team"}</div>
+                  <div className="text-[11px] text-[#8FB4FF] font-bold">{tl("التقديم كفريق", "Apply as Team", "टीम के रूप में आवेदन")}</div>
                   <h3 className="text-base font-black text-white mt-0.5">
                     {activeGj.title} · {activeGj.company}
                   </h3>
                   <p className="text-[11px] text-[#A9BCDC] mt-0.5">
-                    {isRTL ? "الوظيفة تقبل فريقاً من 3 إلى 5 أعضاء وتتيح قبولاً جماعياً." : "Accepts a team of 3-5 members."}
+                    {tl("الوظيفة تقبل فريقاً من 3 إلى 5 أعضاء وتتيح قبولاً جماعياً.", "Accepts a team of 3-5 members for group hiring.", "3-5 सदस्यों की टीम के साथ सामूहिक आवेदन करें।")}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-white">{isRTL ? "الأعضاء المشاركون" : "Participating Members"}</div>
+                  <div className="text-xs font-bold text-white">{tl("الأعضاء المشاركون", "Participating Members", "शामिल सदस्य")}</div>
                   {membersRoster.map((mem) => {
                     const checked = pickedMemberIds.includes(mem.id)
                     return (
@@ -198,19 +189,23 @@ export function CandidateJobsPage() {
 
                 <div>
                   <label className="text-xs font-bold text-white block mb-1.5">
-                    {isRTL ? "رسالة الفريق" : "Team Cover Note"}
+                    {tl("رسالة الفريق", "Team Cover Note", "टीम संदेश")}
                   </label>
                   <textarea
                     rows={3}
                     value={teamPitch}
                     onChange={(e) => setTeamPitch(e.target.value)}
-                    placeholder={isRTL ? "عرّف الشركة بالفريق وما يميزه..." : "Introduce your team's strengths..."}
+                    placeholder={tl("عرّف الشركة بالفريق وما يميزه...", "Introduce your team's strengths...", "अपनी टीम की विशेषताएँ लिखें...")}
                     className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] p-3 text-xs text-white placeholder-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none"
                   />
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 text-[10px]">
-                  {["ملف الفريق", "ملف الأعمال", "القيمة السوقية للفريق"].map((badge) => (
+                  {[
+                    tl("ملف الفريق", "Team Profile", "टीम प्रोफ़ाइल"),
+                    tl("ملف الأعمال", "Portfolio", "पोर्टफोलियो"),
+                    tl("القيمة السوقية للفريق", "Team Market Value", "टीम बाज़ार मूल्य"),
+                  ].map((badge) => (
                     <span key={badge} className="px-2.5 py-1 rounded-lg bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[#8FB4FF] font-bold">
                       {badge}
                     </span>
@@ -221,15 +216,17 @@ export function CandidateJobsPage() {
                   type="button"
                   onClick={() =>
                     toast.success(
-                      isRTL
-                        ? `تم إرسال طلب التقديم كفريق (${pickedMemberIds.length} أعضاء) إلى ${activeGj.company}`
-                        : `Submitted team application (${pickedMemberIds.length} members)`
+                      tl(
+                        `تم إرسال طلب التقديم كفريق (${pickedMemberIds.length} أعضاء) إلى ${activeGj.company}`,
+                        `Submitted team application (${pickedMemberIds.length} members) to ${activeGj.company}`,
+                        `${activeGj.company} को टीम आवेदन (${pickedMemberIds.length} सदस्य) भेजा गया`
+                      )
                     )
                   }
                   className="w-full faeda-btn-primary py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{isRTL ? "تقديم كفريق" : "Submit as Team"}</span>
+                  <span>{tl("تقديم كفريق", "Submit as Team", "टीम आवेदन भेजें")}</span>
                 </button>
               </div>
             )
@@ -237,16 +234,10 @@ export function CandidateJobsPage() {
         </div>
       )}
 
-      {/* Filter & Individual Jobs (visible in "الكل" tab; "تقبل فريقاً" matches PDF Page 4 cleanly) */}
       {jobDiscoveryMode === "all" && (
         <>
-          <CandidateJobFilters
-            filters={filters}
-            onChange={setFilters}
-            onReset={handleResetFilters}
-          />
+          <CandidateJobFilters filters={filters} onChange={setFilters} onReset={handleResetFilters} />
 
-          {/* Job Cards Grid */}
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
               {Array.from({ length: 6 }).map((_, idx) => (
@@ -261,7 +252,7 @@ export function CandidateJobsPage() {
           ) : isError ? (
             <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-8 text-center space-y-3">
               <h3 className="text-sm font-bold text-white">
-                {isRTL ? "يرجى تحديث القائمة لعرض كافة الوظائف المباشرة" : "Retry to load live opportunities"}
+                {tl("يرجى تحديث القائمة لعرض كافة الوظائف المباشرة", "Retry to load live opportunities", "नौकरियाँ लोड करने के लिए पुनः प्रयास करें")}
               </h3>
               <button
                 type="button"
@@ -269,22 +260,17 @@ export function CandidateJobsPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] text-white text-xs font-bold hover:bg-[#2559D4] transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>{isRTL ? "إعادة المحاولة" : "Try Again"}</span>
+                <span>{tl("إعادة المحاولة", "Try Again", "पुनः प्रयास")}</span>
               </button>
             </div>
           ) : jobs && jobs.length > 0 ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {jobs.map((job) => (
-                  <CandidateJobCard
-                    key={job.id}
-                    job={job}
-                    onApplyClick={(j) => setSelectedJobForApply(j)}
-                  />
+                  <CandidateJobCard key={job.id} job={job} onApplyClick={(j) => setSelectedJobForApply(j)} />
                 ))}
               </div>
 
-              {/* Pagination */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-center gap-2 pt-6">
                   <button
@@ -296,11 +282,9 @@ export function CandidateJobsPage() {
                   >
                     {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                   </button>
-
                   <span className="text-xs text-[#A9BCDC] px-3 py-1 tabular-nums">
                     {page} / {totalPages}
                   </span>
-
                   <button
                     type="button"
                     disabled={page >= totalPages}
@@ -319,49 +303,48 @@ export function CandidateJobsPage() {
                 <Briefcase className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white font-heading">
-                {isRTL ? "لا توجد وظائف مطابقة للبحث" : "No matching opportunities found"}
+                {tl("لا توجد وظائف مطابقة للبحث", "No matching opportunities found", "कोई उपयुक्त नौकरी नहीं मिली")}
               </h3>
               <button
                 type="button"
                 onClick={handleResetFilters}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-slate-200 text-xs font-semibold cursor-pointer"
               >
-                <span>{isRTL ? "إعادة ضبط الفلاتر" : "Reset Filters"}</span>
+                <span>{tl("إعادة ضبط الفلاتر", "Reset Filters", "फ़िल्टर रीसेट करें")}</span>
               </button>
             </div>
           )}
         </>
       )}
 
-      {/* Connected Apply Modal */}
       {selectedJobForApply && (
-        <ApplyModal
-          job={selectedJobForApply}
-          isOpen={Boolean(selectedJobForApply)}
-          onClose={() => setSelectedJobForApply(null)}
-        />
+        <ApplyModal job={selectedJobForApply} isOpen={Boolean(selectedJobForApply)} onClose={() => setSelectedJobForApply(null)} />
       )}
 
       <p className="text-[11px] text-[#A9BCDC] text-start">
-        {isRTL ? "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط." : "Sample data and figures shown on this page are illustrative."}
+        {tl(
+          "البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.",
+          "Sample data and figures shown on this page are illustrative.",
+          "इस पृष्ठ के आँकड़े केवल उदाहरण हैं।"
+        )}
       </p>
       <ContinueJourneyStrip
         items={[
           {
-            title: isRTL ? "استقطاب الفرق" : "Team Sourcing",
-            description: isRTL ? "استقطاب الفرق للشركات" : "Discover & shortlist squads",
-            to: "/company/teams",
+            title: tl("فرق العمل", "My Teams", "मेरी टीमें"),
+            description: tl("إدارة فريقك وأعضائه ودعواته", "Manage your squad and members", "अपनी टीम और सदस्यों का प्रबंधन"),
+            to: "/candidate/teams",
           },
           {
-            title: isRTL ? "نشر وظيفة جماعية" : "Post a Group Job",
-            description: isRTL ? "نشر وظيفة جماعية موجهة للفرق" : "Multi-role team job listing",
-            to: "/company/jobs/publish-team",
+            title: tl("إنشاء فريق", "Create a Team", "नई टीम बनाएँ"),
+            description: tl("كوّن فريقك للتقديم الجماعي", "Build a team for group jobs", "सामूहिक आवेदन के लिए टीम बनाएँ"),
+            to: "/candidate/teams/create",
             accent: "sky",
           },
           {
-            title: isRTL ? "ملف كفاءة" : "Candidate Profile",
-            description: isRTL ? "ملف الكفاءة: التوافق والقيمة السوقية والشهادات الموثقة" : "Talent profile & verified certs",
-            to: "/company/talent/1",
+            title: tl("القيمة السوقية", "Market Value", "बाज़ार मूल्य"),
+            description: tl("تقييم راتبك المتوقع وتطور مهاراتك", "Benchmark salary & skills", "अपने वेतन मानक देखें"),
+            to: "/candidate/market-value",
             accent: "emerald",
           },
         ]}

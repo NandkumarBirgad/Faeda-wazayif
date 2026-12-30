@@ -10,16 +10,22 @@ export function CandidateCampaignStudio({
   language,
   onOpenFullWizard,
 }: CandidateCampaignStudioProps) {
-  const isAr = language === "ar"
+  const tl = (ar: string, en: string, hi: string) =>
+    language === "ar" ? ar : language === "hi" ? hi : en
+
   const [goal, setGoal] = useState<"brand" | "job" | "services">("brand")
   const [audienceScope, setAudienceScope] = useState<"all" | "targeted">("targeted")
-  const [targetSector, setTargetSector] = useState(isAr ? "التقنية" : "Technology")
-  const [targetCity, setTargetCity] = useState(isAr ? "الرياض" : "Riyadh")
-  const [adTitle, setAdTitle] = useState(isAr ? "فريق جاهز لتنفيذ مشروعك الرقمي" : "Portfolio & Product Delivery Ready")
+  const [targetSector, setTargetSector] = useState(tl("التقنية", "Technology", "प्रौद्योगिकी"))
+  const [targetCity, setTargetCity] = useState(tl("الرياض", "Riyadh", "रियाद"))
+  const [adTitle, setAdTitle] = useState(
+    tl("فريق جاهز لتنفيذ مشروعك الرقمي", "Portfolio & Product Delivery Ready", "आपकी डिजिटल परियोजना के लिए तैयार टीम")
+  )
   const [adCopy, setAdCopy] = useState(
-    isAr
-      ? "نبني مواقع وواجهات احترافية للشركات. اطّلع على أعمالنا وخدماتنا المتخصصة."
-      : "We build scalable interfaces and full-stack platforms tailored for enterprise growth."
+    tl(
+      "نبني مواقع وواجهات احترافية للشركات. اطّلع على أعمالنا وخدماتنا المتخصصة.",
+      "We build scalable interfaces and full-stack platforms tailored for enterprise growth.",
+      "हम कंपनियों के लिए आधुनिक वेबसाइट और फुल-स्टैक प्लेटफ़ॉर्म बनाते हैं।"
+    )
   )
   const [budget, setBudget] = useState(500)
   const [durationDays, setDurationDays] = useState(14)
@@ -33,12 +39,14 @@ export function CandidateCampaignStudio({
         <div>
           <h2 className="text-lg font-bold text-white font-heading flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-[#8FB4FF]" />
-            {isAr ? "منشئ حملات الباحث عن عمل (معاينة مباشرة)" : "Candidate Brand & Services Campaign Studio"}
+            {tl("منشئ حملات الباحث عن عمل (معاينة مباشرة)", "Candidate Brand & Services Campaign Studio", "उम्मीदवार ब्रांड और सेवा अभियान स्टूडियो")}
           </h2>
           <p className="text-xs text-[#A9BCDC] mt-0.5">
-            {isAr
-              ? "أعلن عن علامتك المهنية أو خدمات فريقك أمام الشركات المستقطبة في السوق السعودي"
-              : "Promote your professional brand or squad services directly to verified employers"}
+            {tl(
+              "أعلن عن علامتك المهنية أو خدمات فريقك أمام الشركات المستقطبة في السوق السعودي",
+              "Promote your professional brand or squad services directly to verified employers",
+              "अपनी पेशेवर पहचान या टीम सेवाओं का प्रचार सत्यापित कंपनियों तक करें"
+            )}
           </p>
         </div>
       </div>
@@ -48,13 +56,13 @@ export function CandidateCampaignStudio({
           {/* 1. Objective */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-2.5">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "1. هدف الحملة" : "1. Campaign Goal"}
+              {tl("1. هدف الحملة", "1. Campaign Goal", "1. अभियान लक्ष्य")}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
-                { id: "brand" as const, icon: Award, ar: "تعريف الشركات بعلامتي", en: "Personal Brand" },
-                { id: "job" as const, icon: Briefcase, ar: "البحث الفوري عن عمل", en: "Available for Hire" },
-                { id: "services" as const, icon: Users, ar: "عرض خدماتي / فريقي", en: "Squad Services" },
+                { id: "brand" as const, icon: Award, ar: "تعريف الشركات بعلامتي", en: "Personal Brand", hi: "व्यक्तिगत ब्रांड" },
+                { id: "job" as const, icon: Briefcase, ar: "البحث الفوري عن عمل", en: "Available for Hire", hi: "नौकरी के लिए उपलब्ध" },
+                { id: "services" as const, icon: Users, ar: "عرض خدماتي / فريقي", en: "Squad Services", hi: "टीम सेवाएँ" },
               ].map((item) => {
                 const Icon = item.icon
                 return (
@@ -69,7 +77,7 @@ export function CandidateCampaignStudio({
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span>{isAr ? item.ar : item.en}</span>
+                    <span>{tl(item.ar, item.en, item.hi)}</span>
                   </button>
                 )
               })}
@@ -79,7 +87,7 @@ export function CandidateCampaignStudio({
           {/* 2. Target Audience */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "2. الجمهور المستهدف (الشركات)" : "2. Target Employers"}
+              {tl("2. الجمهور المستهدف (الشركات)", "2. Target Employers", "2. लक्षित नियोक्ता")}
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -91,7 +99,7 @@ export function CandidateCampaignStudio({
                     : "border-[#1E3B75] bg-[#0C1F44] text-[#A9BCDC]"
                 }`}
               >
-                {isAr ? "عام (كل الشركات بالمنصة)" : "Broad (All Companies)"}
+                {tl("عام (كل الشركات بالمنصة)", "Broad (All Companies)", "व्यापक (सभी कंपनियाँ)")}
               </button>
               <button
                 type="button"
@@ -102,7 +110,7 @@ export function CandidateCampaignStudio({
                     : "border-[#1E3B75] bg-[#0C1F44] text-[#A9BCDC]"
                 }`}
               >
-                {isAr ? "مخصّص (حسب القطاع والمدينة)" : "Targeted (Sector & City)"}
+                {tl("مخصّص (حسب القطاع والمدينة)", "Targeted (Sector & City)", "लक्षित (क्षेत्र और शहर)")}
               </button>
             </div>
             {audienceScope === "targeted" && (
@@ -126,7 +134,7 @@ export function CandidateCampaignStudio({
           {/* 3. Ad Content & Budget */}
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-xs font-bold text-[#8FB4FF]">
-              {isAr ? "3. المحتوى والميزانية" : "3. Creative & Budget"}
+              {tl("3. المحتوى والميزانية", "3. Creative & Budget", "3. सामग्री और बजट")}
             </div>
             <input
               type="text"
@@ -146,57 +154,57 @@ export function CandidateCampaignStudio({
                 onChange={(e) => setBudget(Number(e.target.value))}
                 className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
               >
-                <option value={250}>250 {isAr ? "ريال" : "SAR"}</option>
-                <option value={500}>500 {isAr ? "ريال" : "SAR"}</option>
-                <option value={1000}>1,000 {isAr ? "ريال" : "SAR"}</option>
+                <option value={250}>250 {tl("ريال", "SAR", "SAR")}</option>
+                <option value={500}>500 {tl("ريال", "SAR", "SAR")}</option>
+                <option value={1000}>1,000 {tl("ريال", "SAR", "SAR")}</option>
               </select>
               <select
                 value={durationDays}
                 onChange={(e) => setDurationDays(Number(e.target.value))}
                 className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] px-3 py-2 text-xs text-white focus:border-[#2F6BF0] focus:outline-none"
               >
-                <option value={7}>{isAr ? "7 أيام" : "7 Days"}</option>
-                <option value={14}>{isAr ? "14 يوماً" : "14 Days"}</option>
+                <option value={7}>{tl("7 أيام", "7 Days", "7 दिन")}</option>
+                <option value={14}>{tl("14 يوماً", "14 Days", "14 दिन")}</option>
               </select>
             </div>
           </div>
         </div>
 
-        {/* Live Ad Card + Estimator (4 cols) */}
+        {/* Live Ad Card + Estimator */}
         <div className="lg:col-span-4 space-y-4">
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
             <div className="text-[11px] font-bold text-[#8FB4FF]">
-              {isAr ? "معاينة الإعلان للشركات" : "Employer Feed Preview"}
+              {tl("معاينة الإعلان للشركات", "Employer Feed Preview", "कंपनी फ़ीड पूर्वावलोकन")}
             </div>
             <div className="rounded-xl border border-[#1E3B75] bg-[#0C1F44] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between text-[10px] text-[#A9BCDC]">
-                <span>{isAr ? "إعلان مموّل • يظهر للشركات" : "Sponsored • Visible to Employers"}</span>
+                <span>{tl("إعلان مموّل • يظهر للشركات", "Sponsored • Visible to Employers", "प्रायोजित • कंपनियों को दृश्यमान")}</span>
                 <span>{targetCity}</span>
               </div>
               <div className="text-xs font-bold text-white">{adTitle}</div>
               <p className="text-[11px] text-[#D7E3F8] leading-relaxed">{adCopy}</p>
               <span className="inline-block rounded-lg bg-[#2F6BF0] px-3 py-1 text-[11px] font-bold text-white">
-                {isAr ? "عرض الخدمات والملف" : "View Portfolio"}
+                {tl("عرض الخدمات والملف", "View Portfolio", "पोर्टफोलियो देखें")}
               </span>
             </div>
           </div>
 
           <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
-            <h3 className="text-xs font-bold text-white">{isAr ? "التقدير المبدئي" : "Forecast"}</h3>
+            <h3 className="text-xs font-bold text-white">{tl("التقدير المبدئي", "Forecast", "अनुमानित परिणाम")}</h3>
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#A9BCDC]">{isAr ? "الوصول المتوقع" : "Est. Reach"}</span>
+                <span className="text-[#A9BCDC]">{tl("الوصول المتوقع", "Est. Reach", "अनुमानित पहुँच")}</span>
                 <span className="font-bold text-white tabular-nums">
                   {reachMin.toLocaleString()} – {reachMax.toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#A9BCDC]">{isAr ? "النقرات المتوقعة" : "Est. Clicks"}</span>
+                <span className="text-[#A9BCDC]">{tl("النقرات المتوقعة", "Est. Clicks", "अनुमानित क्लिक")}</span>
                 <span className="font-bold text-[#8FB4FF] tabular-nums">400 – 650</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#A9BCDC]">{isAr ? "المدة" : "Duration"}</span>
-                <span className="font-bold text-white">{durationDays} {isAr ? "يوماً" : "days"}</span>
+                <span className="text-[#A9BCDC]">{tl("المدة", "Duration", "अवधि")}</span>
+                <span className="font-bold text-white">{durationDays} {tl("يوماً", "days", "दिन")}</span>
               </div>
             </div>
 
@@ -206,41 +214,41 @@ export function CandidateCampaignStudio({
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] py-2.5 text-xs font-bold text-white cursor-pointer"
             >
               <Check className="w-4 h-4" />
-              <span>{isAr ? "إطلاق الحملة الآن" : "Launch Campaign"}</span>
+              <span>{tl("إطلاق الحملة الآن", "Launch Campaign", "अभियान शुरू करें")}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Bottom Clean "حملاتي" Table matching Screenshot #17 */}
+      {/* Bottom Table */}
       <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-4 space-y-3">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <span className="h-4 w-1 rounded-full bg-[#2F6BF0]" />
-          {isAr ? "حملاتي" : "My Campaigns"}
+          {tl("حملاتي", "My Campaigns", "मेरे अभियान")}
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-start">
             <thead className="text-[#A9BCDC] border-b border-[#1E3B75]">
               <tr>
-                <th className="py-2 font-semibold">{isAr ? "الحملة" : "Campaign"}</th>
-                <th className="py-2 font-semibold">{isAr ? "الحالة" : "Status"}</th>
-                <th className="py-2 font-semibold">{isAr ? "المشاهدات" : "Views"}</th>
-                <th className="py-2 font-semibold">{isAr ? "النقرات" : "Clicks"}</th>
+                <th className="py-2 font-semibold">{tl("الحملة", "Campaign", "अभियान")}</th>
+                <th className="py-2 font-semibold">{tl("الحالة", "Status", "स्थिति")}</th>
+                <th className="py-2 font-semibold">{tl("المشاهدات", "Views", "व्यूज़")}</th>
+                <th className="py-2 font-semibold">{tl("النقرات", "Clicks", "क्लिक")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1E3B75]/60">
               <tr>
-                <td className="py-2.5 font-bold text-white">{isAr ? "حملة التعريف بالعلامة المهنية" : "Personal Brand Campaign"}</td>
+                <td className="py-2.5 font-bold text-white">{tl("حملة التعريف بالعلامة المهنية", "Personal Brand Campaign", "व्यक्तिगत ब्रांड अभियान")}</td>
                 <td className="py-2.5">
-                  <span className="rounded-md bg-[#2F6BF0] px-2 py-0.5 text-[10px] font-bold text-white">{isAr ? "نشطة" : "Active"}</span>
+                  <span className="rounded-md bg-[#2F6BF0] px-2 py-0.5 text-[10px] font-bold text-white">{tl("نشطة", "Active", "सक्रिय")}</span>
                 </td>
-                <td className="py-2.5 text-[#D7E3F8] tabular-nums">14 {isAr ? "ألف" : "K"}</td>
+                <td className="py-2.5 text-[#D7E3F8] tabular-nums">14 {tl("ألف", "K", "हज़ार")}</td>
                 <td className="py-2.5 text-[#8FB4FF] font-bold tabular-nums">480</td>
               </tr>
               <tr>
-                <td className="py-2.5 font-bold text-white">{isAr ? "حملة عرض الخدمات" : "Services Promotion"}</td>
+                <td className="py-2.5 font-bold text-white">{tl("حملة عرض الخدمات", "Services Promotion", "सेवा प्रचार")}</td>
                 <td className="py-2.5">
-                  <span className="rounded-md border border-[#1E3B75] bg-[#0C1F44] px-2 py-0.5 text-[10px] font-bold text-[#A9BCDC]">{isAr ? "مسودة" : "Draft"}</span>
+                  <span className="rounded-md border border-[#1E3B75] bg-[#0C1F44] px-2 py-0.5 text-[10px] font-bold text-[#A9BCDC]">{tl("مسودة", "Draft", "प्रारूप")}</span>
                 </td>
                 <td className="py-2.5 text-[#A9BCDC]">—</td>
                 <td className="py-2.5 text-[#A9BCDC]">—</td>
