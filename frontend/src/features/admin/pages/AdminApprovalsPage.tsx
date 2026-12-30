@@ -35,7 +35,6 @@ import {
   FaedaSectionTitle,
   FaedaTabs,
   FaedaTable,
-  FaedaCheckbox,
   FaedaModal,
   FaedaTextarea,
 } from "@/components/ui/faeda-system"
@@ -367,6 +366,13 @@ export function AdminApprovalsPage() {
                 <Save className="w-3.5 h-3.5" />
                 <span>{L("حفظ الصلاحيات", "Save Matrix")}</span>
               </FaedaButton>
+              <button
+                type="button"
+                onClick={() => toast.success(L("تم فتح إضافة قاعدة صلاحية جديدة", "New permission rule added to queue"))}
+                className="px-3.5 py-2 rounded-xl bg-[#091936] border border-[#2F6BF0]/50 hover:bg-[#2F6BF0] text-xs font-bold text-[#8FB4FF] hover:text-white transition-all cursor-pointer"
+              >
+                {L("إضافة قاعدة", "Add Rule")}
+              </button>
             </div>
           </div>
 
@@ -383,24 +389,50 @@ export function AdminApprovalsPage() {
             {matrix[selectedDeptRole].map((row) => (
               <tr key={row.moduleKey}>
                 <td className="py-3 px-3 font-extrabold text-white">{language === "ar" ? row.moduleAr : row.moduleEn}</td>
-                <td className="py-3 px-3">
-                  <FaedaCheckbox checked={row.view} onChange={() => toggleMatrixCell(row.moduleKey, "view")} label={L("متاح", "Allow")} />
-                </td>
-                <td className="py-3 px-3">
-                  <FaedaCheckbox checked={row.edit} onChange={() => toggleMatrixCell(row.moduleKey, "edit")} label={L("متاح", "Allow")} />
-                </td>
-                <td className="py-3 px-3">
-                  <FaedaCheckbox checked={row.approve} onChange={() => toggleMatrixCell(row.moduleKey, "approve")} label={L("متاح", "Allow")} />
-                </td>
-                <td className="py-3 px-3">
-                  <FaedaCheckbox checked={row.exportData} onChange={() => toggleMatrixCell(row.moduleKey, "exportData")} label={L("متاح", "Allow")} />
-                </td>
-                <td className="py-3 px-3">
-                  <FaedaCheckbox checked={row.deleteItem} onChange={() => toggleMatrixCell(row.moduleKey, "deleteItem")} label={L("مقيد", "Admin")} />
-                </td>
+                {(["view", "edit", "approve", "exportData", "deleteItem"] as const).map((field) => {
+                  const allowed = row[field]
+                  const isApproval = field === "approve" && allowed
+                  const label = allowed
+                    ? isApproval
+                      ? L("بموافقة", "Approval")
+                      : L("مباشر", "Direct")
+                    : L("ممنوع", "Denied")
+                  const cls = allowed
+                    ? isApproval
+                      ? "bg-[#2F6BF0]/20 text-[#8FB4FF] border-[#2F6BF0]/40"
+                      : "bg-[#2F6BF0] text-white border-[#2F6BF0]"
+                    : "bg-[#091936] text-[#7C95BC] border-[#1E3B75]"
+                  return (
+                    <td key={field} className="py-3 px-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleMatrixCell(row.moduleKey, field)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer hover:opacity-90 ${cls}`}
+                      >
+                        {label}
+                      </button>
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </FaedaTable>
+
+          {/* PDF p.87 Permissions Legend Strip */}
+          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#1E3B75]/70 text-[11px] text-[#A9BCDC]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0] text-white font-bold">{L("مباشر", "Direct")}</span>
+              <span>{L("يُنفَّذ فوراً", "Executed immediately")}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[#8FB4FF] font-bold">{L("بموافقة", "Approval")}</span>
+              <span>{L("يُنشر بعد موافقة المسؤول", "Published after manager approval")}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#091936] border border-[#1E3B75] text-[#7C95BC] font-bold">{L("ممنوع", "Denied")}</span>
+              <span>{L("صلاحية غير متاحة لهذا الدور", "Restricted for this role")}</span>
+            </span>
+          </div>
         </FaedaCard>
       )}
 

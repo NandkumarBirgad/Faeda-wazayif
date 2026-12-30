@@ -211,25 +211,25 @@ export function AdminReportsPage() {
         </div>
 
         {/* Section Switcher (Reader vs Plans vs Reports vs Support Tickets) */}
-        <div className="flex flex-wrap items-center bg-[#091936] p-1 rounded-2xl border border-[#1E3B75] self-start sm:self-auto gap-1">
+        <div className="flex flex-wrap lg:flex-nowrap items-center bg-[#091936] p-1 rounded-2xl border border-[#1E3B75] self-start sm:self-auto gap-1 shrink-0">
           <button
             type="button"
             onClick={() => setActiveSection("reader")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeSection === "reader" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="w-3.5 h-3.5" />
             <span>{language === "ar" ? "التقارير الشهرية" : "Monthly Reports"}</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveSection("plans")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeSection === "plans" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
-            <CalendarRange className="w-4 h-4" />
+            <CalendarRange className="w-3.5 h-3.5" />
             <span>{language === "ar" ? "الخطط والجدول الزمني" : "Plans & Timeline"}</span>
           </button>
           <button
@@ -238,11 +238,11 @@ export function AdminReportsPage() {
               setActiveSection("reports")
               setPage(1)
             }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeSection === "reports" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
-            <ShieldAlert className="w-4 h-4" />
+            <ShieldAlert className="w-3.5 h-3.5" />
             <span>{language === "ar" ? "بلاغات المخالفات" : "Abuse Reports"}</span>
           </button>
           <button
@@ -251,11 +251,11 @@ export function AdminReportsPage() {
               setActiveSection("tickets")
               setPage(1)
             }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeSection === "tickets" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
             }`}
           >
-            <Headphones className="w-4 h-4" />
+            <Headphones className="w-3.5 h-3.5" />
             <span>{language === "ar" ? "تذاكر الدعم" : "Support Tickets"}</span>
           </button>
         </div>
@@ -540,20 +540,20 @@ export function AdminReportsPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: "المالية والمحاسبة",
-            description: "مطابقة القيود وميزان المراجعة",
+            title: language === "ar" ? "المالية والمحاسبة" : "Finance & Accounting",
+            description: language === "ar" ? "مطابقة القيود وميزان المراجعة" : "Ledger entries & trial balance",
             to: "/admin/finance",
             accent: "cobalt",
           },
           {
-            title: "الصلاحيات والموافقات",
-            description: "مسار اعتماد التقارير والقرارات",
+            title: language === "ar" ? "الصلاحيات والموافقات" : "Permissions & Approvals",
+            description: language === "ar" ? "مسار اعتماد التقارير والقرارات" : "Report & policy approval flow",
             to: "/admin/approvals",
             accent: "sky",
           },
           {
-            title: "لوحة الإدارة",
-            description: "العودة إلى المؤشرات التنفيذية",
+            title: language === "ar" ? "لوحة الإدارة" : "Admin Dashboard",
+            description: language === "ar" ? "العودة إلى المؤشرات التنفيذية" : "Return to executive KPIs",
             to: "/admin/dashboard",
             accent: "emerald",
           },

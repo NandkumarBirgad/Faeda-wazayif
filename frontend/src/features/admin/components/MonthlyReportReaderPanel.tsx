@@ -1,10 +1,12 @@
 /**
  * features/admin/components/MonthlyReportReaderPanel.tsx
  *
- * Matches PDF Page 26 — "التقارير / قارئ التقارير الشهري":
- * In-app report reader (الإصدار 2 · صفحة 1 من 4) with page navigation,
- * live KPIs & bar chart, approval chain stepper (التسويق -> التحليل -> الإدارة العليا),
- * interactive report uploader modal ("ارفع تقريرك هنا"), and live comments drawer.
+ * Screen #84 — Matches PDF Page 88 ("التقارير"):
+ * - Top department filter pills row (الكل / التسويق / تقنية المعلومات / الموارد البشرية / المالية) + Upload CTA
+ * - 3-Column layout:
+ *   1. Start column (3 cols): Department reports list (4 items with status badges)
+ *   2. Center column (6 cols): In-app report reader (toolbar, page nav, summary, 4 KPIs, bar chart)
+ *   3. End column (3 cols): Dropzone upload box + vertical Approval chain + Review comments
  */
 import { useState, useRef } from "react"
 import {
@@ -24,8 +26,6 @@ import {
   FaedaSubCard,
   FaedaButton,
   FaedaStatusBadge,
-  FaedaSectionTitle,
-  FaedaStepper,
   FaedaInput,
   FaedaTextarea,
   FaedaBarChart,
@@ -36,6 +36,7 @@ interface ReportItem {
   id: string
   title: string
   dept: string
+  deptKey: "marketing" | "it" | "hr" | "finance"
   version: string
   author: string
   date: string
@@ -52,103 +53,161 @@ interface ReportItem {
 const INITIAL_REPORTS: ReportItem[] = [
   {
     id: "REP-2026-12",
-    title: "تقرير الأداء الشهري · النمو والاستقطاب",
-    dept: "التحليل والنمو",
+    title: "تقرير التوظيف الشهري",
+    dept: "الموارد البشرية",
+    deptKey: "hr",
     version: "الإصدار 2",
-    author: "أحمد السلمان",
-    date: "20 ديسمبر 2026",
+    author: "أخصائي التوظيف",
+    date: "اليوم",
     status: "in_review",
     approvalStep: 2,
     pages: [
       {
-        heading: "الملخص التنفيذي ومؤشرات الوصول",
-        body: "شهدت منصة وظائف فائدة خلال الشهر المنصرم ارتفاعاً ملحوظاً في معدل تسجيل الشركات الجديدة بنسبة +23% مقارنة بالربع السابق، مع تضاعف التقديمات الجماعية عبر فرق العمل في قطاع التقنية والتصميم.",
+        heading: "1. الملخص",
+        body: "يستعرض هذا التقرير حركة التوظيف خلال الشهر: الطلبات الواردة، والمرشحون الذين وصلوا إلى المقابلة، والعروض المرسلة، ومعدلات القبول.",
         metrics: [
-          { label: "تسجيلات جديدة", value: "+23%", note: "مقارنة بالشهر الماضي" },
-          { label: "زيارات الشبكة", value: "14,800", note: "زائر فريد" },
-          { label: "تقديمات الوظائف", value: "1,240", note: "منها 340 كفريق" },
-          { label: "إتمام المقابلات", value: "92%", note: "عبر غرف فائدة" },
+          { label: "طلبات", value: "120", note: "+18% شهرياً" },
+          { label: "مقابلات", value: "28", note: "عبر المنصة" },
+          { label: "عروض", value: "9", note: "معتمدة" },
+          { label: "قبول", value: "4", note: "تم التعيين" },
         ],
         chartData: [
-          { label: "أسبوع 1", visits: 3200, signups: 410 },
-          { label: "أسبوع 2", visits: 3650, signups: 485 },
-          { label: "أسبوع 3", visits: 3920, signups: 530 },
-          { label: "أسبوع 4", visits: 4030, signups: 590 },
+          { label: "طلبات", visits: 120, signups: 120 },
+          { label: "مقابلات", visits: 28, signups: 28 },
+          { label: "عروض", visits: 9, signups: 9 },
+          { label: "قبول", visits: 4, signups: 4 },
         ],
       },
       {
-        heading: "أداء الفرق مقابل الأفراد في سوق العمل",
-        body: "أظهرت بيانات الاستقطاب أن 46% من الشركات الناشئة والمتوسطة أبدت اهتماماً مباشراً بتوظيف فرق متكاملة جاهزة للتسليم بدلاً من التوظيف الفردي المنفصل، مما قلص زمن البدء في المشاريع بمقدار 3 أسابيع.",
+        heading: "2. أداء الفرق مقابل الأفراد",
+        body: "أظهرت بيانات الاستقطاب أن 46% من الشركات الناشئة والمتوسطة أبدت اهتماماً مباشراً بتوظيف فرق متكاملة جاهزة للتسليم.",
         metrics: [
-          { label: "فرق نشطة", value: "84 فريقاً", note: "متوسط 3.4 عضو" },
-          { label: "عقود فرق", value: "28 عقداً", note: "+40% نمو شهري" },
+          { label: "فرق نشطة", value: "56", note: "متوسط 3.4 عضو" },
+          { label: "عقود فرق", value: "28", note: "+40% نمو" },
           { label: "زمن المطابقة", value: "5 أيام", note: "أسرع بـ 62%" },
-          { label: "رضا الشركات", value: "4.8/5", note: "استبيان ما بعد التعيين" },
+          { label: "رضا الشركات", value: "4.8/5", note: "تقييم مباشر" },
         ],
         chartData: [
-          { label: "تقنية", visits: 4400, signups: 680 },
-          { label: "تصميم", visits: 2900, signups: 420 },
-          { label: "تسويق", visits: 2500, signups: 310 },
-          { label: "إدارة", visits: 1800, signups: 240 },
+          { label: "تقنية", visits: 44, signups: 44 },
+          { label: "تصميم", visits: 29, signups: 29 },
+          { label: "تسويق", visits: 25, signups: 25 },
+          { label: "إدارة", visits: 18, signups: 18 },
         ],
       },
       {
-        heading: "مخرجات الجامعات والتدريب التعاوني",
-        body: "التحق 312 طالباً ببرنامج التدريب التعاوني الموثق مع ربط كامل بين المشرف الأكاديمي ومشرف الجهة، وبلغت نسبة تسليم التقارير الأسبوعية في موعدها 94%.",
+        heading: "3. مخرجات الجامعات",
+        body: "التحق الطلاب ببرنامج التدريب التعاوني الموثق مع ربط كامل بين المشرف الأكاديمي ومشرف الجهة، وبلغت نسبة تسليم التقارير 94%.",
         metrics: [
           { label: "طلاب متدربون", value: "312", note: "في 48 جهة" },
           { label: "تقارير معتمدة", value: "284", note: "خلال 4 أسابيع" },
-          { label: "ابتكارات حاضنات", value: "42", note: "تحت التقييم" },
-          { label: "معدل التوظيف", value: "84%", note: "بعد 6 أشهر من التخرج" },
+          { label: "ابتكارات", value: "16", note: "تحت التقييم" },
+          { label: "التوظيف", value: "74%", note: "خلال 6 أشهر" },
         ],
         chartData: [
-          { label: "هندسة", visits: 3100, signups: 510 },
-          { label: "حاسب", visits: 4800, signups: 740 },
-          { label: "أعمال", visits: 2200, signups: 330 },
-          { label: "تصميم", visits: 1950, signups: 280 },
+          { label: "هندسة", visits: 31, signups: 31 },
+          { label: "حاسب", visits: 48, signups: 48 },
+          { label: "أعمال", visits: 22, signups: 22 },
+          { label: "علوم", visits: 19, signups: 19 },
         ],
       },
       {
-        heading: "التوصيات التنفيذية للربع القادم",
-        body: "توصي إدارة التحليل بتوسيع حملات الاستقطاب الموجهة للجامعات في المنطقة الشرقية والغربية، وإطلاق باقات تجريبية مجانية للمنشآت المحتضنة لمدة 14 يوماً.",
+        heading: "4. التوصيات للربع القادم",
+        body: "توسيع حملات الاستقطاب الموجهة للجامعات في المنطقة الشرقية والغربية وإطلاق باقات تجريبية للمنشآت المحتضنة.",
         metrics: [
-          { label: "الميزانية المقترحة", value: "45,000 ر.س", note: "عائد متوقع 3.2x" },
-          { label: "شركات مستهدفة", value: "120 شركة", note: "قطاع التقنية والخدمات" },
-          { label: "هدف التوظيف", value: "500 مرشح", note: "الربع القادم" },
+          { label: "ميزانية مقترحة", value: "45K", note: "عائد متوقع 3.2x" },
+          { label: "شركات مستهدفة", value: "120", note: "قطاع التقنية" },
+          { label: "هدف التوظيف", value: "500", note: "الربع القادم" },
           { label: "جاهزية النظام", value: "99.9%", note: "توافر الخوادم" },
         ],
         chartData: [
-          { label: "الرياض", visits: 5200, signups: 820 },
-          { label: "جدة", visits: 3800, signups: 540 },
-          { label: "الدمام", visits: 2600, signups: 390 },
-          { label: "أخرى", visits: 1600, signups: 210 },
+          { label: "الرياض", visits: 52, signups: 52 },
+          { label: "جدة", visits: 38, signups: 38 },
+          { label: "الدمام", visits: 26, signups: 26 },
+          { label: "أخرى", visits: 16, signups: 16 },
         ],
       },
     ],
   },
   {
     id: "REP-2026-11",
-    title: "تقرير الحملات والعائد التسويقي",
-    dept: "التسويق والنمو",
+    title: "تقرير أداء الحملات",
+    dept: "التسويق",
+    deptKey: "marketing",
     version: "الإصدار 1",
     author: "سارة المنصور",
-    date: "10 ديسمبر 2026",
+    date: "أمس",
     status: "approved",
     approvalStep: 4,
     pages: [
       {
-        heading: "ملخص أداء الحملات الإعلانية",
-        body: "حققت حملات استقطاب فرق التطوير 14,200 ظهور داخل الشبكة المهنية بمعدل نقر 3.4% وتكلفة استحواذ أقل بنسبة 18% من المستهدف.",
+        heading: "1. ملخص الحملات الإعلانية",
+        body: "حققت حملات استقطاب فرق التطوير 14,200 ظهور داخل الشبكة المهنية بمعدل نقر 3.4% وتكلفة استحواذ أقل بنسبة 18%.",
         metrics: [
-          { label: "الظهور الإعلاني", value: "14,200", note: "داخل الشبكة" },
-          { label: "معدل النقر", value: "3.4%", note: "+0.7% تحسن" },
+          { label: "الظهور", value: "14,200", note: "داخل الشبكة" },
+          { label: "معدل النقر", value: "3.4%", note: "+0.7%" },
           { label: "حملات نشطة", value: "12", note: "شركات وأفراد" },
-          { label: "التكلفة/تقديم", value: "11 ر.س", note: "أقل من المستهدف" },
+          { label: "التكلفة/تقديم", value: "11 ر.س", note: "أقل من الهدف" },
         ],
         chartData: [
-          { label: "شركات", visits: 4800, signups: 620 },
-          { label: "أفراد", visits: 6100, signups: 780 },
-          { label: "جامعات", visits: 3300, signups: 410 },
+          { label: "شركات", visits: 48, signups: 48 },
+          { label: "أفراد", visits: 61, signups: 61 },
+          { label: "جامعات", visits: 33, signups: 33 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "REP-2026-10",
+    title: "تقرير الصلاحيات",
+    dept: "تقنية المعلومات",
+    deptKey: "it",
+    version: "الإصدار 1",
+    author: "فريق الأمان",
+    date: "قبل 3 أيام",
+    status: "approved",
+    approvalStep: 4,
+    pages: [
+      {
+        heading: "1. مراجعة أمنية وصلاحيات الحسابات",
+        body: "تم تشفير كافة كلمات المرور باستخدام scrypt وتقييد سياسة CORS للإنتاج مع مراجعة صلاحيات الإدارة العليا.",
+        metrics: [
+          { label: "حسابات مشفرة", value: "588", note: "100%" },
+          { label: "ثغرات حرجة", value: "0", note: "تم الإغلاق" },
+          { label: "جلسات نشطة", value: "14", note: "موثقة" },
+          { label: "الجاهزية", value: "99.9%", note: "مستقر" },
+        ],
+        chartData: [
+          { label: "أدمن", visits: 4, signups: 4 },
+          { label: "شركات", visits: 58, signups: 58 },
+          { label: "جامعات", visits: 4, signups: 4 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "REP-2026-09",
+    title: "ميزان المراجعة",
+    dept: "المالية",
+    deptKey: "finance",
+    version: "مسودة 1",
+    author: "خالد السلمان",
+    date: "الأسبوع الماضي",
+    status: "draft",
+    approvalStep: 1,
+    pages: [
+      {
+        heading: "1. ملخص القيود والميزانية",
+        body: "ميزان المراجعة المبدئي للشهر الحالي متوازن بالكامل بانتظار المراجعة الختامية من المدير المالي.",
+        metrics: [
+          { label: "إجمالي المدين", value: "64.7K", note: "ر.س" },
+          { label: "إجمالي الدائن", value: "64.7K", note: "ر.س" },
+          { label: "نسبة المطابقة", value: "90%", note: "بنكية" },
+          { label: "الفواتير", value: "38", note: "مسددة" },
+        ],
+        chartData: [
+          { label: "إيرادات", visits: 64, signups: 64 },
+          { label: "مصروفات", visits: 29, signups: 29 },
+          { label: "صافي", visits: 35, signups: 35 },
         ],
       },
     ],
@@ -160,42 +219,45 @@ export function MonthlyReportReaderPanel() {
   const L = (ar: string, en: string) => (language === "ar" ? ar : en)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  const [deptFilter, setDeptFilter] = useState<"all" | "marketing" | "it" | "hr" | "finance">("all")
   const [reports, setReports] = useState<ReportItem[]>(INITIAL_REPORTS)
   const [selectedId, setSelectedId] = useState(INITIAL_REPORTS[0].id)
   const [pageIdx, setPageIdx] = useState(0)
   const [comments, setComments] = useState([
     {
       id: 1,
-      author: "منى الشمري · مديرة التحليل",
-      time: "منذ ساعتين",
-      text: "أرقام نمو الفرق ممتازة، يوصى بإبراز شريحة الجامعات في الصفحة الأولى قبل العرض التنفيذي.",
-    },
-    {
-      id: 2,
-      author: "المدير العام",
-      time: "منذ 35 دقيقة",
-      text: "تمت المراجعة الأولية. بانتظار اعتماد قسم المالية لميزانية التوسع.",
+      author: L("المدير العام", "General Manager"),
+      time: L("منذ ساعة", "1h ago"),
+      text: L("تقرير واضح ومرتب، بانتظار اعتماد مدير القسم.", "Clear report, pending department sign-off."),
     },
   ])
   const [newComment, setNewComment] = useState("")
   const [uploadTitle, setUploadTitle] = useState("")
   const [showUploadBox, setShowUploadBox] = useState(false)
 
-  const active = reports.find((r) => r.id === selectedId) || reports[0]
+  const visibleReports = reports.filter((r) => deptFilter === "all" || r.deptKey === deptFilter)
+  const active = visibleReports.find((r) => r.id === selectedId) || visibleReports[0] || reports[0]
   const currentPage = active.pages[pageIdx] || active.pages[0]
 
+  const deptPills: Array<{ key: typeof deptFilter; label: string }> = [
+    { key: "all", label: L("الكل", "All") },
+    { key: "marketing", label: L("التسويق", "Marketing") },
+    { key: "it", label: L("تقنية المعلومات", "IT") },
+    { key: "hr", label: L("الموارد البشرية", "HR") },
+    { key: "finance", label: L("المالية", "Finance") },
+  ]
+
   const approvalSteps = [
-    { id: 1, label: L("رفع التقرير", "Submitted"), sublabel: active.author },
-    { id: 2, label: L("مراجعة القسم", "Dept Review"), sublabel: L("التسويق والتحليل", "Analytics") },
-    { id: 3, label: L("موافقة الإدارة العليا", "Executive Approval"), sublabel: L("المدير العام", "Super Admin") },
-    { id: 4, label: L("النشر والأرشفة", "Published"), sublabel: L("متاح للشركاء", "Shared") },
+    { id: 1, label: L("رفع التقرير", "Submitted"), sub: active.dept },
+    { id: 2, label: L("مراجعة مدير القسم", "Dept Manager Review"), sub: active.approvalStep >= 2 ? L("جارية", "Active") : L("بانتظار", "Pending") },
+    { id: 3, label: L("الاعتماد", "Final Approval"), sub: active.approvalStep >= 4 ? L("معتمد", "Done") : L("بانتظار", "Pending") },
   ]
 
   const handleAdvanceApproval = () => {
     setReports((prev) =>
       prev.map((r) => {
         if (r.id !== active.id) return r
-        const nextStep = Math.min(4, r.approvalStep + 1)
+        const nextStep = r.approvalStep >= 2 ? 4 : r.approvalStep + 1
         return {
           ...r,
           approvalStep: nextStep,
@@ -211,23 +273,24 @@ export function MonthlyReportReaderPanel() {
     const item: ReportItem = {
       id: `REP-${Date.now().toString().slice(-4)}`,
       title: uploadTitle.trim(),
-      dept: "إدارة المنصة",
-      version: "الإصدار 1",
-      author: "المستخدم الحالي",
+      dept: L("إدارة المنصة", "Platform Ops"),
+      deptKey: deptFilter === "all" ? "it" : deptFilter,
+      version: L("الإصدار 1", "v1"),
+      author: L("المستخدم الحالي", "Current User"),
       date: L("اليوم", "Today"),
       status: "in_review",
       approvalStep: 1,
       pages: [
         {
           heading: uploadTitle.trim(),
-          body: "تم رفع التقرير المخصص بنجاح وجاهز لدورة المراجعة والاعتماد بين الأقسام والإدارة العليا.",
+          body: L("تم رفع التقرير بنجاح وجاهز لدورة المراجعة والاعتماد.", "Uploaded report is ready for executive review."),
           metrics: [
-            { label: "الحالة", value: "قيد المراجعة", note: "المستوى 1" },
-            { label: "الإصدار", value: "1.0", note: "أولي" },
+            { label: L("الحالة", "Status"), value: L("قيد المراجعة", "Review"), note: "v1.0" },
+            { label: L("الصفحات", "Pages"), value: "1", note: "PDF" },
           ],
           chartData: [
-            { label: "البيان 1", visits: 1200, signups: 180 },
-            { label: "البيان 2", visits: 1550, signups: 240 },
+            { label: "1", visits: 40, signups: 40 },
+            { label: "2", visits: 65, signups: 65 },
           ],
         },
       ],
@@ -244,13 +307,13 @@ export function MonthlyReportReaderPanel() {
     if (!newComment.trim()) return
     setComments((prev) => [
       ...prev,
-      { id: Date.now(), author: L("الإدارة العليا · أنت", "Executive Admin · You"), time: L("الآن", "Just now"), text: newComment.trim() },
+      { id: Date.now(), author: L("أنت · الإدارة", "You · Admin"), time: L("الآن", "Just now"), text: newComment.trim() },
     ])
     setNewComment("")
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <input
         ref={fileRef}
         type="file"
@@ -266,20 +329,161 @@ export function MonthlyReportReaderPanel() {
         }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Sidebar Reports Selector & Drop Upload */}
-        <div className="lg:col-span-4 space-y-4">
-          <FaedaCard className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <FaedaSectionTitle title={L("التقارير المرفوعة", "Submitted Reports")} />
-              <FaedaButton size="xs" onClick={() => setShowUploadBox((v) => !v)}>
-                <Upload className="w-3.5 h-3.5" />
-                <span>{L("رفع تقرير", "Upload")}</span>
+      {/* PDF p.88 Department Filter Pills Row + Upload Button */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {deptPills.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => {
+                setDeptFilter(p.key)
+                setPageIdx(0)
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                deptFilter === p.key
+                  ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                  : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC] hover:text-white"
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <FaedaButton size="xs" onClick={() => setShowUploadBox((v) => !v)}>
+          <Upload className="w-3.5 h-3.5" />
+          <span>{L("رفع تقرير", "Upload Report")}</span>
+        </FaedaButton>
+      </div>
+
+      {/* PDF p.88 3-Column Layout: Reports List | Reader | Upload + Approval + Comments */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Column 1 (Start, 3 cols): تقارير القسم */}
+        <FaedaCard className="lg:col-span-3 space-y-2.5 p-4">
+          <div className="text-xs font-extrabold text-[#A9BCDC]">{L("تقارير القسم", "Department Reports")}</div>
+          <div className="space-y-2">
+            {visibleReports.map((rep) => {
+              const isSel = rep.id === active.id
+              return (
+                <button
+                  key={rep.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(rep.id)
+                    setPageIdx(0)
+                  }}
+                  className={`w-full text-start rounded-xl border p-3 transition-all cursor-pointer space-y-1.5 ${
+                    isSel
+                      ? "border-[#2F6BF0] bg-[#102652]"
+                      : "border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0]/60"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-extrabold text-white leading-snug">{rep.title}</span>
+                    <FileText className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0 mt-0.5" />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] text-[#A9BCDC] truncate">{rep.dept} · {rep.date}</span>
+                    <FaedaStatusBadge
+                      tone={rep.status === "approved" ? "success" : rep.status === "draft" ? "neutral" : "warning"}
+                    >
+                      {rep.status === "approved"
+                        ? L("معتمد", "Approved")
+                        : rep.status === "draft"
+                          ? L("مسودة", "Draft")
+                          : L("قيد المراجعة", "Review")}
+                    </FaedaStatusBadge>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </FaedaCard>
+
+        {/* Column 2 (Center, 6 cols): In-App Document Reader */}
+        <FaedaCard className="lg:col-span-6 space-y-4 p-5">
+          {/* Reader Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3B75] pb-3">
+            <span className="text-[11px] font-bold text-[#A9BCDC]">{L("القراءة داخل المنصة", "In-App Reader")}</span>
+            <div className="flex items-center gap-1.5">
+              <FaedaButton
+                size="xs"
+                variant="outline"
+                disabled={pageIdx === 0}
+                onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
+              >
+                {isRTL ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+              </FaedaButton>
+              <span className="px-2.5 py-1 rounded-lg bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-white">
+                {pageIdx + 1} / {active.pages.length}
+              </span>
+              <FaedaButton
+                size="xs"
+                variant="outline"
+                disabled={pageIdx >= active.pages.length - 1}
+                onClick={() => setPageIdx((p) => Math.min(active.pages.length - 1, p + 1))}
+              >
+                {isRTL ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              </FaedaButton>
+              <FaedaButton size="xs" variant="secondary" onClick={() => window.print()}>
+                <Download className="w-3.5 h-3.5" />
               </FaedaButton>
             </div>
+          </div>
 
-            {showUploadBox && (
-              <FaedaSubCard className="space-y-2.5 border-[var(--faeda-brand)]/60">
+          {/* Paper Header */}
+          <div className="rounded-2xl border border-[#1E3B75] bg-[#091936] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                {L("وثيقة داخل المنصة", "Platform Document")}
+              </span>
+              <span className="text-[#A9BCDC] font-bold">
+                {active.version} · {L(`صفحة ${pageIdx + 1} من ${active.pages.length}`, `Page ${pageIdx + 1} of ${active.pages.length}`)}
+              </span>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-black text-white font-heading">{active.title}</h2>
+              <p className="text-[11px] text-[#A9BCDC] mt-0.5">
+                {active.dept} · {active.author} · {active.date}
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-xs font-black text-[#8FB4FF]">{currentPage.heading}</h3>
+              <p className="text-xs text-[#D7E3F8] leading-relaxed">{currentPage.body}</p>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-xs font-black text-[#8FB4FF]">{L("2. المؤشرات", "2. Indicators")}</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {currentPage.metrics.map((m, idx) => (
+                  <div key={idx} className="rounded-xl border border-[#1E3B75] bg-[#0B1E42] p-3 text-center">
+                    <div className="text-lg font-black text-white tabular-nums">{m.value}</div>
+                    <div className="text-[10px] text-[#A9BCDC] mt-0.5">{m.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-1">
+              <FaedaBarChart
+                data={currentPage.chartData.map((item) => ({
+                  label: item.label,
+                  value: item.visits,
+                  highlight: true,
+                }))}
+                height={155}
+              />
+            </div>
+          </div>
+        </FaedaCard>
+
+        {/* Column 3 (End, 3 cols): Upload + Approval Chain + Comments */}
+        <div className="lg:col-span-3 space-y-4">
+          <FaedaCard className="p-4 space-y-3 text-center">
+            {showUploadBox ? (
+              <div className="space-y-2 text-start">
                 <FaedaInput
                   value={uploadTitle}
                   onChange={(e) => setUploadTitle(e.target.value)}
@@ -287,74 +491,79 @@ export function MonthlyReportReaderPanel() {
                 />
                 <div className="flex items-center gap-2">
                   <FaedaButton size="xs" className="flex-1" onClick={handleUploadReport}>
-                    {L("اعتماد الرفع", "Submit Report")}
+                    {L("اعتماد الرفع", "Submit")}
                   </FaedaButton>
-                  <FaedaButton size="xs" variant="outline" onClick={() => fileRef.current?.click()}>
-                    {L("ملف PDF", "Browse File")}
+                  <FaedaButton size="xs" variant="outline" onClick={() => setShowUploadBox(false)}>
+                    {L("إلغاء", "Cancel")}
                   </FaedaButton>
                 </div>
-              </FaedaSubCard>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="w-full py-5 rounded-xl border border-dashed border-[#244482] hover:border-[#2F6BF0] bg-[#091936] flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Upload className="w-5 h-5 text-[#8FB4FF]" />
+                <div className="text-xs font-extrabold text-white">{L("ارفع تقريرك هنا", "Upload Report Here")}</div>
+                <div className="text-[10px] text-[#A9BCDC]">{L("PDF أو Word أو Excel", "PDF, Word, or Excel")}</div>
+                <span className="mt-1 px-3 py-1 rounded-lg bg-[#2F6BF0] text-white text-[10px] font-bold">
+                  {L("اختيار ملف", "Choose File")}
+                </span>
+              </button>
             )}
+          </FaedaCard>
 
-            <div className="space-y-2">
-              {reports.map((rep) => {
-                const isSel = rep.id === active.id
+          <FaedaCard className="p-4 space-y-3">
+            <h3 className="text-sm font-black text-white flex items-center gap-2">
+              <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+              <span>{L("الاعتماد", "Approval")}</span>
+            </h3>
+            <div className="space-y-2.5 text-xs">
+              {approvalSteps.map((s) => {
+                const done = active.approvalStep >= s.id + 1 || active.status === "approved"
+                const current = !done && active.approvalStep === s.id
                 return (
-                  <button
-                    key={rep.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedId(rep.id)
-                      setPageIdx(0)
-                    }}
-                    className={`w-full text-start rounded-xl border p-3.5 transition-all cursor-pointer ${
-                      isSel
-                        ? "border-[var(--faeda-brand)] bg-[#102652]"
-                        : "border-[var(--faeda-stroke)] bg-[var(--faeda-surface-sub)] hover:border-[var(--faeda-stroke-strong)]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-white">{rep.title}</span>
-                      <FaedaStatusBadge tone={rep.status === "approved" ? "success" : "warning"}>
-                        {rep.status === "approved" ? L("معتمد", "Approved") : L("قيد المراجعة", "In Review")}
-                      </FaedaStatusBadge>
+                  <div key={s.id} className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                          done ? "bg-emerald-400" : current ? "bg-[#2F6BF0]" : "bg-[#1E3B75]"
+                        }`}
+                      />
+                      <span className="font-bold text-white truncate">{s.label}</span>
                     </div>
-                    <div className="text-[11px] text-[var(--faeda-ink-muted)] mt-1">
-                      {rep.dept} · {rep.version} · {rep.date}
-                    </div>
-                  </button>
+                    <span className="text-[10px] text-[#A9BCDC] shrink-0">{s.sub}</span>
+                  </div>
                 )
               })}
             </div>
+            {active.status !== "approved" ? (
+              <FaedaButton size="xs" className="w-full" onClick={handleAdvanceApproval}>
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{L("اعتماد المرحلة الحالية", "Approve Stage")}</span>
+              </FaedaButton>
+            ) : (
+              <FaedaStatusBadge tone="success">
+                <Clock className="w-3 h-3" />
+                <span>{L("معتمد نهائياً", "Final Approval")}</span>
+              </FaedaStatusBadge>
+            )}
           </FaedaCard>
 
-          {/* Dropzone Card ("ارفع تقريرك هنا") */}
-          <FaedaCard className="space-y-3 text-center">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="w-full py-6 rounded-xl border-2 border-dashed border-[var(--faeda-stroke)] hover:border-[var(--faeda-brand)] bg-[var(--faeda-surface-sub)] flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors"
-            >
-              <Upload className="w-6 h-6 text-[#8FB4FF]" />
-              <div className="text-xs font-extrabold text-white">{L("ارفع تقريرك هنا", "Upload Your Report Here")}</div>
-              <div className="text-[11px] text-[var(--faeda-ink-muted)]">{L("PDF أو Excel للمراجعة المباشرة", "PDF or Excel for instant review")}</div>
-            </button>
-          </FaedaCard>
-
-          {/* Comments Drawer ("التعليقات") */}
-          <FaedaCard className="space-y-3">
-            <div className="flex items-center gap-2">
+          <FaedaCard className="p-4 space-y-2.5">
+            <h3 className="text-sm font-black text-white flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-[#8FB4FF]" />
-              <span className="text-sm font-extrabold text-white">{L("التعليقات والملاحظات", "Review Comments")}</span>
-            </div>
-            <div className="space-y-2 max-h-56 overflow-y-auto">
+              <span>{L("تعليقات", "Comments")}</span>
+            </h3>
+            <div className="space-y-2 max-h-40 overflow-y-auto">
               {comments.map((c) => (
-                <FaedaSubCard key={c.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px]">
+                <FaedaSubCard key={c.id} className="space-y-0.5 p-2.5">
+                  <div className="flex items-center justify-between text-[10px]">
                     <span className="font-bold text-white">{c.author}</span>
-                    <span className="text-[var(--faeda-ink-muted)]">{c.time}</span>
+                    <span className="text-[#A9BCDC]">{c.time}</span>
                   </div>
-                  <p className="text-xs text-[var(--faeda-ink-soft)] leading-relaxed">{c.text}</p>
+                  <p className="text-[11px] text-[#D7E3F8] leading-snug">{c.text}</p>
                 </FaedaSubCard>
               ))}
             </div>
@@ -363,111 +572,13 @@ export function MonthlyReportReaderPanel() {
                 rows={2}
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
-                placeholder={L("أضف تعليقاً أو توجيهاً للقسم...", "Add review comment...")}
+                placeholder={L("أضف تعليقاً على فقرة محددة...", "Add review note...")}
               />
-              <FaedaButton size="sm" className="w-full" onClick={addComment}>
-                <Send className="w-3.5 h-3.5" />
+              <FaedaButton size="xs" className="w-full" onClick={addComment}>
+                <Send className="w-3 h-3" />
                 <span>{L("نشر التعليق", "Post Comment")}</span>
               </FaedaButton>
             </div>
-          </FaedaCard>
-        </div>
-
-        {/* Main In-App Reader ("قارئ التقارير") */}
-        <div className="lg:col-span-8 space-y-5">
-          <FaedaCard className="space-y-5">
-            {/* Reader Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--faeda-stroke)] pb-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold text-[#8FB4FF] flex items-center gap-1.5">
-                    <FileText className="w-4 h-4" />
-                    {active.version}
-                  </span>
-                  <FaedaStatusBadge tone="primary">
-                    {L(`صفحة ${pageIdx + 1} من ${active.pages.length}`, `Page ${pageIdx + 1} of ${active.pages.length}`)}
-                  </FaedaStatusBadge>
-                </div>
-                <h2 className="text-lg sm:text-xl font-black text-white mt-1">{active.title}</h2>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <FaedaButton
-                  size="xs"
-                  variant="outline"
-                  disabled={pageIdx === 0}
-                  onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
-                >
-                  {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-                  <span>{L("السابق", "Prev")}</span>
-                </FaedaButton>
-                <FaedaButton
-                  size="xs"
-                  variant="outline"
-                  disabled={pageIdx >= active.pages.length - 1}
-                  onClick={() => setPageIdx((p) => Math.min(active.pages.length - 1, p + 1))}
-                >
-                  <span>{L("التالي", "Next")}</span>
-                  {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                </FaedaButton>
-                <FaedaButton size="xs" variant="secondary" onClick={() => window.print()}>
-                  <Download className="w-3.5 h-3.5" />
-                  <span>PDF</span>
-                </FaedaButton>
-              </div>
-            </div>
-
-            {/* Active Page Content */}
-            <div className="space-y-4">
-              <h3 className="text-base font-extrabold text-white">{currentPage.heading}</h3>
-              <p className="text-xs sm:text-sm text-[var(--faeda-ink-soft)] leading-relaxed">{currentPage.body}</p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {currentPage.metrics.map((m, idx) => (
-                  <FaedaSubCard key={idx} className="space-y-0.5">
-                    <div className="text-[11px] font-bold text-[var(--faeda-ink-muted)]">{m.label}</div>
-                    <div className="text-lg font-black text-white tabular-nums">{m.value}</div>
-                    <div className="text-[10px] text-[#8FB4FF]">{m.note}</div>
-                  </FaedaSubCard>
-                ))}
-              </div>
-
-              <FaedaSubCard className="space-y-3">
-                <div className="text-xs font-extrabold text-white">
-                  {L("التوزيع والتفاعل المسجل بالتقرير", "Logged Traffic & Engagement Chart")}
-                </div>
-                <FaedaBarChart
-                  data={currentPage.chartData.map((item) => ({
-                    label: `${item.label} (${item.signups})`,
-                    value: item.visits,
-                    highlight: true,
-                  }))}
-                  height={190}
-                />
-              </FaedaSubCard>
-            </div>
-          </FaedaCard>
-
-          {/* Approval Stepper ("الاعتماد") */}
-          <FaedaCard className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <FaedaSectionTitle
-                title={L("الاعتماد", "Approval Chain")}
-                subtitle={L("سير اعتماد التقرير بين الأقسام والإدارة العليا", "Cross-department approval flow")}
-              />
-              {active.approvalStep < 4 ? (
-                <FaedaButton size="sm" onClick={handleAdvanceApproval}>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{L("اعتماد المرحلة الحالية", "Approve Current Stage")}</span>
-                </FaedaButton>
-              ) : (
-                <FaedaStatusBadge tone="success">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{L("معتمد ومؤرشف نهائياً", "Final Approval Completed")}</span>
-                </FaedaStatusBadge>
-              )}
-            </div>
-            <FaedaStepper steps={approvalSteps} currentStep={active.approvalStep} />
           </FaedaCard>
         </div>
       </div>
