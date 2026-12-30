@@ -2,17 +2,10 @@
  * features/auth/pages/Login.tsx
  *
  * Screen #01 — Unified Login (/auth/login)
- * Rebuilt to match PDF page 5 ("تسجيل الدخول الموحد"):
- *   - Public top bar (FaedaBrandMark + 5 nav links + bell + guest pill)
- *   - Centered 2-card layout on Midnight Navy canvas with BackPageWatermark:
- *       Right card: تسجيل الدخول (role selector, empty email/password, forgot password + Nafath SSO, دخول, register links)
- *       Left card: لماذا حساب واحد (3 security/identity rows)
- *   - Security preserved:
- *       • Empty email & password fields (no prefilled credentials)
- *       • NO hardcoded passwords anywhere
- *       • NO fake or offline login fallback
- *       • Quick demo login buttons strictly behind import.meta.env.DEV (tree-shaken in prod)
- *       • AiChatbotWidget hidden on auth pages only
+ * Trilingual (Arabic / English / Hindi) with all security fixes preserved:
+ *   - Empty email & password fields (no prefilled credentials)
+ *   - NO hardcoded passwords anywhere
+ *   - NO fake or offline login fallback
  */
 import { useState } from "react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
@@ -35,7 +28,7 @@ import {
 import { useAuthStore } from "@/store/auth.store"
 import { authService } from "../services/auth.service"
 import { ROUTES } from "@/config/routes"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
@@ -44,7 +37,7 @@ export function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const loginStore = useAuthStore((state) => state.login)
-  const { t, language, isRTL } = useTranslation()
+  const { t, tl, isRTL } = useTrilingual()
 
   // Strictly empty — never prefill credentials
   const [email, setEmail] = useState("")
@@ -100,37 +93,39 @@ export function Login() {
 
   const handleNafathClick = () => {
     setErrorMessage(
-      language === "ar"
-        ? "الدخول عبر النفاذ الوطني الموحد يتطلب ربطاً حكومياً مفعلاً. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور."
-        : "Nafath SSO requires an active government integration. Please sign in with email and password."
+      tl(
+        "الدخول عبر النفاذ الوطني الموحد يتطلب ربطاً حكومياً مفعلاً. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.",
+        "Nafath SSO requires an active government integration. Please sign in with email and password.",
+        "नफ़ाथ SSO के लिए सक्रिय सरकारी एकीकरण आवश्यक है। कृपया ईमेल और पासवर्ड से लॉगिन करें।"
+      )
     )
   }
 
   const topNavItems = [
-    { to: "/", label: "الرئيسية", icon: Home },
-    { to: "/jobs", label: "الوظائف", icon: Briefcase },
-    { to: "/posts", label: "الشبكة المهنية", icon: Globe2 },
-    { to: "/universities-directory", label: "الجامعات", icon: GraduationCap },
-    { to: "/plans", label: "الباقات", icon: CreditCard },
+    { to: "/", label: tl("الرئيسية", "Home", "होम"), icon: Home },
+    { to: "/jobs", label: tl("الوظائف", "Jobs", "नौकरियाँ"), icon: Briefcase },
+    { to: "/posts", label: tl("الشبكة المهنية", "Network", "नेटवर्क"), icon: Globe2 },
+    { to: "/universities-directory", label: tl("الجامعات", "Universities", "विश्वविद्यालय"), icon: GraduationCap },
+    { to: "/plans", label: tl("الباقات", "Plans", "प्लान"), icon: CreditCard },
   ]
 
   const roleTabs = [
-    { key: "candidate" as const, label: "باحث عن عمل" },
-    { key: "company" as const, label: "شركة" },
-    { key: "university" as const, label: "جامعة" },
-    { key: "team" as const, label: "فريق" },
+    { key: "candidate" as const, label: tl("باحث عن عمل", "Job Seeker", "नौकरी खोजने वाला") },
+    { key: "company" as const, label: tl("شركة", "Company", "कंपनी") },
+    { key: "university" as const, label: tl("جامعة", "University", "विश्वविद्यालय") },
+    { key: "team" as const, label: tl("فريق", "Team", "टीम") },
   ]
 
   const whyItems = [
     {
       icon: RefreshCw,
-      title: "تحويل بين الأدوار",
-      desc: "فرد وفريق وشركة وجامعة بهوية واحدة",
+      title: tl("تحويل بين الأدوار", "Switch Between Roles", "भूमिकाएँ बदलें"),
+      desc: tl("فرد وفريق وشركة وجامعة بهوية واحدة", "Individual, team, company, and university under one identity", "एक ही पहचान में व्यक्ति, टीम, कंपनी और विश्वविद्यालय"),
     },
     {
       icon: Lock,
-      title: "حماية متقدمة",
-      desc: "إنهاء الجلسات من لوحة التحكم",
+      title: tl("حماية متقدمة", "Advanced Security", "उन्नत सुरक्षा"),
+      desc: tl("إنهاء الجلسات من لوحة التحكم", "Manage and revoke active sessions from account control", "खाता नियंत्रण से सक्रिय सत्र प्रबंधित करें"),
     },
   ]
 
@@ -167,18 +162,18 @@ export function Login() {
           <LanguageSelector variant="compact" dropdownAlign="end" />
           <button
             type="button"
-            aria-label="الإشعارات"
+            aria-label={tl("الإشعارات", "Notifications", "सूचनाएँ")}
             className="w-9 h-9 rounded-full border border-[#244482] bg-[#0B1E42] flex items-center justify-center text-[#A9BCDC] hover:text-white transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2.5 rounded-full border border-[#244482] bg-[#0B1E42] ps-3.5 pe-1.5 py-1">
             <div className="text-start leading-tight">
-              <p className="text-[11px] font-extrabold text-white">زائر</p>
-              <p className="text-[10px] text-[#A9BCDC]">تسجيل الدخول</p>
+              <p className="text-[11px] font-extrabold text-white">{tl("زائر", "Guest", "अतिथि")}</p>
+              <p className="text-[10px] text-[#A9BCDC]">{tl("تسجيل الدخول", "Sign In", "लॉगिन")}</p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#2459C7] text-white text-xs font-black flex items-center justify-center">
-              ز
+              {tl("ز", "G", "अ")}
             </span>
           </div>
         </div>
@@ -187,15 +182,19 @@ export function Login() {
       {/* ── Centered Two-Card Unified Login Workspace matching PDF Page 5 ── */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-12">
         <div className="w-full max-w-[920px] grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Right Card (Wider 7/12): Sign In Form */}
+          {/* Primary Sign In Form Card */}
           <section className="lg:col-span-7 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-5 text-start">
             <div className="space-y-1">
               <div className="flex items-center gap-2.5">
                 <span className="w-1 h-5 rounded-full bg-[#2F6BF0]" />
-                <h1 className="text-2xl font-black text-white leading-tight">تسجيل الدخول</h1>
+                <h1 className="text-2xl font-black text-white leading-tight">{tl("تسجيل الدخول", "Sign In", "लॉगिन करें")}</h1>
               </div>
               <p className="text-xs text-[#A9BCDC]">
-                ادخل بحسابك، وبدّل بين أدوارك بعد الدخول.
+                {tl(
+                  "ادخل بحسابك، وبدّل بين أدوارك بعد الدخول.",
+                  "Sign in with your account and switch roles after signing in.",
+                  "अपने खाते से लॉगिन करें और बाद में भूमिकाओं के बीच बदलें।"
+                )}
               </p>
             </div>
 
@@ -228,10 +227,10 @@ export function Login() {
                 ))}
               </div>
 
-              {/* Email Field — backend supports email login only (no mobile login yet) */}
+              {/* Email Field */}
               <div className="space-y-1.5">
                 <label htmlFor="login-email" className="block text-xs font-bold text-[#D7E3F8]">
-                  البريد الإلكتروني
+                  {tl("البريد الإلكتروني", "Email Address", "ईमेल पता")}
                 </label>
                 <input
                   id="login-email"
@@ -249,7 +248,7 @@ export function Login() {
               {/* Password Field */}
               <div className="space-y-1.5">
                 <label htmlFor="login-password" className="block text-xs font-bold text-[#D7E3F8]">
-                  كلمة المرور
+                  {tl("كلمة المرور", "Password", "पासवर्ड")}
                 </label>
                 <div className="relative">
                   <input
@@ -265,7 +264,7 @@ export function Login() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                    aria-label={showPassword ? tl("إخفاء كلمة المرور", "Hide password", "पासवर्ड छिपाएँ") : tl("إظهار كلمة المرور", "Show password", "पासवर्ड दिखाएँ")}
                     className="absolute end-3.5 top-3 text-[#7C95BC] hover:text-white transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -279,7 +278,7 @@ export function Login() {
                   to={ROUTES.AUTH.FORGOT_PASSWORD}
                   className="inline-flex items-center justify-center rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white transition-colors"
                 >
-                  نسيت كلمة المرور؟
+                  {tl("نسيت كلمة المرور؟", "Forgot Password?", "पासवर्ड भूल गए?")}
                 </Link>
                 <button
                   type="button"
@@ -287,7 +286,7 @@ export function Login() {
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white transition-colors cursor-pointer"
                 >
                   <Fingerprint className="w-3.5 h-3.5 text-[#8FB4FF]" />
-                  <span>الدخول عبر النفاذ الوطني</span>
+                  <span>{tl("الدخول عبر النفاذ الوطني", "Sign in with Nafath SSO", "नफ़ाथ SSO से लॉगिन")}</span>
                 </button>
               </div>
 
@@ -300,40 +299,40 @@ export function Login() {
                 {isLoading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>جاري الدخول...</span>
+                    <span>{tl("جاري الدخول...", "Signing in...", "लॉगिन हो रहा है...")}</span>
                   </>
                 ) : (
-                  <span>دخول</span>
+                  <span>{tl("دخول", "Sign In", "लॉगिन")}</span>
                 )}
               </button>
 
               {/* Register Callout */}
               <p className="text-center text-xs text-[#A9BCDC] pt-1">
-                ليس لديك حساب؟{" "}
+                {tl("ليس لديك حساب؟", "Don't have an account?", "खाता नहीं है?")}{" "}
                 <Link to={ROUTES.AUTH.REGISTER} className="text-[#D7E3F8] hover:text-white font-bold hover:underline">
-                  باحث عن عمل
+                  {tl("باحث عن عمل", "Job Seeker", "उम्मीदवार")}
                 </Link>
                 {" • "}
                 <Link
                   to={`${ROUTES.AUTH.REGISTER}?role=company`}
                   className="text-[#D7E3F8] hover:text-white font-bold hover:underline"
                 >
-                  شركة
+                  {tl("شركة", "Company", "कंपनी")}
                 </Link>
                 {" • "}
                 <Link to="/login/university" className="text-[#D7E3F8] hover:text-white font-bold hover:underline">
-                  جامعة
+                  {tl("جامعة", "University", "विश्वविद्यालय")}
                 </Link>
               </p>
             </form>
           </section>
 
-          {/* Left Card (Narrower 5/12): Why One Account */}
+          {/* Secondary Info Card: Why One Account */}
           <aside className="lg:col-span-5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-xl p-6 shadow-2xl space-y-5 text-start">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="w-1 h-5 rounded-full bg-[#2F6BF0]" />
-                <h2 className="text-lg font-extrabold text-white">لماذا حساب واحد</h2>
+                <h2 className="text-lg font-extrabold text-white">{tl("لماذا حساب واحد", "Why One Account", "एक ही खाता क्यों")}</h2>
               </div>
               <span className="w-9 h-9 rounded-xl border border-[#244482] bg-[#091936] flex items-center justify-center text-[#8FB4FF] shrink-0">
                 <ShieldCheck className="w-4 h-4" />
@@ -362,9 +361,15 @@ export function Login() {
         {/* Strictly DEV-only notice (no hardcoded passwords, tree-shaken in production) */}
         {import.meta.env.DEV && (
           <div className="mt-6 w-full max-w-[920px] rounded-xl border border-dashed border-[#244482] bg-[#091936]/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#A9BCDC]">
-            <span>وضع التطوير (DEV): تسجيل الدخول يتطلب جلسة حقيقية من الخادم — لا توجد أزرار دخول وهمية.</span>
+            <span>
+              {tl(
+                "وضع التطوير (DEV): تسجيل الدخول يتطلب جلسة حقيقية من الخادم — لا توجد أزرار دخول وهمية.",
+                "DEV Mode: sign-in requires a real backend session — no fake quick-login buttons.",
+                "DEV मोड: लॉगिन के लिए वास्तविक सर्वर सत्र आवश्यक है।"
+              )}
+            </span>
             <Link to="/market-trends" className="text-[#8FB4FF] font-bold hover:text-white">
-              مؤشرات السوق ←
+              {tl("مؤشرات السوق ←", "Market Trends →", "मार्केट ट्रेंड्स →")}
             </Link>
           </div>
         )}

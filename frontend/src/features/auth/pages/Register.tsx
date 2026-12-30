@@ -1,16 +1,8 @@
 /**
  * features/auth/pages/Register.tsx
  *
- * Screens #02 & #03 — Job Seeker Registration (/auth/register) & Company Registration (/auth/register?role=company)
- * Rebuilt to match PDF pages 6 & 7:
- *   - Public top bar (FaedaBrandMark + 5 links + bell + guest pill "زائر / تسجيل جديد")
- *   - 4-step pill bar with Arabic-Indic digits:
- *       #02 Candidate: ١ بياناتك • ٢ التحقق • ٣ مسارك المهني • ٤ الموافقة
- *       #03 Company:   ١ بيانات الشركة • ٢ المسؤول • ٣ التوثيق • ٤ الباقة
- *       University:    ١ بيانات الجامعة • ٢ المسؤول • ٣ التوثيق • ٤ الموافقة (preserved)
- *   - Clean 2-column form card matching PDF p.6–7 geometry & Arabic copy
- *   - Calls real authService.register(...) on final step — no fake/demo registration
- *   - Country default: Saudi Arabia (السعودية)
+ * Screens #02 & #03 — Registration (/auth/register & ?role=company / university)
+ * Trilingual (Arabic / English / Hindi) preserving all real API submission logic.
  */
 import { useState, useEffect } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
@@ -34,7 +26,7 @@ import {
 import { useAuthStore } from "@/store/auth.store"
 import { authService } from "../services/auth.service"
 import { ROUTES } from "@/config/routes"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
 import type { RegisterRole } from "../types/auth.types"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
@@ -42,21 +34,21 @@ import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 import { LanguageSelector } from "@/components/shared/LanguageSelector"
 
 const COUNTRIES = [
-  { value: "Saudi Arabia", label: "السعودية", dial: "+966" },
-  { value: "United Arab Emirates", label: "الإمارات", dial: "+971" },
-  { value: "Kuwait", label: "الكويت", dial: "+965" },
-  { value: "Bahrain", label: "البحرين", dial: "+973" },
-  { value: "Qatar", label: "قطر", dial: "+974" },
-  { value: "Oman", label: "عُمان", dial: "+968" },
-  { value: "Egypt", label: "مصر", dial: "+20" },
-  { value: "Jordan", label: "الأردن", dial: "+962" },
+  { value: "Saudi Arabia", ar: "السعودية", en: "Saudi Arabia", hi: "सऊदी अरब", dial: "+966" },
+  { value: "United Arab Emirates", ar: "الإمارات", en: "UAE", hi: "यूएई", dial: "+971" },
+  { value: "Kuwait", ar: "الكويت", en: "Kuwait", hi: "कुवैत", dial: "+965" },
+  { value: "Bahrain", ar: "البحرين", en: "Bahrain", hi: "बहरीन", dial: "+973" },
+  { value: "Qatar", ar: "قطر", en: "Qatar", hi: "क़तर", dial: "+974" },
+  { value: "Oman", ar: "عُمان", en: "Oman", hi: "ओमान", dial: "+968" },
+  { value: "Egypt", ar: "مصر", en: "Egypt", hi: "मिस्र", dial: "+20" },
+  { value: "Jordan", ar: "الأردن", en: "Jordan", hi: "जॉर्डन", dial: "+962" },
 ]
 
 export function Register() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const loginStore = useAuthStore((state) => state.login)
-  const { isRTL, t } = useTranslation()
+  const { isRTL, t, tl, language } = useTrilingual()
 
   const roleFromQuery = searchParams.get("role")?.toLowerCase()
   const [selectedRole, setSelectedRole] = useState<RegisterRole>(() => {
@@ -113,28 +105,45 @@ export function Register() {
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const fmtDigits = (v: string | number) => (isRTL ? toArabicIndicDigits(v) : String(v))
+  const fmtDigits = (v: string | number) => (language === "ar" ? toArabicIndicDigits(v) : String(v))
+  const NextArrow = isRTL ? ArrowLeft : ArrowRight
+  const PrevArrow = isRTL ? ArrowRight : ArrowLeft
 
   const stepLabels =
     selectedRole === "company"
-      ? ["بيانات الشركة", "المسؤول", "التوثيق", "الباقة"]
+      ? [
+          tl("بيانات الشركة", "Company Info", "कंपनी विवरण"),
+          tl("المسؤول", "Contact Person", "प्रतिनिधि"),
+          tl("التوثيق", "Verification", "सत्यापन"),
+          tl("الباقة", "Plan", "प्लान"),
+        ]
       : selectedRole === "university"
-      ? ["بيانات الجامعة", "المسؤول", "التوثيق", "الموافقة"]
-      : ["بياناتك", "التحقق", "مسارك المهني", "الموافقة"]
+      ? [
+          tl("بيانات الجامعة", "University Info", "विश्वविद्यालय विवरण"),
+          tl("المسؤول", "Official", "अधिकारी"),
+          tl("التوثيق", "Verification", "सत्यापन"),
+          tl("الموافقة", "Consent", "सहमति"),
+        ]
+      : [
+          tl("بياناتك", "Your Info", "आपका विवरण"),
+          tl("التحقق", "Verification", "सत्यापन"),
+          tl("مسارك المهني", "Career Path", "करियर पथ"),
+          tl("الموافقة", "Consent", "सहमति"),
+        ]
 
   const pageHeading =
     selectedRole === "company"
-      ? "سجّل شركتك"
+      ? tl("سجّل شركتك", "Register Your Company", "अपनी कंपनी पंजीकृत करें")
       : selectedRole === "university"
-      ? "سجّل جهتك التعليمية"
-      : "سجّل كباحث عن عمل"
+      ? tl("سجّل جهتك التعليمية", "Register Your University", "अपना विश्वविद्यालय पंजीकृत करें")
+      : tl("سجّل كباحث عن عمل", "Register as a Job Seeker", "उम्मीदवार के रूप में पंजीकरण करें")
 
   const topNavItems = [
-    { to: "/", label: "الرئيسية", icon: Home },
-    { to: "/jobs", label: "الوظائف", icon: Briefcase },
-    { to: "/posts", label: "الشبكة المهنية", icon: Globe2 },
-    { to: "/universities-directory", label: "الجامعات", icon: GraduationCap },
-    { to: "/plans", label: "الباقات", icon: CreditCard },
+    { to: "/", label: tl("الرئيسية", "Home", "होम"), icon: Home },
+    { to: "/jobs", label: tl("الوظائف", "Jobs", "नौकरियाँ"), icon: Briefcase },
+    { to: "/posts", label: tl("الشبكة المهنية", "Network", "नेटवर्क"), icon: Globe2 },
+    { to: "/universities-directory", label: tl("الجامعات", "Universities", "विश्वविद्यालय"), icon: GraduationCap },
+    { to: "/plans", label: tl("الباقات", "Plans", "प्लान"), icon: CreditCard },
   ]
 
   const validateCurrentStep = (): boolean => {
@@ -142,54 +151,54 @@ export function Register() {
     if (selectedRole === "candidate") {
       if (step === 1) {
         if (!fullName.trim()) {
-          setErrorMessage("يرجى إدخال الاسم الكامل.")
+          setErrorMessage(tl("يرجى إدخال الاسم الكامل.", "Please enter your full name.", "कृपया अपना पूरा नाम दर्ज करें।"))
           return false
         }
         if (!email.trim()) {
-          setErrorMessage("يرجى إدخال البريد الإلكتروني.")
+          setErrorMessage(tl("يرجى إدخال البريد الإلكتروني.", "Please enter your email address.", "कृपया अपना ईमेल दर्ज करें।"))
           return false
         }
         if (!password || password.length < 8) {
-          setErrorMessage("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")
+          setErrorMessage(tl("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.", "Password must be at least 8 characters.", "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।"))
           return false
         }
       }
       if (step === 4 && !acceptedTerms) {
-        setErrorMessage("يرجى الموافقة على الشروط والأحكام وسياسة الخصوصية.")
+        setErrorMessage(tl("يرجى الموافقة على الشروط والأحكام وسياسة الخصوصية.", "Please accept the terms and privacy policy.", "कृपया नियम और गोपनीयता नीति स्वीकार करें।"))
         return false
       }
     } else if (selectedRole === "company") {
       if (step === 1 && !companyName.trim()) {
-        setErrorMessage("يرجى إدخال اسم الشركة.")
+        setErrorMessage(tl("يرجى إدخال اسم الشركة.", "Please enter the company name.", "कृपया कंपनी का नाम दर्ज करें।"))
         return false
       }
       if (step === 2) {
         if (!email.trim()) {
-          setErrorMessage("يرجى إدخال البريد الإلكتروني للمسؤول.")
+          setErrorMessage(tl("يرجى إدخال البريد الإلكتروني للمسؤول.", "Please enter the official email.", "कृपया आधिकारिक ईमेल दर्ज करें।"))
           return false
         }
         if (!password || password.length < 8) {
-          setErrorMessage("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")
+          setErrorMessage(tl("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.", "Password must be at least 8 characters.", "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।"))
           return false
         }
       }
       if (step === 4 && !acceptedTerms) {
-        setErrorMessage("يرجى الموافقة على شروط استخدام المنصة للمنشآت.")
+        setErrorMessage(tl("يرجى الموافقة على شروط استخدام المنصة للمنشآت.", "Please accept the employer terms.", "कृपया नियोक्ता नियम स्वीकार करें।"))
         return false
       }
     } else {
       if (step === 1 && !universityNameAr.trim()) {
-        setErrorMessage("يرجى إدخال اسم الجامعة.")
+        setErrorMessage(tl("يرجى إدخال اسم الجامعة.", "Please enter the university name.", "कृपया विश्वविद्यालय का नाम दर्ज करें।"))
         return false
       }
       if (step === 2) {
         if (!officialName.trim() || !email.trim() || password.length < 8) {
-          setErrorMessage("يرجى استكمال بيانات المسؤول وكلمة المرور (8 أحرف على الأقل).")
+          setErrorMessage(tl("يرجى استكمال بيانات المسؤول وكلمة المرور (8 أحرف على الأقل).", "Please complete official details and password (min 8 chars).", "कृपया अधिकारी विवरण और पासवर्ड (कम से कम 8 अक्षर) पूरा करें।"))
           return false
         }
       }
       if (step === 4 && !acceptedTerms) {
-        setErrorMessage("يرجى الموافقة على شروط اعتماد الجهات التعليمية.")
+        setErrorMessage(tl("يرجى الموافقة على شروط اعتماد الجهات التعليمية.", "Please accept the university terms.", "कृपया विश्वविद्यालय नियम स्वीकार करें।"))
         return false
       }
     }
@@ -206,7 +215,7 @@ export function Register() {
     }
 
     if (confirmPassword && password !== confirmPassword) {
-      setErrorMessage("كلمتا المرور غير متطابقتين.")
+      setErrorMessage(tl("كلمتا المرور غير متطابقتين.", "Passwords do not match.", "पासवर्ड मेल नहीं खाते।"))
       return
     }
 
@@ -290,29 +299,29 @@ export function Register() {
           <LanguageSelector variant="compact" dropdownAlign="end" />
           <button
             type="button"
-            aria-label="الإشعارات"
+            aria-label={tl("الإشعارات", "Notifications", "सूचनाएँ")}
             className="w-9 h-9 rounded-full border border-[#244482] bg-[#0B1E42] flex items-center justify-center text-[#A9BCDC] hover:text-white cursor-pointer"
           >
             <Bell className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2.5 rounded-full border border-[#244482] bg-[#0B1E42] ps-3.5 pe-1.5 py-1">
             <div className="text-start leading-tight">
-              <p className="text-[11px] font-extrabold text-white">زائر</p>
-              <p className="text-[10px] text-[#A9BCDC]">تسجيل جديد</p>
+              <p className="text-[11px] font-extrabold text-white">{tl("زائر", "Guest", "अतिथि")}</p>
+              <p className="text-[10px] text-[#A9BCDC]">{tl("تسجيل جديد", "New Account", "नया खाता")}</p>
             </div>
             <span className="w-7 h-7 rounded-full bg-[#2459C7] text-white text-xs font-black flex items-center justify-center">
-              ز
+              {tl("ز", "G", "अ")}
             </span>
           </div>
         </div>
       </header>
 
-      {/* ── Centered 4-Step Registration Flow matching PDF Pages 6 & 7 ── */}
+      {/* ── Centered 4-Step Registration Flow ── */}
       <main className="relative z-10 flex-1 flex flex-col items-center px-4 sm:px-6 py-10 sm:py-12">
         <div className="w-full max-w-[820px] space-y-5 text-start">
           {/* Heading */}
           <div className="space-y-1">
-            <p className="text-xs text-[#A9BCDC]">حساب جديد</p>
+            <p className="text-xs text-[#A9BCDC]">{tl("حساب جديد", "New Account", "नया खाता")}</p>
             <div className="flex items-center gap-2.5">
               <span className="w-1 h-6 rounded-full bg-[#2F6BF0]" />
               <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">
@@ -377,20 +386,20 @@ export function Register() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="cand-name" className="block text-xs font-bold text-[#D7E3F8]">
-                    الاسم الكامل
+                    {tl("الاسم الكامل", "Full Name", "पूरा नाम")}
                   </label>
                   <input
                     id="cand-name"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="[اسم المستخدم]"
+                    placeholder={tl("الاسم الكامل", "Full name", "पूरा नाम")}
                     className={inputCls}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="cand-nat" className="block text-xs font-bold text-[#D7E3F8]">
-                    الجنسية
+                    {tl("الجنسية", "Nationality", "राष्ट्रीयता")}
                   </label>
                   <select
                     id="cand-nat"
@@ -399,14 +408,14 @@ export function Register() {
                     className={inputCls}
                   >
                     {COUNTRIES.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
+                      <option key={c.value} value={c.value}>{tl(c.ar, c.en, c.hi)}</option>
                     ))}
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label htmlFor="cand-doc-type" className="block text-xs font-bold text-[#D7E3F8]">
-                    نوع الوثيقة
+                    {tl("نوع الوثيقة", "Document Type", "दस्तावेज़ प्रकार")}
                   </label>
                   <select
                     id="cand-doc-type"
@@ -414,28 +423,28 @@ export function Register() {
                     onChange={(e) => setDocType(e.target.value)}
                     className={inputCls}
                   >
-                    <option value="national_id">هوية وطنية</option>
-                    <option value="iqama">إقامة</option>
-                    <option value="passport">جواز سفر</option>
+                    <option value="national_id">{tl("هوية وطنية", "National ID", "राष्ट्रीय पहचान")}</option>
+                    <option value="iqama">{tl("إقامة", "Iqama / Residence ID", "इकामा / निवास आईडी")}</option>
+                    <option value="passport">{tl("جواز سفر", "Passport", "पासपोर्ट")}</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="cand-doc-num" className="block text-xs font-bold text-[#D7E3F8]">
-                    رقم الوثيقة
+                    {tl("رقم الوثيقة", "Document Number", "दस्तावेज़ संख्या")}
                   </label>
                   <input
                     id="cand-doc-num"
                     type="text"
                     value={docNumber}
                     onChange={(e) => setDocNumber(e.target.value)}
-                    placeholder="١٠ أرقام للهوية والإقامة، و٦–٩ خانات للجواز"
+                    placeholder={tl("١٠ أرقام للهوية والإقامة، و٦–٩ خانات للجواز", "10 digits for ID/Iqama, 6-9 for Passport", "आईडी के लिए 10 अंक, पासपोर्ट के लिए 6-9")}
                     className={inputCls}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label htmlFor="cand-dial" className="block text-xs font-bold text-[#D7E3F8]">
-                    رمز الدولة
+                    {tl("رمز الدولة", "Country Code", "देश कोड")}
                   </label>
                   <select
                     id="cand-dial"
@@ -445,14 +454,14 @@ export function Register() {
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c.dial} value={c.dial}>
-                        {c.label} {c.dial}
+                        {tl(c.ar, c.en, c.hi)} {c.dial}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="cand-phone" className="block text-xs font-bold text-[#D7E3F8]">
-                    رقم الجوال
+                    {tl("رقم الجوال", "Mobile Number", "मोबाइल नंबर")}
                   </label>
                   <input
                     id="cand-phone"
@@ -467,7 +476,7 @@ export function Register() {
 
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="cand-email" className="block text-xs font-bold text-[#D7E3F8]">
-                    البريد الإلكتروني
+                    {tl("البريد الإلكتروني", "Email Address", "ईमेल पता")}
                   </label>
                   <input
                     id="cand-email"
@@ -483,7 +492,7 @@ export function Register() {
 
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="cand-pw" className="block text-xs font-bold text-[#D7E3F8]">
-                    كلمة المرور ({fmtDigits(8)} أحرف على الأقل)
+                    {tl(`كلمة المرور (${fmtDigits(8)} أحرف على الأقل)`, "Password (min 8 characters)", "पासवर्ड (कम से कम 8 अक्षर)")}
                   </label>
                   <div className="relative">
                     <input
@@ -498,7 +507,7 @@ export function Register() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                      aria-label={showPassword ? tl("إخفاء كلمة المرور", "Hide password", "पासवर्ड छिपाएँ") : tl("إظهار كلمة المرور", "Show password", "पासवर्ड दिखाएँ")}
                       className="absolute end-3.5 top-3 text-[#7C95BC] hover:text-white cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -511,11 +520,15 @@ export function Register() {
             {selectedRole === "candidate" && step === 2 && (
               <div className="space-y-4">
                 <p className="text-xs text-[#A9BCDC] leading-relaxed">
-                  أدخل رمز التحقق المرسل إلى بريدك الإلكتروني أو جوالك لتأكيد هويتك (يمكنك تخطي الرمز محلياً إذا لم يكن مزوّد الرسائل مفعلاً).
+                  {tl(
+                    "أدخل رمز التحقق المرسل إلى بريدك الإلكتروني أو جوالك لتأكيد هويتك (يمكنك تخطي الرمز محلياً إذا لم يكن مزوّد الرسائل مفعلاً).",
+                    "Enter the verification code sent to your email or mobile (optional locally when SMS/email is not configured).",
+                    "अपने ईमेल या मोबाइल पर भेजा गया सत्यापन कोड दर्ज करें (यदि SMS/ईमेल सक्षम नहीं है तो वैकल्पिक)।"
+                  )}
                 </p>
                 <div className="max-w-xs space-y-1.5">
                   <label htmlFor="cand-otp" className="block text-xs font-bold text-[#D7E3F8]">
-                    رمز التحقق (اختياري قبل الربط)
+                    {tl("رمز التحقق (اختياري قبل الربط)", "Verification Code (Optional)", "सत्यापन कोड (वैकल्पिक)")}
                   </label>
                   <input
                     id="cand-otp"
@@ -534,7 +547,7 @@ export function Register() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="cand-track" className="block text-xs font-bold text-[#D7E3F8]">
-                    المجال المهني المستهدف
+                    {tl("المجال المهني المستهدف", "Target Career Field", "लक्षित करियर क्षेत्र")}
                   </label>
                   <select
                     id="cand-track"
@@ -542,16 +555,16 @@ export function Register() {
                     onChange={(e) => setCareerTrack(e.target.value)}
                     className={inputCls}
                   >
-                    <option value="تقنية المعلومات">تقنية المعلومات</option>
-                    <option value="الهندسة">الهندسة</option>
-                    <option value="المالية والمحاسبة">المالية والمحاسبة</option>
-                    <option value="الموارد البشرية">الموارد البشرية</option>
-                    <option value="التسويق والتصميم">التسويق والتصميم</option>
+                    <option value="تقنية المعلومات">{tl("تقنية المعلومات", "Information Technology", "सूचना प्रौद्योगिकी")}</option>
+                    <option value="الهندسة">{tl("الهندسة", "Engineering", "इंजीनियरिंग")}</option>
+                    <option value="المالية والمحاسبة">{tl("المالية والمحاسبة", "Finance & Accounting", "वित्त और लेखांकन")}</option>
+                    <option value="الموارد البشرية">{tl("الموارد البشرية", "Human Resources", "मानव संसाधन")}</option>
+                    <option value="التسويق والتصميم">{tl("التسويق والتصميم", "Marketing & Design", "मार्केटिंग और डिज़ाइन")}</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="cand-exp" className="block text-xs font-bold text-[#D7E3F8]">
-                    مستوى الخبرة
+                    {tl("مستوى الخبرة", "Experience Level", "अनुभव स्तर")}
                   </label>
                   <select
                     id="cand-exp"
@@ -559,9 +572,9 @@ export function Register() {
                     onChange={(e) => setExperienceLevel(e.target.value)}
                     className={inputCls}
                   >
-                    <option value="حديث التخرج">حديث التخرج</option>
-                    <option value="متوسط الخبرة (٢–٥ سنوات)">متوسط الخبرة (٢–٥ سنوات)</option>
-                    <option value="خبير (+٥ سنوات)">خبير (+٥ سنوات)</option>
+                    <option value="حديث التخرج">{tl("حديث التخرج", "Fresh Graduate", "फ्रेश ग्रेजुएट")}</option>
+                    <option value="متوسط الخبرة (٢–٥ سنوات)">{tl("متوسط الخبرة (٢–٥ سنوات)", "Mid-level (2-5 years)", "मध्यम स्तर (2-5 वर्ष)")}</option>
+                    <option value="خبير (+٥ سنوات)">{tl("خبير (+٥ سنوات)", "Senior (5+ years)", "सीनियर (5+ वर्ष)")}</option>
                   </select>
                 </div>
               </div>
@@ -572,20 +585,20 @@ export function Register() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="comp-name" className="block text-xs font-bold text-[#D7E3F8]">
-                    اسم الشركة
+                    {tl("اسم الشركة", "Company Name", "कंपनी का नाम")}
                   </label>
                   <input
                     id="comp-name"
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="شركة — نموذج ١"
+                    placeholder={tl("شركة — نموذج ١", "Company name", "कंपनी का नाम")}
                     className={inputCls}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="comp-country" className="block text-xs font-bold text-[#D7E3F8]">
-                    دولة التأسيس
+                    {tl("دولة التأسيس", "Country of Registration", "पंजीकरण देश")}
                   </label>
                   <select
                     id="comp-country"
@@ -594,27 +607,27 @@ export function Register() {
                     className={inputCls}
                   >
                     {COUNTRIES.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
+                      <option key={c.value} value={c.value}>{tl(c.ar, c.en, c.hi)}</option>
                     ))}
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label htmlFor="comp-cr" className="block text-xs font-bold text-[#D7E3F8]">
-                    رقم التسجيل التجاري
+                    {tl("رقم التسجيل التجاري", "Commercial Registration (CR)", "वाणिज्यिक पंजीकरण (CR)")}
                   </label>
                   <input
                     id="comp-cr"
                     type="text"
                     value={crNumber}
                     onChange={(e) => setCrNumber(e.target.value)}
-                    placeholder="السعودية: ١٠ أرقام · غيرها: ٥–٢٠ خانة"
+                    placeholder={tl("السعودية: ١٠ أرقام · غيرها: ٥–٢٠ خانة", "Saudi Arabia: 10 digits · Others: 5-20 chars", "सऊदी अरब: 10 अंक · अन्य: 5-20 अक्षर")}
                     className={inputCls}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="comp-vat" className="block text-xs font-bold text-[#D7E3F8]">
-                    الرقم الضريبي (اختياري)
+                    {tl("الرقم الضريبي (اختياري)", "VAT Number (Optional)", "VAT संख्या (वैकल्पिक)")}
                   </label>
                   <input
                     id="comp-vat"
@@ -628,7 +641,7 @@ export function Register() {
 
                 <div className="space-y-1.5">
                   <label htmlFor="comp-sector" className="block text-xs font-bold text-[#D7E3F8]">
-                    القطاع
+                    {tl("القطاع", "Sector", "क्षेत्र")}
                   </label>
                   <select
                     id="comp-sector"
@@ -636,16 +649,16 @@ export function Register() {
                     onChange={(e) => setSector(e.target.value)}
                     className={inputCls}
                   >
-                    <option value="تقنية">تقنية</option>
-                    <option value="مالية وبنوك">مالية وبنوك</option>
-                    <option value="صناعة وطاقة">صناعة وطاقة</option>
-                    <option value="تعليم وتدريب">تعليم وتدريب</option>
-                    <option value="رعاية صحية">رعاية صحية</option>
+                    <option value="تقنية">{tl("تقنية", "Technology", "प्रौद्योगिकी")}</option>
+                    <option value="مالية وبنوك">{tl("مالية وبنوك", "Finance & Banking", "वित्त और बैंकिंग")}</option>
+                    <option value="صناعة وطاقة">{tl("صناعة وطاقة", "Industry & Energy", "उद्योग और ऊर्जा")}</option>
+                    <option value="تعليم وتدريب">{tl("تعليم وتدريب", "Education & Training", "शिक्षा और प्रशिक्षण")}</option>
+                    <option value="رعاية صحية">{tl("رعاية صحية", "Healthcare", "स्वास्थ्य सेवा")}</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="comp-size" className="block text-xs font-bold text-[#D7E3F8]">
-                    حجم الشركة
+                    {tl("حجم الشركة", "Company Size", "कंपनी का आकार")}
                   </label>
                   <select
                     id="comp-size"
@@ -662,14 +675,14 @@ export function Register() {
 
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="comp-city" className="block text-xs font-bold text-[#D7E3F8]">
-                    المدينة
+                    {tl("المدينة", "City", "शहर")}
                   </label>
                   <input
                     id="comp-city"
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="الرياض"
+                    placeholder={tl("الرياض", "Riyadh", "रियाद")}
                     className={inputCls}
                   />
                 </div>
@@ -680,20 +693,20 @@ export function Register() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="comp-resp-name" className="block text-xs font-bold text-[#D7E3F8]">
-                    اسم المسؤول
+                    {tl("اسم المسؤول", "Contact Name", "संपर्क व्यक्ति")}
                   </label>
                   <input
                     id="comp-resp-name"
                     type="text"
                     value={officialName}
                     onChange={(e) => setOfficialName(e.target.value)}
-                    placeholder="الاسم الكامل"
+                    placeholder={tl("الاسم الكامل", "Full name", "पूरा नाम")}
                     className={inputCls}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="comp-phone" className="block text-xs font-bold text-[#D7E3F8]">
-                    رقم الجوال
+                    {tl("رقم الجوال", "Mobile Number", "मोबाइल नंबर")}
                   </label>
                   <input
                     id="comp-phone"
@@ -707,7 +720,7 @@ export function Register() {
                 </div>
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="comp-email" className="block text-xs font-bold text-[#D7E3F8]">
-                    البريد الإلكتروني الرسمي
+                    {tl("البريد الإلكتروني الرسمي", "Official Email", "आधिकारिक ईमेल")}
                   </label>
                   <input
                     id="comp-email"
@@ -722,7 +735,7 @@ export function Register() {
                 </div>
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="comp-pw" className="block text-xs font-bold text-[#D7E3F8]">
-                    كلمة المرور ({fmtDigits(8)} أحرف على الأقل)
+                    {tl(`كلمة المرور (${fmtDigits(8)} أحرف على الأقل)`, "Password (min 8 characters)", "पासवर्ड (कम से कम 8 अक्षर)")}
                   </label>
                   <input
                     id="comp-pw"
@@ -741,33 +754,37 @@ export function Register() {
               <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-5 space-y-2">
                 <div className="flex items-center gap-2 text-[#8FB4FF]">
                   <ShieldCheck className="w-4 h-4" />
-                  <h3 className="text-xs font-extrabold text-white">توثيق المنشأة</h3>
+                  <h3 className="text-xs font-extrabold text-white">{tl("توثيق المنشأة", "Company Verification", "कंपनी सत्यापन")}</h3>
                 </div>
                 <p className="text-xs text-[#A9BCDC] leading-relaxed">
-                  يمكنك استكمال رفع السجل التجاري والوثائق الرسمية لاحقاً من مركز التوثيق بعد إنشاء الحساب.
+                  {tl(
+                    "يمكنك استكمال رفع السجل التجاري والوثائق الرسمية لاحقاً من مركز التوثيق بعد إنشاء الحساب.",
+                    "You can upload your CR and official documents later from the Verification Center after creating your account.",
+                    "खाता बनाने के बाद आप सत्यापन केंद्र से दस्तावेज़ अपलोड कर सकते हैं।"
+                  )}
                 </p>
               </div>
             )}
 
-            {/* ═══ UNIVERSITY STEPS (Preserved Feature) ═══ */}
+            {/* ═══ UNIVERSITY STEPS ═══ */}
             {selectedRole === "university" && step === 1 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="uni-ar" className="block text-xs font-bold text-[#D7E3F8]">
-                    اسم الجامعة بالعربية
+                    {tl("اسم الجامعة بالعربية", "University Name (Arabic)", "विश्वविद्यालय नाम (अरबी)")}
                   </label>
                   <input
                     id="uni-ar"
                     type="text"
                     value={universityNameAr}
                     onChange={(e) => setUniversityNameAr(e.target.value)}
-                    placeholder="جامعة الملك..."
+                    placeholder={tl("جامعة الملك...", "University name in Arabic", "अरबी नाम")}
                     className={inputCls}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="uni-en" className="block text-xs font-bold text-[#D7E3F8]">
-                    اسم الجامعة بالإنجليزية
+                    {tl("اسم الجامعة بالإنجليزية", "University Name (English)", "विश्वविद्यालय नाम (अंग्रेज़ी)")}
                   </label>
                   <input
                     id="uni-en"
@@ -781,7 +798,7 @@ export function Register() {
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="uni-type" className="block text-xs font-bold text-[#D7E3F8]">
-                    نوع المؤسسة
+                    {tl("نوع المؤسسة", "Institution Type", "संस्थान प्रकार")}
                   </label>
                   <select
                     id="uni-type"
@@ -789,21 +806,21 @@ export function Register() {
                     onChange={(e) => setInstitutionType(e.target.value)}
                     className={inputCls}
                   >
-                    <option value="جامعة حكومية">جامعة حكومية</option>
-                    <option value="جامعة أهلية">جامعة أهلية</option>
-                    <option value="معهد تقني">معهد تقني</option>
+                    <option value="جامعة حكومية">{tl("جامعة حكومية", "Public University", "सरकारी विश्वविद्यालय")}</option>
+                    <option value="جامعة أهلية">{tl("جامعة أهلية", "Private University", "निजी विश्वविद्यालय")}</option>
+                    <option value="معهد تقني">{tl("معهد تقني", "Technical Institute", "तकनीकी संस्थान")}</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="uni-city" className="block text-xs font-bold text-[#D7E3F8]">
-                    المدينة
+                    {tl("المدينة", "City", "शहर")}
                   </label>
                   <input
                     id="uni-city"
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="الرياض"
+                    placeholder={tl("الرياض", "Riyadh", "रियाद")}
                     className={inputCls}
                   />
                 </div>
@@ -814,20 +831,20 @@ export function Register() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="uni-official" className="block text-xs font-bold text-[#D7E3F8]">
-                    اسم المسؤول الأكاديمي
+                    {tl("اسم المسؤول الأكاديمي", "Academic Official Name", "शैक्षणिक अधिकारी का नाम")}
                   </label>
                   <input
                     id="uni-official"
                     type="text"
                     value={officialName}
                     onChange={(e) => setOfficialName(e.target.value)}
-                    placeholder="د. ..."
+                    placeholder={tl("د. ...", "Dr. ...", "डॉ. ...")}
                     className={inputCls}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="uni-web" className="block text-xs font-bold text-[#D7E3F8]">
-                    الموقع الإلكتروني
+                    {tl("الموقع الإلكتروني", "Website", "वेबसाइट")}
                   </label>
                   <input
                     id="uni-web"
@@ -841,7 +858,7 @@ export function Register() {
                 </div>
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="uni-email" className="block text-xs font-bold text-[#D7E3F8]">
-                    البريد الإلكتروني الرسمي
+                    {tl("البريد الإلكتروني الرسمي", "Official Email", "आधिकारिक ईमेल")}
                   </label>
                   <input
                     id="uni-email"
@@ -855,7 +872,7 @@ export function Register() {
                 </div>
                 <div className="md:col-span-2 space-y-1.5">
                   <label htmlFor="uni-pw" className="block text-xs font-bold text-[#D7E3F8]">
-                    كلمة المرور ({fmtDigits(8)} أحرف على الأقل)
+                    {tl(`كلمة المرور (${fmtDigits(8)} أحرف على الأقل)`, "Password (min 8 characters)", "पासवर्ड (कम से कम 8 अक्षर)")}
                   </label>
                   <input
                     id="uni-pw"
@@ -873,10 +890,14 @@ export function Register() {
               <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-5 space-y-2">
                 <div className="flex items-center gap-2 text-[#8FB4FF]">
                   <ShieldCheck className="w-4 h-4" />
-                  <h3 className="text-xs font-extrabold text-white">توثيق الجهة التعليمية</h3>
+                  <h3 className="text-xs font-extrabold text-white">{tl("توثيق الجهة التعليمية", "University Verification", "विश्वविद्यालय सत्यापन")}</h3>
                 </div>
                 <p className="text-xs text-[#A9BCDC] leading-relaxed">
-                  يخضع حساب الجهة التعليمية للمراجعة بعد إنشاء الحساب لتفعيل كامل صلاحيات التدريب التعاوني والتقارير.
+                  {tl(
+                    "يخضع حساب الجهة التعليمية للمراجعة بعد إنشاء الحساب لتفعيل كامل صلاحيات التدريب التعاوني والتقارير.",
+                    "University accounts are reviewed after signup to unlock full co-op training and reporting tools.",
+                    "पंजीकरण के बाद पूर्ण को-ऑप और रिपोर्टिंग सुविधाओं के लिए खाते की समीक्षा की जाती है।"
+                  )}
                 </p>
               </div>
             )}
@@ -887,9 +908,9 @@ export function Register() {
                 {selectedRole === "company" && (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {[
-                      { id: "starter", title: "الباقة الأساسية", price: "مجانية" },
-                      { id: "pro", title: "باقة النمو", price: `${fmtDigits("1,299")} ر.س / شهر` },
-                      { id: "enterprise", title: "باقة المؤسسات", price: `${fmtDigits("2,899")} ر.س / شهر` },
+                      { id: "starter", title: tl("الباقة الأساسية", "Starter Plan", "स्टार्टर प्लान"), price: tl("مجانية", "Free", "मुफ़्त") },
+                      { id: "pro", title: tl("باقة النمو", "Growth Plan", "ग्रोथ प्लान"), price: tl(`${fmtDigits("1,299")} ر.س / شهر`, "1,299 SAR / mo", "1,299 SAR / माह") },
+                      { id: "enterprise", title: tl("باقة المؤسسات", "Enterprise Plan", "एंटरप्राइज़ प्लान"), price: tl(`${fmtDigits("2,899")} ر.س / شهر`, "2,899 SAR / mo", "2,899 SAR / माह") },
                     ].map((plan) => (
                       <button
                         key={plan.id}
@@ -915,7 +936,7 @@ export function Register() {
 
                 <div className="space-y-1.5">
                   <label htmlFor="reg-confirm-pw" className="block text-xs font-bold text-[#D7E3F8]">
-                    تأكيد كلمة المرور
+                    {tl("تأكيد كلمة المرور", "Confirm Password", "पासवर्ड की पुष्टि करें")}
                   </label>
                   <input
                     id="reg-confirm-pw"
@@ -923,7 +944,7 @@ export function Register() {
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="أعد إدخال كلمة المرور"
+                    placeholder={tl("أعد إدخال كلمة المرور", "Re-enter your password", "पासवर्ड फिर से दर्ज करें")}
                     className={inputCls}
                   />
                 </div>
@@ -936,14 +957,18 @@ export function Register() {
                     className="mt-0.5 w-4 h-4 rounded border-[#244482] bg-[#091936] text-[#2F6BF0]"
                   />
                   <span>
-                    أوافق على الشروط والأحكام وسياسة الخصوصية لمنصة وظائف فائدة.
+                    {tl(
+                      "أوافق على الشروط والأحكام وسياسة الخصوصية لمنصة وظائف فائدة.",
+                      "I agree to the Faeda Jobs Terms of Service and Privacy Policy.",
+                      "मैं फ़ायदा जॉब्स की नियम शर्तों और गोपनीयता नीति से सहमत हूँ।"
+                    )}
                   </span>
                 </label>
               </div>
             )}
           </form>
 
-          {/* ── Bottom Navigation Row matching PDF Pages 6 & 7 ── */}
+          {/* ── Bottom Navigation Row ── */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-2.5">
               <button
@@ -956,8 +981,8 @@ export function Register() {
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <span>{step < 4 ? "التالي" : "إنشاء الحساب"}</span>
-                    <ArrowLeft className="w-4 h-4" />
+                    <span>{step < 4 ? tl("التالي", "Next", "आगे") : tl("إنشاء الحساب", "Create Account", "खाता बनाएँ")}</span>
+                    <NextArrow className="w-4 h-4" />
                   </>
                 )}
               </button>
@@ -971,8 +996,8 @@ export function Register() {
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#244482] bg-[#0B1E42] hover:border-[#2F6BF0] px-4 py-2.5 text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer"
                 >
-                  <ArrowRight className="w-3.5 h-3.5" />
-                  <span>السابق</span>
+                  <PrevArrow className="w-3.5 h-3.5" />
+                  <span>{tl("السابق", "Back", "पीछे")}</span>
                 </button>
               )}
             </div>
@@ -980,22 +1005,22 @@ export function Register() {
             <div className="text-xs text-[#A9BCDC] flex flex-wrap items-center gap-3">
               {selectedRole !== "candidate" && (
                 <Link to="/auth/register" className="hover:text-white font-bold">
-                  باحث عن عمل
+                  {tl("باحث عن عمل", "Job Seeker", "उम्मीदवार")}
                 </Link>
               )}
               {selectedRole !== "company" && (
                 <Link to="/auth/register?role=company" className="hover:text-white font-bold">
-                  شركة
+                  {tl("شركة", "Company", "कंपनी")}
                 </Link>
               )}
               {selectedRole !== "university" && (
                 <Link to="/auth/register?role=university" className="hover:text-white font-bold">
-                  جامعة
+                  {tl("جامعة", "University", "विश्वविद्यालय")}
                 </Link>
               )}
               <span>•</span>
               <Link to={ROUTES.AUTH.LOGIN} className="text-[#8FB4FF] hover:text-white font-bold">
-                لديك حساب؟ تسجيل الدخول
+                {tl("لديك حساب؟ تسجيل الدخول", "Have an account? Sign In", "खाता है? लॉगिन करें")}
               </Link>
             </div>
           </div>

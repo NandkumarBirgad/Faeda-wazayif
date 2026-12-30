@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Award, CheckCircle2, Clock, Eye, ListChecks, ShieldCheck } from "lucide-react"
 import { portalService } from "@/shared/services/portal.service"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface VerificationItem {
@@ -22,6 +23,9 @@ interface Summary {
 }
 
 export function VerificationCenterPage() {
+  const { tl, language, isRTL } = useTrilingual()
+  const fmt = (v: number | string) => (language === "ar" ? toArabicIndicDigits(String(v)) : String(v))
+
   const [items, setItems] = useState<VerificationItem[]>([])
   const [summary, setSummary] = useState<Summary>({
     trust_level: "أساسي",
@@ -46,19 +50,35 @@ export function VerificationCenterPage() {
     const res = await portalService.updateVerificationItem(id, status)
     if (res?.items) setItems(res.items)
     if (res?.summary) setSummary(res.summary)
-    setNotice(status === "verified" ? "تم اعتماد التوثيق وإضافة الشارة إلى ملفك!" : "تم بدء طلب التوثيق وإرساله للمراجعة.")
+    setNotice(
+      status === "verified"
+        ? tl("تم اعتماد التوثيق وإضافة الشارة إلى ملفك!", "Verification approved and badge added!", "सत्यापन स्वीकृत और बैज जोड़ा गया!")
+        : tl("تم بدء طلب التوثيق وإرساله للمراجعة.", "Verification request sent for review.", "सत्यापन अनुरोध समीक्षा के लिए भेजा गया।")
+    )
     setTimeout(() => setNotice(""), 3200)
+  }
+
+  const mapTrustLevel = (val: string) => {
+    if (val === "أساسي") return tl("أساسي", "Basic", "बुनियादी")
+    if (val === "موثق") return tl("موثق", "Verified", "सत्यापित")
+    if (val === "موثق متقدم") return tl("موثق متقدم", "Advanced Verified", "उन्नत सत्यापित")
+    if (val === "موثق كامل") return tl("موثق كامل", "Fully Verified", "पूर्ण सत्यापित")
+    return val
   }
 
   const earnedBadges = items.filter((i) => i.status === "verified")
 
   return (
-    <div dir="rtl" className="mx-auto max-w-7xl space-y-6 pb-10">
+    <div dir={isRTL ? "rtl" : "ltr"} className="mx-auto max-w-7xl space-y-6 pb-10">
       <div>
-        <p className="text-xs font-medium text-blue-400">الثقة</p>
-        <h1 className="mt-1 text-2xl font-extrabold text-white">التوثيق</h1>
+        <p className="text-xs font-medium text-blue-400">{tl("الثقة", "Trust", "विश्वास")}</p>
+        <h1 className="mt-1 text-2xl font-extrabold text-white">{tl("التوثيق", "Verification Center", "सत्यापन केंद्र")}</h1>
         <p className="mt-1 text-sm text-slate-400">
-          وثّق هويتك ومؤهلاتك وخبراتك. كل توثيق يرفع ثقة الشركات في ملفك ويفتح مزايا إضافية.
+          {tl(
+            "وثّق هويتك ومؤهلاتك وخبراتك. كل توثيق يرفع ثقة الشركات في ملفك ويفتح مزايا إضافية.",
+            "Verify your identity, education, and experience to raise employer trust and unlock extra perks.",
+            "नियोक्ताओं का विश्वास बढ़ाने के लिए अपनी पहचान, शिक्षा और अनुभव सत्यापित करें।"
+          )}
         </p>
       </div>
 
@@ -73,37 +93,37 @@ export function VerificationCenterPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>مستوى التوثيق</span>
+            <span>{tl("مستوى التوثيق", "Trust Level", "विश्वास स्तर")}</span>
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-white">{summary.trust_level}</p>
-          <p className="text-[11px] text-slate-400">بحسب ما أنجزت</p>
+          <p className="mt-2 text-xl font-extrabold text-white">{mapTrustLevel(summary.trust_level)}</p>
+          <p className="text-[11px] text-slate-400">{tl("بحسب ما أنجزت", "Based on completed checks", "आपकी प्रगति के अनुसार")}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>موثّق</span>
+            <span>{tl("موثّق", "Verified", "सत्यापित")}</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">
-            {toArabicIndicDigits(`${summary.verified_count}/${summary.total}`)}
+            {fmt(`${summary.verified_count}/${summary.total}`)}
           </p>
-          <p className="text-[11px] text-slate-400">من أصل {toArabicIndicDigits(String(summary.total))}</p>
+          <p className="text-[11px] text-slate-400">{tl(`من أصل ${fmt(summary.total)}`, `Out of ${summary.total}`, `कुल ${summary.total} में से`)}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>قيد المراجعة</span>
+            <span>{tl("قيد المراجعة", "In Review", "समीक्षाधीन")}</span>
             <Clock className="h-4 w-4 text-amber-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{toArabicIndicDigits(String(summary.review_count))}</p>
-          <p className="text-[11px] text-slate-400">بانتظار الجهة</p>
+          <p className="mt-2 text-2xl font-extrabold text-white">{fmt(summary.review_count)}</p>
+          <p className="text-[11px] text-slate-400">{tl("بانتظار الجهة", "Awaiting authority", "संस्था की प्रतीक्षा")}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>المتبقي</span>
+            <span>{tl("المتبقي", "Remaining", "शेष")}</span>
             <ListChecks className="h-4 w-4 text-blue-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">{toArabicIndicDigits(String(summary.remaining_count))}</p>
-          <p className="text-[11px] text-slate-400">لم يبدأ</p>
+          <p className="mt-2 text-2xl font-extrabold text-white">{fmt(summary.remaining_count)}</p>
+          <p className="text-[11px] text-slate-400">{tl("لم يبدأ", "Not started", "शुरू नहीं हुआ")}</p>
         </div>
       </div>
 
@@ -111,8 +131,8 @@ export function VerificationCenterPage() {
         {/* Verification Items */}
         <section className="space-y-3 rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 lg:col-span-7">
           <div className="mb-2">
-            <h2 className="text-base font-bold text-white">عناصر التوثيق</h2>
-            <p className="text-xs text-slate-400">ابدأ بالأهم: الهوية ثم المؤهل ثم الخبرات.</p>
+            <h2 className="text-base font-bold text-white">{tl("عناصر التوثيق", "Verification Items", "सत्यापन आइटम")}</h2>
+            <p className="text-xs text-slate-400">{tl("ابدأ بالأهم: الهوية ثم المؤهل ثم الخبرات.", "Start with identity, then education, then experience.", "पहले पहचान, फिर शिक्षा, फिर अनुभव सत्यापित करें।")}</p>
           </div>
 
           {items.map((item) => (
@@ -132,11 +152,15 @@ export function VerificationCenterPage() {
                           : "bg-white/10 text-slate-300"
                     }`}
                   >
-                    {item.status === "verified" ? "موثّق" : item.status === "in_review" ? "قيد المراجعة" : "لم يبدأ"}
+                    {item.status === "verified"
+                      ? tl("موثّق", "Verified", "सत्यापित")
+                      : item.status === "in_review"
+                        ? tl("قيد المراجعة", "In Review", "समीक्षाधीन")
+                        : tl("لم يبدأ", "Not Started", "शुरू नहीं")}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-300">{item.desc}</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">المصدر: {item.source}</p>
+                <p className="mt-0.5 text-[11px] text-slate-400">{tl("المصدر:", "Source:", "स्रोत:")} {item.source}</p>
               </div>
 
               <div>
@@ -146,7 +170,7 @@ export function VerificationCenterPage() {
                     onClick={() => updateItem(item.id, "in_review")}
                     className="rounded-xl bg-[#2F6BF0] px-4 py-2 text-xs font-bold text-white hover:bg-blue-500"
                   >
-                    ابدأ التوثيق
+                    {tl("ابدأ التوثيق", "Start Check", "सत्यापन शुरू करें")}
                   </button>
                 )}
                 {item.status === "in_review" && (
@@ -155,12 +179,12 @@ export function VerificationCenterPage() {
                     onClick={() => updateItem(item.id, "verified")}
                     className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
                   >
-                    إنهاء المراجعة (محاكاة)
+                    {tl("إنهاء المراجعة (محاكاة)", "Complete Review (Sim)", "समीक्षा पूर्ण (सिमुलेशन)")}
                   </button>
                 )}
                 {item.status === "verified" && (
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
-                    <CheckCircle2 className="h-4 w-4" /> مكتمل
+                    <CheckCircle2 className="h-4 w-4" /> {tl("مكتمل", "Completed", "पूर्ण")}
                   </span>
                 )}
               </div>
@@ -173,14 +197,14 @@ export function VerificationCenterPage() {
           <section className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5">
             <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
               <Award className="h-4 w-4 text-blue-400" />
-              ما يفتحه كل مستوى
+              {tl("ما يفتحه كل مستوى", "What Each Level Unlocks", "प्रत्येक स्तर के लाभ")}
             </h3>
             <div className="space-y-2.5 text-xs">
               {[
-                { badge: "أساسي", desc: "ملف عادي يظهر في البحث.", color: "bg-slate-600/40 text-slate-200" },
-                { badge: "موثق", desc: "شارة التوثيق وأولوية أعلى في نتائج البحث.", color: "bg-blue-500/20 text-blue-300" },
-                { badge: "موثق متقدم", desc: "التقديم السريع، وظهور ملفك لأصحاب العمل المهتمين بالموثقين.", color: "bg-emerald-500/20 text-emerald-300" },
-                { badge: "موثق كامل", desc: "ترشيح مباشر للوظائف الحصرية وأعلى درجة ثقة.", color: "bg-amber-500/20 text-amber-300" },
+                { badge: tl("أساسي", "Basic", "बुनियादी"), desc: tl("ملف عادي يظهر في البحث.", "Standard profile shown in search.", "खोज में दिखने वाली सामान्य प्रोफ़ाइल।"), color: "bg-slate-600/40 text-slate-200" },
+                { badge: tl("موثق", "Verified", "सत्यापित"), desc: tl("شارة التوثيق وأولوية أعلى في نتائج البحث.", "Verified badge and higher search ranking.", "सत्यापन बैज और बेहतर रैंकिंग।"), color: "bg-blue-500/20 text-blue-300" },
+                { badge: tl("موثق متقدم", "Advanced", "उन्नत"), desc: tl("التقديم السريع، وظهور ملفك لأصحاب العمل المهتمين بالموثقين.", "Fast apply and priority visibility.", "तेज़ आवेदन और विशेष दृश्यता।"), color: "bg-emerald-500/20 text-emerald-300" },
+                { badge: tl("موثق كامل", "Full", "पूर्ण"), desc: tl("ترشيح مباشر للوظائف الحصرية وأعلى درجة ثقة.", "Direct nominations for exclusive roles.", "विशिष्ट नौकरियों के लिए सीधा नामांकन।"), color: "bg-amber-500/20 text-amber-300" },
               ].map((lvl) => (
                 <div key={lvl.badge} className="flex items-start gap-2.5 rounded-xl bg-[#061329]/80 p-3">
                   <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${lvl.color}`}>{lvl.badge}</span>
@@ -193,11 +217,11 @@ export function VerificationCenterPage() {
           <section className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5">
             <h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-white">
               <Eye className="h-4 w-4 text-emerald-400" />
-              ما تراه الشركة
+              {tl("ما تراه الشركة", "What Employers See", "कंपनियाँ क्या देखती हैं")}
             </h3>
-            <p className="mb-3 text-xs text-slate-400">هكذا تظهر شارات ملفك أمام الشركات.</p>
+            <p className="mb-3 text-xs text-slate-400">{tl("هكذا تظهر شارات ملفك أمام الشركات.", "Preview of badges shown to companies.", "कंपनियों को दिखने वाले बैज।")}</p>
             {earnedBadges.length === 0 ? (
-              <p className="rounded-xl bg-[#061329]/80 p-4 text-center text-xs text-slate-400">لا توجد شارات بعد.</p>
+              <p className="rounded-xl bg-[#061329]/80 p-4 text-center text-xs text-slate-400">{tl("لا توجد شارات بعد.", "No badges earned yet.", "अभी कोई बैज नहीं है।")}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {earnedBadges.map((b) => (
@@ -217,9 +241,9 @@ export function VerificationCenterPage() {
 
       <ContinueJourneyStrip
         items={[
-          { title: "لوحة تحكم حسابي", description: "تحكم في الخصوصية والأمان والإشعارات.", to: "/candidate/account", accent: "cobalt" },
-          { title: "تحويل الحسابات", description: "التنقل بين أدوارك المرتبطة بنفس الهوية.", to: "/candidate/switch-accounts", accent: "sky" },
-          { title: "بطاقتي الذكية", description: "أرفق سيرتك الموثقة ببطاقة سيرة فائدة.", to: "/candidate/my-card", accent: "emerald" },
+          { title: tl("لوحة تحكم حسابي", "Account Control Panel", "खाता नियंत्रण पैनल"), description: tl("تحكم في الخصوصية والأمان والإشعارات.", "Manage privacy, security, and alerts.", "गोपनीयता, सुरक्षा और अलर्ट प्रबंधित करें।"), to: "/account-control", accent: "cobalt" },
+          { title: tl("تحويل الحسابات", "Switch Accounts", "खाते बदलें"), description: tl("التنقل بين أدوارك المرتبطة بنفس الهوية.", "Switch between linked roles.", "समान पहचान के साथ भूमिकाएँ बदलें।"), to: "/switch-accounts", accent: "sky" },
+          { title: tl("اللغة والمنطقة", "Language & Region", "भाषा और क्षेत्र"), description: tl("ضبط اللغة والعملة والتوقيت.", "Configure language, currency, and timezone.", "भाषा, मुद्रा और समय क्षेत्र चुनें।"), to: "/language-region", accent: "emerald" },
         ]}
       />
     </div>

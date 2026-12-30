@@ -21,11 +21,19 @@ export function ContinueJourneyStrip({
 }) {
   const { language, isRTL } = useTranslation()
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
-  const headingText = title || (language === "ar" ? "واصل رحلتك" : "Continue Your Journey")
+  const headingText =
+    title ||
+    (language === "ar"
+      ? "واصل رحلتك"
+      : language === "hi"
+      ? "अपनी यात्रा जारी रखें"
+      : "Continue Your Journey")
   const subText =
     subtitle ||
     (language === "ar"
       ? "صفحات مرتبطة بما تعمل عليه الآن"
+      : language === "hi"
+      ? "आपके वर्तमान कार्य से जुड़े संबंधित पृष्ठ"
       : "Related screens connected to what you are working on now")
 
   return (

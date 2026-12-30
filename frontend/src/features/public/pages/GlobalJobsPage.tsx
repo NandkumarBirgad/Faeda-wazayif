@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Bookmark, Briefcase, Globe2, Laptop, Plane, ShieldCheck } from "lucide-react"
 import { portalService } from "@/shared/services/portal.service"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
 interface GlobalJob {
@@ -21,6 +22,7 @@ interface GlobalJob {
 }
 
 export function GlobalJobsPage() {
+  const { tl, language, isRTL, setLanguage } = useTrilingual()
   const [jobs, setJobs] = useState<GlobalJob[]>([])
   const [savedIds, setSavedIds] = useState<string[]>([])
   const [fx, setFx] = useState<Record<string, number>>({ SAR: 1, USD: 0.2667, EUR: 0.246, GBP: 0.21, AED: 0.98, QAR: 0.97, CAD: 0.365, MYR: 1.24 })
@@ -29,7 +31,6 @@ export function GlobalJobsPage() {
   const [visaOnly, setVisaOnly] = useState(false)
   const [relocOnly, setRelocOnly] = useState(false)
   const [displayCurrency, setDisplayCurrency] = useState("SAR")
-  const [lang, setLang] = useState<"ar" | "en">("ar")
 
   useEffect(() => {
     portalService
@@ -65,30 +66,33 @@ export function GlobalJobsPage() {
   const remoteCount = filtered.filter((j) => j.mode === "remote").length
 
   return (
-    <div dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-7xl space-y-6 pb-16 lg:pb-12">
+    <div dir={isRTL ? "rtl" : "ltr"} className="mx-auto max-w-7xl space-y-6 pb-16 lg:pb-12">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-blue-400">{lang === "ar" ? "الفرص" : "Opportunities"}</p>
-          <h1 className="mt-1 text-2xl font-extrabold text-white">{lang === "ar" ? "وظائف عالمية" : "Global Jobs"}</h1>
+          <p className="text-xs font-medium text-blue-400">{tl("الفرص", "Opportunities", "अवसर")}</p>
+          <h1 className="mt-1 text-2xl font-extrabold text-white">{tl("وظائف عالمية", "Global Jobs", "ग्लोबल नौकरियाँ")}</h1>
           <p className="mt-1 text-sm text-slate-400">
-            {lang === "ar"
-              ? "ابحث عن وظائف في أكثر من دولة، مع التأشيرة والانتقال والرواتب بعملتك."
-              : "Search international roles with visa sponsorship, relocation, and salary conversion."}
+            {tl(
+              "ابحث عن وظائف في أكثر من دولة، مع التأشيرة والانتقال والرواتب بعملتك.",
+              "Search international roles with visa sponsorship, relocation, and salary conversion.",
+              "वीज़ा प्रायोजन, रीलोकेशन और अपनी मुद्रा में वेतन रूपांतरण के साथ अंतर्राष्ट्रीय नौकरियाँ खोजें।"
+            )}
           </p>
         </div>
         <div className="flex gap-1 rounded-xl border border-white/10 bg-[#0A1D3D] p-1 text-xs">
-          <button type="button" onClick={() => setLang("ar")} className={`rounded-lg px-3 py-1 font-bold ${lang === "ar" ? "bg-[#2F6BF0] text-white" : "text-slate-300"}`}>العربية</button>
-          <button type="button" onClick={() => setLang("en")} className={`rounded-lg px-3 py-1 font-bold ${lang === "en" ? "bg-[#2F6BF0] text-white" : "text-slate-300"}`}>English</button>
+          <button type="button" onClick={() => setLanguage("ar")} className={`rounded-lg px-3 py-1 font-bold cursor-pointer ${language === "ar" ? "bg-[#2F6BF0] text-white" : "text-slate-300"}`}>العربية</button>
+          <button type="button" onClick={() => setLanguage("en")} className={`rounded-lg px-3 py-1 font-bold cursor-pointer ${language === "en" ? "bg-[#2F6BF0] text-white" : "text-slate-300"}`}>English</button>
+          <button type="button" onClick={() => setLanguage("hi")} className={`rounded-lg px-3 py-1 font-bold cursor-pointer ${language === "hi" ? "bg-[#2F6BF0] text-white" : "text-slate-300"}`}>हिन्दी</button>
         </div>
       </div>
 
       {/* 4 KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: lang === "ar" ? "الدول" : "Countries", value: Math.max(0, countries.length - 1), icon: Globe2, color: "text-blue-400" },
-          { label: lang === "ar" ? "الوظائف المعروضة" : "Open Roles", value: filtered.length, icon: Briefcase, color: "text-emerald-400" },
-          { label: lang === "ar" ? "بتأشيرة" : "Visa Sponsored", value: visaCount, icon: Plane, color: "text-sky-400" },
-          { label: lang === "ar" ? "عن بُعد" : "Remote", value: remoteCount, icon: Laptop, color: "text-amber-400" },
+          { label: tl("الدول", "Countries", "देश"), value: Math.max(0, countries.length - 1), icon: Globe2, color: "text-blue-400" },
+          { label: tl("الوظائف المعروضة", "Open Roles", "खुली नौकरियाँ"), value: filtered.length, icon: Briefcase, color: "text-emerald-400" },
+          { label: tl("بتأشيرة", "Visa Sponsored", "वीज़ा प्रायोजित"), value: visaCount, icon: Plane, color: "text-sky-400" },
+          { label: tl("عن بُعد", "Remote", "रिमोट"), value: remoteCount, icon: Laptop, color: "text-amber-400" },
         ].map((k) => (
           <div key={k.label} className="rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-4">
             <div className="flex items-center justify-between text-xs text-slate-400">
@@ -104,40 +108,40 @@ export function GlobalJobsPage() {
         {/* Filters */}
         <aside className="space-y-4 lg:col-span-4">
           <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 text-xs">
-            <h2 className="text-sm font-bold text-white">{lang === "ar" ? "التصفية" : "Filters"}</h2>
+            <h2 className="text-sm font-bold text-white">{tl("التصفية", "Filters", "फ़िल्टर")}</h2>
 
             <div>
-              <label className="mb-1.5 block text-slate-300">{lang === "ar" ? "الدولة" : "Country"}</label>
+              <label className="mb-1.5 block text-slate-300">{tl("الدولة", "Country", "देश")}</label>
               <div className="flex flex-wrap gap-1.5">
                 {countries.map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setCountry(c)}
-                    className={`rounded-full px-3 py-1 font-semibold transition ${
+                    className={`rounded-full px-3 py-1 font-semibold transition cursor-pointer ${
                       country === c ? "bg-[#2F6BF0] text-white" : "border border-white/10 bg-[#061329] text-slate-300"
                     }`}
                   >
-                    {c === "all" ? (lang === "ar" ? "كل الدول" : "All") : c}
+                    {c === "all" ? tl("كل الدول", "All Countries", "सभी देश") : c}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-slate-300">{lang === "ar" ? "نمط العمل" : "Work Mode"}</label>
+              <label className="mb-1.5 block text-slate-300">{tl("نمط العمل", "Work Mode", "कार्य मोड")}</label>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { key: "all", label: lang === "ar" ? "الكل" : "All" },
-                  { key: "onsite", label: lang === "ar" ? "حضوري" : "On-site" },
-                  { key: "hybrid", label: lang === "ar" ? "هجين" : "Hybrid" },
-                  { key: "remote", label: lang === "ar" ? "عن بُعد" : "Remote" },
+                  { key: "all", label: tl("الكل", "All", "सभी") },
+                  { key: "onsite", label: tl("حضوري", "On-site", "ऑन-साइट") },
+                  { key: "hybrid", label: tl("هجين", "Hybrid", "हाइब्रिड") },
+                  { key: "remote", label: tl("عن بُعد", "Remote", "रिमोट") },
                 ].map((m) => (
                   <button
                     key={m.key}
                     type="button"
                     onClick={() => setMode(m.key)}
-                    className={`rounded-full px-3 py-1 font-semibold ${
+                    className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
                       mode === m.key ? "bg-[#2F6BF0] text-white" : "border border-white/10 bg-[#061329] text-slate-300"
                     }`}
                   >
@@ -148,17 +152,17 @@ export function GlobalJobsPage() {
             </div>
 
             <label className="flex cursor-pointer items-center justify-between">
-              <span className="text-slate-200">{lang === "ar" ? "تأشيرة عمل تتكفل بها الشركة" : "Visa Sponsorship"}</span>
+              <span className="text-slate-200">{tl("تأشيرة عمل تتكفل بها الشركة", "Visa Sponsorship", "वीज़ा प्रायोजन")}</span>
               <input type="checkbox" checked={visaOnly} onChange={(e) => setVisaOnly(e.target.checked)} className="accent-blue-500" />
             </label>
 
             <label className="flex cursor-pointer items-center justify-between">
-              <span className="text-slate-200">{lang === "ar" ? "دعم الانتقال والسكن" : "Relocation Support"}</span>
+              <span className="text-slate-200">{tl("دعم الانتقال والسكن", "Relocation Support", "रीलोकेशन सहायता")}</span>
               <input type="checkbox" checked={relocOnly} onChange={(e) => setRelocOnly(e.target.checked)} className="accent-blue-500" />
             </label>
 
             <div>
-              <label className="mb-1 block text-slate-300">{lang === "ar" ? "عرض الرواتب بعملة" : "Display Currency"}</label>
+              <label className="mb-1 block text-slate-300">{tl("عرض الرواتب بعملة", "Display Currency", "मुद्रा चुनें")}</label>
               <select
                 value={displayCurrency}
                 onChange={(e) => setDisplayCurrency(e.target.value)}
@@ -175,13 +179,13 @@ export function GlobalJobsPage() {
           <section className="space-y-2.5 rounded-2xl border border-white/10 bg-[#0A1D3D]/85 p-5 text-xs">
             <h3 className="flex items-center gap-2 text-sm font-bold text-white">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              {lang === "ar" ? "جاهزيتك للعمل في الخارج" : "International Readiness"}
+              {tl("جاهزيتك للعمل في الخارج", "International Readiness", "अंतर्राष्ट्रीय तत्परता")}
             </h3>
             {[
-              { label: "جواز السفر موثّق", status: "منجز", color: "text-emerald-300" },
-              { label: "تصديق المؤهل دولياً", status: "قيد المراجعة", color: "text-amber-300" },
-              { label: "توثيق الخبرة من جهة العمل", status: "منجز", color: "text-emerald-300" },
-              { label: "وثائق الانتقال", status: "لم يبدأ", color: "text-slate-400" },
+              { label: tl("جواز السفر موثّق", "Passport verified", "पासपोर्ट सत्यापित"), status: tl("منجز", "Done", "पूर्ण"), color: "text-emerald-300" },
+              { label: tl("تصديق المؤهل دولياً", "Degree attestation", "डिग्री प्रमाणीकरण"), status: tl("قيد المراجعة", "In Review", "समीक्षाधीन"), color: "text-amber-300" },
+              { label: tl("توثيق الخبرة من جهة العمل", "Experience verified", "अनुभव सत्यापित"), status: tl("منجز", "Done", "पूर्ण"), color: "text-emerald-300" },
+              { label: tl("وثائق الانتقال", "Relocation documents", "रीलोकेशन दस्तावेज़"), status: tl("لم يبدأ", "Not Started", "शुरू नहीं"), color: "text-slate-400" },
             ].map((item) => (
               <div key={item.label} className="flex justify-between rounded-lg bg-[#061329]/80 px-3 py-2">
                 <span className="text-slate-200">{item.label}</span>
@@ -189,7 +193,7 @@ export function GlobalJobsPage() {
               </div>
             ))}
             <Link to="/verification" className="block rounded-xl bg-[#2F6BF0]/20 py-2 text-center font-bold text-blue-300 hover:bg-[#2F6BF0]/30">
-              {lang === "ar" ? "إكمال التوثيق" : "Complete Verification"}
+              {tl("إكمال التوثيق", "Complete Verification", "सत्यापन पूरा करें")}
             </Link>
           </section>
         </aside>
@@ -203,8 +207,8 @@ export function GlobalJobsPage() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-extrabold text-white">{lang === "ar" ? job.title : job.title_en}</h3>
-                      <p className="text-xs text-slate-400">{job.company} · {job.city}، {job.country}</p>
+                      <h3 className="text-sm font-extrabold text-white">{language === "ar" ? job.title : job.title_en}</h3>
+                      <p className="text-xs text-slate-400">{job.company} · {job.city}, {job.country}</p>
                     </div>
                     <span className="shrink-0 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
                       {job.match}%
@@ -213,10 +217,14 @@ export function GlobalJobsPage() {
 
                   <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-bold">
                     <span className="rounded-md bg-white/10 px-2 py-0.5 text-slate-200">
-                      {job.mode === "remote" ? "عن بُعد" : job.mode === "hybrid" ? "هجين" : "حضوري"}
+                      {job.mode === "remote"
+                        ? tl("عن بُعد", "Remote", "रिमोट")
+                        : job.mode === "hybrid"
+                        ? tl("هجين", "Hybrid", "हाइब्रिड")
+                        : tl("حضوري", "On-site", "ऑन-साइट")}
                     </span>
-                    {job.visa && <span className="rounded-md bg-sky-500/20 px-2 py-0.5 text-sky-300">تأشيرة عمل</span>}
-                    {job.relocation && <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-emerald-300">دعم الانتقال</span>}
+                    {job.visa && <span className="rounded-md bg-sky-500/20 px-2 py-0.5 text-sky-300">{tl("تأشيرة عمل", "Visa Sponsored", "वीज़ा")}</span>}
+                    {job.relocation && <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-emerald-300">{tl("دعم الانتقال", "Relocation", "रीलोकेशन")}</span>}
                   </div>
 
                   <div className="mt-4 rounded-xl bg-[#061329]/80 p-3 text-xs">
@@ -224,7 +232,7 @@ export function GlobalJobsPage() {
                       {convert(job.salary_min, job.orig_currency)} – {convert(job.salary_max, job.orig_currency)} {displayCurrency}
                     </p>
                     <p className="mt-0.5 text-[10px] text-slate-400" dir="ltr">
-                      Original: {job.salary_min.toLocaleString()} – {job.salary_max.toLocaleString()} {job.orig_currency}
+                      {tl("الأصلي", "Original", "मूल")}: {job.salary_min.toLocaleString()} – {job.salary_max.toLocaleString()} {job.orig_currency}
                     </p>
                   </div>
                 </div>
@@ -233,18 +241,18 @@ export function GlobalJobsPage() {
                   <button
                     type="button"
                     onClick={() => toggleSave(job.id)}
-                    className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
                       isSaved ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300" : "border-white/15 bg-white/5 text-slate-200"
                     }`}
                   >
                     <Bookmark className="h-3.5 w-3.5" />
-                    {isSaved ? (lang === "ar" ? "محفوظة" : "Saved") : (lang === "ar" ? "حفظ" : "Save")}
+                    {isSaved ? tl("محفوظة", "Saved", "सहेजा गया") : tl("حفظ", "Save", "सहेजें")}
                   </button>
                   <Link
-                    to="/candidate/jobs"
+                    to="/jobs"
                     className="flex-1 rounded-xl bg-[#2F6BF0] py-2 text-center text-xs font-bold text-white hover:bg-blue-500"
                   >
-                    {lang === "ar" ? "تقديم" : "Apply"}
+                    {tl("تقديم", "Apply", "आवेदन करें")}
                   </Link>
                 </div>
               </div>
@@ -255,9 +263,9 @@ export function GlobalJobsPage() {
 
       <ContinueJourneyStrip
         items={[
-          { title: "اللغة والمنطقة", description: "اضبط عملتك ومنطقتك الزمنية وتقويمك.", to: "/language-region", accent: "cobalt" },
-          { title: "جامعات عالمية", description: "قارن الجامعات الدولية واعتماداتها.", to: "/global-universities", accent: "sky" },
-          { title: "مركز التوثيق", description: "أكمل التصديق الدولي لمؤهلاتك.", to: "/verification", accent: "emerald" },
+          { title: tl("اللغة والمنطقة", "Language & Region", "भाषा और क्षेत्र"), description: tl("اضبط عملتك ومنطقتك الزمنية وتقويمك.", "Set your currency, timezone, and calendar.", "अपनी मुद्रा और समय क्षेत्र चुनें।"), to: "/language-region", accent: "cobalt" },
+          { title: tl("جامعات عالمية", "Global Universities", "ग्लोबल विश्वविद्यालय"), description: tl("قارن الجامعات الدولية واعتماداتها.", "Compare international universities & accreditations.", "अंतर्राष्ट्रीय विश्वविद्यालयों की तुलना करें।"), to: "/global-universities", accent: "sky" },
+          { title: tl("مركز التوثيق", "Verification Center", "सत्यापन केंद्र"), description: tl("أكمل التصديق الدولي لمؤهلاتك.", "Complete international credential verification.", "अंतर्राष्ट्रीय सत्यापन पूरा करें।"), to: "/verification", accent: "emerald" },
         ]}
       />
     </div>
