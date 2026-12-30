@@ -186,6 +186,31 @@ export function MarketingDesignStudioPanel() {
               </button>
             </div>
           </div>
+
+          {/* Approval Request Box (PDF p.75 End Column) */}
+          <form onSubmit={handleSubmitApproval} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
+            <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <FileCheck className="w-4 h-4 text-[#8FB4FF]" />
+              <span>{L("طلب الاعتماد", "Submit for Final Approval")}</span>
+            </h4>
+            <textarea
+              rows={3}
+              value={approvalNote}
+              onChange={(e) => setApprovalNote(e.target.value)}
+              placeholder={L("اشرح ما غيّرته ولماذا لتسريع موافقة الإدارة...", "Describe changes for faster sign-off...")}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white placeholder-[#7C95BC] focus:outline-none focus:border-[#2F6BF0]"
+            />
+            <p className="text-[11px] text-[#A9BCDC]">
+              {L("يُنشر التصميم على الموقع مباشرة بعد موافقة مدير الموقع.", "Publishes live upon site admin sign-off.")}
+            </p>
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold cursor-pointer"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{L("إرسال للاعتماد", "Send for Approval")}</span>
+            </button>
+          </form>
         </div>
 
         {/* Right/Main Area: Interactive Canvas + Site Pages + Approval Request */}
@@ -283,33 +308,6 @@ export function MarketingDesignStudioPanel() {
               ))}
             </div>
           </div>
-
-          {/* Approval Request Box */}
-          <form onSubmit={handleSubmitApproval} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-5 space-y-3">
-            <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
-              <FileCheck className="w-4 h-4 text-[#8FB4FF]" />
-              <span>{L("طلب الاعتماد", "Submit for Final Approval")}</span>
-            </h4>
-            <textarea
-              rows={2}
-              value={approvalNote}
-              onChange={(e) => setApprovalNote(e.target.value)}
-              placeholder={L("اشرح ما غيّرته ولماذا لتسريع موافقة الإدارة...", "Describe changes for faster sign-off...")}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-xs text-white placeholder-[#7C95BC] focus:outline-none focus:border-[#2F6BF0]"
-            />
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] text-[#A9BCDC]">
-                {L("يُنشر التصميم على الموقع مباشرة بعد موافقة مدير الموقع.", "Publishes live upon site admin sign-off.")}
-              </span>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-extrabold cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>{L("إرسال للاعتماد", "Send for Approval")}</span>
-              </button>
-            </div>
-          </form>
         </div>
       </div>
     </div>

@@ -121,13 +121,13 @@ export function UniversityCoopReportsHubPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="w-44">
+          <div className="w-56">
             <FaedaSelect value={semester} onChange={(e) => setSemester(e.target.value)}>
               <option value="الأول 2026">الفصل الأول 2026</option>
               <option value="الثاني 2026">الفصل الثاني 2026</option>
             </FaedaSelect>
           </div>
-          <div className="w-40">
+          <div className="w-44">
             <FaedaSelect value={weekNum} onChange={(e) => setWeekNum(e.target.value)}>
               <option value="الأسبوع الثامن">الأسبوع الثامن</option>
               <option value="الأسبوع السابع">الأسبوع السابع</option>

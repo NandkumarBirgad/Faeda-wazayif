@@ -11,6 +11,7 @@ import { useState, useEffect, useRef, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
+import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import {
   Video,
   VideoOff,
@@ -825,6 +826,34 @@ export function OnSiteMeetingRoomPage() {
               </div>
             </div>
           </div>
+
+          <ContinueJourneyStrip
+            items={
+              user?.role === "company"
+                ? [
+                    { title: L("المقابلات", "Interviews"), description: L("إدارة المقابلات المجدولة والمباشرة", "Manage scheduled & live interviews"), to: "/company/interviews" },
+                    { title: L("استقطاب الفرق", "Team Sourcing"), description: L("اكتشاف الفرق المتكاملة للشركات", "Discover ready-made squads"), to: "/company/teams", accent: "sky" },
+                    { title: L("لوحة الشركة", "Company Dashboard"), description: L("العودة إلى مؤشرات التوظيف", "Return to hiring KPIs"), to: "/company/dashboard", accent: "emerald" },
+                  ]
+                : user?.role === "university"
+                  ? [
+                      { title: L("لوحة الجامعة", "University Dashboard"), description: L("متابعة الخريجين والمؤشرات", "Track graduates & KPIs"), to: "/university/dashboard" },
+                      { title: L("التدريب التعاوني", "Co-op Training"), description: L("إدارة الزيارات والإشراف", "Manage visits & supervision"), to: "/university/coop-supervision", accent: "sky" },
+                      { title: L("تقارير الطلاب", "Student Reports"), description: L("مراجعة التقارير الأسبوعية", "Review weekly reports"), to: "/university/coop-reports", accent: "emerald" },
+                    ]
+                  : user?.role === "admin"
+                    ? [
+                        { title: L("مقابلات المنصة", "Admin Interviews"), description: L("متابعة المقابلات والتقييمات", "Oversee platform interviews"), to: "/admin/interviews" },
+                        { title: L("التقارير", "Reports"), description: L("قارئ التقارير الشهرية", "Monthly report reader"), to: "/admin/reports", accent: "sky" },
+                        { title: L("لوحة الإدارة", "Admin Dashboard"), description: L("المؤشرات التنفيذية", "Executive KPIs"), to: "/admin/dashboard", accent: "emerald" },
+                      ]
+                    : [
+                        { title: L("التحضير للمقابلة", "Interview Prep"), description: L("الأسئلة والمحاكاة قبل اللقاء", "Prep questions & simulation"), to: "/video-interview" },
+                        { title: L("التقديم كفريق", "Apply as a Team"), description: L("التقديم على الوظائف كفريق واحد", "Apply to roles as a squad"), to: "/candidate/jobs", accent: "sky" },
+                        { title: L("لوحة الباحث", "Candidate Dashboard"), description: L("العودة إلى لوحة الباحث عن عمل", "Return to candidate hub"), to: "/candidate/dashboard", accent: "emerald" },
+                      ]
+            }
+          />
         </div>
       </div>
     )

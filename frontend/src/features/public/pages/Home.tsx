@@ -577,8 +577,8 @@ export function Home() {
         <motion.section
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.4 }}
           className="rounded-3xl bg-gradient-to-l from-[#1C4AC6] via-[#265DE0] to-[#3B7BFA] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[var(--faeda-shadow-glow)]"
         >
           <div className="text-center sm:text-start space-y-1">
