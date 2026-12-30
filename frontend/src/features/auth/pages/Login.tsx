@@ -38,6 +38,7 @@ import { ROUTES } from "@/config/routes"
 import { useTranslation } from "@/i18n"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
+import { LanguageSelector } from "@/components/shared/LanguageSelector"
 
 export function Login() {
   const navigate = useNavigate()
@@ -163,6 +164,7 @@ export function Login() {
         </nav>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          <LanguageSelector variant="compact" dropdownAlign="end" />
           <button
             type="button"
             aria-label="الإشعارات"

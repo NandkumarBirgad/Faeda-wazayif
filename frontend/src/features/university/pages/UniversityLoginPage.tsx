@@ -4,6 +4,7 @@ import { ShieldCheck, Lock, Fingerprint } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { apiClient } from "@/lib/api-client"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
+import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import toast from "react-hot-toast"
 
 const ROLES = ["رئيس القسم", "مسؤول التدريب", "مشرف أكاديمي", "منسق التوظيف", "عميد الكلية"]
@@ -49,11 +50,14 @@ export function UniversityLoginPage() {
   return (
     <div className="min-h-screen bg-[#061329] text-white p-4 sm:p-8 flex flex-col" dir={isRTL ? "rtl" : "ltr"}>
       <div className="max-w-5xl w-full mx-auto space-y-8 flex-1 flex flex-col">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <FaedaBrandMark compact />
-          <Link to="/register/university" className="px-4 py-2 rounded-xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8]">
-            {L("تسجيل جامعة جديدة", "Register University")}
-          </Link>
+          <div className="flex items-center gap-2">
+            <LanguageSelector variant="compact" dropdownAlign="end" />
+            <Link to="/register/university" className="px-4 py-2 rounded-xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8]">
+              {L("تسجيل جامعة جديدة", "Register University")}
+            </Link>
+          </div>
         </div>
 
         <div className="flex-1 flex items-center justify-center">

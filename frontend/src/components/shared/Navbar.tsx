@@ -219,8 +219,9 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* End: Minimal Notifications Bell + Profile Avatar Menu (PDF Page 18) */}
+        {/* End: Language Switcher + Notifications Bell + Profile Avatar Menu */}
         <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <LanguageSelector variant="compact" dropdownAlign="end" />
           <NotificationsPopover />
 
           <div className="relative" ref={moreRef}>
@@ -366,8 +367,9 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu Button & Font Selector */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Mobile Language Switcher, Menu Button & Font Selector */}
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <LanguageSelector variant="compact" dropdownAlign="end" />
           <button
             type="button"
             onClick={() => setIsFontModalOpen(true)}

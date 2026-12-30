@@ -164,14 +164,12 @@ export function LanguageSelector({
           {showCurrency ? `${currentOption.nativeLabel} · ${currency}` : currentOption.nativeLabel}
         </span>
 
-        {!showCurrency && (
-          <ChevronDown
-            className={cn(
-              "w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 shrink-0",
-              isOpen && "rotate-180 text-white"
-            )}
-          />
-        )}
+        <ChevronDown
+          className={cn(
+            "w-3.5 h-3.5 text-[#8FB4FF] transition-transform duration-200 shrink-0",
+            isOpen && "rotate-180 text-white"
+          )}
+        />
       </button>
 
       {/* Dropdown Menu */}
@@ -184,7 +182,7 @@ export function LanguageSelector({
             transition={{ duration: 0.15, ease: "easeOut" }}
             role="listbox"
             className={cn(
-              "absolute mt-2 w-52 rounded-2xl border border-border bg-[#0B1E38]/95 p-1.5 shadow-2xl backdrop-blur-2xl z-50",
+              "absolute mt-2 w-52 rounded-2xl border border-[#1E3B75] bg-[#07152E] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] z-50",
               dropdownAlign === "end" ? "end-0" : "start-0"
             )}
           >

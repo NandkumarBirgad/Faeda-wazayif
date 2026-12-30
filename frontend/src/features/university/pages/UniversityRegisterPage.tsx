@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { Check, Upload } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
+import { LanguageSelector } from "@/components/shared/LanguageSelector"
 import { portalService } from "@/shared/services/portal.service"
 import toast from "react-hot-toast"
 
@@ -48,11 +49,14 @@ export function UniversityRegisterPage() {
   return (
     <div className="min-h-screen bg-[#061329] text-white p-4 sm:p-8 flex flex-col" dir={isRTL ? "rtl" : "ltr"}>
       <div className="max-w-5xl w-full mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <FaedaBrandMark compact />
-          <Link to="/login/university" className="px-4 py-2 rounded-xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8]">
-            {L("تسجيل الدخول", "Sign In")}
-          </Link>
+          <div className="flex items-center gap-2">
+            <LanguageSelector variant="compact" dropdownAlign="end" />
+            <Link to="/login/university" className="px-4 py-2 rounded-xl bg-[#0C1F44] border border-[#1E3B75] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8]">
+              {L("تسجيل الدخول", "Sign In")}
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

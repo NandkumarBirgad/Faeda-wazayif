@@ -39,6 +39,7 @@ import { toArabicIndicDigits } from "@/lib/localization.utils"
 import type { RegisterRole } from "../types/auth.types"
 import { FaedaBrandMark } from "@/components/shared/FaedaBrandMark"
 import { BackPageWatermark } from "@/components/shared/BackPageWatermark"
+import { LanguageSelector } from "@/components/shared/LanguageSelector"
 
 const COUNTRIES = [
   { value: "Saudi Arabia", label: "السعودية", dial: "+966" },
@@ -286,6 +287,7 @@ export function Register() {
         </nav>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          <LanguageSelector variant="compact" dropdownAlign="end" />
           <button
             type="button"
             aria-label="الإشعارات"
