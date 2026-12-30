@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { useAuthStore } from "@/store/auth.store"
+import { apiClient } from "@/lib/api-client"
+import { API_CONFIG } from "@/config/api"
 import { postsService } from "../services/posts.service"
 import type { PostArticle, CreatePostDTO, PostComment } from "../types/posts.types"
 import type { RoleLensType } from "../components/posts/PostLensFilters"
@@ -7,7 +9,7 @@ import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import toast from "react-hot-toast"
 
 export function usePostsFeed() {
-  const { tl, language } = useTrilingual()
+  const { tl } = useTrilingual()
   const { user, login } = useAuthStore()
 
   // Detected Account Persona (University, Company, Job Seeker)
@@ -74,73 +76,94 @@ export function usePostsFeed() {
     )
   }
 
-  // Handle Quick Post Publishing
-  const handlePublishQuickPost = (content: string, mediaUrl?: string, quickType: string = "general") => {
-    const newPost: PostArticle = {
-      id: Date.now(),
-      title: content.slice(0, 70) + (content.length > 70 ? "..." : ""),
-      slug: `user-post-${Date.now()}`,
-      summary: content.slice(0, 120),
-      content,
-      category: quickType === "coop" ? "التدريب التعاوني" : quickType === "job" ? "وظائف" : "تحديثات مهنية",
-      accountType: activePersonaRole,
-      postType: quickType === "coop" ? "coop_seeking" : "career_tips",
-      tags: ["منصة_فائدة", "تحديث_مهني", "سوق_العمل_السعودي"],
-      coverImage: mediaUrl || "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&h=600&fit=crop",
-      publishedAt: new Date().toISOString(),
-      readTime: "Just now",
-      views: 12,
-      likes: 1,
-      commentsCount: 0,
-      sharesCount: 0,
-      savesCount: 0,
-      isLiked: true,
-      author: {
-        name: user?.name || "عمر بن خالد المنصور",
-        title:
-          activePersonaRole === "candidate"
-            ? "طالب متدرب تعاوني (400 ساعة) • مهندس برمجيات"
-            : activePersonaRole === "university"
-            ? "المشرف الأكاديمي • جامعة الملك فيصل"
-            : "مسؤول استقطاب المواهب • أرامكو الرقمية",
-        avatar:
-          activePersonaRole === "university"
-            ? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop"
-            : "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop",
-        isVerified: true,
-        username: "current-user",
-        accountType: activePersonaRole,
-        badge:
-          activePersonaRole === "candidate"
-            ? "🎓 طالب متدرب تعاوني (400 ساعة)"
-            : activePersonaRole === "university"
-            ? "🏛️ المشرف الأكاديمي المعتمد"
-            : "🏢 شريك موثق",
-      },
-      coopDetails:
-        activePersonaRole === "candidate"
-          ? {
-              completedHours: 310,
-              totalHours: 400,
-              supervisorName: "د. خالد بن إبراهيم السليمان",
-              supervisorTitle: "أستاذ مشارك - المشرف الأكاديمي للتدريب التعاوني",
-              supervisorDepartment: "كلية علوم الحاسب وتقنية المعلومات",
-              universityName: "جامعة الملك فيصل",
-              hostCompanyName: "أرامكو السعودية (مركز الابتكار)",
-            }
-          : undefined,
-      comments: [],
-    }
+  // Handle Quick Post Publishing — persists to real backend DB (POST /api/v1/posts)
+  const handlePublishQuickPost = async (
+    content: string,
+    mediaUrl?: string,
+    quickType: string = "general"
+  ): Promise<boolean> => {
+    const trimmed = content.trim()
+    if (!trimmed) return false
+    const acctType: "university" | "company" | "candidate" =
+      user?.role === "university" ? "university" : user?.role === "company" ? "company" : "candidate"
+    const postType =
+      quickType === "innovation"
+        ? "research_paper"
+        : quickType === "project"
+        ? "portfolio_showcase"
+        : quickType === "achievement"
+        ? "achievements"
+        : quickType === "coop"
+        ? "coop_seeking"
+        : acctType === "company"
+        ? "hiring_general"
+        : acctType === "university"
+        ? "research_paper"
+        : "career_tips"
+    const category =
+      quickType === "innovation"
+        ? "ابتكار وبحث"
+        : quickType === "project"
+        ? "المشاريع والأعمال"
+        : quickType === "achievement"
+        ? "إنجازات مهنية"
+        : quickType === "coop"
+        ? "التدريب التعاوني"
+        : quickType === "job"
+        ? "وظائف"
+        : "تحديثات مهنية"
 
-    setPosts((prev) => [newPost, ...prev])
-    toast.success(
-      language === "ar"
-        ? "تم نشر تحديثك المهني بنجاح عبر منصة فائدة! 🚀"
-        : "Your post has been published to Faeda Feed successfully! 🚀"
-    )
+    try {
+      const { data } = await apiClient.post<{ success: boolean; post: PostArticle }>(
+        API_CONFIG.ENDPOINTS.POSTS.CREATE,
+        {
+          title: trimmed.length > 72 ? `${trimmed.slice(0, 72)}...` : trimmed,
+          content: trimmed,
+          summary: trimmed.slice(0, 140),
+          accountType: acctType,
+          postType,
+          category,
+          tags: [category],
+          coverImage: mediaUrl || undefined,
+        }
+      )
+      if (data?.post) {
+        setPosts((prev) => [data.post, ...prev])
+        toast.success(
+          tl(
+            "تم نشر وحفظ منشورك في الشبكة المهنية بنجاح!",
+            "Your post has been published and saved!",
+            "आपकी पोस्ट प्रकाशित और सहेजी गई!"
+          )
+        )
+        return true
+      }
+      return false
+    } catch (err: any) {
+      const status = err?.response?.status
+      if (status === 401) {
+        toast.error(
+          tl(
+            "يرجى تسجيل الدخول أولاً لنشر منشور في الشبكة المهنية.",
+            "Please sign in to publish a post.",
+            "पोस्ट प्रकाशित करने के लिए साइन इन करें।"
+          )
+        )
+      } else {
+        toast.error(
+          err?.response?.data?.error ||
+            tl(
+              "تعذّر حفظ المنشور حالياً. يرجى المحاولة لاحقاً.",
+              "Could not save post right now. Please try again.",
+              "पोस्ट सहेजी नहीं जा सकी। पुनः प्रयास करें।"
+            )
+        )
+      }
+      return false
+    }
   }
 
-  // Handle Like Toggle
+  // Handle Like Toggle — real backend call (POST /api/v1/posts/:id/like)
   const handleToggleLike = (postId: number) => {
     setPosts((prev) =>
       prev.map((post) => {
@@ -152,6 +175,18 @@ export function usePostsFeed() {
         return post
       })
     )
+    apiClient
+      .post<{ success: boolean; likes: number; isLiked: boolean }>(
+        API_CONFIG.ENDPOINTS.POSTS.LIKE(postId)
+      )
+      .then(({ data }) => {
+        if (typeof data?.likes === "number") {
+          setPosts((prev) =>
+            prev.map((p) => (p.id === postId ? { ...p, likes: data.likes, isLiked: data.isLiked } : p))
+          )
+        }
+      })
+      .catch(() => {})
   }
 
   // Handle Follow Toggle
@@ -161,38 +196,43 @@ export function usePostsFeed() {
       const next = !current
       toast.success(
         next
-          ? tl(`تمت متابعة ${username} بنجاح! ⭐`, `Followed ${username} successfully! ⭐`, `सफलतापूर्वक फॉलो किया गया! ⭐`)
-          : tl(`تم إلغاء متابعة ${username}`, `Unfollowed ${username}`, `अनफॉलो किया गया`)
+          ? tl(`تمت متابعة ${username} بنجاح!`, `Followed ${username}!`, `फ़ॉलो किया गया!`)
+          : tl(`تم إلغاء متابعة ${username}`, `Unfollowed ${username}`, `अनफ़ॉलो किया गया`)
       )
       return { ...prev, [username]: next }
     })
   }
 
-  // Handle Add Comment
+  // Handle Add Comment — persists via POST /api/v1/posts/:id/comments
   const handleAddComment = (postId: number, text: string) => {
-    const newComment: PostComment = {
-      id: Date.now(),
-      author: user?.name || "عمر المنصور",
-      avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop",
-      text,
-      time: "Just now",
-      createdAt: new Date().toISOString(),
-    }
-
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id === postId) {
-          const updatedComments = [...(p.comments || []), newComment]
-          return {
-            ...p,
-            comments: updatedComments,
-            commentsCount: (p.commentsCount || 0) + 1,
-          }
+    apiClient
+      .post<{ success: boolean; comment: PostComment; commentsCount: number }>(
+        API_CONFIG.ENDPOINTS.POSTS.COMMENTS(postId),
+        { text, author: user?.name || "عضو فائدة" }
+      )
+      .then(({ data }) => {
+        if (data?.comment) {
+          setPosts((prev) =>
+            prev.map((p) =>
+              p.id === postId
+                ? {
+                    ...p,
+                    comments: [...(p.comments || []), data.comment],
+                    commentsCount: data.commentsCount ?? (p.commentsCount || 0) + 1,
+                  }
+                : p
+            )
+          )
+          toast.success(tl("تم حفظ تعليقك بنجاح!", "Comment saved!", "टिप्पणी सहेजी गई!"))
         }
-        return p
       })
-    )
-    toast.success(tl("تمت إضافة تعليقك المهني بنجاح!", "Comment added successfully!", "टिप्पणी जोड़ी गई!"))
+      .catch((err: any) => {
+        if (err?.response?.status === 401) {
+          toast.error(tl("سجّل الدخول لإضافة تعليق.", "Sign in to comment.", "टिप्पणी करने के लिए साइन इन करें।"))
+        } else {
+          toast.error(tl("تعذّر إرسال التعليق حالياً.", "Could not submit comment.", "टिप्पणी भेजी नहीं जा सकी।"))
+        }
+      })
   }
 
   // Handle Campaign Created

@@ -2,19 +2,30 @@ import { useState, useMemo, useEffect } from "react"
 import { useSearchParams, Link } from "react-router-dom"
 import {
   Search,
-  Sparkles,
   X,
-  GraduationCap,
-  Building2,
-  UserCheck,
-  LayoutGrid,
-  Calendar,
-  Rocket,
   CheckCircle2,
+  Paperclip,
+  Send,
+  Users,
+  Briefcase,
+  TrendingUp,
+  Video,
+  Mail,
+  Code2,
+  Palette,
+  BarChart3,
+  Megaphone,
+  Bookmark,
   Plus,
+  ChevronDown,
+  ArrowLeft,
+  ArrowRight,
   Hash,
 } from "lucide-react"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
+import { useTranslation } from "@/i18n"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
+import { getAvatarInitial } from "@/lib/utils"
 import type { ProfessionalActivityItem, PostArticle, PostContributor } from "../types/posts.types"
 import { usePostsFeed } from "../hooks/usePostsFeed"
 import { ProfessionalActivityCard } from "../components/posts/ProfessionalActivityCard"
@@ -32,6 +43,7 @@ import { EditableRegion } from "@/components/shared/EditableRegion"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 import { useSitePreviewStore } from "@/store/sitePreview.store"
 import { useAuthStore } from "@/store/auth.store"
+import { apiClient } from "@/lib/api-client"
 import toast from "react-hot-toast"
 
 const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
@@ -212,19 +224,28 @@ const STRUCTURED_ACTIVITIES: ProfessionalActivityItem[] = [
 
 export function PostsPage() {
   const { tl } = useTrilingual()
+  const { language, isRTL } = useTranslation()
   const { isAuthenticated, user } = useAuthStore()
   const userRole = user?.role
   const [searchParams] = useSearchParams()
   const initialTeamId = searchParams.get("teamId") || undefined
   const getCopy = useSitePreviewStore((s) => s.getCopy)
-  const networkTitle = getCopy("posts", "hero_title", "الشبكة المهنية", "Professional Network", "ar")
-  const networkSubtitle = getCopy("posts", "hero_subtitle", "منشورات الفرق والأعضاء، فرص التعاون، وبناء العلاقات المهنية عبر فائدة", "Team & member showcases, collaborative opportunities, and verified network connections", "ar")
+  const networkTitle = getCopy("posts", "hero_title", "الشبكة المهنية", "Professional Network", language)
+  const networkSubtitle = getCopy(
+    "posts",
+    "hero_subtitle",
+    "منشورات الفرق والشركات والجامعات في مكان واحد",
+    "Posts from teams, companies, and universities in one place",
+    language
+  )
+
+  const fmt = (s: string | number) => (language === "ar" ? toArabicIndicDigits(String(s)) : String(s))
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
 
   const {
     posts,
     followedAuthors,
-    activePersonaRole,
-    handleSwitchPersona,
+    handlePublishQuickPost,
     handleToggleLike,
     handleToggleFollow,
     handleAddComment,
@@ -233,23 +254,41 @@ export function PostsPage() {
     updatePostCommentsCount,
   } = usePostsFeed()
 
-  // Main Page View Mode: Professional Network Feed (Instagram-Style) | Structured Activities | Career Timeline | Advertising Campaigns
   const [viewMode, setViewMode] = useState<"feed" | "activities" | "timeline" | "campaigns">("feed")
-  const [feedAccountFilter, setFeedAccountFilter] = useState<"all" | "university" | "company" | "candidate">("all")
+  const [feedFilter, setFeedFilter] = useState<"all" | "teams" | "company" | "university" | "jobs" | "innovations">("all")
   const [activeHashtag, setActiveHashtag] = useState<string | null>(null)
   const [feedSearchQuery, setFeedSearchQuery] = useState("")
+  const [showSearch, setShowSearch] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(4)
 
-  // Filter structured activities
+  // Inline Composer (PDF p.18)
+  const [composerIdentity, setComposerIdentity] = useState<"team" | "university" | "personal">(
+    userRole === "university" ? "university" : userRole === "candidate" ? "personal" : "team"
+  )
+  const [composerText, setComposerText] = useState("")
+  const [composerType, setComposerType] = useState<"post" | "project" | "innovation" | "achievement">("post")
+  const [isPublishing, setIsPublishing] = useState(false)
+  const [liveJobsCount, setLiveJobsCount] = useState<number | null>(null)
+  const [liveTeamsCount, setLiveTeamsCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    apiClient
+      .get("/api/v1/public/stats")
+      .then(({ data }) => {
+        if (typeof data?.stats?.jobs === "number") setLiveJobsCount(data.stats.jobs)
+        if (typeof data?.stats?.teams === "number") setLiveTeamsCount(data.stats.teams)
+      })
+      .catch(() => {})
+  }, [])
+
+  // Structured activities filters
   const [activitySearchQuery, setActivitySearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
 
   // Modals
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(Boolean(initialTeamId))
-
   useEffect(() => {
-    if (initialTeamId) {
-      setIsCreateModalOpen(true)
-    }
+    if (initialTeamId) setIsCreateModalOpen(true)
   }, [initialTeamId])
   const [selectedCVPost, setSelectedCVPost] = useState<any | null>(null)
   const [selectedProfileTarget, setSelectedProfileTarget] = useState<CrossRoleProfileTarget | null>(null)
@@ -259,20 +298,40 @@ export function PostsPage() {
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false)
   const [isNetworkPostStudioOpen, setIsNetworkPostStudioOpen] = useState(false)
 
-  // Network Feed Posts Filter (Account Type, Hashtags, Search)
+  const handleInlinePublish = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (isPublishing) return
+    if (!composerText.trim()) {
+      toast.error(tl("اكتب محتوى المنشور أولاً", "Write something before publishing", "पहले कुछ लिखें"))
+      return
+    }
+    setIsPublishing(true)
+    const ok = await handlePublishQuickPost(composerText.trim(), undefined, composerType)
+    setIsPublishing(false)
+    if (ok) setComposerText("")
+  }
+
   const networkFeedPosts = useMemo(() => {
     let list = posts
-    if (feedAccountFilter !== "all") {
-      list = list.filter((p) => p.accountType === feedAccountFilter)
+    if (feedFilter === "teams") {
+      list = list.filter((p) => Boolean(p.teamAttribution) || p.accountType === "candidate")
+    } else if (feedFilter === "company") {
+      list = list.filter((p) => p.accountType === "company")
+    } else if (feedFilter === "university") {
+      list = list.filter((p) => p.accountType === "university")
+    } else if (feedFilter === "jobs") {
+      list = list.filter((p) => Boolean(p.companyDetails) || /وظيف|توظيف|استقطاب|hiring|job/i.test(`${p.title} ${p.content}`))
+    } else if (feedFilter === "innovations") {
+      list = list.filter((p) => Boolean(p.coopDetails) || Boolean(p.doctorDetails) || /ابتكار|بحث|مشروع|innovation|research/i.test(`${p.title} ${p.content}`))
     }
     if (activeHashtag) {
       const cleanH = activeHashtag.toLowerCase().replace(/^#/, "")
-      list = list.filter((p) => {
-        const inTags = p.tags?.some((t) => t.toLowerCase().includes(cleanH))
-        const inHashtags = p.hashtags?.some((h) => h.toLowerCase().includes(cleanH))
-        const inContent = p.content?.toLowerCase().includes(cleanH)
-        return inTags || inHashtags || inContent
-      })
+      list = list.filter(
+        (p) =>
+          p.tags?.some((t) => t.toLowerCase().includes(cleanH)) ||
+          p.hashtags?.some((h) => h.toLowerCase().includes(cleanH)) ||
+          p.content?.toLowerCase().includes(cleanH)
+      )
     }
     if (feedSearchQuery.trim()) {
       const q = feedSearchQuery.toLowerCase()
@@ -281,36 +340,29 @@ export function PostsPage() {
           p.title?.toLowerCase().includes(q) ||
           p.content?.toLowerCase().includes(q) ||
           p.author?.name?.toLowerCase().includes(q) ||
-          p.contributor?.name?.toLowerCase().includes(q) ||
           p.tags?.some((t) => t.toLowerCase().includes(q))
       )
     }
     return list
-  }, [posts, feedAccountFilter, activeHashtag, feedSearchQuery])
+  }, [posts, feedFilter, activeHashtag, feedSearchQuery])
 
-  // Filter structured activities
   const filteredActivities = STRUCTURED_ACTIVITIES.filter((act) => {
     const matchesSearch =
       activitySearchQuery === "" ||
       act.employeeName.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
       act.currentPosition.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
       act.companyName.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
-      (act.details?.description &&
-        act.details.description.toLowerCase().includes(activitySearchQuery.toLowerCase()))
-
+      (act.details?.description && act.details.description.toLowerCase().includes(activitySearchQuery.toLowerCase()))
     const matchesFilter =
       filterType === "all" ||
       (filterType === "positions" &&
         (act.type === "started_position" || act.type === "joined_company" || act.type === "professional_milestone")) ||
       (filterType === "projects" && act.type === "completed_project") ||
       (filterType === "coop" && act.type === "completed_coop") ||
-      (filterType === "qualifications" &&
-        (act.type === "added_qualification" || act.type === "completed_certification"))
-
+      (filterType === "qualifications" && (act.type === "added_qualification" || act.type === "completed_certification"))
     return matchesSearch && matchesFilter
   })
 
-  // Handlers for 360° Profile inspection
   const handleOpenAuthorProfile = (author: any) => {
     setSelectedProfileTarget({
       name: author.name,
@@ -342,588 +394,593 @@ export function PostsPage() {
     })
   }
 
+  // Role-safe navigation links
+  const teamHref = userRole === "company" ? "/company/teams" : userRole === "university" ? "/university/students" : userRole === "admin" ? "/admin/dashboard" : "/candidate/teams"
+  const jobsHref = userRole === "company" ? "/company/jobs" : userRole === "admin" ? "/admin/jobs" : "/jobs"
+  const marketHref = userRole === "candidate" ? "/candidate/market-value" : "/market-trends"
+  const interviewsHref = userRole === "company" ? "/company/interviews" : userRole === "university" ? "/university/coop-supervision" : userRole === "admin" ? "/admin/interviews" : "/candidate/interviews"
+  const mailHref = userRole === "company" ? "/company/mail" : userRole === "university" ? "/university/mail" : userRole === "admin" ? "/admin/mail" : "/candidate/mail"
+  const profileHref = userRole === "company" ? "/company/profile" : userRole === "university" ? "/university/profile" : userRole === "admin" ? "/admin/settings" : "/candidate/profile"
+  const newTeamHref = userRole === "company" ? "/company/teams" : userRole === "university" ? "/university/incubator" : userRole === "admin" ? "/admin/tasks" : "/candidate/teams/create"
+  const campaignHref = userRole === "company" ? "/company/campaigns" : userRole === "university" ? "/university/campaigns" : userRole === "admin" ? "/admin/marketing" : "/candidate/campaigns"
+  const reportsHref = userRole === "university" ? "/university/coop-reports" : userRole === "admin" ? "/admin/reports" : userRole === "company" ? "/company/dashboard" : "/candidate/reports"
+
+  const identityCardName = user?.name || tl("فريق فائدة", "Faeda Team", "फ़ायदा टीम")
+  const identityCardSub =
+    userRole === "company"
+      ? tl("حساب شركة موثق", "Verified Company", "सत्यापित कंपनी")
+      : userRole === "university"
+      ? tl("جهة تعليمية معتمدة", "Accredited University", "मान्यता प्राप्त विश्वविद्यालय")
+      : tl("تطوير المواقع · الرياض", "Web Dev · Riyadh", "वेब विकास · रियाद")
+  const identityGlyph = getAvatarInitial(identityCardName, language) || (language === "ar" ? "ف" : "F")
+
+  const displayedPosts = networkFeedPosts.slice(0, visibleCount)
+  const hasMorePosts = networkFeedPosts.length > visibleCount
+
+  // SVG circular completion ring (92%)
+  const pct = 92
+  const ringR = 22
+  const ringC = 2 * Math.PI * ringR
+  const ringOffset = ringC - (pct / 100) * ringC
+
+  const journeyItems =
+    userRole === "company"
+      ? [
+          { title: tl("استقطاب الفرق", "Team Sourcing", "टीम सोर्सिंग"), description: tl("تصفح الفرق الجاهزة للتعاقد", "Discover ready-made squads"), to: "/company/teams" },
+          { title: tl("نشر وظيفة جماعية", "Post Group Job", "ग्रुप जॉब"), description: tl("إعلان موجه للفرق المهنية", "Targeted squad opportunity"), to: "/company/jobs/publish-team", accent: "sky" as const },
+          { title: tl("لوحة الشركة", "Company Dashboard", "कंपनी डैशबोर्ड"), description: tl("مؤشرات التوظيف والمقابلات", "Hiring funnel & interviews"), to: "/company/dashboard", accent: "emerald" as const },
+        ]
+      : userRole === "university"
+      ? [
+          { title: tl("حاضنة الابتكارات", "Innovations Hub", "नवाचार केंद्र"), description: tl("إدارة ابتكارات الطلاب والأبحاث", "Track campus innovations"), to: "/university/incubator" },
+          { title: tl("تتبع الخريجين", "Graduate Tracking", "स्नातक ट्रैकिंग"), description: tl("جاهزية التوظيف والشراكات", "Employment readiness"), to: "/university/students", accent: "sky" as const },
+          { title: tl("لوحة الجامعة", "University Dashboard", "यूनिवर्सिटी डैशबोर्ड"), description: tl("مؤشرات الأداء والتقارير", "KPIs & reports"), to: "/university/dashboard", accent: "emerald" as const },
+        ]
+      : userRole === "admin"
+      ? [
+          { title: tl("استوديو التسويق", "Marketing Studio", "मार्केटिंग स्टूडियो"), description: tl("تصميم وإدارة الحملات", "Design & approve campaigns"), to: "/admin/marketing" },
+          { title: tl("التقارير", "Reports", "रिपोर्ट"), description: tl("تقارير الأقسام والمؤشرات", "Department reports"), to: "/admin/reports", accent: "sky" as const },
+          { title: tl("لوحة التحكم", "Control Dashboard", "डैशबोर्ड"), description: tl("مؤشرات المنصة المباشرة", "Live platform stats"), to: "/admin/dashboard", accent: "emerald" as const },
+        ]
+      : [
+          { title: tl("إنشاء فريق", "Create a Team", "टीम बनाएं"), description: tl("معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة", "Guided team creation wizard"), to: "/candidate/teams/create" },
+          { title: tl("اختيار أعضاء الفريق", "Choose Team Members", "सदस्य चुनें"), description: tl("اختر الأعضاء من الكفاءات المعتمدة مع التوفر والقيمة السوقية", "Certified talent directory"), to: "/candidate/teams/select-members", accent: "sky" as const },
+          { title: tl("ملف الفريق", "Team Profile", "टीम प्रोफ़ाइल"), description: tl("الملف العام للفريق: الأعضاء والتخصصات والمشاريع", "Public team profile & projects"), to: "/candidate/teams", accent: "emerald" as const },
+        ]
+
   return (
-    <div className={`min-h-screen bg-transparent text-foreground ${isAuthenticated ? "pt-4 pb-16" : "pt-24 pb-20"} relative selection:bg-[#2F6BF0]/30 font-sans`}>
-      {/* Subtle Cobalt Ambient Glow */}
-      <div className="fixed top-0 left-0 w-[650px] h-[550px] bg-[#2F6BF0]/10 rounded-full blur-[150px] pointer-events-none" />
-      <div className="fixed top-96 right-0 w-[550px] h-[450px] bg-[#1E3B75]/15 rounded-full blur-[150px] pointer-events-none" />
+    <div
+      className={`w-full overflow-x-hidden text-foreground ${isAuthenticated ? "pt-2 pb-20" : "pt-8 pb-24"} relative font-sans`}
+      dir={isRTL ? "rtl" : "ltr"}
+    >
+      <div className="mx-auto w-full max-w-[1260px] px-2 sm:px-4 relative z-10 space-y-5 min-w-0">
+        {/* ── Clean PDF Page 18 Centered Header ── */}
+        <header className="text-center space-y-1.5 py-2">
+          <EditableRegion
+            pageKey="posts"
+            sectionKey="hero_title"
+            label="عنوان الشبكة المهنية"
+            valueAr={networkTitle}
+            valueEn="Professional Network"
+          >
+            <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">{networkTitle}</h1>
+          </EditableRegion>
+          <EditableRegion
+            pageKey="posts"
+            sectionKey="hero_subtitle"
+            label="وصف الشبكة المهنية"
+            valueAr={networkSubtitle}
+            valueEn="Posts from teams, companies, and universities in one place"
+          >
+            <p className="text-xs sm:text-sm text-[#A9BCDC]">{networkSubtitle}</p>
+          </EditableRegion>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 space-y-5">
-        {/* ── COMPACT NETWORK HEADER BAR matching Screenshot #22 ── */}
-        <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-b border-[#1E3B75]">
-          <div className="space-y-1">
-            <EditableRegion
-              pageKey="posts"
-              sectionKey="hero_title"
-              label="عنوان الشبكة المهنية"
-              valueAr={networkTitle}
-              valueEn="Professional Network"
-            >
-              <h1 className="text-2xl sm:text-3xl font-black text-white font-heading">
-                {networkTitle}
-              </h1>
-            </EditableRegion>
-            <EditableRegion
-              pageKey="posts"
-              sectionKey="hero_subtitle"
-              label="وصف الشبكة المهنية"
-              valueAr={networkSubtitle}
-              valueEn="Team & member showcases, collaborative opportunities, and verified network connections"
-            >
-              <p className="text-xs text-[#A9BCDC] mt-0.5">
-                {networkSubtitle}
-              </p>
-            </EditableRegion>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Compact Persona Switcher */}
-            <div className="flex items-center gap-1 p-1 bg-[#091936] rounded-xl border border-[#1E3B75] text-[11px] font-bold">
+          {/* Subtle single-line view toggle (keeps Activities/Timeline/Campaigns reachable without wide clutter bars) */}
+          <div className="flex items-center justify-center flex-wrap gap-1 pt-1">
+            {[
+              { id: "feed" as const, label: tl("الشبكة", "Feed", "फ़ीड") },
+              { id: "activities" as const, label: tl("الأنشطة المهنية", "Activities", "गतिविधियाँ") },
+              { id: "timeline" as const, label: tl("الجدول الزمني", "Timeline", "समयरेखा") },
+              { id: "campaigns" as const, label: tl("الحملات", "Campaigns", "अभियान") },
+            ].map((tab) => (
               <button
+                key={tab.id}
                 type="button"
-                onClick={() => handleSwitchPersona("university")}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                  activePersonaRole === "university" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
+                onClick={() => setViewMode(tab.id)}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                  viewMode === tab.id
+                    ? "bg-[#2F6BF0]/20 text-[#8FB4FF] border border-[#2F6BF0]/40"
+                    : "text-[#7C95BC] hover:text-white border border-transparent"
                 }`}
               >
-                {tl("جامعة", "University")}
+                {tab.label}
               </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchPersona("company")}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                  activePersonaRole === "company" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
-                }`}
-              >
-                {tl("شركة", "Company")}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchPersona("candidate")}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                  activePersonaRole === "candidate" ? "bg-[#2F6BF0] text-white" : "text-[#A9BCDC] hover:text-white"
-                }`}
-              >
-                {tl("باحث", "Talent")}
-              </button>
-            </div>
-
-            <Link
-              to="/posts/create"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-bold transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{tl("منشور جديد (5 عناصر)", "New Post")}</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setIsCreateModalOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[#D7E3F8] text-xs font-bold transition-all cursor-pointer"
-            >
-              <Rocket className="w-3.5 h-3.5 text-[#8FB4FF]" />
-              <span>{tl("حملة", "Campaign")}</span>
-            </button>
+            ))}
           </div>
-        </div>
+        </header>
 
-        {/* ── TOP-LEVEL VIEW MODE TABS ── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-[#0C1F44] border border-[#1E3B75]">
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setViewMode("feed")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                viewMode === "feed"
-                  ? "bg-[#2F6BF0] text-white"
-                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
-              }`}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>{tl("الشبكة المهنية والمنشورات", "Professional Network Feed", "नेटवर्क फ़ीड")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#07152E]/75 font-mono">
-                {networkFeedPosts.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode("activities")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                viewMode === "activities"
-                  ? "bg-[#2F6BF0] text-white"
-                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span>{tl("بطاقات الأنشطة المهنية", "Structured Activity Cards", "संरचित गतिविधि कार्ड")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#07152E]/75 font-mono">
-                {STRUCTURED_ACTIVITIES.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode("timeline")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                viewMode === "timeline"
-                  ? "bg-[#2F6BF0] text-white"
-                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
-              }`}
-            >
-              <Calendar className="w-4 h-4" />
-              <span>{tl("الجدول الزمني للأنشطة", "Career Activity Timeline", "करियर समयरेखा")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode("campaigns")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                viewMode === "campaigns"
-                  ? "bg-[#2F6BF0] text-white"
-                  : "text-[#A9BCDC] hover:text-white hover:bg-[#091936]"
-              }`}
-            >
-              <Rocket className="w-4 h-4" />
-              <span>{tl("حملات التسويق والفرص (وحدة مستقلة)", "Marketing Campaigns Module", "विपणन अभियान मॉड्यूल")}</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#091936] text-[#8FB4FF] font-mono">
-                3
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* ── ROUTING BASED ON ACTIVE VIEW MODE ── */}
         {viewMode === "feed" ? (
-          /* ── 1. PDF PAGE 2 3-COLUMN PROFESSIONAL NETWORK FEED ── */
-          <div className="space-y-6">
-            {/* Audience Segment & Hashtag Filter Bar */}
-            <div className="p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-xl space-y-3">
-              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-                {/* Account Type Filters (Matches PDF p.18) */}
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
-                  <button
-                    type="button"
-                    onClick={() => setFeedAccountFilter("all")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      feedAccountFilter === "all"
-                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
-                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
-                    }`}
-                  >
-                    {tl("جميع الفئات", "All Categories", "सभी श्रेणियां")}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setFeedAccountFilter("university")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                      feedAccountFilter === "university"
-                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
-                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
-                    }`}
-                  >
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    <span>{tl("الجامعات والأبحاث", "Universities & Research", "विश्वविद्यालय")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setFeedAccountFilter("company")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                      feedAccountFilter === "company"
-                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
-                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
-                    }`}
-                  >
-                    <Building2 className="w-3.5 h-3.5" />
-                    <span>{tl("الشركات والحملات", "Companies & Campaigns", "कंपनियां")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setFeedAccountFilter("candidate")}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                      feedAccountFilter === "candidate"
-                        ? "bg-[#2F6BF0] text-white shadow-md shadow-[#2F6BF0]/25"
-                        : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
-                    }`}
-                  >
-                    <UserCheck className="w-3.5 h-3.5" />
-                    <span>{tl("الباحثون عن عمل", "Job Seekers", "नौकरी चाहने वाले")}</span>
-                  </button>
+          /* ── Exact PDF Page 18 3-Column Network Workspace ── */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5 items-start min-w-0">
+            {/* ── RIGHT COLUMN (3 cols in RTL start) ── */}
+            <aside className="hidden lg:block lg:col-span-3 space-y-4 min-w-0">
+              {/* 1. Identity Card + 5 Vertical Links */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
+                <div className="text-center space-y-2">
+                  <div className="w-12 h-12 rounded-2xl bg-[#2F6BF0] mx-auto flex items-center justify-center text-white font-black text-lg">
+                    {identityGlyph}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-white truncate">{identityCardName}</h3>
+                    <p className="text-[11px] text-[#A9BCDC] truncate">{identityCardSub}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1E3B75] text-xs">
+                    <div>
+                      <div className="font-black text-white tabular-nums">{fmt(liveTeamsCount ?? 56)}</div>
+                      <div className="text-[10px] text-[#A9BCDC]">{tl("فريق مسجل", "Teams", "टीमें")}</div>
+                    </div>
+                    <div>
+                      <div className="font-black text-white tabular-nums">{fmt(liveJobsCount ?? 14)}</div>
+                      <div className="text-[10px] text-[#A9BCDC]">{tl("فرصة", "Opportunities", "अवसर")}</div>
+                    </div>
+                  </div>
                 </div>
-
-                {/* Real-time search */}
-                <div className="relative min-w-[220px]">
-                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8FB4FF]" />
-                  <input
-                    type="text"
-                    value={feedSearchQuery}
-                    onChange={(e) => setFeedSearchQuery(e.target.value)}
-                    placeholder={tl(
-                      "ابحث بالمنشور، الكاتب، أو الوسم...",
-                      "Search posts, authors, or hashtags...",
-                      "खोजें..."
-                    )}
-                    className="w-full ps-9 pe-8 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0]"
-                  />
-                  {feedSearchQuery && (
-                    <button
-                      onClick={() => setFeedSearchQuery("")}
-                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[#A9BCDC] hover:text-white"
+                <nav className="pt-2 border-t border-[#1E3B75] space-y-1 text-xs">
+                  {[
+                    { to: teamHref, icon: Users, label: tl("فريقي", "My Team", "मेरी टीम") },
+                    { to: jobsHref, icon: Briefcase, label: tl("الوظائف", "Jobs", "नौकरियां") },
+                    { to: marketHref, icon: TrendingUp, label: tl("القيمة السوقية", "Market Value", "बाज़ार मूल्य") },
+                    { to: interviewsHref, icon: Video, label: tl("المقابلات", "Interviews", "साक्षात्कार") },
+                    { to: mailHref, icon: Mail, label: tl("البريد", "Mail", "मेल") },
+                  ].map((nav) => (
+                    <Link
+                      key={nav.label}
+                      to={nav.to}
+                      className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[#D7E3F8] hover:bg-[#091936] hover:text-white transition-colors font-semibold"
                     >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
+                      <nav.icon className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                      <span className="truncate">{nav.label}</span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+
+              {/* 2. مجموعاتي */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2.5">
+                <h3 className="text-xs font-extrabold text-white">{tl("مجموعاتي", "My Groups", "मेरे समूह")}</h3>
+                <div className="space-y-2">
+                  {[
+                    { icon: Code2, name: tl("مجموعة التطوير", "Dev Guild", "डेवलपमेंट"), meta: tl("٣ أعضاء", "3 members", "3 सदस्य") },
+                    { icon: Palette, name: tl("مجموعة التصميم", "Design Guild", "डिज़ाइन"), meta: tl("٢ عضوان", "2 members", "2 सदस्य") },
+                    { icon: BarChart3, name: tl("مجموعة الجودة", "QA Guild", "गुणवत्ता"), meta: tl("٢ عضوان", "2 members", "2 सदस्य") },
+                  ].map((g) => (
+                    <Link
+                      key={g.name}
+                      to={teamHref}
+                      className="flex items-center gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 hover:border-[#2F6BF0] transition-colors"
+                    >
+                      <g.icon className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-white truncate">{g.name}</div>
+                        <div className="text-[10px] text-[#7C95BC]">{g.meta}</div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </div>
 
-              {/* Active Hashtag Filter Chip if present */}
-              {activeHashtag && (
-                <div className="flex items-center gap-2 pt-2 border-t border-[#1E3B75]">
-                  <span className="text-xs text-[#A9BCDC]">{tl("تصفية بالوسم النشط:", "Filtered by hashtag:", "सक्रिय टैग:")}</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0]/50 text-[#8FB4FF] text-xs font-bold font-mono">
-                    <Hash className="w-3 h-3" />
-                    <span>{activeHashtag}</span>
+              {/* 3. مهارات يطلبها السوق */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2.5">
+                <h3 className="text-xs font-extrabold text-white">{tl("مهارات يطلبها السوق", "In-Demand Skills", "मांग में कौशल")}</h3>
+                {[
+                  { name: tl("تطوير الواجهات", "Frontend Dev", "फ़्रंटएंड"), pct: 92 },
+                  { name: tl("تحليل البيانات", "Data Analytics", "डेटा विश्लेषण"), pct: 87 },
+                  { name: tl("الأمن السيبراني", "Cybersecurity", "साइबर सुरक्षा"), pct: 79 },
+                  { name: tl("إدارة المشاريع", "Project Mgmt", "प्रोजेक्ट प्रबंधन"), pct: 70 },
+                ].map((s) => (
+                  <div key={s.name} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#D7E3F8] truncate">{s.name}</span>
+                      <span className="text-[#8FB4FF] font-bold tabular-nums shrink-0" dir="ltr">
+                        {fmt(s.pct)}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#091936] overflow-hidden">
+                      <div className="h-full bg-[#2F6BF0]" style={{ width: `${s.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* 4. نشاطك هذا الأسبوع */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2">
+                <h3 className="text-xs font-extrabold text-white">{tl("نشاطك هذا الأسبوع", "Activity This Week", "इस सप्ताह की गतिविधि")}</h3>
+                {[
+                  { label: tl("مشاهدات الملف", "Profile views", "प्रोफ़ाइल व्यूज़"), value: 384 },
+                  { label: tl("طلبات متابعة", "Follow requests", "फ़ॉलो अनुरोध"), value: 23 },
+                  { label: tl("رسائل جديدة", "New messages", "नए संदेश"), value: 9 },
+                  { label: tl("طلبات استقطاب", "Invites", "आमंत्रण"), value: 4 },
+                ].map((st) => (
+                  <div key={st.label} className="flex items-center justify-between text-[11px] gap-2">
+                    <span className="text-[#A9BCDC] truncate">{st.label}</span>
+                    <span className="font-bold text-white tabular-nums shrink-0">{fmt(st.value)}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* 5. اختصارات */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2">
+                <h3 className="text-xs font-extrabold text-white">{tl("اختصارات", "Shortcuts", "शॉर्टकट")}</h3>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <Link to="/posts/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[10px] font-bold text-white truncate">
+                    + {tl("منشور جديد", "New Post", "नई पोस्ट")}
+                  </Link>
+                  <Link to={newTeamHref} className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[10px] font-bold text-[#8FB4FF] truncate">
+                    {tl("فريق جديد", "New Team", "नई टीम")}
+                  </Link>
+                  <Link to={campaignHref} className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[10px] font-bold text-[#D7E3F8] truncate">
+                    {tl("حملة", "Campaign", "अभियान")}
+                  </Link>
+                  <Link to={reportsHref} className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[10px] font-bold text-[#D7E3F8] truncate">
+                    {tl("تقاريري", "Reports", "रिपोर्ट")}
+                  </Link>
+                </div>
+              </div>
+
+              {/* 6. اكتمال ملف الفريق — REAL Circular Ring (92%) */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
+                <h3 className="text-xs font-extrabold text-white">{tl("اكتمال ملف الفريق", "Profile Completion", "प्रोफ़ाइल पूर्णता")}</h3>
+                <div className="flex items-center gap-3">
+                  <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                    <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                      <circle cx="28" cy="28" r={ringR} fill="none" stroke="#1E3B75" strokeWidth="4.5" />
+                      <circle
+                        cx="28"
+                        cy="28"
+                        r={ringR}
+                        fill="none"
+                        stroke="#2F6BF0"
+                        strokeWidth="4.5"
+                        strokeLinecap="round"
+                        strokeDasharray={ringC}
+                        strokeDashoffset={ringOffset}
+                      />
+                    </svg>
+                    <span className="absolute text-xs font-black text-white tabular-nums" dir="ltr">
+                      {fmt(pct)}%
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-[#A9BCDC] leading-relaxed">
+                    {tl("أضف عملاً رابعاً لترفع ظهور الفريق أمام الشركات.", "Add a 4th showcase item to boost employer visibility.", "बेहतर दृश्यता के लिए एक और प्रोजेक्ट जोड़ें।")}
+                  </p>
+                </div>
+                <Link
+                  to={profileHref}
+                  className="w-full py-2 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>{tl("أكمل الملف", "Complete Profile", "प्रोफ़ाइल पूरी करें")}</span>
+                  <ArrowIcon className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              {/* 7. حملة تعريف بفريقك CTA Card */}
+              <div className="rounded-2xl border border-[#2F6BF0]/50 bg-gradient-to-br from-[#163675] to-[#0C1F44] p-4 space-y-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#2F6BF0]/30 flex items-center justify-center text-[#8FB4FF]">
+                  <Megaphone className="w-4 h-4" />
+                </div>
+                <h3 className="text-xs font-extrabold text-white">{tl("حملة تعريف بفريقك", "Promote Your Team", "अपनी टीम का प्रचार करें")}</h3>
+                <p className="text-[10px] text-[#D7E3F8] leading-relaxed">
+                  {tl("اعرض فريقك على الشركات المناسبة لتخصصه.", "Showcase your squad to matching employers.", "सही कंपनियों तक अपनी टीम पहुँचाएँ।")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(true)}
+                  className="w-full py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <span>{tl("أنشئ حملة", "Create Campaign", "अभियान बनाएँ")}</span>
+                  <ArrowIcon className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* 8. المحفوظات */}
+              <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2">
+                <h3 className="text-xs font-extrabold text-white">{tl("المحفوظات", "Saved Items", "सहेजी गई सामग्री")}</h3>
+                {[
+                  tl("وثيقة تقديم الفريق", "Team Proposal Doc", "टीम प्रस्ताव"),
+                  tl("وظيفة فريق ويب", "Web Squad Role", "वेब टीम जॉब"),
+                  tl("ابتكار قيد المتابعة", "Tracked Innovation", "ट्रैक किया गया नवाचार"),
+                ].map((saved) => (
+                  <div key={saved} className="flex items-center gap-2 rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2 text-[11px] font-bold text-[#D7E3F8]">
+                    <Bookmark className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                    <span className="truncate">{saved}</span>
+                  </div>
+                ))}
+              </div>
+            </aside>
+
+            {/* ── CENTER COLUMN (6 cols): Inline Composer + 1 Slim Filter Bar + Feed ── */}
+            <div className="lg:col-span-6 space-y-4 min-w-0">
+              {/* Exact PDF p.18 Inline Composer Card */}
+              <form onSubmit={handleInlinePublish} className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-bold text-[#A9BCDC]">{tl("انشر باسم", "Post as", "इस रूप में पोस्ट करें")}</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "team" as const, label: tl("فريق الإبداع · مطور مواقع", "Creative Squad · Web Dev", "क्रिएटिव टीम · वेब") },
+                      { id: "university" as const, label: tl("جامعة — نموذج · مركز الابتكار", "University · Innovation Hub", "विश्वविद्यालय · नवाचार") },
+                      { id: "personal" as const, label: tl("باسمي · باحث عن عمل", "Personal · Job Seeker", "व्यक्तिगत · उम्मीदवार") },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setComposerIdentity(opt.id)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                          composerIdentity === opt.id
+                            ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                            : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC] hover:text-white"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <textarea
+                  rows={3}
+                  value={composerText}
+                  onChange={(e) => setComposerText(e.target.value)}
+                  placeholder={tl("شارك أعمال فريقك أو مشروعاً أنجزته...", "Share your team work or latest project...", "अपनी टीम का कार्य या प्रोजेक्ट साझा करें...")}
+                  className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2.5 text-xs text-white placeholder-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none resize-none"
+                />
+
+                <div className="space-y-2">
+                  <span className="text-[11px] font-bold text-[#A9BCDC]">{tl("نوع المنشور", "Post type", "पोस्ट प्रकार")}</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "post" as const, label: tl("منشور", "Post", "पोस्ट") },
+                      { id: "project" as const, label: tl("مشروع", "Project", "प्रोजेक्ट") },
+                      { id: "innovation" as const, label: tl("ابتكار", "Innovation", "नवाचार") },
+                      { id: "achievement" as const, label: tl("إنجاز", "Achievement", "उपलब्धि") },
+                    ].map((pt) => (
+                      <button
+                        key={pt.id}
+                        type="button"
+                        onClick={() => setComposerType(pt.id)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                          composerType === pt.id
+                            ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                            : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC] hover:text-white"
+                        }`}
+                      >
+                        {pt.label}
+                      </button>
+                    ))}
                     <button
                       type="button"
-                      onClick={() => setActiveHashtag(null)}
-                      className="p-0.5 rounded-full hover:bg-white/20 text-white"
+                      onClick={() => setIsNetworkPostStudioOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border border-[#1E3B75] bg-[#091936] text-[#D7E3F8] hover:border-[#2F6BF0] cursor-pointer"
                     >
-                      <X className="w-3 h-3" />
+                      <Paperclip className="w-3 h-3 text-[#8FB4FF]" />
+                      <span>{tl("إرفاق ملف المنشور", "Attach file", "फ़ाइल संलग्न करें")}</span>
                     </button>
-                  </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E3B75]/70">
+                  <Link
+                    to="/posts/create"
+                    className="text-[11px] text-[#A9BCDC] hover:text-[#8FB4FF] inline-flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>{tl("حتى ٥ عناصر في المنشور · المحرر المتقدم", "Up to 5 items · Advanced editor", "5 आइटम तक · उन्नत संपादक")}</span>
+                  </Link>
+                  <button
+                    type="submit"
+                    disabled={isPublishing}
+                    className="px-4 py-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>{isPublishing ? tl("جارٍ النشر...", "Publishing...", "प्रकाशित हो रहा है...") : tl("نشر", "Publish", "प्रकाशित करें")}</span>
+                  </button>
+                </div>
+              </form>
+
+              {/* ONE Slim PDF p.18 Filter Pill Row + Discreet Search Toggle */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                  {[
+                    { id: "all" as const, label: tl("الكل", "All", "सभी") },
+                    { id: "teams" as const, label: tl("الفرق", "Teams", "टीमें") },
+                    { id: "company" as const, label: tl("الشركات", "Companies", "कंपनियां") },
+                    { id: "university" as const, label: tl("الجامعات", "Universities", "विश्वविद्यालय") },
+                    { id: "jobs" as const, label: tl("الوظائف", "Jobs", "नौकरियां") },
+                    { id: "innovations" as const, label: tl("الابتكارات", "Innovations", "नवाचार") },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        setFeedFilter(f.id)
+                        setVisibleCount(4)
+                      }}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                        feedFilter === f.id
+                          ? "bg-[#2F6BF0] border-[#2F6BF0] text-white"
+                          : "bg-[#0C1F44] border-[#1E3B75] text-[#A9BCDC] hover:text-white hover:border-[#2F6BF0]"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSearch((v) => !v)}
+                  aria-label={tl("بحث", "Search", "खोजें")}
+                  className="p-1.5 rounded-full bg-[#0C1F44] border border-[#1E3B75] text-[#8FB4FF] hover:border-[#2F6BF0] cursor-pointer shrink-0"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {(showSearch || feedSearchQuery || activeHashtag) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8FB4FF]" />
+                    <input
+                      type="text"
+                      value={feedSearchQuery}
+                      onChange={(e) => setFeedSearchQuery(e.target.value)}
+                      placeholder={tl("ابحث بالمنشور، الكاتب، أو الوسم...", "Search posts, authors, or hashtags...", "खोजें...")}
+                      className="w-full ps-9 pe-8 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0]"
+                    />
+                    {feedSearchQuery && (
+                      <button type="button" onClick={() => setFeedSearchQuery("")} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[#A9BCDC] hover:text-white cursor-pointer">
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                  {activeHashtag && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[#8FB4FF] text-[11px] font-bold">
+                      <Hash className="w-3 h-3" />
+                      <span>{activeHashtag}</span>
+                      <button type="button" onClick={() => setActiveHashtag(null)} className="hover:text-white cursor-pointer">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Feed Post Cards */}
+              {displayedPosts.length === 0 ? (
+                <div className="p-10 text-center rounded-2xl bg-[#0C1F44] border border-[#1E3B75] space-y-2.5">
+                  <CheckCircle2 className="w-8 h-8 text-[#8FB4FF] mx-auto opacity-80" />
+                  <h3 className="text-sm font-bold text-white">{tl("لا توجد منشورات مطابقة للفلاتر الحالية", "No posts match current filters", "कोई परिणाम नहीं")}</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeedFilter("all")
+                      setActiveHashtag(null)
+                      setFeedSearchQuery("")
+                    }}
+                    className="text-xs text-[#8FB4FF] font-bold hover:underline cursor-pointer"
+                  >
+                    {tl("إعادة ضبط الفلاتر", "Reset filters", "फ़िल्टर रीसेट करें")}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {displayedPosts.map((post) => (
+                    <PostFeedCard
+                      key={post.id}
+                      post={post}
+                      isFollowed={Boolean(followedAuthors[post.author.username])}
+                      onToggleFollow={handleToggleFollow}
+                      onToggleLike={handleToggleLike}
+                      onAddComment={handleAddComment}
+                      onOpenDossier={(p) => setSelectedCVPost(p)}
+                      onOpenCV={(p) => setSelectedCVPost(p)}
+                      onOpenApply={() => {
+                        toast.success(tl("تم استلام طلب التقديم المباشر بنجاح!", "Application received!", "आवेदन प्राप्त हुआ!"))
+                      }}
+                      onOpenShareModal={(p) => {
+                        setSelectedSharePost(p)
+                        setIsShareModalOpen(true)
+                      }}
+                      onOpenCommentsModal={(p) => {
+                        setSelectedCommentsPost(p)
+                        setIsCommentsModalOpen(true)
+                      }}
+                      onTagClick={(tag) => setActiveHashtag(tag === activeHashtag ? null : tag)}
+                      onOpenProfile={handleOpenAuthorProfile}
+                      onViewContributor={handleOpenContributorProfile}
+                    />
+                  ))}
+
+                  {hasMorePosts && (
+                    <div className="text-center pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount((n) => n + 6)}
+                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl border border-[#1E3B75] bg-[#0C1F44] hover:border-[#2F6BF0] text-xs font-bold text-[#D7E3F8] hover:text-white cursor-pointer transition-colors"
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
+                        <span>{tl("عرض منشورات أكثر", "Load More Posts", "और पोस्ट दिखाएँ")}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* PDF Page 18 — 3-Column Network Workspace (Right Team Identity + Center Feed + Left Suggestions) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Right Column (3 cols in RTL start): Team Summary, Activity, Profile Completion, Market Skills, Role-Safe Shortcuts */}
-              <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20 space-y-4">
-                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3 text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-[#2F6BF0] mx-auto flex items-center justify-center text-white font-black text-lg">ف</div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-white">{tl("فريق فائدة", "Faeda Squad")}</h3>
-                    <p className="text-[11px] text-[#A9BCDC]">{tl("تطوير المواقع · الرياض", "Web Dev · Riyadh")}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1E3B75] text-xs">
-                    <div><div className="font-black text-white">240</div><div className="text-[10px] text-[#A9BCDC]">{tl("متابع", "Followers")}</div></div>
-                    <div><div className="font-black text-white">14</div><div className="text-[10px] text-[#A9BCDC]">{tl("فرصة", "Opportunities")}</div></div>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
-                  <div className="font-extrabold text-white mb-1">{tl("مهارات يطلبها السوق", "In-Demand Skills")}</div>
-                  {[
-                    { name: tl("تطوير الواجهات", "Frontend"), pct: "92%" },
-                    { name: tl("تحليل البيانات", "Data Analytics"), pct: "87%" },
-                    { name: tl("الأمن السيبراني", "Cybersecurity"), pct: "79%" },
-                  ].map((s) => (
-                    <div key={s.name} className="space-y-1">
-                      <div className="flex justify-between text-[11px]"><span className="text-[#D7E3F8]">{s.name}</span><span className="text-[#8FB4FF] font-bold">{s.pct}</span></div>
-                      <div className="h-1.5 rounded-full bg-[#091936] overflow-hidden"><div className="h-full bg-[#2F6BF0]" style={{ width: s.pct }} /></div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* PDF p.18 — Weekly Activity & Profile Completion */}
-                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
-                  <div className="font-extrabold text-white">{tl("نشاطك هذا الأسبوع", "Activity This Week")}</div>
-                  {[
-                    { label: tl("مشاهدات الملف", "Profile views"), value: "384" },
-                    { label: tl("طلبات متابعة", "Follow requests"), value: "23" },
-                    { label: tl("رسائل جديدة", "New messages"), value: "9" },
-                    { label: tl("طلبات استقطاب", "Invites"), value: "4" },
-                  ].map((stat) => (
-                    <div key={stat.label} className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#A9BCDC]">{stat.label}</span>
-                      <span className="font-bold text-white">{stat.value}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-white">{tl("اكتمال ملف الفريق", "Profile Completion")}</span>
-                    <span className="rounded-full bg-[#2F6BF0]/20 px-2 py-0.5 font-bold text-[#8FB4FF]">92%</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-[#091936] overflow-hidden">
-                    <div className="h-full w-[92%] bg-[#2F6BF0]" />
-                  </div>
-                  <p className="text-[10px] leading-relaxed text-[#A9BCDC]">
-                    {tl("بيانات البطاقات الجانبية توضيحية للعرض فقط.", "Sidebar figures are illustrative sample data.")}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-2 text-xs">
-                  <div className="font-extrabold text-white">{tl("اختصارات سريعة", "Quick Actions")}</div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <Link to="/posts/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-white">+ {tl("منشور", "Post")}</Link>
-                    {userRole === "company" ? (
-                      <>
-                        <Link to="/company/teams" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("استقطاب الفرق", "Teams")}</Link>
-                        <Link to="/company/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("الحملات", "Campaigns")}</Link>
-                        <Link to="/company/dashboard" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("لوحة الشركة", "Dashboard")}</Link>
-                      </>
-                    ) : userRole === "university" ? (
-                      <>
-                        <Link to="/university/students" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("الخريجون", "Graduates")}</Link>
-                        <Link to="/university/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("الحملات", "Campaigns")}</Link>
-                        <Link to="/university/dashboard" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("لوحة الجامعة", "Dashboard")}</Link>
-                      </>
-                    ) : userRole === "admin" ? (
-                      <>
-                        <Link to="/admin/marketing" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("التسويق", "Marketing")}</Link>
-                        <Link to="/admin/reports" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("التقارير", "Reports")}</Link>
-                        <Link to="/admin/dashboard" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("لوحة التحكم", "Dashboard")}</Link>
-                      </>
-                    ) : (
-                      <>
-                        <Link to="/candidate/teams/create" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#8FB4FF]">{tl("فريق جديد", "New Team")}</Link>
-                        <Link to="/candidate/campaigns" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("حملة", "Campaign")}</Link>
-                        <Link to="/candidate/reports" className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] p-2 text-center text-[11px] font-bold text-[#D7E3F8]">{tl("تقاريري", "Reports")}</Link>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </aside>
-
-              {/* Center Column (6 cols): Composer + Network Posts Feed */}
-              <div className="lg:col-span-6 space-y-6">
-                {/* Inline Quick Post Box */}
-                <div className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-lg bg-[#2F6BF0] px-3 py-1 text-[11px] font-bold text-white">
-                      {tl("منشور جديد • حتى 5 منشورات وعناصر دفعة واحدة", "New Post • Up to 5 media elements", "नई पोस्ट")}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setIsNetworkPostStudioOpen(true)}
-                      className="text-xs font-bold text-[#8FB4FF] hover:text-white cursor-pointer"
-                    >
-                      {tl("فتح الاستوديو الكامل", "Open Studio", "खोलें")}
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsNetworkPostStudioOpen(true)}
-                    className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-3 text-start text-xs text-[#A9BCDC] hover:border-[#2F6BF0] transition-colors cursor-pointer"
-                  >
-                    {tl("شارك إنجاز الفريق، مشروعاً جديداً، أو فرصة تعاون مع الشركات...", "Share team achievement, new release, or employer update...")}
-                  </button>
-                </div>
-
-                {/* Posts Feed Cards List */}
-                {networkFeedPosts.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-[#0C1F44] border border-[#1E3B75] space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-[#8FB4FF] mx-auto opacity-70" />
-                <h3 className="text-base font-bold text-white">
-                  {tl("لا توجد منشورات مطابقة لمعايير البحث الحالية", "No posts match current filters", "कोई परिणाम नहीं")}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFeedAccountFilter("all")
-                    setActiveHashtag(null)
-                    setFeedSearchQuery("")
-                  }}
-                  className="text-xs text-[#8FB4FF] font-bold hover:underline cursor-pointer"
-                >
-                  {tl("إعادة ضبط الفلاتر وعرض الكل", "Reset Filters & Show All", "फ़िल्टर रीसेट करें")}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {networkFeedPosts.map((post) => (
-                  <PostFeedCard
-                    key={post.id}
-                    post={post}
-                    isFollowed={Boolean(followedAuthors[post.author.username])}
-                    onToggleFollow={handleToggleFollow}
-                    onToggleLike={handleToggleLike}
-                    onAddComment={handleAddComment}
-                    onOpenDossier={(p) => setSelectedCVPost(p)}
-                    onOpenCV={(p) => setSelectedCVPost(p)}
-                    onOpenApply={() => {
-                      toast.success(
-                        tl(
-                          "تم استلام طلب التقديم المباشر بنجاح! سيتم التواصل معك عبر المنصة.",
-                          "1-Click Application received successfully!",
-                          "आवेदन प्राप्त हुआ!"
-                        )
-                      )
-                    }}
-                    onOpenShareModal={(p) => {
-                      setSelectedSharePost(p)
-                      setIsShareModalOpen(true)
-                    }}
-                    onOpenCommentsModal={(p) => {
-                      setSelectedCommentsPost(p)
-                      setIsCommentsModalOpen(true)
-                    }}
-                    onTagClick={(tag) => {
-                      setActiveHashtag(tag === activeHashtag ? null : tag)
-                    }}
-                    onOpenProfile={handleOpenAuthorProfile}
-                    onViewContributor={handleOpenContributorProfile}
-                  />
-                ))}
-              </div>
-            )}
-              </div>
-
-              {/* Left Column (3 cols in RTL end): Network Sidebar (Jobs Accepting Teams, Invitations & Suggested Teams) */}
-              <div className="lg:col-span-3 lg:sticky lg:top-20">
-                <NetworkSidebarsShell isRtl={tl("1", "0") === "1"} />
-              </div>
-            </div>
+            {/* ── LEFT COLUMN (3 cols in RTL end): Exact 9-card PDF p.18 Sidebar ── */}
+            <aside className="lg:col-span-3 min-w-0">
+              <NetworkSidebarsShell isRtl={isRTL} />
+            </aside>
           </div>
         ) : viewMode === "campaigns" ? (
-          /* ── 2. SEPARATE MARKETING & ADVERTISING CAMPAIGNS MODULE ── */
-          <MarketingCampaignsModule
-            onOpenCreateModal={() => setIsCreateModalOpen(true)}
-          />
+          <MarketingCampaignsModule onOpenCreateModal={() => setIsCreateModalOpen(true)} />
         ) : (
-          /* ── 3. STRUCTURED PROFESSIONAL ACTIVITY & CAREER DEVELOPMENT ── */
-          <div className="space-y-6">
-            {/* Search and Category Filter Bar */}
-            <div className="flex flex-col md:flex-row gap-3 p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75] shadow-xl">
+          <div className="space-y-4">
+            <div className="flex flex-col md:flex-row gap-3 p-4 rounded-2xl bg-[#0C1F44] border border-[#1E3B75]">
               <div className="relative flex-1">
-                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8FB4FF]" />
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8FB4FF]" />
                 <input
                   type="text"
                   value={activitySearchQuery}
                   onChange={(e) => setActivitySearchQuery(e.target.value)}
-                  placeholder={tl(
-                    "ابحث بالاسم، المنصب، الشركة، أو المشروع المنجز...",
-                    "Search by employee name, position, company, or project...",
-                    "कर्मचारी का नाम, पद, कंपनी या परियोजना से खोजें..."
-                  )}
-                  className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0] transition-colors"
+                  placeholder={tl("ابحث بالاسم، المنصب، الشركة، أو المشروع...", "Search by name, role, company, or project...", "खोजें...")}
+                  className="w-full ps-9 pe-4 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0]"
                 />
-                {activitySearchQuery && (
-                  <button
-                    onClick={() => setActivitySearchQuery("")}
-                    className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#A9BCDC] hover:text-white"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
-
-              {/* Activity Filter Buttons */}
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
-                <button
-                  type="button"
-                  onClick={() => setFilterType("all")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    filterType === "all"
-                      ? "bg-[#2F6BF0] text-white"
-                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
-                  }`}
-                >
-                  {tl("جميع الأنشطة", "All Milestones", "सभी गतिविधियां")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterType("positions")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    filterType === "positions"
-                      ? "bg-[#2F6BF0] text-white"
-                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
-                  }`}
-                >
-                  {tl("التعيينات ومناصب العمل", "Positions & Roles", "भर्तियां एवं पद")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterType("projects")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    filterType === "projects"
-                      ? "bg-[#2F6BF0] text-white"
-                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
-                  }`}
-                >
-                  {tl("المشاريع المؤسسية", "Enterprise Projects", "उद्यम परियोजनाएं")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterType("coop")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    filterType === "coop"
-                      ? "bg-[#2F6BF0] text-white"
-                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
-                  }`}
-                >
-                  {tl("التدريب التعاوني (400 ساعة)", "Co-op Training (400h)", "सहकारी प्रशिक्षण")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterType("qualifications")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    filterType === "qualifications"
-                      ? "bg-[#2F6BF0] text-white"
-                      : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC] hover:text-white"
-                  }`}
-                >
-                  {tl("المؤهلات والشهادات", "Degrees & Certs", "डिग्री एवं प्रमाणन")}
-                </button>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "all", label: tl("الكل", "All", "सभी") },
+                  { id: "positions", label: tl("المناصب", "Roles", "पद") },
+                  { id: "projects", label: tl("المشاريع", "Projects", "प्रोजेक्ट") },
+                  { id: "coop", label: tl("التدريب", "Co-op", "प्रशिक्षण") },
+                  { id: "qualifications", label: tl("الشهادات", "Certs", "प्रमाणन") },
+                ].map((bt) => (
+                  <button
+                    key={bt.id}
+                    type="button"
+                    onClick={() => setFilterType(bt.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                      filterType === bt.id ? "bg-[#2F6BF0] text-white" : "bg-[#091936] border border-[#1E3B75] text-[#A9BCDC]"
+                    }`}
+                  >
+                    {bt.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Render viewMode activities or timeline */}
             {viewMode === "activities" ? (
               <div className="space-y-4">
-                {filteredActivities.length === 0 ? (
-                  <div className="p-12 text-center rounded-3xl bg-[#091936]/70 border border-white/5 space-y-3">
-                    <CheckCircle2 className="w-10 h-10 text-muted-foreground mx-auto opacity-50" />
-                    <h3 className="text-base font-bold text-white">
-                      {tl("لا توجد أنشطة مهنية مطابقة لمعايير البحث", "No milestones match criteria", "कोई परिणाम नहीं")}
-                    </h3>
-                    <button
-                      onClick={() => {
-                        setFilterType("all")
-                        setActivitySearchQuery("")
-                      }}
-                      className="text-xs text-[#8FB4FF] font-bold hover:underline cursor-pointer"
-                    >
-                      {tl("إعادة ضبط الفلاتر", "Reset Filters", "फ़िल्टर रीसेट करें")}
-                    </button>
-                  </div>
-                ) : (
-                  filteredActivities.map((activity) => (
-                    <ProfessionalActivityCard
-                      key={activity.id}
-                      activity={activity}
-                      onViewProfile={(act) => {
-                        setSelectedCVPost({
-                          author: {
-                            name: act.employeeName,
-                            title: act.currentPosition,
-                            organizationName: act.companyName,
-                            avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop",
-                            isVerified: act.isVerified,
-                          },
-                        })
-                      }}
-                    />
-                  ))
-                )}
+                {filteredActivities.map((activity) => (
+                  <ProfessionalActivityCard
+                    key={activity.id}
+                    activity={activity}
+                    onViewProfile={(act) => {
+                      setSelectedCVPost({
+                        author: {
+                          name: act.employeeName,
+                          title: act.currentPosition,
+                          organizationName: act.companyName,
+                          isVerified: act.isVerified,
+                        },
+                      })
+                    }}
+                  />
+                ))}
               </div>
             ) : (
-              /* Structured Vertical Timeline */
               <ProfessionalActivityTimeline
                 activities={filteredActivities}
                 onSelectActivity={(act) => {
-                  toast.success(
-                    tl(
-                      `تم تحديد إنجاز: ${act.employeeName} (${act.currentPosition} في ${act.companyName})`,
-                      `Selected: ${act.employeeName} - ${act.currentPosition}`,
-                      `चयनित: ${act.employeeName}`
-                    )
-                  )
+                  toast.success(tl(`تم تحديد إنجاز: ${act.employeeName}`, `Selected: ${act.employeeName}`, `चयनित: ${act.employeeName}`))
                 }}
               />
             )}
@@ -934,7 +991,7 @@ export function PostsPage() {
         <NetworkPostStudioModal
           isOpen={isNetworkPostStudioOpen}
           onClose={() => setIsNetworkPostStudioOpen(false)}
-          isRtl={tl("1", "0") === "1"}
+          isRtl={isRTL}
         />
 
         <CampaignCreateWizardModal
@@ -947,7 +1004,6 @@ export function PostsPage() {
           }}
         />
 
-        {/* 360° Cross-Role Profile Inspection Modal */}
         {selectedProfileTarget && (
           <CrossRoleProfileModal
             target={selectedProfileTarget}
@@ -955,7 +1011,6 @@ export function PostsPage() {
           />
         )}
 
-        {/* Share & Repost Modal */}
         <CampaignShareModal
           isOpen={isShareModalOpen}
           onClose={() => {
@@ -966,7 +1021,6 @@ export function PostsPage() {
           onShared={updatePostShares}
         />
 
-        {/* Comments Modal */}
         <CampaignCommentsModal
           isOpen={isCommentsModalOpen}
           onClose={() => {
@@ -984,31 +1038,7 @@ export function PostsPage() {
           />
         )}
 
-        {/* Sample Notice & Continue Your Journey (PDF p.18 / Screen 14) */}
-        <p className="text-[11px] text-[#A9BCDC] text-start pt-2">
-          {tl("البيانات والأرقام في هذه الصفحة أمثلة للعرض فقط.", "Sample data and figures shown on this page are illustrative.")}
-        </p>
-        <ContinueJourneyStrip
-          items={[
-            {
-              title: tl("إنشاء فريق", "Create a Team"),
-              description: tl("معالج إنشاء الفريق: الهوية والأعمال والأعضاء والهيكلة", "Guided team studio wizard"),
-              to: "/candidate/teams/create",
-            },
-            {
-              title: tl("اختيار أعضاء الفريق", "Choose Team Members"),
-              description: tl("اختر الأعضاء من الكفاءات المعتمدة مع التوفر والقيمة السوقية", "Certified A+ & A talent directory"),
-              to: "/candidate/teams/select-members",
-              accent: "sky",
-            },
-            {
-              title: tl("ملف الفريق", "Team Profile"),
-              description: tl("الملف العام للفريق: الأعضاء والتخصصات والمشاريع", "Public team profile & projects"),
-              to: "/candidate/teams",
-              accent: "emerald",
-            },
-          ]}
-        />
+        <ContinueJourneyStrip items={journeyItems} />
       </div>
     </div>
   )

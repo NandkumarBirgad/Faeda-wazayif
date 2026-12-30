@@ -17,15 +17,25 @@ import {
   Bookmark,
   Users,
   Award,
+  Heart,
+  Star,
+  Lightbulb,
+  Mail,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { useTranslation } from "@/i18n"
 import { localizeCodeLabel } from "@/lib/domain-labels"
+import { toArabicIndicDigits } from "@/lib/localization.utils"
+import { getAvatarInitial } from "@/lib/utils"
 import toast from "react-hot-toast"
+import { postsService } from "../../services/posts.service"
 import type { PostArticle, PostComment, PostContributor } from "../../types/posts.types"
 import { PostMediaCarousel } from "./PostMediaCarousel"
 import { ContributorAttributionBadge } from "./ContributorAttributionBadge"
+
+/** Known stock/placeholder avatar URLs — show crisp PDF circular initial badges instead of mismatched stock portraits. */
+const STOCK_FACE_RE = /faeda_sample_man|images\.unsplash\.com\/photo-|pravatar|randomuser/i
 
 interface PostFeedCardProps {
   post: PostArticle
@@ -65,8 +75,49 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
   const [isSaved, setIsSaved] = useState(false)
   const [avatarFailed, setAvatarFailed] = useState(false)
   const [coverFailed, setCoverFailed] = useState(false)
+  const [pickedReaction, setPickedReaction] = useState<string | null>(null)
 
   const commentsList: PostComment[] = post.comments || []
+  const fmt = (n: number | string) =>
+    language === "ar" ? toArabicIndicDigits(String(n)) : String(n)
+
+  const acctType = post.accountType || post.author.accountType || "candidate"
+  const isOrgAuthor = acctType === "company" || acctType === "university" || Boolean(post.teamAttribution)
+  const rawAvatar = post.author.avatar || ""
+  const hideStockAvatar = STOCK_FACE_RE.test(rawAvatar)
+  const showImageAvatar = Boolean(rawAvatar) && !avatarFailed && !hideStockAvatar
+  const cleanContent = (post.content || "").replace(/^#{1,6}\s+/gm, "")
+
+  const roleBadgeLabel =
+    acctType === "company"
+      ? tl("شركة", "Company", "कंपनी")
+      : acctType === "university"
+      ? tl("جامعة", "University", "विश्वविद्यालय")
+      : post.teamAttribution
+      ? tl("فريق", "Team", "टीम")
+      : tl("عضو", "Member", "सदस्य")
+
+  const profileBtnLabel =
+    acctType === "company"
+      ? tl("صفحة الشركة", "Company Page", "कंपनी पेज")
+      : acctType === "university"
+      ? tl("صفحة الجامعة", "University Page", "विश्वविद्यालय पेज")
+      : post.teamAttribution
+      ? tl("صفحة الفريق ومشاريعه", "Team Profile", "टीम प्रोफ़ाइल")
+      : isFollowed
+      ? tl("مُتابَع", "Following", "फॉलोइंग")
+      : tl("متابعة", "Follow", "फॉलो")
+
+  const fallbackLetter =
+    acctType === "company"
+      ? language === "ar" ? "ش" : "C"
+      : acctType === "university"
+      ? language === "ar" ? "ج" : "U"
+      : post.teamAttribution
+      ? language === "ar" ? "ف" : "T"
+      : language === "ar" ? "ع" : "M"
+
+  const initialGlyph = getAvatarInitial(post.author.name, language) || fallbackLetter
 
   const handleCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -82,326 +133,273 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
 
   const allTags = Array.from(new Set([...(post.tags || []), ...(post.hashtags || [])]))
 
+  const baseLikes = post.likes || 0
+  const reactions = [
+    { id: "helpful", label: tl("مفيد", "Helpful", "उपयोगी"), count: Math.max(0, baseLikes) + (pickedReaction === "helpful" ? 1 : 0), icon: ThumbsUp },
+    { id: "support", label: tl("دعم", "Support", "समर्थन"), count: Math.floor(baseLikes / 2) + (pickedReaction === "support" ? 1 : 0), icon: Heart },
+    { id: "great", label: tl("رائع", "Great", "शानदार"), count: Math.floor(baseLikes / 3) + (pickedReaction === "great" ? 1 : 0), icon: Star },
+    { id: "inspiring", label: tl("ملهم", "Inspiring", "प्रेरक"), count: (post.sharesCount || 0) + (pickedReaction === "inspiring" ? 1 : 0), icon: Lightbulb },
+  ]
+
+  const metaLine = [
+    post.category ? localizeCodeLabel(post.category, language) : null,
+    post.readTime ? post.readTime : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
+    <motion.article
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28 }}
-      className="p-6 sm:p-7 rounded-[28px] bg-gradient-to-br from-[#0c1626]/95 via-[#0b1424]/90 to-[#09121f]/95 border border-white/10 shadow-2xl backdrop-blur-2xl hover:border-emerald-500/35 transition-all space-y-4 group text-start"
+      transition={{ duration: 0.24 }}
+      className="rounded-2xl border border-[#1E3B75] bg-[#0C1F44] p-4 sm:p-5 shadow-lg hover:border-[#2F6BF0]/70 transition-colors space-y-3.5 text-start min-w-0"
     >
-      {/* Team Achievement Header (Team Logo & Underlined Team Name on top, Member Name + Title below) */}
-      {post.teamAttribution && (
-        <div className="rounded-2xl border border-[#22C7F2]/25 bg-[#081326]/90 p-3.5 space-y-2.5">
-          {/* Top Line: Team Logo + Team Name with Underline */}
-          <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/15">
-            <Link
-              to={post.teamAttribution.teamId ? `/teams/${post.teamAttribution.teamId}` : "/teams"}
-              className="inline-flex items-center gap-2.5 group/team min-w-0"
-            >
-              {post.teamAttribution.teamLogo ? (
-                <img
-                  src={post.teamAttribution.teamLogo}
-                  alt={post.teamAttribution.teamName}
-                  className="w-8 h-8 rounded-lg object-cover border border-[#22C7F2]/35 shrink-0"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-lg bg-[#124BC9]/30 border border-[#22C7F2]/40 flex items-center justify-center text-[#22C7F2] shrink-0">
-                  <Users className="w-4 h-4" />
-                </div>
-              )}
-              <span className="text-sm font-extrabold text-white underline underline-offset-4 decoration-[#22C7F2]/80 group-hover/team:text-[#22C7F2] transition-colors truncate">
-                {post.teamAttribution.teamName}
-              </span>
-            </Link>
-
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0">
-              <Award className="w-3 h-3" />
-              <span>{tl("إنجاز فريق", "Team Achievement", "टीम उपलब्धि")}</span>
-            </span>
-          </div>
-
-          {/* Below: Member Name, Role, Published Post & Achievement */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 flex-wrap text-slate-200">
-              <span className="font-extrabold text-white">
-                {post.teamAttribution.memberName || post.author.name}
-              </span>
-              <span className="text-slate-400">•</span>
-              <span className="font-bold text-[#22C7F2]">
-                {localizeCodeLabel(post.teamAttribution.memberRole || post.author.title, language)}
-              </span>
-              <span className="text-slate-300">
-                {tl("نشر منشوراً وإنجازاً", "published a post and an achievement", "ने एक पोस्ट और उपलब्धि प्रकाशित की")}
-              </span>
-            </div>
-
-            <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[10px] font-mono font-bold whitespace-nowrap">
-              {localizeCodeLabel(post.teamAttribution.memberRole || post.author.title, language)}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Post Header: Avatar, Name, Verified, Role, Time, Follow Button */}
+      {/* Post Header — Matches PDF Page 18 */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div
-            onClick={() => onOpenProfile?.(post.author)}
-            className="relative shrink-0 cursor-pointer group/avatar"
-          >
-            {!avatarFailed && post.author.avatar ? (
-              <img
-                src={post.author.avatar}
-                alt={post.author.name}
-                onError={() => setAvatarFailed(true)}
-                className="w-13 h-13 rounded-full object-cover ring-2 ring-emerald-500/30 border-2 border-white/10 shadow-md group-hover/avatar:ring-emerald-400 group-hover/avatar:scale-105 transition-all"
-              />
-            ) : (
-              <div className="w-13 h-13 rounded-full bg-[#124BC9]/40 border border-[#2F6BF0]/50 flex items-center justify-center text-white font-black text-base shadow-md">
-                {(post.author.name || "ف").charAt(0)}
-              </div>
-            )}
-            <div className="absolute -bottom-0.5 -end-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#0c1626]" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                onClick={() => onOpenProfile?.(post.author)}
-                className="font-bold text-white text-sm sm:text-base hover:text-emerald-400 cursor-pointer transition-colors"
-              >
-                {post.author.name}
-              </span>
-              {post.author.isVerified && (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              )}
-              <span className="text-slate-500 text-xs mx-0.5">•</span>
-              <span className="text-slate-400 text-xs font-mono">{post.readTime || "2h ago"}</span>
-            </div>
-
-            <p className="text-xs text-slate-300 truncate max-w-lg mt-0.5 font-medium">
-              {localizeCodeLabel(post.author.title, language)}
-            </p>
-
-            {/* Author Bio Snippet if available */}
-            {post.author.bio && (
-              <p className="text-[11px] text-slate-400 truncate max-w-md mt-0.5 font-normal">
-                {localizeCodeLabel(post.author.bio, language)}
-              </p>
-            )}
-
-            {/* Role Badge Indicator */}
-            {post.author.badge && (
-              <span className="inline-block mt-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-                {localizeCodeLabel(post.author.badge, language)}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Top-Right Actions: Follow Button & Menu */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            onClick={() => onToggleFollow(post.author.username)}
-            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${
-              isFollowed
-                ? "bg-white/10 text-slate-300 border-white/20"
-                : "bg-emerald-500/15 text-emerald-400 border-emerald-500/35 hover:bg-emerald-500/25 shadow-sm hover:scale-[1.02]"
-            }`}
+            onClick={() => onOpenProfile?.(post.author)}
+            className="w-11 h-11 rounded-full bg-[#132C5C] border border-[#2F6BF0]/50 flex items-center justify-center text-white font-black text-base shrink-0 overflow-hidden cursor-pointer hover:border-[#2F6BF0] transition-colors"
+            title={post.author.name}
           >
-            {isFollowed ? (
-              <span className="flex items-center gap-1">
-                <Check className="w-3.5 h-3.5" />
-                <span>{tl("مُتابَع", "Following", "फॉलो कर रहे हैं")}</span>
-              </span>
+            {showImageAvatar ? (
+              <img
+                src={rawAvatar}
+                alt={post.author.name}
+                onError={() => setAvatarFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : acctType === "company" ? (
+              <span className="text-sm font-black text-[#8FB4FF]">{initialGlyph}</span>
+            ) : acctType === "university" ? (
+              <span className="text-sm font-black text-[#8FB4FF]">{initialGlyph}</span>
             ) : (
-              <span>+ {tl("متابعة", "Follow", "फॉलो")}</span>
+              <span>{initialGlyph}</span>
             )}
           </button>
 
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => onOpenProfile?.(post.author)}
+                className="font-extrabold text-white text-sm hover:text-[#8FB4FF] cursor-pointer transition-colors truncate max-w-[220px]"
+              >
+                {post.author.name}
+              </button>
+              {post.author.isVerified && (
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+              )}
+              <span className="px-2 py-0.5 rounded-full bg-[#091936] border border-[#1E3B75] text-[10px] font-bold text-[#8FB4FF] whitespace-nowrap">
+                {roleBadgeLabel}
+              </span>
+            </div>
+            <div className="text-[11px] text-[#A9BCDC] mt-0.5 flex items-center gap-1.5 flex-wrap" dir="auto">
+              <span className="truncate max-w-[260px]">
+                {metaLine || localizeCodeLabel(post.author.title, language)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isOrgAuthor || post.teamAttribution ? (
+            <button
+              type="button"
+              onClick={() => onOpenProfile?.(post.author)}
+              className="px-3 py-1.5 rounded-xl bg-[#091936] border border-[#1E3B75] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {profileBtnLabel}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onToggleFollow(post.author.username)}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors border whitespace-nowrap cursor-pointer ${
+                isFollowed
+                  ? "bg-[#091936] text-[#A9BCDC] border-[#1E3B75]"
+                  : "bg-[#2F6BF0]/15 text-[#8FB4FF] border-[#2F6BF0]/40 hover:bg-[#2F6BF0]/25"
+              }`}
+            >
+              {isFollowed ? (
+                <span className="inline-flex items-center gap-1">
+                  <Check className="w-3 h-3" />
+                  {tl("مُتابَع", "Following", "फॉलोइंग")}
+                </span>
+              ) : (
+                <span>+ {tl("متابعة", "Follow", "फॉलो")}</span>
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={handleCopyLink}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-            title={tl("خيارات المنشور", "Post Options", "विकल्प")}
+            className="p-1.5 rounded-lg text-[#7C95BC] hover:text-white hover:bg-[#091936] transition-colors cursor-pointer"
+            title={tl("نسخ رابط المنشور", "Copy Link", "लिंक कॉपी करें")}
           >
             <MoreHorizontal className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Post Body Content */}
-      <div className="space-y-2">
-        {post.title && post.title !== post.content && (
-          <h2 className="text-base sm:text-lg font-black text-white font-heading leading-snug">
-            {post.title}
-          </h2>
-        )}
-        <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
-          {post.content}
-        </p>
-      </div>
-
-      {/* ── HIGH DWELL-TIME ARTIFACT 1: CO-OP TRAINEE 400H PROGRESS CARD ── */}
-      {post.coopDetails && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-secondary/15 via-[#0b1c36] to-card border border-secondary/40 shadow-xl space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-secondary/20 text-secondary border border-secondary/30">
-                <GraduationCap className="w-5 h-5" />
-              </span>
-              <div>
-                <span className="text-xs sm:text-sm font-black text-white block">
-                  {tl("سجل ساعات التدريب التعاوني المعتمد (400 ساعة)", "Verified 400h Co-op Training Dossier", "सहकारी 400h प्रशिक्षण विवरण")}
-                </span>
-                <span className="text-[11px] text-secondary font-bold block mt-0.5">
-                  {post.coopDetails.universityName} • {post.coopDetails.hostCompanyName}
-                </span>
-              </div>
-            </div>
-
-            <span className="text-xs sm:text-sm font-mono font-bold text-white px-3 py-1 rounded-full bg-secondary/25 border border-secondary/50 shadow-sm">
-              {post.coopDetails.completedHours} / {post.coopDetails.totalHours}h ({Math.round((post.coopDetails.completedHours / post.coopDetails.totalHours) * 100)}%)
+      {/* Team Attribution Banner (if applicable) */}
+      {post.teamAttribution && (
+        <div className="rounded-xl border border-[#1E3B75] bg-[#091936] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <Link
+            to={post.teamAttribution.teamId ? `/teams/${post.teamAttribution.teamId}` : "/teams"}
+            className="inline-flex items-center gap-2 min-w-0 hover:text-[#8FB4FF]"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#132C5C] border border-[#2F6BF0]/40 flex items-center justify-center text-[11px] font-black text-[#8FB4FF] shrink-0">
+              {getAvatarInitial(post.teamAttribution.memberName || post.author.name, language) || "ف"}
             </span>
-          </div>
-
-          <div className="w-full h-2.5 rounded-full bg-background border border-white/10 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-secondary via-teal-400 to-emerald-400 rounded-full transition-all duration-700 shadow-md shadow-secondary/40"
-              style={{ width: `${(post.coopDetails.completedHours / post.coopDetails.totalHours) * 100}%` }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/5 text-xs">
-            <div className="flex items-center gap-2 text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
-              <span className="text-muted-foreground">{tl("المشرف الأكاديمي:", "Faculty Doctor:", "पर्यवेक्षक:")}</span>
-              <span className="font-bold text-white">{post.coopDetails.supervisorName}</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                to="/chat?conversationId=5"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all shadow-md transform hover:scale-[1.02]"
-              >
-                <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-                <span>{tl("تواصل مع المشرف والطالب (الشات)", "Chat with Supervisor", "चैट करें")}</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => onOpenDossier(post)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-secondary/20 hover:bg-secondary/30 text-secondary border border-secondary/35 text-xs font-bold transition-all"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>{tl("معاينة سجل الـ 400 ساعة", "Inspect 400h Dossier", "400h डोज़ियर देखें")}</span>
-              </button>
-            </div>
-          </div>
+            <span className="min-w-0">
+              <span className="font-bold text-white block truncate">
+                {post.teamAttribution.memberName || post.author.name}
+              </span>
+              <span className="text-[10px] text-[#A9BCDC] block truncate">
+                {localizeCodeLabel(post.teamAttribution.memberRole || post.author.title, language)}
+              </span>
+            </span>
+          </Link>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#132C5C] border border-[#1E3B75] text-[10px] font-bold text-[#8FB4FF] shrink-0">
+            <Award className="w-3 h-3" />
+            {post.teamAttribution.teamName}
+          </span>
         </div>
       )}
 
-      {/* ── HIGH DWELL-TIME ARTIFACT 2: JOB SEEKER SINGLE STATE MARKET VALUATION ── */}
-      {post.marketDetails && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#1a160f] to-card border border-amber-500/35 shadow-xl space-y-3">
+      {/* Post Body */}
+      <div className="space-y-1.5">
+        {post.title && post.title !== post.content && (
+          <h2 className="text-sm sm:text-base font-extrabold text-white leading-snug">
+            {post.title}
+          </h2>
+        )}
+        <p className="text-xs sm:text-[13px] text-[#D7E3F8] leading-relaxed whitespace-pre-wrap">
+          {cleanContent}
+        </p>
+      </div>
+
+      {/* Co-op 400h Artifact */}
+      {post.coopDetails && (
+        <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                <Briefcase className="w-5 h-5" />
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-[#2F6BF0]/20 text-[#8FB4FF]">
+                <GraduationCap className="w-4 h-4" />
               </span>
               <div>
-                <span className="text-xs sm:text-sm font-black text-white block">
-                  {tl("جاهزية التوظيف المباشر والقيمة السوقية التقديرية", "Market Valuation & Career Readiness", "बाजार मूल्यांकन")}
-                </span>
-                <span className="text-[11px] text-amber-300 font-bold block mt-0.5">
-                  {post.marketDetails.readiness}
-                </span>
+                <div className="text-xs font-bold text-white">
+                  {tl("سجل ساعات التدريب التعاوني (400 ساعة)", "Verified 400h Co-op Dossier", "400h प्रशिक्षण विवरण")}
+                </div>
+                <div className="text-[10px] text-[#A9BCDC]">
+                  {post.coopDetails.universityName} · {post.coopDetails.hostCompanyName}
+                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-mono font-bold text-amber-300 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 shadow-sm">
-                {post.marketDetails.valuationRange}
-              </span>
-              <span className="text-xs sm:text-sm font-mono font-bold text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 shadow-sm">
-                ATS {post.marketDetails.atsScore}%
-              </span>
-            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#2F6BF0]/20 border border-[#2F6BF0]/40 text-[11px] font-bold text-[#8FB4FF]" dir="ltr">
+              {post.coopDetails.completedHours} / {post.coopDetails.totalHours}h
+            </span>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/5 text-xs">
-            <span className="text-muted-foreground text-[11px]">
-              {tl("تم تقييم واعتماد الكفاءة عبر حاسبة القيمة السوقية لمنصة فائدة", "Certified via Faeda Market Valuation Engine", "फ़ायदा द्वारा सत्यापित")}
+          <div className="h-1.5 rounded-full bg-[#061329] overflow-hidden">
+            <div
+              className="h-full bg-[#2F6BF0]"
+              style={{ width: `${Math.min(100, (post.coopDetails.completedHours / Math.max(1, post.coopDetails.totalHours)) * 100)}%` }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="text-[#A9BCDC] inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#8FB4FF]" />
+              {post.coopDetails.supervisorName}
             </span>
             <button
               type="button"
-              onClick={() => onOpenCV(post)}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 text-xs font-bold transition-all transform hover:scale-[1.02]"
+              onClick={() => onOpenDossier(post)}
+              className="px-3 py-1 rounded-lg bg-[#2F6BF0]/20 hover:bg-[#2F6BF0]/30 text-[#8FB4FF] border border-[#2F6BF0]/40 font-bold inline-flex items-center gap-1 cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>{tl("معاينة السيرة الذاتية والملف الكامل", "Inspect CV & Skills", "सीवी देखें")}</span>
+              <Eye className="w-3 h-3" />
+              {tl("معاينة السجل", "View Dossier", "विवरण देखें")}
             </button>
           </div>
         </div>
       )}
 
-      {/* ── HIGH DWELL-TIME ARTIFACT 3: ACADEMIC DOCTOR DIRECTIVE ── */}
-      {post.doctorDetails && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-500/15 via-[#18102a] to-card border border-purple-500/35 shadow-xl flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/30">
-              <ShieldCheck className="w-5 h-5 text-purple-300" />
+      {/* Market Valuation Artifact */}
+      {post.marketDetails && (
+        <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="p-1.5 rounded-lg bg-[#2F6BF0]/20 text-[#8FB4FF]">
+              <Briefcase className="w-4 h-4" />
             </span>
             <div>
-              <span className="text-xs sm:text-sm font-black text-white block">
-                {post.doctorDetails.facultySeal}
-              </span>
-              <span className="text-[11px] text-purple-300 block mt-0.5">
-                {post.doctorDetails.department} • {post.doctorDetails.supervisedStudentsCount} {tl("طلاب متدربين في كبرى الشركات", "Supervised Trainees", "छात्र")}
-              </span>
+              <div className="text-xs font-bold text-white">{post.marketDetails.readiness}</div>
+              <div className="text-[11px] text-[#8FB4FF] font-bold" dir="auto">
+                {post.marketDetails.valuationRange} · ATS {post.marketDetails.atsScore}%
+              </div>
             </div>
           </div>
-
-          <Link
-            to="/chat?conversationId=5"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 border border-purple-500/45 text-xs font-bold transition-all transform hover:scale-[1.02]"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>{tl("تواصل مع الدكتور المشرف (الشات)", "Chat with Professor", "प्रोफेसर से चैट करें")}</span>
-          </Link>
-        </div>
-      )}
-
-      {/* ── HIGH DWELL-TIME ARTIFACT 4: COMPANY CO-OP RECRUITMENT ── */}
-      {post.companyDetails && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-[#0a221b] to-card border border-emerald-500/35 shadow-xl flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              <Building2 className="w-5 h-5 text-emerald-400" />
-            </span>
-            <div>
-              <span className="text-xs sm:text-sm font-black text-white block">
-                {post.companyDetails.jobRole}
-              </span>
-              <span className="text-[11px] text-emerald-300 block mt-0.5">
-                {post.companyDetails.placementType} • 📍 {post.companyDetails.location}
-              </span>
-            </div>
-          </div>
-
           <button
             type="button"
-            onClick={() => onOpenApply(post)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black shadow-lg shadow-emerald-500/25 transition-all transform hover:scale-[1.02]"
+            onClick={() => onOpenCV(post)}
+            className="px-3 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>{tl("تقديم فوري بضغطة زر (1-Click Apply)", "1-Click Apply", "1-क्लिक आवेदन")}</span>
+            <Eye className="w-3 h-3" />
+            {tl("عرض السيرة", "View CV", "सीवी देखें")}
           </button>
         </div>
       )}
 
-      {/* ── CONTRIBUTOR ATTRIBUTION (e.g. Zaid - UI Designer from Creative Squad) ── */}
+      {/* Doctor Directive Artifact */}
+      {post.doctorDetails && (
+        <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="p-1.5 rounded-lg bg-[#2F6BF0]/20 text-[#8FB4FF]">
+              <ShieldCheck className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="text-xs font-bold text-white">{post.doctorDetails.facultySeal}</div>
+              <div className="text-[10px] text-[#A9BCDC]">
+                {post.doctorDetails.department} · {fmt(post.doctorDetails.supervisedStudentsCount)} {tl("طالب", "trainees", "छात्र")}
+              </div>
+            </div>
+          </div>
+          <Link
+            to="/university/chat"
+            className="px-3 py-1.5 rounded-lg bg-[#132C5C] border border-[#2F6BF0]/40 text-[#8FB4FF] hover:text-white text-[11px] font-bold inline-flex items-center gap-1"
+          >
+            <MessageSquare className="w-3 h-3" />
+            {tl("تواصل", "Contact", "संपर्क")}
+          </Link>
+        </div>
+      )}
+
+      {/* Company Group Job Artifact — PDF p.18 Style */}
+      {post.companyDetails && (
+        <div className="rounded-xl border border-[#1E3B75] bg-[#091936] p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-1.5 rounded-lg bg-[#2F6BF0]/20 text-[#8FB4FF] shrink-0">
+              <Building2 className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white truncate">{post.companyDetails.jobRole}</div>
+              <div className="text-[11px] text-[#A9BCDC] truncate">
+                {post.companyDetails.placementType} · {post.companyDetails.location}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenApply(post)}
+            className="px-3.5 py-1.5 rounded-lg bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>{tl("تقدّم كفريق", "Apply as Team", "टीम आवेदन")}</span>
+          </button>
+        </div>
+      )}
+
       {post.contributor && (
         <ContributorAttributionBadge
           contributor={post.contributor}
@@ -409,192 +407,216 @@ export const PostFeedCard: React.FC<PostFeedCardProps> = ({
         />
       )}
 
-      {/* ── MULTI-MEDIA CAROUSEL (Instagram-Style 2 to 5 slides) OR SINGLE COVER ── */}
+      {/* Media Carousel / Cover Image */}
       {post.mediaSlides && post.mediaSlides.length > 0 ? (
         <PostMediaCarousel slides={post.mediaSlides} postTitle={post.title} />
       ) : post.coverImage && !coverFailed ? (
-        <div className="rounded-2xl overflow-hidden border border-[#1E3B75] max-h-96 relative group-hover:border-[#2F6BF0]/60 transition-colors shadow-lg">
+        <div className="rounded-xl overflow-hidden border border-[#1E3B75] bg-[#091936]">
           <img
             src={post.coverImage}
             alt={post.title}
             onError={() => setCoverFailed(true)}
-            className="w-full h-full object-cover max-h-80 group-hover:scale-[1.01] transition-transform duration-500"
+            className="w-full max-h-72 object-cover"
           />
-        </div>
-      ) : post.coverImage ? (
-        <div className="rounded-2xl border border-[#1E3B75] bg-gradient-to-br from-[#0D2149] via-[#132E62] to-[#091936] p-5 flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-[10px] font-bold text-[#8FB4FF] uppercase tracking-wide">
-              {tl("معاينة المنشور المرفق", "Attached Showcase")}
-            </span>
-            <p className="text-sm font-extrabold text-white line-clamp-2">{post.title}</p>
-          </div>
-          <span className="px-3 py-1.5 rounded-xl bg-[#2F6BF0]/25 border border-[#2F6BF0]/40 text-xs font-bold text-[#8FB4FF] shrink-0">
-            {tl("مرفق مهني", "Portfolio")}
-          </span>
         </div>
       ) : null}
 
-      {/* ── CLICKABLE HASHTAGS & TOPIC PILLS ── */}
+      {/* Hashtag Chips — Midnight Navy Cobalt Style */}
       {allTags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {allTags.map((tag, idx) => {
+        <div className="flex flex-wrap gap-1.5">
+          {allTags.slice(0, 6).map((tag, idx) => {
             const cleanTag = tag.replace(/^#/, "")
             return (
               <button
                 key={idx}
                 type="button"
                 onClick={() => onTagClick?.(cleanTag)}
-                className="text-[11px] font-mono font-medium text-emerald-400 hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-500/20 transition-all cursor-pointer shadow-sm hover:scale-[1.02]"
+                className="text-[10px] font-bold text-[#8FB4FF] hover:text-white bg-[#091936] hover:bg-[#132C5C] px-2.5 py-0.5 rounded-full border border-[#1E3B75] transition-colors cursor-pointer"
               >
-                #{cleanTag}
+                {cleanTag}
               </button>
             )
           })}
         </div>
       )}
 
-      {/* ── SOCIAL ACTION BUTTONS BAR ── */}
-      <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
-        <div className="flex items-center gap-1 sm:gap-2">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.9 }}
-            onClick={() => onToggleLike(post.id)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all ${
-              post.isLiked
-                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 shadow-sm"
-                : "text-slate-300 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <ThumbsUp className={`w-4 h-4 ${post.isLiked ? "fill-current text-emerald-400" : ""}`} />
-            <span>{post.likes}</span>
-            <span className="hidden sm:inline">{tl("إعجاب", "Like", "पसंद")}</span>
-          </motion.button>
-
-          <button
-            type="button"
-            onClick={() => setIsCommentsOpen(!isCommentsOpen)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all ${
-              isCommentsOpen
-                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                : "text-slate-300 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>{post.commentsCount || commentsList.length}</span>
-            <span className="hidden sm:inline">{tl("تعليق", "Comment", "टिप्पणी")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              toast.success(tl("تم إعادة مشاركة المنشور في صفحتك المهنية!", "Reposted to your professional profile!", "पुनः पोस्ट किया गया!"))
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-bold transition-all"
-          >
-            <Repeat2 className="w-4 h-4" />
-            <span>{post.sharesCount || 0}</span>
-            <span className="hidden sm:inline">{tl("إعادة نشر", "Repost", "रीपोस्ट")}</span>
-          </button>
+      {/* Reaction Summary Pills — Matches PDF Page 18 */}
+      <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-[#1E3B75]/70">
+        <div className="flex items-center flex-wrap gap-1.5">
+          {reactions.map((rx) => {
+            const Icon = rx.icon
+            const active = pickedReaction === rx.id
+            return (
+              <button
+                key={rx.id}
+                type="button"
+                onClick={() => {
+                  setPickedReaction(active ? null : rx.id)
+                  onToggleLike(post.id)
+                }}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#2F6BF0]/25 border-[#2F6BF0] text-white"
+                    : "bg-[#091936] border-[#1E3B75] text-[#A9BCDC] hover:border-[#2F6BF0]/60 hover:text-white"
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                <span>{rx.label}</span>
+                <span className="tabular-nums">{fmt(rx.count)}</span>
+              </button>
+            )
+          })}
         </div>
-
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => onOpenShareModal(post)}
-            className="p-2 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
-            title={tl("مشاركة", "Share", "शेयर")}
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsSaved(!isSaved)
-              toast.success(
-                !isSaved
-                  ? tl("تم حفظ المنشور في مراجعك المهنية 🔖", "Post saved to your bookmarks 🔖", "सेव किया गया 🔖")
-                  : tl("تمت إزالة المنشور من المحفوظات", "Removed from bookmarks", "हटा दिया गया")
-              )
-            }}
-            className={`p-2 rounded-xl transition-colors ${
-              isSaved
-                ? "text-amber-400 bg-amber-500/10"
-                : "text-slate-400 hover:text-amber-400 hover:bg-white/5"
-            }`}
-            title={tl("حفظ المنشور", "Save Post", "सेव करें")}
-          >
-            <Bookmark className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
-          </button>
-        </div>
+        <span className="text-[10px] text-[#7C95BC] tabular-nums">
+          {fmt(post.commentsCount || commentsList.length)} {tl("تعليقات", "comments", "टिप्पणियाँ")} · {fmt(post.sharesCount || 0)} {tl("إعادات نشر", "reposts", "रीपोस्ट")}
+        </span>
       </div>
 
-      {/* ── EXPANDABLE IN-CARD COMMENTS SECTION ── */}
+      {/* 5-Action Footer Bar — Matches PDF Page 18 */}
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 pt-1 text-[11px]">
+        <button
+          type="button"
+          onClick={() => onToggleLike(post.id)}
+          className={`flex items-center justify-center gap-1 py-2 rounded-xl border font-bold transition-colors cursor-pointer ${
+            post.isLiked
+              ? "bg-[#2F6BF0]/20 border-[#2F6BF0] text-[#8FB4FF]"
+              : "bg-[#091936] border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
+          }`}
+        >
+          <ThumbsUp className="w-3.5 h-3.5" />
+          <span>{tl("تفاعل", "React", "प्रतिक्रिया")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsCommentsOpen(!isCommentsOpen)}
+          className={`flex items-center justify-center gap-1 py-2 rounded-xl border font-bold transition-colors cursor-pointer ${
+            isCommentsOpen
+              ? "bg-[#2F6BF0]/20 border-[#2F6BF0] text-[#8FB4FF]"
+              : "bg-[#091936] border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>{tl("تعليق", "Comment", "टिप्पणी")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            toast.success(tl("تمت إعادة مشاركة المنشور!", "Reposted to your feed!", "रीपोस्ट किया गया!"))
+          }}
+          className="flex items-center justify-center gap-1 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0] font-bold transition-colors cursor-pointer"
+        >
+          <Repeat2 className="w-3.5 h-3.5" />
+          <span>{tl("إعادة نشر", "Repost", "रीपोस्ट")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenShareModal(post)}
+          className="flex items-center justify-center gap-1 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0] font-bold transition-colors cursor-pointer"
+        >
+          <Mail className="w-3.5 h-3.5" />
+          <span>{tl("تواصل", "Contact", "संपर्क")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              const res = await postsService.toggleSave(post.id)
+              setIsSaved(Boolean(res?.isSaved))
+              toast.success(
+                res?.isSaved
+                  ? tl("تم حفظ المنشور في المحفوظات", "Saved to bookmarks", "सेव किया गया")
+                  : tl("تمت إزالة المنشور من المحفوظات", "Removed from bookmarks", "हटा दिया गया")
+              )
+            } catch (err: any) {
+              if (err?.response?.status === 401) {
+                toast.error(tl("سجّل الدخول لحفظ المنشورات.", "Sign in to save posts.", "पोस्ट सेव करने के लिए साइन इन करें।"))
+              } else {
+                setIsSaved((v) => !v)
+              }
+            }
+          }}
+          className={`flex items-center justify-center gap-1 py-2 rounded-xl border font-bold transition-colors cursor-pointer col-span-3 sm:col-span-1 ${
+            isSaved
+              ? "bg-[#2F6BF0]/20 border-[#2F6BF0] text-[#8FB4FF]"
+              : "bg-[#091936] border-[#1E3B75] text-[#D7E3F8] hover:border-[#2F6BF0]"
+          }`}
+        >
+          <Bookmark className={`w-3.5 h-3.5 ${isSaved ? "fill-current" : ""}`} />
+          <span>{tl("حفظ", "Save", "सेव")}</span>
+        </button>
+      </div>
+
+      {/* Expandable Comments Section */}
       {isCommentsOpen && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
-          className="pt-3 border-t border-white/10 space-y-3"
+          className="pt-3 border-t border-[#1E3B75] space-y-3"
         >
-          {/* Quick Comment Input Form */}
           <form onSubmit={handleCommentSubmit} className="flex items-center gap-2">
             <input
               type="text"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder={tl("اكتب تعليقاً مهنياً أو استفساراً...", "Write a professional comment...", "टिप्पणी लिखें...")}
-              className="flex-1 px-4 py-2 rounded-xl bg-[#07152E]/85 border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
+              placeholder={tl("اكتب تعليقاً مهنياً...", "Write a professional comment...", "टिप्पणी लिखें...")}
+              className="flex-1 px-3.5 py-2 rounded-xl bg-[#091936] border border-[#1E3B75] text-white placeholder-[#7C95BC] text-xs focus:outline-none focus:border-[#2F6BF0]"
             />
             <button
               type="submit"
               disabled={!commentText.trim()}
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md"
+              className="px-3.5 py-2 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{tl("إرسال", "Send", "भेजें")}</span>
             </button>
           </form>
 
-          {/* Existing Comments List */}
           {commentsList.length > 0 ? (
-            <div className="space-y-2 pt-1 max-h-56 overflow-y-auto scrollbar-thin">
+            <div className="space-y-2 max-h-56 overflow-y-auto">
               {commentsList.map((comm) => (
-                <div key={comm.id} className="p-3 rounded-2xl bg-white/5 border border-white/5 flex items-start gap-3 text-xs">
-                  <img
-                    src={comm.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop"}
-                    alt={comm.author}
-                    className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-white/10"
-                  />
+                <div key={comm.id} className="p-2.5 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-start gap-2.5 text-xs">
+                  <span className="w-7 h-7 rounded-full bg-[#132C5C] border border-[#2F6BF0]/40 flex items-center justify-center text-[10px] font-black text-[#8FB4FF] shrink-0">
+                    {getAvatarInitial(comm.author, language) || "ع"}
+                  </span>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-white text-xs">{comm.author}</span>
-                      <span className="text-[10px] text-muted-foreground">{comm.time}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-white truncate">{comm.author}</span>
+                      <span className="text-[10px] text-[#7C95BC] shrink-0">{comm.time}</span>
                     </div>
-                    <p className="text-slate-300 mt-1 leading-relaxed">{comm.text}</p>
+                    <p className="text-[#D7E3F8] mt-0.5 leading-relaxed">{comm.text}</p>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-center py-2 text-xs text-muted-foreground">
-              {tl("كن أول من يعلق ويشارك في الحوار المهني ✨", "Be the first to comment ✨", "पहले टिप्पणी करें ✨")}
+            <div className="text-center py-2 text-[11px] text-[#7C95BC]">
+              {tl("كن أول من يعلق على هذا المنشور", "Be the first to comment", "पहले टिप्पणी करें")}
             </div>
           )}
 
-          {/* Deep Discussion Button */}
-          <div className="text-center pt-1">
+          <div className="flex items-center justify-between text-[11px]">
             <button
               type="button"
               onClick={() => onOpenCommentsModal(post)}
-              className="text-xs text-secondary hover:underline font-bold"
+              className="text-[#8FB4FF] hover:text-white font-bold cursor-pointer"
             >
-              {tl("فتح نافذة النقاش الكاملة والردود المتقدمة", "Open full discussion modal", "पूर्ण चर्चा खोलें")} →
+              {tl("فتح نافذة النقاش الكاملة", "Open full discussion", "पूर्ण चर्चा खोलें")} ←
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenShareModal(post)}
+              className="inline-flex items-center gap-1 text-[#A9BCDC] hover:text-white cursor-pointer"
+            >
+              <Share2 className="w-3 h-3" />
+              <span>{tl("مشاركة", "Share", "शेयर")}</span>
             </button>
           </div>
         </motion.div>
       )}
-    </motion.div>
+    </motion.article>
   )
 }
