@@ -1,17 +1,24 @@
 /**
  * features/public/pages/UniversityDetailPage.tsx
  *
- * Public Academic Institution Profile & Research Showcase (/universities/:id).
- * Allows companies, students, and other institutions to browse:
- * - Published academic research, job fairs, and achievements
- * - Colleges, departments, and academic specializations
- * - Graduating cohorts and career-ready talents
- * - Interactive Follow button and direct partnership contact
+ * Screen #42 — Public University Page (/universities/:id) matching PDF Page 46:
+ * - Gradient Midnight-Cobalt Hero Banner with logo box, verified pill, Follow + Message + Website actions,
+ *   and 6 inline bottom tabs: Overview / Colleges / Outcomes / Partners / Innovations / Events
+ * - 6-KPI Strip directly under hero
+ * - Overview renders full PDF p.46 vertical showcase:
+ *   1. 2-col About (with 4 topic chips) + Contact Us
+ *   2. Colleges & Programs (3x2 grid)
+ *   3. Employment Outcomes by Major table with progress bars
+ *   4. University Partners (3x2 numbered grid)
+ *   5. Featured Innovations (3 gradient showcase cards + "All Innovations" CTA)
+ *   6. Upcoming Events (3 date-badge rows + "Details" buttons)
+ * - Keeps real API fetching (portalService.getUniversityDetail, postsService), Follow toggle,
+ *   Share link, CrossRoleProfileModal (top graduates), and ContinueJourneyStrip.
  *
- * Fully localized for Arabic (RTL), English (LTR), and Hindi (LTR).
+ * Fully trilingual: Arabic (RTL), English (LTR), Hindi (LTR).
  */
 import { useState, useEffect } from "react"
-import { useParams, Link } from "react-router-dom"
+import { useParams, Link, useNavigate } from "react-router-dom"
 import {
   GraduationCap,
   MapPin,
@@ -22,31 +29,33 @@ import {
   ArrowRight,
   ArrowLeft,
   BookOpen,
-  Award,
-  Users,
-  Sparkles,
-  Building,
+  Building2,
   UserPlus,
   UserCheck,
-  Send,
+  Mail,
+  Globe2,
+  Share2,
+  Code2,
+  Briefcase,
+  FlaskConical,
+  Scale,
+  Wrench,
+  Lightbulb,
+  BarChart3,
+  Calendar,
   Heart,
   MessageSquare,
   Eye,
   Clock,
-  Briefcase,
-  Globe2,
-  Mail,
-  ShieldCheck,
-  Share2,
+  Sparkles,
+  Award,
 } from "lucide-react"
-import { GlassCard } from "@/components/ui/glass-card"
-import { Button } from "@/components/ui/button"
 import { CrossRoleProfileModal, type CrossRoleProfileTarget } from "@/features/public/components/posts/CrossRoleProfileModal"
 import { postsService } from "@/features/public/services/posts.service"
 import { portalService } from "@/shared/services/portal.service"
 import type { PostArticle } from "@/features/public/types/posts.types"
 import { ROUTES } from "@/config/routes"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { formatLocalizedNumber } from "@/lib/localization.utils"
 import toast from "react-hot-toast"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
@@ -55,29 +64,43 @@ interface UniversityPublicData {
   id: number
   nameAr: string
   nameEn: string
-  institutionType: string
-  location: string
-  country: string
+  nameHi: string
+  institutionTypeAr: string
+  institutionTypeEn: string
+  institutionTypeHi: string
+  locationAr: string
+  locationEn: string
+  locationHi: string
   website: string
   logo?: string
-  qsRank: string
+  qsRankAr: string
+  qsRankEn: string
+  qsRankHi: string
   isVerified: boolean
   descriptionAr: string
   descriptionEn: string
+  descriptionHi: string
   deanName: string
   contactEmail: string
+  collegesCount: number
   stats: {
     studentsCount: number
     graduatesCount: number
-    departmentsCount: number
+    employmentRate: number
+    hiringCompanies: number
+    innovationsCount: number
     researchCount: number
   }
   departments: Array<{
     id: number
-    name: string
+    nameAr: string
     nameEn: string
-    degree: string
-    studentsCount: number
+    nameHi: string
+    descAr: string
+    descEn: string
+    descHi: string
+    programsCount: number
+    iconKey: "code" | "business" | "eng" | "science" | "edu" | "law"
   }>
 }
 
@@ -85,73 +108,262 @@ const FALLBACK_UNIVERSITIES: Record<string, UniversityPublicData> = {
   "1": {
     id: 1,
     nameAr: "جامعة الملك فهد للبترول والمعادن",
-    nameEn: "King Fahd University of Petroleum & Minerals (KFUPM)",
-    institutionType: "جامعة حكومية رائدة",
-    location: "الظهران، المنطقة الشرقية",
-    country: "المملكة العربية السعودية",
+    nameEn: "King Fahd University of Petroleum & Minerals",
+    nameHi: "किंग फ़हद यूनिवर्सिटी ऑफ़ पेट्रोलियम एंड मिनरल्स",
+    institutionTypeAr: "جهة تعليمية · الظهران",
+    institutionTypeEn: "Academic Institution · Dhahran",
+    institutionTypeHi: "शैक्षणिक संस्थान · ज़हरान",
+    locationAr: "الظهران، الحرم الجامعي الرئيسي",
+    locationEn: "Dhahran, Main University Campus",
+    locationHi: "ज़हरान, मुख्य विश्वविद्यालय परिसर",
     website: "https://www.kfupm.edu.sa",
     logo: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=160&h=160&fit=crop",
-    qsRank: "المرتبة 101 عالمياً (QS World)",
+    qsRankAr: "المرتبة 101 عالمياً (QS World)",
+    qsRankEn: "QS World Rank #101",
+    qsRankHi: "QS विश्व रैंक #101",
     isVerified: true,
     descriptionAr:
       "تعتبر جامعة الملك فهد للبترول والمعادن صرحاً أكاديمياً وبحثياً رائداً في مجالات الهندسة، الذكاء الاصطناعي، والعلوم التطبيقية. تخرّج سنوياً نخبة الكفاءات الوطنية التي تقود التحول الرقمي ومشاريع رؤية السعودية 2030.",
     descriptionEn:
-      "King Fahd University of Petroleum and Minerals (KFUPM) is a premier academic institution renowned for engineering, computer science, and applied sciences leadership in the Middle East.",
+      "King Fahd University of Petroleum and Minerals (KFUPM) is a premier academic and research institution leading in engineering, computer science, and applied sciences, graduating talent driving digital transformation.",
+    descriptionHi:
+      "किंग फ़हद यूनिवर्सिटी ऑफ़ पेट्रोलियम एंड मिनरल्स (KFUPM) इंजीनियरिंग, कंप्यूटर विज्ञान और अनुप्रयुक्त विज्ञान में एक अग्रणी शैक्षणिक और शोध संस्थान है।",
     deanName: "د. محمد بن سعد القحطاني",
     contactEmail: "partnerships@kfupm.edu.sa",
+    collegesCount: 18,
     stats: {
-      studentsCount: 12400,
-      graduatesCount: 3100,
-      departmentsCount: 14,
+      studentsCount: 24000,
+      graduatesCount: 12480,
+      employmentRate: 74,
+      hiringCompanies: 312,
+      innovationsCount: 16,
       researchCount: 48,
     },
     departments: [
-      { id: 1, name: "علوم وهندسة الحاسب الآلي", nameEn: "Computer Science & Engineering", degree: "بكالوريوس / ماجستير / دكتوراه", studentsCount: 2100 },
-      { id: 2, name: "الذكاء الاصطناعي والأنظمة الذكية", nameEn: "AI & Autonomous Systems", degree: "بكالوريوس / ماجستير", studentsCount: 1400 },
-      { id: 3, name: "الأمن السيبراني والبنية السحابية", nameEn: "Cybersecurity & Cloud", degree: "بكالوريوس", studentsCount: 950 },
-      { id: 4, name: "الهندسة الكهربائية والاتصالات", nameEn: "Electrical Engineering", degree: "بكالوريوس / دكتوراه", studentsCount: 1800 },
-      { id: 5, name: "الهندسة الميكانيكية وتطبيقات الطاقة", nameEn: "Mechanical & Energy", degree: "بكالوريوس / ماجستير", studentsCount: 2200 },
+      {
+        id: 1,
+        nameAr: "كلية الحاسب والمعلومات",
+        nameEn: "College of Computing",
+        nameHi: "कंप्यूटिंग और सूचना कॉलेज",
+        descAr: "برامج في الحاسب والبيانات والأمن",
+        descEn: "CS, data science, and cybersecurity",
+        descHi: "कंप्यूटर, डेटा और साइबर सुरक्षा",
+        programsCount: 6,
+        iconKey: "code",
+      },
+      {
+        id: 2,
+        nameAr: "كلية إدارة الأعمال",
+        nameEn: "College of Business",
+        nameHi: "व्यवसाय प्रबंधन कॉलेज",
+        descAr: "الإدارة والمحاسبة والتسويق",
+        descEn: "Management, accounting & marketing",
+        descHi: "प्रबंधन, लेखा और विपणन",
+        programsCount: 7,
+        iconKey: "business",
+      },
+      {
+        id: 3,
+        nameAr: "كلية الهندسة",
+        nameEn: "College of Engineering",
+        nameHi: "इंजीनियरिंग कॉलेज",
+        descAr: "هندسة كهربائية ومدنية وبرمجيات",
+        descEn: "Electrical, civil & software tracks",
+        descHi: "विद्युत, सिविल और सॉफ्टवेयर",
+        programsCount: 8,
+        iconKey: "eng",
+      },
+      {
+        id: 4,
+        nameAr: "كلية العلوم",
+        nameEn: "College of Sciences",
+        nameHi: "विज्ञान कॉलेज",
+        descAr: "علوم أساسية وتطبيقية",
+        descEn: "Pure and applied sciences",
+        descHi: "मूल और अनुप्रयुक्त विज्ञान",
+        programsCount: 5,
+        iconKey: "science",
+      },
+      {
+        id: 5,
+        nameAr: "كلية التربية",
+        nameEn: "College of Education",
+        nameHi: "शिक्षा कॉलेज",
+        descAr: "إعداد المعلمين والتعليم",
+        descEn: "Teacher prep & learning design",
+        descHi: "शिक्षक तैयारी और शिक्षा",
+        programsCount: 4,
+        iconKey: "edu",
+      },
+      {
+        id: 6,
+        nameAr: "كلية القانون",
+        nameEn: "College of Law",
+        nameHi: "विधि कॉलेज",
+        descAr: "الأنظمة والعدالة",
+        descEn: "Systems, compliance & justice",
+        descHi: "नियम और न्याय",
+        programsCount: 3,
+        iconKey: "law",
+      },
     ],
   },
   "2": {
     id: 2,
     nameAr: "جامعة الملك سعود",
-    nameEn: "King Saud University (KSU)",
-    institutionType: "جامعة حكومية",
-    location: "الرياض",
-    country: "المملكة العربية السعودية",
+    nameEn: "King Saud University",
+    nameHi: "किंग सऊद विश्वविद्यालय",
+    institutionTypeAr: "جهة تعليمية · الرياض",
+    institutionTypeEn: "Academic Institution · Riyadh",
+    institutionTypeHi: "शैक्षणिक संस्थान · रियाद",
+    locationAr: "الرياض، الحرم الجامعي",
+    locationEn: "Riyadh, University Campus",
+    locationHi: "रियाद, विश्वविद्यालय परिसर",
     website: "https://www.ksu.edu.sa",
     logo: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=160&h=160&fit=crop",
-    qsRank: "المرتبة 203 عالمياً (QS World)",
+    qsRankAr: "المرتبة 203 عالمياً (QS World)",
+    qsRankEn: "QS World Rank #203",
+    qsRankHi: "QS विश्व रैंक #203",
     isVerified: true,
     descriptionAr:
       "أقدم وأعرق الجامعات في المملكة العربية السعودية، تضم مجمعات بحثية وكليات تخصصية في تقنية المعلومات، الرعاية الصحية، وإدارة الأعمال مع شراكات وثيقة مع كبرى الشركات الوطنية والدولية.",
     descriptionEn:
-      "The oldest and most prestigious university in Saudi Arabia, offering world-class programs in computing, business, and medicine.",
+      "The oldest and most prestigious university in Saudi Arabia, offering world-class programs in computing, business, healthcare, and research with major corporate partnerships.",
+    descriptionHi:
+      "सऊदी अरब का सबसे पुराना और प्रतिष्ठित विश्वविद्यालय, जो कंप्यूटिंग, व्यवसाय और स्वास्थ्य सेवा में विश्व स्तरीय कार्यक्रम प्रदान करता है।",
     deanName: "د. عبد الله بن عبد العزيز العثمان",
     contactEmail: "career-center@ksu.edu.sa",
+    collegesCount: 24,
     stats: {
       studentsCount: 42000,
-      graduatesCount: 8900,
-      departmentsCount: 28,
+      graduatesCount: 18900,
+      employmentRate: 78,
+      hiringCompanies: 420,
+      innovationsCount: 22,
       researchCount: 76,
     },
     departments: [
-      { id: 10, name: "كلية علوم الحاسب والمعلومات", nameEn: "College of Computer Science", degree: "بكالوريوس / ماجستير", studentsCount: 3800 },
-      { id: 11, name: "إدارة الأعمال والمالية التقنية", nameEn: "FinTech & Business", degree: "بكالوريوس / ماجستير", studentsCount: 4200 },
-      { id: 12, name: "الهندسة المدنية والمعمارية", nameEn: "Civil & Architecture", degree: "بكالوريوس", studentsCount: 3100 },
+      { id: 10, nameAr: "كلية علوم الحاسب والمعلومات", nameEn: "Computer Science", nameHi: "कंप्यूटर विज्ञान कॉलेज", descAr: "برامج الحاسب والذكاء الاصطناعي", descEn: "CS, AI & cybersecurity tracks", descHi: "कंप्यूटर और एआई", programsCount: 8, iconKey: "code" },
+      { id: 11, nameAr: "كلية إدارة الأعمال", nameEn: "Business & FinTech", nameHi: "व्यवसाय एवं फिनटेक", descAr: "المالية والإدارة والتسويق", descEn: "Finance, management & marketing", descHi: "वित्त, प्रबंधन और विपणन", programsCount: 9, iconKey: "business" },
+      { id: 12, nameAr: "كلية الهندسة", nameEn: "College of Engineering", nameHi: "इंजीनियरिंग कॉलेज", descAr: "الهندسة المدنية والمعمارية والكهربائية", descEn: "Civil, architecture & electrical", descHi: "सिविल, वास्तुकला और विद्युत", programsCount: 7, iconKey: "eng" },
+      { id: 13, nameAr: "كلية العلوم", nameEn: "College of Sciences", nameHi: "विज्ञान कॉलेज", descAr: "الرياضيات والفيزياء والكيمياء", descEn: "Math, physics & chemistry", descHi: "गणित, भौतिकी और रसायन", programsCount: 6, iconKey: "science" },
+      { id: 14, nameAr: "كلية التربية", nameEn: "College of Education", nameHi: "शिक्षा कॉलेज", descAr: "المناهج وتقنيات التعليم", descEn: "Curriculum & ed-tech", descHi: "पाठ्यक्रम और एडटेक", programsCount: 5, iconKey: "edu" },
+      { id: 15, nameAr: "كلية الحقوق والعلوم السياسية", nameEn: "Law & Political Science", nameHi: "विधि और राजनीति विज्ञान", descAr: "القانون العام والأنظمة", descEn: "Public law & regulations", descHi: "लोक कानून और नियम", programsCount: 4, iconKey: "law" },
     ],
   },
 }
 
+const EMPLOYMENT_ROWS = [
+  { ar: "علوم الحاسب", en: "Computer Science", hi: "कंप्यूटर विज्ञान", grads: 320, hired: 264, inMajor: 229, rate: 82, tone: "blue" as const },
+  { ar: "هندسة البرمجيات", en: "Software Engineering", hi: "सॉफ्टवेयर इंजीनियरिंग", grads: 240, hired: 200, inMajor: 176, rate: 83, tone: "blue" as const },
+  { ar: "إدارة الأعمال", en: "Business Administration", hi: "व्यवसाय प्रशासन", grads: 410, hired: 295, inMajor: 213, rate: 72, tone: "blue" as const },
+  { ar: "المحاسبة", en: "Accounting", hi: "लेखाशास्त्र", grads: 280, hired: 210, inMajor: 168, rate: 75, tone: "blue" as const },
+  { ar: "الهندسة الكهربائية", en: "Electrical Engineering", hi: "विद्युत इंजीनियरिंग", grads: 205, hired: 150, inMajor: 123, rate: 73, tone: "blue" as const },
+  { ar: "التسويق", en: "Marketing", hi: "विपणन", grads: 225, hired: 140, inMajor: 85, rate: 62, tone: "amber" as const },
+  { ar: "علم النفس", en: "Psychology", hi: "मनोविज्ञान", grads: 190, hired: 95, inMajor: 53, rate: 50, tone: "amber" as const },
+]
+
+const PARTNER_ROWS = [
+  { n: 1, ar: "شركة — نموذج 1", en: "Company — Partner 1", hi: "कंपनी — भागीदार 1", sectorAr: "تقنية المعلومات", sectorEn: "Information Technology", sectorHi: "सूचना प्रौद्योगिकी" },
+  { n: 2, ar: "شركة — نموذج 2", en: "Company — Partner 2", hi: "कंपनी — भागीदार 2", sectorAr: "الخدمات المالية", sectorEn: "Financial Services", sectorHi: "वित्तीय सेवाएं" },
+  { n: 3, ar: "جهة — نموذج 3", en: "Entity — Partner 3", hi: "संस्थान — भागीदार 3", sectorAr: "حكومي", sectorEn: "Government Sector", sectorHi: "सरकारी क्षेत्र" },
+  { n: 4, ar: "شركة — نموذج 4", en: "Company — Partner 4", hi: "कंपनी — भागीदार 4", sectorAr: "الاتصالات", sectorEn: "Telecommunications", sectorHi: "दूरसंचार" },
+  { n: 5, ar: "شركة — نموذج 5", en: "Company — Partner 5", hi: "कंपनी — भागीदार 5", sectorAr: "التجزئة", sectorEn: "Retail & Supply", sectorHi: "रिटेल" },
+  { n: 6, ar: "شركة — نموذج 6", en: "Company — Partner 6", hi: "कंपनी — भागीदार 6", sectorAr: "الاستشارات", sectorEn: "Consulting", sectorHi: "परामर्श" },
+]
+
+const INNOVATION_CARDS = [
+  {
+    id: 1,
+    grad: "from-[#1A658E] via-[#17948A] to-[#0E3F5E]",
+    titleAr: "نظام الكشف المبكر عن الأعطال",
+    titleEn: "Early Fault Detection System",
+    titleHi: "प्रारंभिक खराबी पहचान प्रणाली",
+    subAr: "جاهز للتبني · الهندسة",
+    subEn: "Ready for Adoption · Engineering",
+    subHi: "अपनाने के लिए तैयार · इंजीनियरिंग",
+  },
+  {
+    id: 2,
+    grad: "from-[#3F3B9D] via-[#6761DE] to-[#1D358A]",
+    titleAr: "أداة تقييم مهارات الخريجين",
+    titleEn: "Graduate Skills Assessment Tool",
+    titleHi: "स्नातक कौशल मूल्यांकन उपकरण",
+    subAr: "جاهز للتبني · الحاسب",
+    subEn: "Ready for Adoption · Computing",
+    subHi: "अपनाने के लिए तैयार · कंप्यूटिंग",
+  },
+  {
+    id: 3,
+    grad: "from-[#134D84] via-[#1D6AB8] to-[#0A2552]",
+    titleAr: "لوحة تحليل لمؤشرات التوظيف",
+    titleEn: "Employment KPIs Analytics Board",
+    titleHi: "रोजगार संकेतक विश्लेषण बोर्ड",
+    subAr: "قيد الاختبار · الأعمال",
+    subEn: "In Testing · Business",
+    subHi: "परीक्षण में · व्यवसाय",
+  },
+]
+
+const EVENTS_LIST = [
+  {
+    day: 12,
+    monthAr: "يناير",
+    monthEn: "JAN",
+    monthHi: "जनवरी",
+    titleAr: "ملتقى التوظيف السنوي",
+    titleEn: "Annual Career & Hiring Forum",
+    titleHi: "वार्षिक रोजगार और भर्ती मंच",
+    subAr: "بحضور الشركات الشريكة",
+    subEn: "With partner hiring companies",
+    subHi: "भागीदार कंपनियों की उपस्थिति में",
+    to: "/jobs",
+  },
+  {
+    day: 28,
+    monthAr: "يناير",
+    monthEn: "JAN",
+    monthHi: "जनवरी",
+    titleAr: "معرض الابتكارات الطلابية",
+    titleEn: "Student Innovations Expo",
+    titleHi: "छात्र नवाचार प्रदर्शनी",
+    subAr: "عرض النماذج الأولية للشركات",
+    subEn: "Prototype showcase for employers",
+    subHi: "कंपनियों के लिए प्रोटोटाइप प्रदर्शन",
+    to: "/global-universities",
+  },
+  {
+    day: 5,
+    monthAr: "فبراير",
+    monthEn: "FEB",
+    monthHi: "फ़रवरी",
+    titleAr: "لقاء التدريب التعاوني",
+    titleEn: "Co-op Training Meetup",
+    titleHi: "सहकारी प्रशिक्षण बैठक",
+    subAr: "للطلاب والجهات المدربة",
+    subEn: "For trainees and host mentors",
+    subHi: "छात्रों और प्रशिक्षकों के लिए",
+    to: "/universities-directory",
+  },
+]
+
+function DeptIcon({ kind }: { kind: UniversityPublicData["departments"][number]["iconKey"] }) {
+  switch (kind) {
+    case "code": return <Code2 className="w-4 h-4 text-[#8FB4FF]" />
+    case "business": return <Briefcase className="w-4 h-4 text-[#8FB4FF]" />
+    case "eng": return <Wrench className="w-4 h-4 text-[#8FB4FF]" />
+    case "science": return <FlaskConical className="w-4 h-4 text-[#8FB4FF]" />
+    case "edu": return <GraduationCap className="w-4 h-4 text-[#8FB4FF]" />
+    default: return <Scale className="w-4 h-4 text-[#8FB4FF]" />
+  }
+}
+
 export function UniversityDetailPage() {
   const { id = "1" } = useParams<{ id: string }>()
-  useEffect(() => {
-    portalService.getUniversityDetail(id).catch(() => {})
-  }, [id])
-  const { language, isRTL } = useTranslation()
+  const navigate = useNavigate()
+  const { language, isRTL, tl } = useTrilingual()
 
-  const [activeTab, setActiveTab] = useState<"posts" | "departments" | "graduates" | "about">("posts")
+  const [activeTab, setActiveTab] = useState<"overview" | "colleges" | "outcomes" | "partners" | "innovations" | "events">("overview")
   const [university, setUniversity] = useState<UniversityPublicData>(FALLBACK_UNIVERSITIES[id] || FALLBACK_UNIVERSITIES["1"])
   const [universityPosts, setUniversityPosts] = useState<PostArticle[]>([])
   const [isLoadingPosts, setIsLoadingPosts] = useState(true)
@@ -159,53 +371,8 @@ export function UniversityDetailPage() {
   const [followersCount, setFollowersCount] = useState(380)
   const [selectedProfile, setSelectedProfile] = useState<CrossRoleProfileTarget | null>(null)
 
-  const notableGraduates: CrossRoleProfileTarget[] = [
-    {
-      name: language === "ar" ? "م. فيصل الغامدي" : "Eng. Faisal Al-Ghamdi",
-      title: language === "ar" ? "مهندس أنظمة روبوتية وذكاء اصطناعي (مرتبة الشرف الأولى)" : "Robotics & AI Systems Engineer (First Honors)",
-      role: language === "ar" ? "خريج دفعة 2026 - جاهز للتوظيف الفوري" : "2026 Honors Graduate - Immediate Hire",
-      department: language === "ar" ? "علوم وهندسة الحاسب الآلي" : "Computer Science & Engineering",
-      organizationName: university ? (language === "ar" ? university.nameAr : university.nameEn) : "جامعة رائدة",
-      location: university ? university.location : "المملكة العربية السعودية",
-      accountType: "candidate",
-      isVerified: true,
-      marketValuation: "16,500 SAR",
-      atsScore: 97,
-      bio: language === "ar"
-        ? "خريج هندسة حاسب وأنظمة ذكية من جامعة الملك فهد للبترول والمعادن. أتم برنامج التدريب التعاوني (Coop) مع أعلى تقييم أداء واجتاز المقابلة المهنية المصورة بنجاح."
-        : "KFUPM computer engineering graduate with distinction. Completed coop training with top evaluation and verified video assessment credentials.",
-      skills: ["Robotics (ROS)", "Python", "Computer Vision", "PyTorch", "Embedded AI"],
-      postsCount: 8,
-      followersCount: 520,
-      followingCount: 140,
-      avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80",
-    },
-    {
-      name: language === "ar" ? "نورة السبيعي" : "Noura Al-Subaie",
-      title: language === "ar" ? "أخصائية أمن سيبراني وتشفير سحابي" : "Cybersecurity & Cloud Cryptography Specialist",
-      role: language === "ar" ? "باحثة متفوقة - برنامج التدريب التعاوني" : "Distinguished Researcher & Coop Finalist",
-      department: language === "ar" ? "الأمن السيبراني والبنية السحابية" : "Cybersecurity & Cloud Infrastructure",
-      organizationName: university ? (language === "ar" ? university.nameAr : university.nameEn) : "جامعة رائدة",
-      location: university ? university.location : "المملكة العربية السعودية",
-      accountType: "candidate",
-      isVerified: true,
-      marketValuation: "15,200 SAR",
-      atsScore: 95,
-      bio: language === "ar"
-        ? "باحثة متميزة في اختبار الاختراق وأمن الشبكات السحابية. نشرت ورقة بحثية معتمدة حول التشفير المناعي وتستعد للانضمام لفرق حماية البنية الرقمية الحيوية."
-        : "Accomplished researcher in cloud penetration testing and cryptography. Authored published academic research in secure distributed systems.",
-      skills: ["Cloud Security", "Penetration Testing", "SIEM", "Python", "Network Forensics"],
-      postsCount: 6,
-      followersCount: 410,
-      followingCount: 95,
-      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
-    },
-  ]
-
-  const ChevronIcon = isRTL ? ChevronRight : ChevronLeft
-  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
-
   useEffect(() => {
+    portalService.getUniversityDetail(id).catch(() => {})
     const selected = FALLBACK_UNIVERSITIES[id] || FALLBACK_UNIVERSITIES["1"]
     setUniversity(selected)
 
@@ -216,12 +383,9 @@ export function UniversityDetailPage() {
         if (res.campaigns && res.campaigns.length > 0) {
           setUniversityPosts(res.campaigns)
         } else {
-          // Fallback to all university posts
           postsService
-            .getPosts({ accountType: "university", pageSize: 6 })
-            .then((allRes) => {
-              setUniversityPosts(allRes.posts.slice(0, 4))
-            })
+            .getPosts({ accountType: "university", pageSize: 4 })
+            .then((allRes) => setUniversityPosts(allRes.posts.slice(0, 3)))
             .catch(() => setUniversityPosts([]))
         }
       })
@@ -229,636 +393,588 @@ export function UniversityDetailPage() {
       .finally(() => setIsLoadingPosts(false))
   }, [id])
 
+  const num = (n: number) => formatLocalizedNumber(n, language)
+  const pct = (n: number) => (language === "ar" ? `${num(n)}٪` : `${num(n)}%`)
+
+  const universityName = tl(university.nameAr, university.nameEn, university.nameHi)
+  const universitySub = tl(university.institutionTypeAr, university.institutionTypeEn, university.institutionTypeHi)
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+  const ChevronIcon = isRTL ? ChevronLeft : ChevronRight
+
+  const notableGraduates: CrossRoleProfileTarget[] = [
+    {
+      name: tl("م. فيصل الغامدي", "Eng. Faisal Al-Ghamdi", "इंजी. फ़ैसल अल-ग़ामदी"),
+      title: tl("مهندس أنظمة روبوتية وذكاء اصطناعي", "Robotics & AI Systems Engineer", "रोबोटिक्स एवं एआई इंजीनियर"),
+      role: tl("خريج دفعة 2026 - جاهز للتوظيف", "2026 Honors Graduate", "2026 स्नातक"),
+      department: tl("علوم وهندسة الحاسب الآلي", "Computer Science & Engineering", "कंप्यूटर विज्ञान एवं इंजीनियरिंग"),
+      organizationName: universityName,
+      location: tl(university.locationAr, university.locationEn, university.locationHi),
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "16,500 SAR",
+      atsScore: 97,
+      bio: tl("خريج هندسة حاسب وأنظمة ذكية بمرتبة الشرف الأولى.", "Computer engineering honors graduate.", "कंप्यूटर इंजीनियरिंग ऑनर्स स्नातक।"),
+      skills: ["Robotics (ROS)", "Python", "Computer Vision", "PyTorch"],
+      postsCount: 8,
+      followersCount: 520,
+      followingCount: 140,
+      avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80",
+    },
+    {
+      name: tl("نورة السبيعي", "Noura Al-Subaie", "नूरा अल-सुबै"),
+      title: tl("أخصائية أمن سيبراني وتشفير سحابي", "Cybersecurity & Cloud Specialist", "साइबर सुरक्षा विशेषज्ञ"),
+      role: tl("باحثة متفوقة - التدريب التعاوني", "Distinguished Co-op Finalist", "उत्कृष्ट प्रशिक्षु"),
+      department: tl("الأمن السيبراني والبنية السحابية", "Cybersecurity & Cloud", "साइबर सुरक्षा और क्लाउड"),
+      organizationName: universityName,
+      location: tl(university.locationAr, university.locationEn, university.locationHi),
+      accountType: "candidate",
+      isVerified: true,
+      marketValuation: "15,200 SAR",
+      atsScore: 95,
+      bio: tl("باحثة متميزة في أمن الشبكات السحابية والتشفير.", "Researcher in cloud security and cryptography.", "क्लाउड सुरक्षा और क्रिप्टोग्राफी शोधकर्ता।"),
+      skills: ["Cloud Security", "Penetration Testing", "SIEM", "Python"],
+      postsCount: 6,
+      followersCount: 410,
+      followingCount: 95,
+      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    },
+  ]
+
   const handleToggleFollow = () => {
     if (isFollowing) {
       setIsFollowing(false)
-      setFollowersCount((prev) => Math.max(0, prev - 1))
-      toast(language === "ar" ? "تم إلغاء متابعة المؤسسة التعليمية" : "Unfollowed university", { icon: "ℹ️" })
+      setFollowersCount((p) => Math.max(0, p - 1))
+      toast(tl("تم إلغاء متابعة الصفحة", "Unfollowed page", "पेज अनफ़ॉलो किया गया"), { icon: "ℹ️" })
     } else {
       setIsFollowing(true)
-      setFollowersCount((prev) => prev + 1)
-      toast.success(
-        language === "ar"
-          ? "أنت الآن تتابع هذا الصرح الأكاديمي! ستظهر أبحاثه وفعالياته في شبكتك"
-          : "You are now following this academic institution!"
-      )
+      setFollowersCount((p) => p + 1)
+      toast.success(tl("أنت الآن تتابع الجامعة!", "You are now following this university!", "अब आप इस विश्वविद्यालय को फ़ॉलो कर रहे हैं!"))
     }
   }
 
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href)
-      toast.success(language === "ar" ? "تم نسخ رابط الجامعة إلى الحافظة!" : "University profile link copied!")
+      toast.success(tl("تم نسخ رابط الجامعة!", "University link copied!", "लिंक कॉपी हो गया!"))
     }
   }
 
-  const universityName = language === "en" ? university.nameEn : university.nameAr
+  const tabs: Array<{ key: typeof activeTab; label: string }> = [
+    { key: "overview", label: tl("نبذة", "Overview", "परिचय") },
+    { key: "colleges", label: tl("الكليات والبرامج", "Colleges & Programs", "कॉलेज और कार्यक्रम") },
+    { key: "outcomes", label: tl("النتائج", "Outcomes", "परिणाम") },
+    { key: "partners", label: tl("الشركاء", "Partners", "भागीदार") },
+    { key: "innovations", label: tl("الابتكارات", "Innovations", "नवाचार") },
+    { key: "events", label: tl("الفعاليات", "Events", "कार्यक्रम") },
+  ]
+
+  const showAll = activeTab === "overview"
 
   return (
-    <div className="flex flex-col w-full bg-transparent min-h-screen relative overflow-x-hidden pt-24 pb-20 text-start">
-      {/* Background Glow */}
-      <div className="absolute top-0 start-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[180px] pointer-events-none -z-10" />
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl space-y-8">
-        
-        {/* Breadcrumb Navigation */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-white transition-colors">
-            {language === "ar" ? "الرئيسية" : "Home"}
+    <div className="min-h-screen bg-[#07152E] text-white pt-24 pb-14 px-4 sm:px-6 lg:px-8 text-start" dir={isRTL ? "rtl" : "ltr"}>
+      <div className="max-w-6xl mx-auto space-y-5">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-[#A9BCDC]">
+          <Link to="/" className="hover:text-white transition-colors">{tl("الرئيسية", "Home", "होम")}</Link>
+          <ChevronIcon className="w-3.5 h-3.5 opacity-60" />
+          <Link to="/universities-directory" className="hover:text-white transition-colors">
+            {tl("الجامعات", "Universities", "विश्वविद्यालय")}
           </Link>
-          <ChevronIcon className="w-4 h-4 text-white/30" />
-          <span className="text-primary font-medium">
-            {language === "ar" ? "المؤسسات الأكاديمية والجامعات" : "Universities"}
-          </span>
-          <ChevronIcon className="w-4 h-4 text-white/30" />
-          <span className="text-white font-bold truncate max-w-[240px]">{universityName}</span>
+          <ChevronIcon className="w-3.5 h-3.5 opacity-60" />
+          <span className="text-white font-bold truncate max-w-[260px]">{universityName}</span>
         </div>
 
-        {/* ── University Header Card ───────────────────────────────── */}
-        <GlassCard className="p-6 sm:p-10 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 shadow-2xl relative overflow-hidden">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-white/10">
-            
-            <div className="flex items-start gap-5 min-w-0">
-              {university.logo ? (
-                <img
-                  src={university.logo}
-                  alt={universityName}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/15 shrink-0 bg-[#07152E]/85 shadow-xl"
-                />
-              ) : (
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-700/20 border border-primary/30 flex items-center justify-center font-bold text-2xl font-heading text-primary shrink-0">
-                  <GraduationCap className="w-10 h-10" />
-                </div>
-              )}
-
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  {university.isVerified && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{language === "ar" ? "صرح أكاديمي موثق" : "Verified Institution"}</span>
-                    </span>
-                  )}
-
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-                    <Building className="w-3.5 h-3.5" />
-                    <span>{university.institutionType}</span>
-                  </span>
-
-                  {university.qsRank && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
-                      <Award className="w-3.5 h-3.5" />
-                      <span>{university.qsRank}</span>
-                    </span>
+        {/* ── 1. PDF p.46 Gradient Hero Banner with 6 Inline Tabs ── */}
+        <section className="overflow-hidden rounded-3xl border border-[#244482] bg-[#0B1E42] shadow-2xl">
+          <div className="relative bg-gradient-to-l from-[#1E62EC] via-[#1347B2] to-[#0B1E42] px-6 sm:px-8 pt-10 pb-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+              {/* Identity */}
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-2 border-white/80 shadow-xl overflow-hidden shrink-0 flex items-center justify-center">
+                  {university.logo ? (
+                    <img src={university.logo} alt={universityName} className="w-full h-full object-cover" />
+                  ) : (
+                    <GraduationCap className="w-10 h-10 text-[#0B1E42]" />
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl font-extrabold font-heading text-white tracking-tight mb-2">
-                  {universityName}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1 text-white/90 font-medium">
-                    <MapPin className="w-4 h-4 text-primary shrink-0" />
-                    <span>{university.location}</span>
-                  </span>
-                  <span className="before:content-['•'] before:me-2 before:text-white/20">
-                    {formatLocalizedNumber(followersCount, language)} {language === "ar" ? "متابع" : "Followers"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Header Actions */}
-            <div className="flex flex-wrap items-center gap-3 self-stretch md:self-auto justify-end shrink-0">
-              <Button
-                onClick={handleToggleFollow}
-                size="lg"
-                variant={isFollowing ? "outline" : "default"}
-                className={`rounded-xl px-5 font-bold text-xs sm:text-sm gap-2 transition-all ${
-                  isFollowing
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
-                    : "bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20"
-                }`}
-              >
-                {isFollowing ? (
-                  <>
-                    <UserCheck className="w-4 h-4 text-emerald-400" />
-                    <span>{language === "ar" ? "أنت تتابع الجامعة" : "Following"}</span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-4 h-4" />
-                    <span>{language === "ar" ? "متابعة الجامعة" : "Follow"}</span>
-                  </>
-                )}
-              </Button>
-
-              {university.website && (
-                <a href={university.website} target="_blank" rel="noopener noreferrer">
-                  <Button variant="outline" size="lg" className="rounded-xl border-white/10 bg-white/5 text-white font-bold text-xs sm:text-sm gap-2 hover:bg-white/10">
-                    <Globe2 className="w-4 h-4" />
-                    <span>{language === "ar" ? "الموقع الرسمي" : "Official Website"}</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-60" />
-                  </Button>
-                </a>
-              )}
-
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share University Profile"
-                className="p-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-white transition-colors"
-              >
-                <Share2 className="w-4 h-4" />
-              </button>
-            </div>
-
-          </div>
-
-          {/* Quick Metrics */}
-          <div className="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm">
-            <div className="p-3.5 rounded-xl bg-white/5 border border-white/5">
-              <span className="text-muted-foreground block mb-0.5 text-[11px]">{language === "ar" ? "الأبحاث والمنشورات" : "Research Papers"}</span>
-              <span className="font-bold text-primary flex items-center gap-1.5 text-base sm:text-lg">
-                <BookOpen className="w-4 h-4" />
-                <span>{formatLocalizedNumber(university.stats.researchCount, language)}</span>
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-white/5 border border-white/5">
-              <span className="text-muted-foreground block mb-0.5 text-[11px]">{language === "ar" ? "الكليات والأقسام" : "Departments"}</span>
-              <span className="font-bold text-white flex items-center gap-1.5 text-base sm:text-lg">
-                <Building className="w-4 h-4 text-sky-400" />
-                <span>{formatLocalizedNumber(university.stats.departmentsCount, language)}</span>
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-white/5 border border-white/5">
-              <span className="text-muted-foreground block mb-0.5 text-[11px]">{language === "ar" ? "الخريجين السنويين" : "Annual Graduates"}</span>
-              <span className="font-bold text-emerald-400 flex items-center gap-1.5 text-base sm:text-lg">
-                <GraduationCap className="w-4 h-4" />
-                <span>{formatLocalizedNumber(university.stats.graduatesCount, language)}+</span>
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-white/5 border border-white/5">
-              <span className="text-muted-foreground block mb-0.5 text-[11px]">{language === "ar" ? "الاعتماد المؤسسي" : "Accreditation"}</span>
-              <span className="font-bold text-amber-400 flex items-center gap-1 text-xs sm:text-sm truncate">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>ABET & NCAAA Full</span>
-              </span>
-            </div>
-          </div>
-        </GlassCard>
-
-        {/* ── Tab Navigation ───────────────────────────────────────── */}
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#0B1E42]/90 backdrop-blur-md border border-white/10 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab("posts")}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-              activeTab === "posts"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "text-muted-foreground hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>{language === "ar" ? "الأبحاث والمنشورات الأكاديمية" : "Research & Posts"}</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold ${
-              activeTab === "posts" ? "bg-white/20 text-white" : "bg-white/10 text-slate-300"
-            }`}>
-              {formatLocalizedNumber(universityPosts.length, language)}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("departments")}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-              activeTab === "departments"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "text-muted-foreground hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <Building className="w-4 h-4" />
-            <span>{language === "ar" ? "الكليات والتخصصات" : "Colleges & Tracks"}</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold ${
-              activeTab === "departments" ? "bg-white/20 text-white" : "bg-white/10 text-slate-300"
-            }`}>
-              {formatLocalizedNumber(university.departments.length, language)}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("graduates")}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-              activeTab === "graduates"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "text-muted-foreground hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>{language === "ar" ? "الكفاءات الجاهزة للتوظيف" : "Graduating Cohorts"}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("about")}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all whitespace-nowrap ${
-              activeTab === "about"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "text-muted-foreground hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <GraduationCap className="w-4 h-4" />
-            <span>{language === "ar" ? "عن الصرح الأكاديمي" : "About University"}</span>
-          </button>
-        </div>
-
-        {/* ── Main Tab Content Grid ─────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <div className="lg:col-span-8 space-y-6">
-            
-            {/* TAB: RESEARCH & POSTS */}
-            {activeTab === "posts" && (
-              <div className="space-y-5">
-                <div className="flex items-center justify-between px-1">
-                  <div>
-                    <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-primary" />
-                      <span>{language === "ar" ? "الأبحاث، ملتقيات التوظيف والابتكارات" : "Academic Research & Posts"}</span>
-                      <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-primary">
-                        {formatLocalizedNumber(universityPosts.length, language)}
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-xl sm:text-3xl font-black text-white font-heading leading-tight">
+                      {universityName}
+                    </h1>
+                    {university.isVerified && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/30 text-[11px] font-bold text-white">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-300" />
+                        <span>{tl("جهة موثقة", "Verified", "सत्यापित")}</span>
                       </span>
-                    </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {language === "ar"
-                        ? "أوراق بحثية محكمة، إعلانات معارض التوظيف، وشراكات التدريب التعاوني مع القطاع الخاص"
-                        : "Peer-reviewed research, career fair drives, and corporate coop partnerships"}
-                    </p>
+                    )}
                   </div>
-
-                  <Link to={ROUTES.POSTS.LIST}>
-                    <Button variant="ghost" size="sm" className="text-xs text-primary hover:text-primary/80 gap-1">
-                      <span>{language === "ar" ? "تصفح شبكة المنشورات" : "Explore Posts"}</span>
-                      <ArrowIcon className="w-3.5 h-3.5" />
-                    </Button>
-                  </Link>
-                </div>
-
-                {isLoadingPosts ? (
-                  <div className="space-y-4">
-                    {[1, 2].map((i) => (
-                      <div key={i} className="h-44 rounded-2xl bg-white/5 animate-pulse border border-white/5" />
-                    ))}
-                  </div>
-                ) : universityPosts.length > 0 ? (
-                  <div className="space-y-4">
-                    {universityPosts.map((post) => (
-                      <GlassCard
-                        key={post.id}
-                        className="p-6 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 hover:border-primary/40 transition-all rounded-2xl shadow-xl space-y-4 group"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-primary shrink-0">
-                              <GraduationCap className="w-5 h-5" />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-white text-sm">{post.author.name}</span>
-                                {post.author.isVerified && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
-                              </div>
-                              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                {new Date(post.publishedAt).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US", {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric"
-                                })}
-                              </span>
-                            </div>
-                          </div>
-
-                          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-                            {post.category}
-                          </span>
-                        </div>
-
-                        <div>
-                          <Link to={ROUTES.POSTS.DETAIL(String(post.id))}>
-                            <h3 className="text-base sm:text-lg font-extrabold font-heading text-white hover:text-primary transition-colors leading-snug">
-                              {post.title}
-                            </h3>
-                          </Link>
-                          <p className="text-xs sm:text-sm text-slate-300 mt-2 line-clamp-3 leading-relaxed">
-                            {post.summary || post.content}
-                          </p>
-                        </div>
-
-                        {post.coverImage && (
-                          <div className="rounded-xl overflow-hidden max-h-56 border border-white/10">
-                            <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-300" />
-                          </div>
-                        )}
-
-                        <div className="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-muted-foreground">
-                          <div className="flex items-center gap-4">
-                            <span className="flex items-center gap-1.5 hover:text-rose-400 transition-colors">
-                              <Heart className="w-4 h-4 text-rose-400" />
-                              <span>{formatLocalizedNumber(post.likes, language)}</span>
-                            </span>
-                            <span className="flex items-center gap-1.5 hover:text-blue-400 transition-colors">
-                              <MessageSquare className="w-4 h-4 text-blue-400" />
-                              <span>{formatLocalizedNumber(post.comments?.length || 0, language)}</span>
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                              <Eye className="w-4 h-4" />
-                              <span>{formatLocalizedNumber(post.views, language)}</span>
-                            </span>
-                          </div>
-
-                          <Link to={ROUTES.POSTS.DETAIL(String(post.id))}>
-                            <Button size="sm" variant="outline" className="rounded-xl border-white/10 bg-white/5 hover:bg-primary hover:text-white text-xs gap-1.5">
-                              <span>{language === "ar" ? "قراءة الورقة / تفاعل" : "Read & Engage"}</span>
-                              <ArrowIcon className="w-3.5 h-3.5" />
-                            </Button>
-                          </Link>
-                        </div>
-                      </GlassCard>
-                    ))}
-                  </div>
-                ) : (
-                  <GlassCard className="p-10 text-center bg-[#091936]/70 border-white/10 space-y-3">
-                    <BookOpen className="w-10 h-10 text-muted-foreground mx-auto opacity-60" />
-                    <h3 className="text-base font-bold text-white">
-                      {language === "ar" ? "لا توجد أوراق بحثية منشورة حالياً" : "No research papers yet"}
-                    </h3>
-                  </GlassCard>
-                )}
-              </div>
-            )}
-
-            {/* TAB: DEPARTMENTS */}
-            {activeTab === "departments" && (
-              <div className="space-y-4">
-                <div className="px-1">
-                  <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                    <Building className="w-5 h-5 text-primary" />
-                    <span>{language === "ar" ? "الكليات والتخصصات المعتمدة" : "Accredited Departments"}</span>
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {language === "ar" ? "برامج أكاديمية مصممة لمواءمة احتياجات سوق العمل الصناعي والتقني" : "Industry-aligned academic tracks"}
+                  <p className="text-xs sm:text-sm text-[#D7E3F8]">
+                    {universitySub} · {num(university.collegesCount)} {tl("كلية ومعهداً", "colleges & institutes", "कॉलेज एवं संस्थान")} · {num(followersCount)} {tl("متابع", "followers", "फ़ॉलोअर")}
                   </p>
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {university.departments.map((dept) => (
-                    <GlassCard key={dept.id} className="p-5 bg-[#0B1E42]/90 border-white/10 rounded-2xl hover:border-primary/40 transition-colors space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold">
-                          <GraduationCap className="w-5 h-5" />
+              {/* Actions */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleToggleFollow}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    isFollowing
+                      ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200"
+                      : "bg-[#2F6BF0] hover:bg-[#3A78FF] text-white shadow-lg shadow-[#2F6BF0]/30"
+                  }`}
+                >
+                  {isFollowing ? <UserCheck className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                  <span>{isFollowing ? tl("متابع", "Following", "फ़ॉलो किया") : tl("+ متابعة الصفحة", "+ Follow Page", "+ पेज फ़ॉलो करें")}</span>
+                </button>
+
+                <a
+                  href={`mailto:${university.contactEmail}?subject=${encodeURIComponent(universityName)}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#091936]/90 hover:bg-[#0C214A] border border-white/25 text-xs font-bold text-white transition-all"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{tl("مراسلة", "Message", "संदेश")}</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Share"
+                  className="p-2 rounded-xl bg-[#091936]/90 hover:bg-[#0C214A] border border-white/25 text-white transition-colors cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 6 Inline Tabs Bar */}
+          <div className="flex items-center gap-1 px-4 sm:px-6 border-t border-[#1E3B75] bg-[#091936] overflow-x-auto">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.key
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`relative px-4 py-3 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                    active ? "text-white" : "text-[#A9BCDC] hover:text-white"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  {active && <span className="absolute bottom-0 inset-x-3 h-0.5 rounded-full bg-[#2F6BF0]" />}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* ── 2. PDF p.46 6-KPI Strip ── */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { value: num(university.stats.studentsCount), label: tl("طالب وطالبة", "Students", "छात्र") },
+            { value: num(university.stats.graduatesCount), label: tl("خريج متابع", "Tracked Graduates", "ट्रैक किए गए स्नातक") },
+            { value: pct(university.stats.employmentRate), label: tl("توظيف خلال 6 أشهر", "Hired in 6 months", "6 माह में रोजगार") },
+            { value: num(university.stats.hiringCompanies), label: tl("شركة موظفة", "Hiring Companies", "भर्ती कंपनियाँ") },
+            { value: num(university.stats.innovationsCount), label: tl("ابتكاراً مسجلاً", "Registered Innovations", "पंजीकृत नवाचार") },
+            { value: num(university.stats.researchCount), label: tl("بحثاً منشوراً", "Published Papers", "शोध पत्र") },
+          ].map((kpi) => (
+            <div key={kpi.label} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] px-4 py-4 text-center">
+              <div className="text-xl sm:text-2xl font-black text-white font-heading">{kpi.value}</div>
+              <div className="text-[11px] text-[#A9BCDC] mt-1">{kpi.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* ── 3. About + Contact Us (2-col row) ── */}
+        {showAll && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="lg:col-span-8 rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-5 sm:p-6 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-4 h-4 text-[#8FB4FF]" />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-black text-white font-heading">
+                    {tl("نبذة عن الجامعة", "About the University", "विश्वविद्यालय का परिचय")}
+                  </h2>
+                  <p className="text-[11px] text-[#A9BCDC]">
+                    {tl("رسالتنا وما نقدمه لطلابنا ولسوق العمل", "Our mission and value to students & employers", "छात्रों और नियोक्ताओं के लिए हमारा मिशन")}
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-[#D7E3F8] leading-relaxed">
+                {tl(university.descriptionAr, university.descriptionEn, university.descriptionHi)}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {[
+                  tl("التدريب التعاوني", "Co-op Training", "सहकारी प्रशिक्षण"),
+                  tl("ريادة الأعمال", "Entrepreneurship", "उद्यमिता"),
+                  tl("البحث التطبيقي", "Applied Research", "अनुप्रयुक्त शोध"),
+                  tl("الشراكات المهنية", "Industry Partnerships", "उद्योग साझेदारी"),
+                ].map((chip) => (
+                  <span
+                    key={chip}
+                    className="px-3 py-1 rounded-full bg-[#091936] border border-[#1E3B75] text-[11px] font-bold text-[#8FB4FF]"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-5 sm:p-6 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4 text-[#8FB4FF]" />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-black text-white font-heading">
+                    {tl("تواصل معنا", "Contact Us", "संपर्क करें")}
+                  </h2>
+                  <p className="text-[11px] text-[#A9BCDC]">{tl("بيانات الجهة", "Institution details", "संस्थान विवरण")}</p>
+                </div>
+              </div>
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] px-3 py-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                  <span className="text-[#D7E3F8]">{tl(university.locationAr, university.locationEn, university.locationHi)}</span>
+                </div>
+                <a
+                  href={`mailto:${university.contactEmail}`}
+                  className="flex items-center gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-3 py-2.5 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                  <span className="font-mono text-[#D7E3F8] truncate">{university.contactEmail}</span>
+                </a>
+                <a
+                  href={university.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-3 py-2.5 transition-colors"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Globe2 className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+                    <span className="text-[#D7E3F8] truncate">{tl("الموقع الإلكتروني", "Official Website", "आधिकारिक वेबसाइट")}</span>
+                  </span>
+                  <ExternalLink className="w-3 h-3 text-[#A9BCDC] shrink-0" />
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── 4. Colleges & Programs (3x2 grid) ── */}
+        {(showAll || activeTab === "colleges") && (
+          <section className="space-y-3">
+            <h2 className="text-base font-black text-white font-heading flex items-center gap-2">
+              <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+              <span>{tl("الكليات والبرامج", "Colleges & Programs", "कॉलेज और कार्यक्रम")}</span>
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {university.departments.map((dept) => (
+                <div
+                  key={dept.id}
+                  onClick={() => setActiveTab("colleges")}
+                  className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] p-4 space-y-3 transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-9 h-9 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center">
+                      <DeptIcon kind={dept.iconKey} />
+                    </div>
+                    <ArrowIcon className="w-4 h-4 text-[#A9BCDC] group-hover:text-white transition-colors" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-white">{tl(dept.nameAr, dept.nameEn, dept.nameHi)}</h3>
+                    <p className="text-[11px] text-[#A9BCDC] mt-0.5">{tl(dept.descAr, dept.descEn, dept.descHi)}</p>
+                  </div>
+                  <div className="text-[11px] font-bold text-[#8FB4FF]">
+                    {num(dept.programsCount)} {tl("برامج", "programs", "कार्यक्रम")}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ── 5. Employment Outcomes by Major Table ── */}
+        {(showAll || activeTab === "outcomes") && (
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center">
+                  <BarChart3 className="w-4 h-4 text-[#8FB4FF]" />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-black text-white font-heading">
+                    {tl("نتائج التوظيف بحسب التخصص", "Employment Outcomes by Major", "विषय के अनुसार रोजगार परिणाम")}
+                  </h2>
+                  <p className="text-[11px] text-[#A9BCDC]">
+                    {tl("مؤشرات عامة تعرضها الجامعة للطلاب والشركات", "Public placement indicators shared with employers", "नियोक्ताओं और छात्रों के लिए सार्वजनिक संकेतक")}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to={ROUTES.PUBLIC.MARKET_TRENDS}
+                className="px-3 py-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] transition-colors"
+              >
+                {tl("لوحة المتابعة", "Market Indicators", "बाज़ार संकेतक")}
+              </Link>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-[#1E3B75] text-[#A9BCDC]">
+                    <th className="py-2.5 px-3 text-start font-bold">{tl("التخصص", "Major", "विषय")}</th>
+                    <th className="py-2.5 px-3 text-center font-bold">{tl("خريجو الدفعة", "Graduates", "स्नातक")}</th>
+                    <th className="py-2.5 px-3 text-center font-bold">{tl("موظفون", "Employed", "नियुक्त")}</th>
+                    <th className="py-2.5 px-3 text-center font-bold">{tl("في التخصص نفسه", "In Major", "उसी क्षेत्र में")}</th>
+                    <th className="py-2.5 px-3 text-end font-bold w-48">{tl("نسبة التوظيف في التخصص", "Placement Rate", "रोजगार दर")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1E3B75]/50">
+                  {EMPLOYMENT_ROWS.map((row) => (
+                    <tr key={row.en} className="hover:bg-[#091936]/60 transition-colors">
+                      <td className="py-3 px-3 font-extrabold text-white">{tl(row.ar, row.en, row.hi)}</td>
+                      <td className="py-3 px-3 text-center text-[#D7E3F8]">{num(row.grads)}</td>
+                      <td className="py-3 px-3 text-center text-white font-bold">{num(row.hired)}</td>
+                      <td className="py-3 px-3 text-center text-[#D7E3F8]">{num(row.inMajor)}</td>
+                      <td className="py-3 px-3">
+                        <div className="flex items-center justify-end gap-2.5">
+                          <div className="w-28 h-2 rounded-full bg-[#091936] overflow-hidden border border-[#1E3B75]">
+                            <div
+                              className={`h-full rounded-full ${row.tone === "amber" ? "bg-amber-400" : "bg-[#2F6BF0]"}`}
+                              style={{ width: `${row.rate}%` }}
+                            />
+                          </div>
+                          <span className="font-black text-white w-10 text-end">{pct(row.rate)}</span>
                         </div>
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                          {dept.degree}
-                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {activeTab === "outcomes" && (
+              <div className="pt-4 border-t border-[#1E3B75] space-y-3">
+                <h3 className="text-sm font-black text-white flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <span>{tl("نخبة الخريجين الجاهزين للتوظيف", "Top Ready Graduates", "शीर्ष तैयार स्नातक")}</span>
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {notableGraduates.map((grad) => (
+                    <div key={grad.name} className="rounded-xl border border-[#1E3B75] bg-[#091936] p-4 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img src={grad.avatar} alt={grad.name} className="w-11 h-11 rounded-xl object-cover border border-[#1E3B75] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-extrabold text-white truncate">{grad.name}</span>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          </div>
+                          <div className="text-[11px] text-[#8FB4FF] truncate">{grad.title}</div>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-bold text-white text-base">
-                          {language === "en" ? dept.nameEn : dept.name}
-                        </h3>
-                        <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-sky-400" />
-                          <span>{formatLocalizedNumber(dept.studentsCount, language)} {language === "ar" ? "طالب وطالبة" : "Students"}</span>
-                        </p>
-                      </div>
-                    </GlassCard>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProfile(grad)}
+                        className="px-3 py-1.5 rounded-lg border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-white shrink-0 cursor-pointer"
+                      >
+                        {tl("الملف", "Profile", "प्रोफ़ाइल")}
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
             )}
+          </section>
+        )}
 
-            {/* TAB: GRADUATES */}
-            {activeTab === "graduates" && (
-              <GlassCard className="p-8 bg-[#0B1E42]/90 border-white/10 rounded-3xl space-y-6">
-                <div>
-                  <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                    <Users className="w-5 h-5 text-primary" />
-                    <span>{language === "ar" ? "دفعات الخريجين والجاهزية المهنية" : "Graduating Cohorts & Career Readiness"}</span>
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {language === "ar"
-                      ? "تتيح الجامعة للشركات استكشاف الخريجين المتفوقين ومرشحي التدريب التعاوني عبر منصة فائدة وظائف."
-                      : "Direct recruiter access to verified graduates and cooperative training candidates."}
-                  </p>
+        {/* ── 6. University Partners (3x2 numbered grid) ── */}
+        {(showAll || activeTab === "partners") && (
+          <section className="space-y-3">
+            <h2 className="text-base font-black text-white font-heading flex items-center gap-2">
+              <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+              <span>{tl("شركاء الجامعة", "University Partners", "विश्वविद्यालय भागीदार")}</span>
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {PARTNER_ROWS.map((p) => (
+                <div key={p.n} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] px-4 py-3.5 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#2F6BF0] text-white font-black text-sm flex items-center justify-center shrink-0">
+                    {num(p.n)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-white truncate">{tl(p.ar, p.en, p.hi)}</div>
+                    <div className="text-[11px] text-[#A9BCDC] truncate">{tl(p.sectorAr, p.sectorEn, p.sectorHi)}</div>
+                  </div>
                 </div>
+              ))}
+            </div>
+          </section>
+        )}
 
-                <div className="p-6 rounded-2xl bg-gradient-to-br from-primary/15 via-white/5 to-white/5 border border-primary/25 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="w-6 h-6 text-amber-400" />
-                    <div>
-                      <h4 className="font-bold text-white text-base">
-                        {language === "ar" ? "استقطاب مباشر لخريجي الدفعة الحالية 2026" : "Direct Hiring for 2026 Graduates"}
-                      </h4>
-                      <p className="text-xs text-muted-foreground">
-                        {language === "ar" ? "أكثر من 3,100 خريج معتمد في مجالات التقنية، الذكاء الاصطناعي والهندسة" : "Over 3,100 verified graduates"}
-                      </p>
+        {/* ── 7. Featured Innovations (3 visual cards) ── */}
+        {(showAll || activeTab === "innovations") && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-black text-white font-heading flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#2F6BF0]" />
+                <span>{tl("ابتكارات مختارة", "Featured Innovations", "चुने हुए नवाचार")}</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveTab("innovations")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] cursor-pointer"
+              >
+                <span>{tl("كل الابتكارات", "All Innovations", "सभी नवाचार")}</span>
+                <ArrowIcon className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {INNOVATION_CARDS.map((card) => (
+                <div key={card.id} className="overflow-hidden rounded-2xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] transition-all">
+                  <div className={`h-24 bg-gradient-to-br ${card.grad} relative p-3 flex items-end`}>
+                    <div className="w-8 h-8 rounded-lg bg-[#091936]/80 border border-white/25 flex items-center justify-center">
+                      <Lightbulb className="w-4 h-4 text-white" />
                     </div>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <Link to={ROUTES.COMPANIES.LIST}>
-                      <Button className="rounded-xl px-5 bg-primary hover:bg-primary/90 text-white font-bold text-xs gap-1.5">
-                        <Briefcase className="w-4 h-4" />
-                        <span>{language === "ar" ? "طلب تنظيم يوم مهني / مع الشركاء" : "Request Career Day"}</span>
-                      </Button>
-                    </Link>
-
-                    <Link to={ROUTES.PUBLIC.MARKET_TRENDS}>
-                      <Button variant="outline" className="rounded-xl border-white/10 bg-white/5 text-white font-bold text-xs gap-1.5">
-                        <Award className="w-4 h-4 text-emerald-400" />
-                        <span>{language === "ar" ? "مؤشرات توظيف الخريجين" : "Graduate Employment KPIs"}</span>
-                      </Button>
-                    </Link>
+                  <div className="p-4 space-y-1">
+                    <h3 className="text-xs sm:text-sm font-black text-white">{tl(card.titleAr, card.titleEn, card.titleHi)}</h3>
+                    <p className="text-[11px] text-[#A9BCDC]">{tl(card.subAr, card.subEn, card.subHi)}</p>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                {/* Notable Graduates & Researchers Showcase */}
-                <div className="space-y-4 pt-2">
-                  <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span>{language === "ar" ? "نخبة الكفاءات المرشحة من الكليات (ملفات مهنية موثّقة)" : "Featured Talent & Top Honors Cohorts"}</span>
-                  </h3>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {notableGraduates.map((grad, gIdx) => (
-                      <div
-                        key={gIdx}
-                        className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/40 transition-all space-y-3 flex flex-col justify-between"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-start gap-3">
-                            <img
-                              src={grad.avatar}
-                              alt={grad.name}
-                              className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0"
-                            />
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <h4 className="font-extrabold text-white text-sm">{grad.name}</h4>
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                              </div>
-                              <p className="text-xs text-primary font-medium truncate mt-0.5">{grad.title}</p>
-                              <span className="text-[10px] text-muted-foreground block truncate">{grad.department}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap gap-1">
-                            {grad.skills?.slice(0, 3).map((sk, skIdx) => (
-                              <span key={skIdx} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                                {sk}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-                          <span className="text-xs font-mono font-bold text-emerald-400">
-                            {grad.marketValuation}
+            {activeTab === "innovations" && (
+              <div className="pt-3 space-y-3">
+                <h3 className="text-sm font-black text-white flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#8FB4FF]" />
+                  <span>{tl("الأبحاث والمنشورات المباشرة", "Published Research & Posts", "प्रकाशित शोध और पोस्ट")}</span>
+                </h3>
+                {isLoadingPosts ? (
+                  <div className="h-28 rounded-2xl bg-[#0B1E42] animate-pulse border border-[#1E3B75]" />
+                ) : universityPosts.length > 0 ? (
+                  <div className="space-y-3">
+                    {universityPosts.map((post) => (
+                      <div key={post.id} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-4 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#A9BCDC]">
+                          <span className="font-bold text-white flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-[#8FB4FF]" />
+                            {post.author.name}
                           </span>
-                          <Button
-                            onClick={() => setSelectedProfile(grad)}
-                            size="sm"
-                            variant="outline"
-                            className="rounded-xl border-white/10 bg-white/5 hover:bg-primary hover:text-white text-xs gap-1.5"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>{language === "ar" ? "عرض الملف 360°" : "View Profile"}</span>
-                          </Button>
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {new Date(post.publishedAt).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US")}
+                          </span>
+                        </div>
+                        <Link to={ROUTES.POSTS.DETAIL(String(post.id))} className="block text-sm font-extrabold text-white hover:text-[#8FB4FF]">
+                          {post.title}
+                        </Link>
+                        <p className="text-xs text-[#A9BCDC] line-clamp-2">{post.summary || post.content}</p>
+                        <div className="flex items-center justify-between pt-2 border-t border-[#1E3B75]/60 text-[11px] text-[#A9BCDC]">
+                          <div className="flex items-center gap-3">
+                            <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5 text-rose-400" />{num(post.likes)}</span>
+                            <span className="flex items-center gap-1"><MessageSquare className="w-3.5 h-3.5 text-sky-400" />{num(post.comments?.length || 0)}</span>
+                            <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{num(post.views)}</span>
+                          </div>
+                          <Link to={ROUTES.POSTS.DETAIL(String(post.id))} className="text-[#8FB4FF] font-bold flex items-center gap-1">
+                            <span>{tl("قراءة المزيد", "Read More", "और पढ़ें")}</span>
+                            <ArrowIcon className="w-3 h-3" />
+                          </Link>
                         </div>
                       </div>
                     ))}
                   </div>
-                </div>
-              </GlassCard>
-            )}
-
-            {/* TAB: ABOUT */}
-            {activeTab === "about" && (
-              <GlassCard className="p-6 sm:p-8 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 text-start shadow-xl space-y-5">
-                <h2 className="text-xl font-extrabold font-heading text-white flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-primary" />
-                  <span>{language === "ar" ? "نبذة عن الصرح الأكاديمي" : "About the Academic Institution"}</span>
-                </h2>
-                <p className="text-sm sm:text-base text-white/90 leading-relaxed whitespace-pre-line">
-                  {language === "en" ? university.descriptionEn : university.descriptionAr}
-                </p>
-
-                <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-                  <div>
-                    <span className="text-muted-foreground block text-[11px] mb-1">{language === "ar" ? "عميد الكلية / المشرف" : "Dean / Provost"}</span>
-                    <p className="font-bold text-white">{university.deanName}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block text-[11px] mb-1">{language === "ar" ? "بريد مركز الخريجين والشراكات" : "Partnerships Email"}</span>
-                    <p className="font-mono text-primary">{university.contactEmail}</p>
-                  </div>
-                </div>
-              </GlassCard>
-            )}
-
-          </div>
-
-          {/* Right Sidebar Info */}
-          <div className="lg:col-span-4 space-y-6">
-            
-            <GlassCard className="p-6 bg-[#0B1E42]/90 backdrop-blur-md border-white/10 text-start shadow-xl space-y-4">
-              <h3 className="text-base font-bold font-heading text-white pb-3 border-b border-white/10">
-                {language === "ar" ? "معلومات المؤسسة" : "Institution Details"}
-              </h3>
-
-              <div className="space-y-3.5 text-xs sm:text-sm">
-                <div>
-                  <span className="text-muted-foreground text-[11px] block mb-0.5">{language === "ar" ? "النوع" : "Type"}</span>
-                  <p className="font-bold text-white">{university.institutionType}</p>
-                </div>
-
-                <div>
-                  <span className="text-muted-foreground text-[11px] block mb-0.5">{language === "ar" ? "الموقع" : "Location"}</span>
-                  <p className="font-bold text-white flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-primary shrink-0" />
-                    <span>{university.location}</span>
-                  </p>
-                </div>
-
-                <div>
-                  <span className="text-muted-foreground text-[11px] block mb-0.5">{language === "ar" ? "التصنيف الدولي" : "Global Ranking"}</span>
-                  <p className="font-bold text-amber-400">{university.qsRank}</p>
-                </div>
-
-                {university.contactEmail && (
-                  <div className="pt-2 border-t border-white/10">
-                    <span className="text-muted-foreground text-[11px] block mb-1">{language === "ar" ? "التواصل والشراكات" : "Direct Inquiries"}</span>
-                    <a href={`mailto:${university.contactEmail}`} className="text-xs text-primary hover:underline font-mono flex items-center gap-1">
-                      <Mail className="w-3.5 h-3.5" />
-                      <span>{university.contactEmail}</span>
-                    </a>
+                ) : (
+                  <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-6 text-center text-xs text-[#A9BCDC]">
+                    {tl("لا توجد منشورات بحثية حالياً.", "No research posts available yet.", "अभी कोई शोध पोस्ट उपलब्ध नहीं है।")}
                   </div>
                 )}
               </div>
-            </GlassCard>
+            )}
+          </section>
+        )}
 
-            <GlassCard className="p-6 bg-gradient-to-br from-primary/10 via-card to-card border border-primary/20 text-start space-y-3">
-              <h4 className="font-extrabold font-heading text-white text-base">
-                {language === "ar" ? "شراكات التوظيف والتدريب التعاوني" : "Corporate & Coop Partnerships"}
-              </h4>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {language === "ar"
-                  ? "هل تمثل شركة أو جهة توظيف وترغب بربط فرصك الوظيفية وبرامج التدريب مع الجامعة؟"
-                  : "Are you an employer seeking to recruit graduates and supervise coop training?"}
-              </p>
-              <a href={`mailto:${university.contactEmail}?subject=شراكة توظيف مهنية مع جامعة ${university.nameAr}`}>
-                <Button size="sm" className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs gap-1.5 mt-2">
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{language === "ar" ? "إرسال طلب شراكة" : "Send Partner Request"}</span>
-                </Button>
-              </a>
-            </GlassCard>
+        {/* ── 8. Upcoming Events ── */}
+        {(showAll || activeTab === "events") && (
+          <section className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center">
+                <Calendar className="w-4 h-4 text-[#8FB4FF]" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-black text-white font-heading">
+                  {tl("الفعاليات القادمة", "Upcoming Events", "आगामी कार्यक्रम")}
+                </h2>
+                <p className="text-[11px] text-[#A9BCDC]">
+                  {tl("لقاءات تجمع الطلاب بالشركات", "Career forums connecting students with employers", "छात्रों और कंपनियों को जोड़ने वाले कार्यक्रम")}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-2.5">
+              {EVENTS_LIST.map((ev) => (
+                <div key={ev.titleEn} className="rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-xl bg-[#0B1E42] border border-[#1E3B75] flex flex-col items-center justify-center shrink-0">
+                      <span className="text-sm font-black text-white leading-none">{num(ev.day)}</span>
+                      <span className="text-[10px] text-[#A9BCDC] mt-0.5">{tl(ev.monthAr, ev.monthEn, ev.monthHi)}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-extrabold text-white truncate">{tl(ev.titleAr, ev.titleEn, ev.titleHi)}</div>
+                      <div className="text-[11px] text-[#A9BCDC] truncate">{tl(ev.subAr, ev.subEn, ev.subHi)}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(ev.to)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] text-[11px] font-bold text-[#D7E3F8] shrink-0 cursor-pointer"
+                  >
+                    <span>{tl("التفاصيل", "Details", "विवरण")}</span>
+                    <ArrowIcon className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 pt-1 text-[11px] text-[#A9BCDC]">
+              <Award className="w-3.5 h-3.5 text-[#8FB4FF] shrink-0" />
+              <span>{tl(university.qsRankAr, university.qsRankEn, university.qsRankHi)} · {tl("محتوى تعريفي قابل للتحديث من حساب الجامعة.", "University showcase profile — metrics synced with public directory.", "सार्वजनिक विश्वविद्यालय परिचय प्रोफ़ाइल।")}</span>
+            </div>
+          </section>
+        )}
 
-          </div>
-
-        </div>
-
+        {/* Role-safe Continue Journey Strip */}
+        <ContinueJourneyStrip
+          items={[
+            {
+              title: tl("دليل الجامعات والكليات", "Universities Directory", "विश्वविद्यालय निर्देशिका"),
+              description: tl("تصفح الجامعات والكليات المعتمدة", "Browse accredited institutions", "मान्यता प्राप्त संस्थान देखें"),
+              to: "/universities-directory",
+              accent: "cobalt",
+            },
+            {
+              title: tl("الوظائف الجماعية", "Team & Graduate Jobs", "टीम और स्नातक नौकरियाँ"),
+              description: tl("استكشف فرص التوظيف للخريجين والفرق", "Explore opportunities for graduates", "स्नातकों के अवसर देखें"),
+              to: "/jobs",
+              accent: "sky",
+            },
+            {
+              title: tl("الجامعات العالمية", "Global Universities", "वैश्विक विश्वविद्यालय"),
+              description: tl("قارن الجامعات والشراكات الدولية", "Compare international partners", "अंतर्राष्ट्रीय भागीदारों की तुलना करें"),
+              to: "/global-universities",
+              accent: "emerald",
+            },
+          ]}
+        />
       </div>
 
-      {/* Cross-Role Profile 360° Modal for Academic Talents */}
       {selectedProfile && (
-        <CrossRoleProfileModal
-          target={selectedProfile}
-          onClose={() => setSelectedProfile(null)}
-        />
+        <CrossRoleProfileModal target={selectedProfile} onClose={() => setSelectedProfile(null)} />
       )}
-      <ContinueJourneyStrip
-        items={[
-          {
-            title: "دليل الجامعات والكليات",
-            description: "تصفح الجامعات والكليات المعتمدة",
-            to: "/universities-directory",
-            accent: "cobalt",
-          },
-          {
-            title: "الوظائف الجماعية",
-            description: "استكشف فرص التوظيف للخريجين والفرق",
-            to: "/jobs",
-            accent: "sky",
-          },
-          {
-            title: "الجامعات العالمية",
-            description: "قارن الجامعات والشراكات الدولية",
-            to: "/global-universities",
-            accent: "emerald",
-          },
-        ]}
-      />
     </div>
   )
 }

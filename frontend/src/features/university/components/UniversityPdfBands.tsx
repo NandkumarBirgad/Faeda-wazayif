@@ -345,7 +345,30 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
         </div>
       </FaedaCard>
 
-      {/* PDF Page 44 Bottom Strip: أسبوعك + الزيارات الإشرافية القادمة */}
+      {/* PDF Page 44 Row: توزيع الطلاب على جهات التدريب + أسبوعك + الزيارات الإشرافية القادمة */}
+      <FaedaCard className="lg:col-span-6 space-y-3">
+        <FaedaSectionTitle
+          title={L("توزيع الطلاب على جهات التدريب", "Trainees Distribution by Host Organization")}
+          subtitle={L("عدد المتدربين في كل جهة", "Trainees assigned per partner site")}
+        />
+        <div className="space-y-2.5 text-xs">
+          {[
+            { name: L("شركة — نموذج ١", "Company — Sample 1"), count: 6, pct: 80 },
+            { name: L("شركة — نموذج ٢", "Company — Sample 2"), count: 4, pct: 56 },
+            { name: L("جهة — نموذج ٣", "Entity — Sample 3"), count: 3, pct: 42 },
+            { name: L("شركة — نموذج ٤", "Company — Sample 4"), count: 5, pct: 68 },
+          ].map((org) => (
+            <div key={org.name} className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-white">{org.name}</span>
+                <span className="text-[11px] font-black text-[#8FB4FF] font-mono">{org.count}</span>
+              </div>
+              <FaedaProgressBar value={org.pct} max={100} tone="primary" />
+            </div>
+          ))}
+        </div>
+      </FaedaCard>
+
       <FaedaCard className="lg:col-span-6 space-y-3">
         <FaedaSectionTitle
           title={L("أسبوعك · الزيارات والاجتماعات القادمة", "Your Week · Visits & Meetings")}
@@ -378,9 +401,9 @@ export function UniversityCoopGeoMapBand({ language }: { language: string }) {
         </div>
       </FaedaCard>
 
-      <FaedaCard className="lg:col-span-6 space-y-3">
+      <FaedaCard className="lg:col-span-12 space-y-3">
         <FaedaSectionTitle title={L("الزيارات الإشرافية القادمة", "Upcoming Site Visits")} />
-        <div className="space-y-2 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
           {[
             { site: "زيارة شركة — نموذج 1", detail: "2 طالبان · م. سعد الحربي", day: "الأحد" },
             { site: "زيارة جهة — نموذج 3", detail: "طالبان · م. ماجد القرني", day: "الثلاثاء" },
@@ -474,7 +497,7 @@ export function UniversityInnovationsKanbanBand({ language }: { language: string
         />
         <FaedaButton size="sm" onClick={() => setOpenAdd(true)}>
           <Plus className="w-4 h-4" />
-          <span>{L("+ تسجيل ابتكار", "+ Register Innovation")}</span>
+          <span>{L("تسجيل ابتكار", "Register Innovation")}</span>
         </FaedaButton>
       </div>
 

@@ -346,7 +346,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
     initialPersona || (user?.role === "candidate" ? "student" : "doctor")
   )
   const [selectedStudentId, setSelectedStudentId] = useState<number>(1)
-  const [showLegend, setShowLegend] = useState(true)
+  const [showLegend, setShowLegend] = useState(false)
+  const [showFullRoster, setShowFullRoster] = useState(false)
 
   // ── Cohort Group Communication State (Doctor <-> Trainee Students Group) ──
   const [announcements, setAnnouncements] = useState<CohortAnnouncement[]>([
@@ -1859,6 +1860,45 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
           {/* Interactive Co-op Site Geo Map & Report Hub Link matching PDF Page 44 */}
           <UniversityCoopGeoMapBand language={language} />
 
+      {/* Collapsible Full Student Roster & Field Guidance (keeps PDF p.44 silhouette clean without removing features) */}
+      <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 overflow-hidden shadow-lg">
+        <button
+          type="button"
+          onClick={() => setShowFullRoster((v) => !v)}
+          className="w-full px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-start hover:bg-[#0F2756] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center text-[#8FB4FF]">
+              <Table className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-sm font-black text-white font-heading">
+                {tl(
+                  language,
+                  "السجل التفصيلي للطلاب ودليل الحقول ومركز التواصل الجماعي",
+                  "Full Student Roster, Field Guidance & Cohort Hub",
+                  "पूर्ण छात्र सूची, मार्गदर्शन और समूह संवाद केंद्र"
+                )}
+              </div>
+              <p className="text-[11px] text-[#A9BCDC] mt-0.5">
+                {tl(
+                  language,
+                  `${students.length} طلاب متدربين · جدول كامل، بطاقات الطلاب، جدول المشرف، وغرفة التواصل`,
+                  `${students.length} trainees · Full table, detailed cards, schedule & cohort chat`,
+                  `${students.length} प्रशिक्षु · पूर्ण तालिका, कार्ड, अनुसूची और समूह चैट`
+                )}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#091936] border border-[#1E3B75] text-xs font-bold text-[#8FB4FF]">
+            <span>{showFullRoster ? tl(language, "إخفاء التفاصيل", "Hide Details", "विवरण छिपाएं") : tl(language, "عرض السجل الكامل", "Show Full Roster", "पूरी सूची दिखाएं")}</span>
+            {showFullRoster ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
+        </button>
+      </div>
+
+      {showFullRoster && (
+        <div className="space-y-6">
       {/* ── EXPANDABLE FIELD CLARIFICATION & GUIDANCE BAR ── */}
       <div className="rounded-3xl border border-[#1E3B75] bg-[#0B1E42]/90 backdrop-blur-md overflow-hidden shadow-lg">
         <button
@@ -2770,6 +2810,8 @@ export function UniversityCoopSupervisionPage({ initialPersona }: UniversityCoop
 
       {/* ── TAB 4: Cohort Group Hub (غرفة الإشراف والتواصل الجماعي للشعبة) ── */}
       {activeTab === "group_hub" && renderCohortGroupHub(true)}
+        </div>
+      )}
         </>
       )}
 

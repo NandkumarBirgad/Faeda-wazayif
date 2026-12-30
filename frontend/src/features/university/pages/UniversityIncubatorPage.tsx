@@ -36,7 +36,16 @@ import {
   TrendingUp,
   Navigation,
   Rocket,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  ArrowLeft,
+  ArrowRight,
+  Mail,
 } from "lucide-react"
+import { Link } from "react-router-dom"
+import { formatLocalizedNumber } from "@/lib/localization.utils"
+import toast from "react-hot-toast"
 import type { AcademicDoctorThesis } from "../types/university.types"
 import { ContinueJourneyStrip } from "@/components/shared/ContinueJourneyStrip"
 
@@ -216,6 +225,7 @@ export function UniversityIncubatorPage() {
   const [sectorFilter, setSectorFilter] = useState("all")
 
   const [activeMainTab, setActiveMainTab] = useState<"all" | "incubators" | "startups" | "graduated" | "partners" | "theses">("all")
+  const [showIncubatorHub, setShowIncubatorHub] = useState(false)
   const [theses, setTheses] = useState<AcademicDoctorThesis[]>(DEFAULT_THESES)
   const [isCreateThesisOpen, setIsCreateThesisOpen] = useState(false)
   const [thesisFormData, setThesisFormData] = useState({
@@ -395,37 +405,279 @@ export function UniversityIncubatorPage() {
     return matchesSearch && matchesSector
   })
 
+  const num = (n: number) => formatLocalizedNumber(n, language)
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+
+  const handleExportInnovations = () => {
+    const rows = [
+      ["Company", "Founder", "Activity", "Jobs Created", "Funding (SAR)"],
+      ...ventures.map((v) => [
+        `"${v.company_name_ar.replace(/"/g, '""')}"`,
+        `"${v.founder_name.replace(/"/g, '""')}"`,
+        `"${v.business_activity.replace(/"/g, '""')}"`,
+        String(v.jobs_created),
+        String(v.funding_raised_sar),
+      ]),
+    ]
+    const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n")
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "university-innovations.csv"
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.success(tl(language, "تم تصدير قائمة الابتكارات (CSV)", "Innovations exported (CSV)", "नवाचार निर्यात हुए (CSV)"))
+  }
+
   return (
-    <div className="space-y-8" dir={isRTL ? "rtl" : "ltr"}>
-      {/* ── EXECUTIVE UNIVERSITY INCUBATOR HERO ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-7 md:p-9 shadow-xl transition-all">
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#091936] text-[#8FB4FF] border border-[#1E3B75]">
-                <Lightbulb className="w-3.5 h-3.5 text-[#2F6BF0]" />
-                <span>{tl(language, "الابتكار وحاضنات الأعمال الجامعية (منشآت)", "University Innovation & Incubation", "विश्वविद्यालय नवाचार एवं इनक्यूबेशन")}</span>
-              </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#091936] text-[#D7E3F8] border border-[#1E3B75] flex items-center gap-1.5">
-                <MapPin className="w-3 h-3 text-[#2F6BF0]" />
-                <span>{tl(language, "جامعة الملك فيصل - محافظة الأحساء", "King Faisal University - Al-Ahsa", "किंग फैसल विश्वविद्यालय - अल-अहसा")}</span>
+    <div className="space-y-5" dir={isRTL ? "rtl" : "ltr"}>
+      {/* ── PDF Page 45 Gradient Hero Banner ── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#244482] bg-gradient-to-l from-[#1E62EC] via-[#1347B2] to-[#0B1E42] p-6 sm:p-7 shadow-xl">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#D7E3F8]">
+              <span>{tl(language, "لوحة الجامعة / الابتكارات", "University / Innovations", "विश्वविद्यालय / नवाचार")}</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 font-bold text-white">
+                <Lightbulb className="w-3 h-3" />
+                <span>{tl(language, "مركز الابتكار", "Innovation Center", "नवाचार केंद्र")}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl font-black text-white md:text-4xl tracking-tight font-heading leading-tight">
-              {tl(language, "مركز الابتكار وحاضنات الأعمال والشركات المتخرجة والشريكة", "University Innovation, Incubators & Ventures Hub", "विश्वविद्यालय नवाचार, इनक्यूबेटर एवं उद्यम केंद्र")}
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight font-heading leading-tight">
+              {tl(language, "ابتكارات جامعتك أمام الشركات", "Your University's Innovations for Employers", "कंपनियों के सामने आपके विश्वविद्यालय के नवाचार")}
             </h1>
 
-            <p className="text-xs md:text-sm text-[#A9BCDC] leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-[#D7E3F8] leading-relaxed">
               {tl(
                 language,
-                "منظومة متكاملة تنظم حاضنات الأعمال، الشركات الناشئة، الشركات المتخرجة، والشركات الشريكة المستهدفة (مستهدف 30 شركة و 40 موظفاً للاستمرارية)، مع الربط المباشر بخرائط Google ومشاركة أطروحات الماجستير والدكتوراه للأطباء المشرفين.",
-                "Integrated ecosystem organizing incubators, active startups, graduated ventures, and targeted partner companies (30 target companies & 40 retention hires) with Google Maps navigation and Doctor PhD/Master's theses sharing.",
-                "इनक्यूबेटर, स्टार्टअप, स्नातक उद्यमों और 30 लक्षित भागीदार कंपनियों (40 रोजगार सातत्य) का सुव्यवस्थित केंद्र, Google Maps नेविगेशन और डॉक्टरों के मास्टर/पीएचडी शोध साझाकरण के साथ।"
+                "سجّل ابتكارات الطلاب وأعضاء هيئة التدريس، وتابع مرحلة كل ابتكار، واعرضه على الشركات الباحثة عن حلول وشركاء.",
+                "Register student and faculty innovations, track each stage, and showcase them to corporate partners seeking solutions.",
+                "छात्र और संकाय नवाचार दर्ज करें, प्रत्येक चरण ट्रैक करें और कंपनियों के सामने प्रदर्शित करें।"
               )}
             </p>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleExportInnovations}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#091936]/90 hover:bg-[#0D234D] text-white border border-white/25 text-xs font-bold transition-all cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{tl(language, "تصدير", "Export", "निर्यात")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2F6BF0] hover:bg-[#3A78FF] text-white border border-white/20 text-xs font-black shadow-lg shadow-[#2F6BF0]/30 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{tl(language, "تسجيل ابتكار", "Register Innovation", "नवाचार दर्ज करें")}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── PDF Page 45 4-KPI Strip ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {[
+          {
+            label: tl(language, "ابتكارات مسجلة", "Registered Innovations", "पंजीकृत नवाचार"),
+            value: num(16),
+            sub: tl(language, "في 5 كليات", "Across 5 colleges", "5 कॉलेजों में"),
+            icon: Lightbulb,
+          },
+          {
+            label: tl(language, "نماذج أولية", "Prototypes", "प्रोटोटाइप"),
+            value: num(5),
+            sub: tl(language, "تحت التطوير", "In development", "विकास में"),
+            icon: Rocket,
+          },
+          {
+            label: tl(language, "شركات مهتمة", "Interested Companies", "इच्छुक कंपनियाँ"),
+            value: num(14),
+            sub: tl(language, "3 طلبات لقاء", "3 meeting requests", "3 बैठक अनुरोध"),
+            icon: Building2,
+          },
+          {
+            label: tl(language, "جاهزة للتبني", "Ready for Adoption", "अपनाने हेतु तैयार"),
+            value: num(2),
+            sub: tl(language, "مفتوحة للعروض", "Open for offers", "प्रस्तावों के लिए खुला"),
+            icon: Award,
+          },
+        ].map((kpi) => {
+          const Icon = kpi.icon
+          return (
+            <div key={kpi.label} className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-[#A9BCDC]">{kpi.label}</span>
+                <div className="w-7 h-7 rounded-lg bg-[#091936] border border-[#1E3B75] flex items-center justify-center">
+                  <Icon className="w-3.5 h-3.5 text-[#8FB4FF]" />
+                </div>
+              </div>
+              <div className="text-2xl sm:text-3xl font-black text-white font-heading">{kpi.value}</div>
+              <div className="text-[11px] text-[#A9BCDC]">{kpi.sub}</div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Interactive 4-Stage Innovation Kanban matching PDF Page 45 */}
+      <UniversityInnovationsKanbanBand language={language} />
+
+      {/* ── PDF Page 45 2-Column Bottom Row: اهتمام الشركات + ماذا تفعل بعد ذلك؟ ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-5 space-y-3.5">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center">
+              <Building2 className="w-4 h-4 text-[#8FB4FF]" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-white font-heading">
+                {tl(language, "اهتمام الشركات", "Company Interest", "कंपनियों की रुचि")}
+              </h2>
+              <p className="text-[11px] text-[#A9BCDC]">
+                {tl(language, "طلبات حديثة من شركات على ابتكارات جامعتك", "Recent corporate requests on university innovations", "विश्वविद्यालय नवाचारों पर कंपनियों के नवीनतम अनुरोध")}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {[
+              {
+                company: tl(language, "شركة — نموذج 1", "Company — Sample 1", "कंपनी — नमूना 1"),
+                note: tl(language, "اهتمام بـ «نظام الكشف المبكر عن الأعطال»", "Interested in Early Fault Detection System", "प्रारंभिक खराबी पहचान प्रणाली में रुचि"),
+                badge: tl(language, "طلب لقاء", "Meeting Request", "बैठक अनुरोध"),
+                tone: "bg-[#2F6BF0]/15 text-[#8FB4FF] border-[#2F6BF0]/30",
+              },
+              {
+                company: tl(language, "شركة — نموذج 2", "Company — Sample 2", "कंपनी — नमूना 2"),
+                note: tl(language, "اهتمام بـ «أداة تقييم مهارات الخريجين»", "Interested in Graduate Skills Assessment Tool", "स्नातक कौशल मूल्यांकन उपकरण में रुचि"),
+                badge: tl(language, "قيد الدراسة", "Under Review", "समीक्षाधीन"),
+                tone: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+              },
+              {
+                company: tl(language, "جهة — نموذج 3", "Entity — Sample 3", "संस्थान — नमूना 3"),
+                note: tl(language, "اهتمام بـ «لوحة تحليل لمؤشرات التوظيف»", "Interested in Employment KPIs Analytics Board", "रोजगार संकेतक बोर्ड में रुचि"),
+                badge: tl(language, "تجربة مبدئية", "Pilot Trial", "प्रारंभिक परीक्षण"),
+                tone: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+              },
+            ].map((req) => (
+              <div key={req.company} className="rounded-xl border border-[#1E3B75] bg-[#091936] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#0B1E42] border border-[#1E3B75] flex items-center justify-center shrink-0">
+                    <Building2 className="w-4 h-4 text-[#8FB4FF]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-white truncate">{req.company}</div>
+                    <div className="text-[11px] text-[#A9BCDC] truncate">{req.note}</div>
+                  </div>
+                </div>
+                <span className={`px-2.5 py-1 rounded-full border text-[10px] font-bold shrink-0 ${req.tone}`}>
+                  {req.badge}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-2xl border border-[#1E3B75] bg-[#0B1E42] p-5 space-y-3.5">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#091936] border border-[#1E3B75] flex items-center justify-center">
+              <Target className="w-4 h-4 text-[#8FB4FF]" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-white font-heading">
+                {tl(language, "ماذا تفعل بعد ذلك؟", "What to Do Next?", "आगे क्या करें?")}
+              </h2>
+              <p className="text-[11px] text-[#A9BCDC]">
+                {tl(language, "خطوات تساعد ابتكاراتك على الانتقال إلى السوق", "Steps to move innovations toward market adoption", "नवाचारों को बाज़ार तक ले जाने के कदम")}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {[
+              { icon: FileText, label: tl(language, "أكمل ملف الابتكار والعرض التعريفي", "Complete innovation profile & pitch deck", "नवाचार प्रोफ़ाइल और पिच डेक पूरा करें"), onClick: () => setIsCreateOpen(true) },
+              { icon: Users, label: tl(language, "اربط الابتكار بفريق طلابي أو باحث", "Link innovation to a student or research team", "छात्र या शोध टीम से जोड़ें"), to: "/university/research" },
+              { icon: Mail, label: tl(language, "ردّ على طلبات الشركات", "Respond to corporate requests", "कंपनियों के अनुरोधों का जवाब दें"), to: "/university/mail" },
+              { icon: Award, label: tl(language, "قدّم الابتكار في ملتقى الجامعة", "Showcase at the university forum", "विश्वविद्यालय मंच पर प्रस्तुत करें"), to: "/university/coop-reports" },
+            ].map((step) => {
+              const Icon = step.icon
+              const content = (
+                <>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-7 h-7 rounded-lg bg-[#0B1E42] border border-[#1E3B75] flex items-center justify-center shrink-0">
+                      <Icon className="w-3.5 h-3.5 text-[#8FB4FF]" />
+                    </span>
+                    <span className="text-xs font-bold text-white truncate">{step.label}</span>
+                  </span>
+                  <ArrowIcon className="w-3.5 h-3.5 text-[#A9BCDC] shrink-0" />
+                </>
+              )
+              return step.to ? (
+                <Link
+                  key={step.label}
+                  to={step.to}
+                  className="rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={step.label}
+                  type="button"
+                  onClick={step.onClick}
+                  className="w-full rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer text-start"
+                >
+                  {content}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Collapsible Monsha'at Incubator Hub (preserves 100% of existing ventures/theses/committee data) */}
+      <div className="rounded-2xl border border-[#1E3B75] bg-[#0B1E42] overflow-hidden shadow-lg">
+        <button
+          type="button"
+          onClick={() => setShowIncubatorHub((v) => !v)}
+          className="w-full px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-start hover:bg-[#0F2756] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#2F6BF0]/15 border border-[#2F6BF0]/30 flex items-center justify-center text-[#8FB4FF]">
+              <Rocket className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-sm font-black text-white font-heading">
+                {tl(
+                  language,
+                  "حاضنات الأعمال والشركات المتخرجة والشريكة وأطروحات الدكاترة",
+                  "Monsha'at Incubator Ventures, Partners & Doctor Theses Hub",
+                  "मनशाआत इनक्यूबेटर उद्यम, भागीदार एवं पीएचडी थीसिस केंद्र"
+                )}
+              </div>
+              <p className="text-[11px] text-[#A9BCDC] mt-0.5">
+                {tl(
+                  language,
+                  `${ventures.length} كيانات وشركات · ${theses.length} أطروحات · لجنة تحقيق الأهداف ومسار رؤية 2030`,
+                  `${ventures.length} ventures & partners · ${theses.length} theses · KPI Committee & Vision 2030 pipeline`,
+                  `${ventures.length} उद्यम और भागीदार · ${theses.length} थीसिस · लक्ष्य समिति`
+                )}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#091936] border border-[#1E3B75] text-xs font-bold text-[#8FB4FF]">
+            <span>{showIncubatorHub ? tl(language, "إخفاء الحاضنة", "Hide Incubator Hub", "इनक्यूबेटर छिपाएं") : tl(language, "عرض تفاصيل الحاضنة", "Show Incubator Hub", "इनक्यूबेटर दिखाएं")}</span>
+            {showIncubatorHub ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
+        </button>
+      </div>
+
+      {showIncubatorHub && (
+        <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="https://faedadigitalincubator2.vercel.app"
@@ -445,17 +697,7 @@ export function UniversityIncubatorPage() {
               <FileText className="w-4 h-4 text-[#8FB4FF]" />
               <span>{tl(language, "مشاركة أطروحة ماجستير / دكتوراه", "Share PhD / Master's Thesis", "थीसिस साझा करें")}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#2F6BF0] hover:bg-[#2559D4] text-white text-xs font-black transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{tl(language, "تسجيل شركة ريادية", "Register Venture", "स्टार्टअप पंजीकृत करें")}</span>
-            </button>
           </div>
-        </div>
-      </div>
 
       {/* Visual Innovation & Incubation Pipeline (Step 9 Flow) */}
       <div className="rounded-3xl border border-[#1E3B75] bg-[#0C1F44] p-5 shadow-xl space-y-3">
@@ -498,9 +740,6 @@ export function UniversityIncubatorPage() {
           </div>
         </div>
       </div>
-
-      {/* Interactive 4-Stage Innovation Kanban matching PDF Page 45 */}
-      <UniversityInnovationsKanbanBand language={language} />
 
       {/* KPI Performance Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -1026,6 +1265,8 @@ export function UniversityIncubatorPage() {
           </div>
         </div>
       )}
+        </div>
+      )}
 
       {/* CREATE VENTURE MODAL */}
       {isCreateOpen && (
@@ -1548,20 +1789,20 @@ export function UniversityIncubatorPage() {
       <ContinueJourneyStrip
         items={[
           {
-            title: "أبحاث أعضاء هيئة التدريس",
-            description: "الأبحاث المنشورة وحالة المراجعة",
+            title: tl(language, "أبحاث أعضاء هيئة التدريس", "Faculty Research", "संकाय शोध"),
+            description: tl(language, "الأبحاث المنشورة وحالة المراجعة", "Published research & review status", "प्रकाशित शोध और समीक्षा स्थिति"),
             to: "/university/research",
             accent: "cobalt",
           },
           {
-            title: "مخرجات الجامعة",
-            description: "قبول وإرجاع تقارير الكليات",
+            title: tl(language, "مخرجات الجامعة", "University Outputs", "विश्वविद्यालय आउटपुट"),
+            description: tl(language, "قبول وإرجاع تقارير الكليات", "Review & approve college reports", "कॉलेज रिपोर्ट की समीक्षा करें"),
             to: "/university/outputs",
             accent: "sky",
           },
           {
-            title: "لوحة الجامعة",
-            description: "العودة لمؤشرات الجامعة الرئيسية",
+            title: tl(language, "لوحة الجامعة", "University Dashboard", "विश्वविद्यालय डैशबोर्ड"),
+            description: tl(language, "العودة لمؤشرات الجامعة الرئيسية", "Return to main university KPIs", "मुख्य संकेतकों पर लौटें"),
             to: "/university/dashboard",
             accent: "emerald",
           },
