@@ -5,7 +5,7 @@
  */
 import { useState, useEffect } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { adminService } from "../services/admin.service"
 import {
   Save,
@@ -19,7 +19,7 @@ import {
 } from "lucide-react"
 
 export function AdminSettingsPage() {
-  const { isRTL, language } = useTranslation()
+  const { isRTL, tl } = useTrilingual()
   const queryClient = useQueryClient()
 
   const [formState, setFormState] = useState<Record<string, string>>({})
@@ -46,9 +46,11 @@ export function AdminSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "settings"] })
       setSuccessMessage(
-        language === "ar"
-          ? "تم حفظ الإعدادات بنجاح في قاعدة البيانات وتطبيقها فوراً."
-          : "Settings updated and applied successfully."
+        tl(
+          "تم حفظ الإعدادات بنجاح في قاعدة البيانات وتطبيقها فوراً.",
+          "Settings updated and applied successfully.",
+          "सेटिंग्स सफलतापूर्वक सहेजी और लागू की गईं।"
+        )
       )
       setTimeout(() => setSuccessMessage(null), 4000)
     },
@@ -75,7 +77,7 @@ export function AdminSettingsPage() {
       <div className="p-16 flex flex-col items-center justify-center gap-3 min-h-[50vh]">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
         <p className="text-xs text-muted-foreground font-mono">
-          {language === "ar" ? "جاري جلب إعدادات المنظومة..." : "Loading platform settings..."}
+          {tl("جاري جلب إعدادات المنظومة...", "Loading platform settings...", "प्लेटफ़ॉर्म सेटिंग्स लोड हो रही हैं...")}
         </p>
       </div>
     )
@@ -84,7 +86,7 @@ export function AdminSettingsPage() {
   if (isError) {
     return (
       <div className="p-8 text-center text-red-400 text-sm">
-        {error instanceof Error ? error.message : "حدث خطأ أثناء تحميل الإعدادات."}
+        {error instanceof Error ? error.message : tl("حدث خطأ أثناء تحميل الإعدادات.", "Error loading settings.", "सेटिंग्स लोड करने में त्रुटि।")}
       </div>
     )
   }
@@ -98,15 +100,17 @@ export function AdminSettingsPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-bold mb-2 shadow-inner">
             <Shield className="w-3.5 h-3.5 text-secondary" />
-            <span>{language === "ar" ? "لوحة الإعدادات والتحكم" : "Platform Governance Config"}</span>
+            <span>{tl("لوحة الإعدادات والتحكم", "Platform Governance Config", "प्लेटफ़ॉर्म शासन कॉन्फ़िगरेशन")}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white">
-            {language === "ar" ? "إعدادات المنصة والنظام" : "Platform Settings"}
+            {tl("إعدادات المنصة والنظام", "Platform Settings", "प्लेटफ़ॉर्म और सिस्टम सेटिंग्स")}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {language === "ar"
-              ? "التحكم في وضع الصيانة، تفعيل المساعد الذكي، الروابط القانونية، ومعلومات الدعم الفني."
-              : "Configure maintenance mode, AI capabilities, legal terms, and operational contact channels."}
+            {tl(
+              "التحكم في وضع الصيانة، تفعيل المساعد الذكي، الروابط القانونية، ومعلومات الدعم الفني.",
+              "Configure maintenance mode, AI capabilities, legal terms, and operational contact channels.",
+              "रखरखाव मोड, एआई सहायक, कानूनी लिंक और तकनीकी सहायता सेट करें।"
+            )}
           </p>
         </div>
 
@@ -120,7 +124,7 @@ export function AdminSettingsPage() {
           ) : (
             <Save className="w-4 h-4" />
           )}
-          <span>{language === "ar" ? "حفظ التغييرات" : "Save Settings"}</span>
+          <span>{tl("حفظ التغييرات", "Save Settings", "परिवर्तन सहेजें")}</span>
         </button>
       </div>
 
@@ -151,12 +155,14 @@ export function AdminSettingsPage() {
           </div>
           <div>
             <h3 className="font-bold text-base mb-1">
-              {language === "ar" ? "وضع الصيانة العام (Maintenance Mode)" : "Maintenance Mode"}
+              {tl("وضع الصيانة العام (Maintenance Mode)", "Maintenance Mode", "रखरखाव मोड (Maintenance Mode)")}
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-              {language === "ar"
-                ? "عند تفعيل وضع الصيانة، سيتم إيقاف وصول الزوار والشركات للمنصة وظهور صفحة الصيانة المؤقتة 503 مع استمرار وصول المديرين فقط."
-                : "When enabled, visitors and employers receive a 503 maintenance page. Only admins have access."}
+              {tl(
+                "عند تفعيل وضع الصيانة، سيتم إيقاف وصول الزوار والشركات للمنصة وظهور صفحة الصيانة المؤقتة 503 مع استمرار وصول المديرين فقط.",
+                "When enabled, visitors and employers receive a 503 maintenance page. Only admins have access.",
+                "सक्रिय होने पर आगंतुकों और कंपनियों को 503 रखरखाव पृष्ठ दिखेगा; केवल एडमिन को पहुँच रहेगी।"
+              )}
             </p>
           </div>
         </div>
@@ -171,8 +177,8 @@ export function AdminSettingsPage() {
           }`}
         >
           {isMaintenanceActive
-            ? language === "ar" ? "وضع الصيانة مفعل (إيقاف)" : "Active (Turn Off)"
-            : language === "ar" ? "معطل (انقر للتفعيل)" : "Disabled (Turn On)"}
+            ? tl("وضع الصيانة مفعل (إيقاف)", "Active (Turn Off)", "सक्रिय (बंद करें)")
+            : tl("معطل (انقر للتفعيل)", "Disabled (Turn On)", "निष्क्रिय (सक्रिय करें)")}
         </button>
       </div>
 
@@ -184,14 +190,14 @@ export function AdminSettingsPage() {
           <div className="flex items-center gap-3 pb-3 border-b border-white/10">
             <Mail className="w-5 h-5 text-primary" />
             <h3 className="font-bold text-sm text-white">
-              {language === "ar" ? "قنوات الدعم والتواصل" : "Support & Operations"}
+              {tl("قنوات الدعم والتواصل", "Support & Operations", "सहायता और संचालन चैनल")}
             </h3>
           </div>
 
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                {language === "ar" ? "البريد الإلكتروني للدعم الفني" : "Support Email"}
+                {tl("البريد الإلكتروني للدعم الفني", "Support Email", "सहायता ईमेल")}
               </label>
               <input
                 type="email"
@@ -203,7 +209,7 @@ export function AdminSettingsPage() {
 
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                {language === "ar" ? "الحد الأقصى للوظائف لكل شركة" : "Max Jobs Per Company"}
+                {tl("الحد الأقصى للوظائف لكل شركة", "Max Jobs Per Company", "प्रति कंपनी अधिकतम नौकरियां")}
               </label>
               <input
                 type="number"
@@ -221,7 +227,7 @@ export function AdminSettingsPage() {
           <div className="flex items-center gap-3 pb-3 border-b border-white/10">
             <Bot className="w-5 h-5 text-purple-400" />
             <h3 className="font-bold text-sm text-white">
-              {language === "ar" ? "محرك الذكاء الاصطناعي والميزات" : "AI & Feature Toggles"}
+              {tl("محرك الذكاء الاصطناعي والميزات", "AI & Feature Toggles", "एआई इंजन और सुविधाएं")}
             </h3>
           </div>
 
@@ -229,10 +235,10 @@ export function AdminSettingsPage() {
             <div className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.02] border border-white/10">
               <div>
                 <p className="text-xs font-bold text-white mb-0.5">
-                  {language === "ar" ? "المساعد الذكي (AI Assistant)" : "AI Assistant Feature"}
+                  {tl("المساعد الذكي (AI Assistant)", "AI Assistant Feature", "एआई सहायक (AI Assistant)")}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  {language === "ar" ? "تفعيل روبوت الدردشة ومحرك التوصيات" : "Enable Groq LLM & matching recommendations"}
+                  {tl("تفعيل روبوت الدردشة ومحرك التوصيات", "Enable Groq LLM & matching recommendations", "चैटबॉट और सिफारिश इंजन सक्षम करें")}
                 </p>
               </div>
               <button
@@ -245,14 +251,12 @@ export function AdminSettingsPage() {
                 }`}
               >
                 <span
-                  className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
+                  className={`absolute top-1 ${isRTL ? "right-1" : "left-1"} w-4 h-4 rounded-full bg-white transition-transform ${
                     formState["ai_assistant_active"] === "true"
                       ? isRTL
-                        ? "-translate-x-7"
-                        : "translate-x-7"
-                      : isRTL
-                      ? "-translate-x-1"
-                      : "translate-x-1"
+                        ? "-translate-x-6"
+                        : "translate-x-6"
+                      : "translate-x-0"
                   }`}
                 />
               </button>
@@ -261,10 +265,10 @@ export function AdminSettingsPage() {
             <div className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.02] border border-white/10">
               <div>
                 <p className="text-xs font-bold text-white mb-0.5">
-                  {language === "ar" ? "شريط الإعلانات العلوي" : "Top Announcement Banner"}
+                  {tl("شريط الإعلانات العلوي", "Top Announcement Banner", "शीर्ष घोषणा बैनर")}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  {language === "ar" ? "إظهار شريط تنبيهات في أعلى صفحات المنصة" : "Display a global notification header banner"}
+                  {tl("إظهار شريط تنبيهات في أعلى صفحات المنصة", "Display a global notification header banner", "सभी पृष्ठों के ऊपर सूचना बैनर दिखाएं")}
                 </p>
               </div>
               <button
@@ -277,14 +281,12 @@ export function AdminSettingsPage() {
                 }`}
               >
                 <span
-                  className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
+                  className={`absolute top-1 ${isRTL ? "right-1" : "left-1"} w-4 h-4 rounded-full bg-white transition-transform ${
                     formState["banner_active"] === "true"
                       ? isRTL
-                        ? "-translate-x-7"
-                        : "translate-x-7"
-                      : isRTL
-                      ? "-translate-x-1"
-                      : "translate-x-1"
+                        ? "-translate-x-6"
+                        : "translate-x-6"
+                      : "translate-x-0"
                   }`}
                 />
               </button>
@@ -298,7 +300,7 @@ export function AdminSettingsPage() {
           <div className="flex items-center gap-3 pb-3 border-b border-white/10">
             <Bell className="w-5 h-5 text-amber-400" />
             <h3 className="font-bold text-sm text-white">
-              {language === "ar" ? "نص الإعلان أو التنبيه العام" : "Notification Banner Text"}
+              {tl("نص الإعلان أو التنبيه العام", "Notification Banner Text", "वैश्विक सूचना बैनर पाठ")}
             </h3>
           </div>
           <div>
@@ -306,7 +308,7 @@ export function AdminSettingsPage() {
               rows={2}
               value={formState["notification_banner"] || ""}
               onChange={(e) => handleChange("notification_banner", e.target.value)}
-              placeholder={language === "ar" ? "اكتب هنا نص الإشعار العام الذي سيظهر لجميع الزوار..." : "Global notice text for all users..."}
+              placeholder={tl("اكتب هنا نص الإشعار العام الذي سيظهر لجميع الزوار...", "Global notice text for all users...", "सभी उपयोगकर्ताओं के लिए वैश्विक सूचना यहाँ लिखें...")}
               className="w-full px-3.5 py-2.5 bg-background/60 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/20 transition-all"
             />
           </div>
@@ -318,13 +320,13 @@ export function AdminSettingsPage() {
           <div className="flex items-center gap-3 pb-3 border-b border-white/10">
             <ExternalLink className="w-5 h-5 text-blue-400" />
             <h3 className="font-bold text-sm text-white">
-              {language === "ar" ? "الروابط القانونية والسياسات الخارجية" : "Legal Policy URLs"}
+              {tl("الروابط القانونية والسياسات الخارجية", "Legal Policy URLs", "कानूनी नीति URL")}
             </h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                {language === "ar" ? "رابط شروط الاستخدام (ToS URL)" : "Terms of Service URL"}
+                {tl("رابط شروط الاستخدام (ToS URL)", "Terms of Service URL", "सेवा की शर्तें URL")}
               </label>
               <input
                 type="text"
@@ -336,7 +338,7 @@ export function AdminSettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                {language === "ar" ? "رابط سياسة الخصوصية (Privacy URL)" : "Privacy Policy URL"}
+                {tl("رابط سياسة الخصوصية (Privacy URL)", "Privacy Policy URL", "गोपनीयता नीति URL")}
               </label>
               <input
                 type="text"

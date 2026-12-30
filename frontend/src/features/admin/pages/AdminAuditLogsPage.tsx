@@ -5,7 +5,7 @@
  */
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useTranslation } from "@/i18n"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { adminService } from "../services/admin.service"
 import {
   ScrollText,
@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 
 export function AdminAuditLogsPage() {
-  const { language } = useTranslation()
+  const { language, tl } = useTrilingual()
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [page, setPage] = useState<number>(1)
 
@@ -49,15 +49,17 @@ export function AdminAuditLogsPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-bold mb-2 shadow-inner">
             <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
-            <span>{language === "ar" ? "سجل التدقيق غير القابل للتعديل" : "Immutable Audit Trail"}</span>
+            <span>{tl("سجل التدقيق غير القابل للتعديل", "Immutable Audit Trail", "अपरिवर्तनीय ऑडिट लॉग")}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-white">
-            {language === "ar" ? "سجل العمليات الإدارية" : "Administrative Audit Trail"}
+            {tl("سجل العمليات الإدارية", "Administrative Audit Trail", "प्रशासनिक ऑडिट लॉग")}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {language === "ar"
-              ? "توثيق رسمي لجميع الإجراءات المتخذة من قبل المسؤولين لضمان الشفافية والمساءلة."
-              : "Full accountability log tracking every administrative action, IP address, and metadata."}
+            {tl(
+              "توثيق رسمي لجميع الإجراءات المتخذة من قبل المسؤولين لضمان الشفافية والمساءلة.",
+              "Full accountability log tracking every administrative action, IP address, and metadata.",
+              "पारदर्शिता और जवाबदेही के लिए प्रत्येक प्रशासनिक कार्रवाई, आईपी और मेटाडेटा का लॉग।"
+            )}
           </p>
         </div>
 
@@ -66,7 +68,7 @@ export function AdminAuditLogsPage() {
           <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 left-3 rtl:left-auto rtl:right-3 text-muted-foreground" />
           <input
             type="text"
-            placeholder={language === "ar" ? "بحث بالإجراء، المدير، أو العنوان..." : "Search action, admin, IP..."}
+            placeholder={tl("بحث بالإجراء، المدير، أو العنوان...", "Search action, admin, IP...", "कार्रवाई, एडमिन या आईपी खोजें...")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value)
@@ -84,29 +86,29 @@ export function AdminAuditLogsPage() {
           <div className="p-16 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
             <p className="text-xs text-muted-foreground font-mono">
-              {language === "ar" ? "جاري تحميل سجل التدقيق..." : "Loading audit records..."}
+              {tl("جاري تحميل سجل التدقيق...", "Loading audit records...", "ऑडिट रिकॉर्ड लोड हो रहे हैं...")}
             </p>
           </div>
         ) : isError ? (
           <div className="p-8 text-center text-red-400 text-xs">
-            {error instanceof Error ? error.message : "حدث خطأ أثناء تحميل السجلات."}
+            {error instanceof Error ? error.message : tl("حدث خطأ أثناء تحميل السجلات.", "Error loading logs.", "लॉग लोड करने में त्रुटि।")}
           </div>
         ) : !data?.logs || data.logs.length === 0 ? (
           <div className="p-16 text-center text-muted-foreground text-sm space-y-2">
             <ScrollText className="w-10 h-10 mx-auto text-muted-foreground/40" />
-            <p>{language === "ar" ? "لا توجد سجلات تدقيق تطابق البحث." : "No audit logs found matching criteria."}</p>
+            <p>{tl("لا توجد سجلات تدقيق تطابق البحث.", "No audit logs found matching criteria.", "खोज से मेल खाने वाला कोई ऑडिट लॉग नहीं मिला।")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs border-collapse">
               <thead>
                 <tr className="border-b border-white/5 bg-white/[0.02] text-muted-foreground uppercase font-mono text-[11px]">
-                  <th className="py-4 px-6 text-start">{language === "ar" ? "الوقت والتاريخ" : "Timestamp"}</th>
-                  <th className="py-4 px-4 text-start">{language === "ar" ? "المسؤول" : "Administrator"}</th>
-                  <th className="py-4 px-4 text-start">{language === "ar" ? "الإجراء" : "Action"}</th>
-                  <th className="py-4 px-4 text-start">{language === "ar" ? "الهدف" : "Target"}</th>
-                  <th className="py-4 px-6 text-start">{language === "ar" ? "التفاصيل" : "Details"}</th>
-                  <th className="py-4 px-6 text-end">{language === "ar" ? "عنوان IP" : "IP Address"}</th>
+                  <th className="py-4 px-6 text-start">{tl("الوقت والتاريخ", "Timestamp", "समय और तिथि")}</th>
+                  <th className="py-4 px-4 text-start">{tl("المسؤول", "Administrator", "प्रशासक")}</th>
+                  <th className="py-4 px-4 text-start">{tl("الإجراء", "Action", "कार्रवाई")}</th>
+                  <th className="py-4 px-4 text-start">{tl("الهدف", "Target", "लक्ष्य")}</th>
+                  <th className="py-4 px-6 text-start">{tl("التفاصيل", "Details", "विवरण")}</th>
+                  <th className="py-4 px-6 text-end">{tl("عنوان IP", "IP Address", "आईपी पता")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -116,7 +118,7 @@ export function AdminAuditLogsPage() {
                     <td className="py-4 px-6 font-mono text-muted-foreground whitespace-nowrap">
                       {log.created_at
                         ? new Date(log.created_at).toLocaleString(
-                            language === "ar" ? "ar-SA" : "en-US",
+                            language === "ar" ? "ar-SA" : language === "hi" ? "hi-IN" : "en-US",
                             { dateStyle: "short", timeStyle: "medium" }
                           )
                         : "—"}
@@ -184,9 +186,11 @@ export function AdminAuditLogsPage() {
         {data && data.total_pages > 1 && (
           <div className="p-4 border-t border-white/10 flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              {language === "ar"
-                ? `عرض الصفحة ${data.page} من ${data.total_pages} (إجمالي ${data.total} عملية مسجلة)`
-                : `Page ${data.page} of ${data.total_pages} (${data.total} total logs)`}
+              {tl(
+                `عرض الصفحة ${data.page} من ${data.total_pages} (إجمالي ${data.total} عملية مسجلة)`,
+                `Page ${data.page} of ${data.total_pages} (${data.total} total logs)`,
+                `पृष्ठ ${data.page} / ${data.total_pages} (कुल ${data.total} लॉग)`
+              )}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -194,14 +198,14 @@ export function AdminAuditLogsPage() {
                 disabled={page <= 1}
                 className="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-primary/30 transition-all disabled:opacity-40"
               >
-                {language === "ar" ? "السابق" : "Previous"}
+                {tl("السابق", "Previous", "पिछला")}
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(data.total_pages, p + 1))}
                 disabled={page >= data.total_pages}
                 className="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-primary/30 transition-all disabled:opacity-40"
               >
-                {language === "ar" ? "التالي" : "Next"}
+                {tl("التالي", "Next", "अगला")}
               </button>
             </div>
           </div>

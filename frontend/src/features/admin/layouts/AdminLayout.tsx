@@ -225,10 +225,10 @@ export function AdminLayout() {
             </div>
             <div className="min-w-0 flex-1 text-start">
               <div className="text-xs font-bold text-white truncate">
-                {user?.name || L("إدارة المنصة", "Platform Admin")}
+                {user?.name || L("إدارة المنصة", "Platform Admin", "प्लेटफ़ॉर्म एडमिन")}
               </div>
               <div className="text-[10px] text-[#A9BCDC] truncate">
-                {L("وظائف فائدة", "Faeda Jobs")}
+                {L("وظائف فائدة", "Faeda Jobs", "फ़ायदा जॉब्स")}
               </div>
             </div>
           </div>
@@ -238,7 +238,7 @@ export function AdminLayout() {
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span>{L("تسجيل الخروج", "Sign Out")}</span>
+            <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
           </button>
         </div>
       </aside>
@@ -297,7 +297,7 @@ export function AdminLayout() {
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10"
             >
               <LogOut className="w-4 h-4" />
-              <span>{L("تسجيل الخروج", "Sign Out")}</span>
+              <span>{L("تسجيل الخروج", "Sign Out", "साइन आउट")}</span>
             </button>
           </div>
         </div>
@@ -337,7 +337,7 @@ export function AdminLayout() {
               type="text"
               value={topSearch}
               onChange={(e) => setTopSearch(e.target.value)}
-              placeholder={L("ابحث في المهام والرسائل والعملاء", "Search tasks, messages & clients")}
+              placeholder={L("ابحث في المهام والرسائل والعملاء", "Search tasks, messages & clients", "कार्य, संदेश और ग्राहक खोजें")}
               className={`w-full rounded-full border border-[#1E3B75] bg-[#091936] py-2 text-xs text-white placeholder-[#7C95BC] focus:border-[#2F6BF0] focus:outline-none ${
                 isRTL ? "pr-10 pl-4" : "pl-10 pr-4"
               }`}
@@ -351,7 +351,7 @@ export function AdminLayout() {
                 className="hidden md:inline-flex items-center gap-1.5 text-xs font-extrabold text-white px-3 py-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] shadow-sm transition-colors"
               >
                 <PenTool className="w-3.5 h-3.5" />
-                <span>{L("معاينة وتعديل الموقع", "Preview & Edit Site")}</span>
+                <span>{L("معاينة وتعديل الموقع", "Preview & Edit Site", "साइट संपादित करें")}</span>
               </Link>
             )}
             <Link
@@ -360,7 +360,7 @@ export function AdminLayout() {
               className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-[#D7E3F8] hover:text-white px-3 py-1.5 rounded-xl border border-[#1E3B75] bg-[#091936] hover:border-[#2F6BF0] transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5 text-[#8FB4FF]" />
-              <span>{L("الموقع", "Site")}</span>
+              <span>{L("الموقع", "Site", "साइट")}</span>
             </Link>
             <NotificationsPopover />
             <LanguageSelector variant="compact" dropdownAlign="end" showCurrency />

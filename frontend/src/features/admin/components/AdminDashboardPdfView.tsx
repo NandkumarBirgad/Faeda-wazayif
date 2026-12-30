@@ -30,6 +30,7 @@ import {
   ArrowRight,
   Network,
 } from "lucide-react"
+import { useTrilingual } from "@/shared/hooks/useTrilingual"
 import { toArabicIndicDigits } from "@/lib/localization.utils"
 import { ADMIN_DASHBOARD_DEMO } from "@/mocks/adminDashboardDemo"
 import { ROUTES } from "@/config/routes"
@@ -48,13 +49,6 @@ interface Props {
   isLoadingUsers: boolean
 }
 
-function userTypeAr(type: string) {
-  if (type === "company") return { label: "شركة", initial: "ش" }
-  if (type === "university") return { label: "جامعة", initial: "ج" }
-  if (type === "admin") return { label: "إدارة", initial: "م" }
-  return { label: "كفاءة", initial: "ك" }
-}
-
 export function AdminDashboardPdfView({
   useDemoMode,
   isRTL,
@@ -63,10 +57,18 @@ export function AdminDashboardPdfView({
   recentUsers,
   isLoadingUsers,
 }: Props) {
+  const { tl, language } = useTrilingual()
   const fmt = (v: string | number | null | undefined) =>
-    isRTL ? toArabicIndicDigits(v) : String(v ?? "")
-  const fmtZero = (n: number) => (isRTL && n === 0 ? "صفر" : fmt(n))
+    language === "ar" ? toArabicIndicDigits(v) : String(v ?? "")
+  const fmtZero = (n: number) => (language === "ar" && n === 0 ? "صفر" : fmt(n))
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
+
+  const getUserTypeMeta = (type: string) => {
+    if (type === "company") return { label: tl("شركة", "Company", "कंपनी"), initial: language === "ar" ? "ش" : "C" }
+    if (type === "university") return { label: tl("جامعة", "University", "विश्वविद्यालय"), initial: language === "ar" ? "ج" : "U" }
+    if (type === "admin") return { label: tl("إدارة", "Admin", "एडमिन"), initial: language === "ar" ? "م" : "A" }
+    return { label: tl("كفاءة", "Candidate", "उम्मीदवार"), initial: language === "ar" ? "ك" : "T" }
+  }
 
   const totalUsers = stats?.total_users || 0
   const candidates = stats?.total_candidates || 0
@@ -80,18 +82,18 @@ export function AdminDashboardPdfView({
   const distribution = useDemoMode
     ? ADMIN_DASHBOARD_DEMO.distribution
     : [
-        { label: "كفاءات", count: fmt(candidates), pct: candPct, pctDisplay: `٪${fmt(candPct)}`, color: "#2F6BF0" },
-        { label: "شركات", count: fmt(companies), pct: compPct, pctDisplay: `٪${fmt(compPct)}`, color: "#60A5FA" },
-        { label: "جامعات", count: fmt(universities), pct: univPct, pctDisplay: `٪${fmt(univPct)}`, color: "#F59E0B" },
+        { label: tl("كفاءات", "Candidates", "उम्मीदवार"), count: fmt(candidates), pct: candPct, pctDisplay: language === "ar" ? `٪${fmt(candPct)}` : `${candPct}%`, color: "#2F6BF0" },
+        { label: tl("شركات", "Companies", "कंपनियां"), count: fmt(companies), pct: compPct, pctDisplay: language === "ar" ? `٪${fmt(compPct)}` : `${compPct}%`, color: "#60A5FA" },
+        { label: tl("جامعات", "Universities", "विश्वविद्यालय"), count: fmt(universities), pct: univPct, pctDisplay: language === "ar" ? `٪${fmt(univPct)}` : `${univPct}%`, color: "#F59E0B" },
       ]
 
   const secondaryStrip = useDemoMode
     ? ADMIN_DASHBOARD_DEMO.secondaryStrip
     : [
-        { label: "وظائف مستحدثة هذا الشهر", value: "—", sub: "غير متوفر حالياً" },
-        { label: "فرق تشكلت", value: fmt(stats?.total_teams ?? 0), sub: "داخل الشبكة المهنية" },
-        { label: "ابتكارات جامعية", value: "—", sub: "غير متوفر حالياً" },
-        { label: "مشاريع في الحاضنات", value: "—", sub: "غير متوفر حالياً" },
+        { label: tl("وظائف مستحدثة هذا الشهر", "New Jobs This Month", "इस माह की नई नौकरियां"), value: "—", sub: tl("غير متوفر حالياً", "Unavailable", "वर्तमान में अनुपलब्ध") },
+        { label: tl("فرق تشكلت", "Teams Formed", "बनी टीमें"), value: fmt(stats?.total_teams ?? 0), sub: tl("داخل الشبكة المهنية", "Across the network", "पेशेवर नेटवर्क में") },
+        { label: tl("ابتكارات جامعية", "Campus Innovations", "विश्वविद्यालय नवाचार"), value: "—", sub: tl("غير متوفر حالياً", "Unavailable", "वर्तमान में अनुपलब्ध") },
+        { label: tl("مشاريع في الحاضنات", "Incubator Ventures", "इनक्यूबेटर प्रोजेक्ट्स"), value: "—", sub: tl("غير متوفر حالياً", "Unavailable", "वर्तमान में अनुपलब्ध") },
       ]
 
   const activeJobsPct =
@@ -115,52 +117,68 @@ export function AdminDashboardPdfView({
       ]
     : [
         {
-          label: "إجمالي مجتمع المنصة",
+          label: tl("إجمالي مجتمع المنصة", "Total Platform Community", "कुल प्लेटफ़ॉर्म समुदाय"),
           value: fmt(totalUsers),
-          badge: "إجمالي مباشر",
-          sub: `${fmt(candidates)} كفاءة · ${fmt(companies)} منشأة · ${fmt(universities)} صروح`,
+          badge: tl("إجمالي مباشر", "Live Total", "लाइव कुल"),
+          sub: tl(
+            `${fmt(candidates)} كفاءة · ${fmt(companies)} منشأة · ${fmt(universities)} صروح`,
+            `${candidates} candidates · ${companies} companies · ${universities} universities`,
+            `${candidates} उम्मीदवार · ${companies} कंपनियां · ${universities} विश्वविद्यालय`
+          ),
           to: ROUTES.ADMIN.USERS,
           icon: Users,
         },
         {
-          label: "الوظائف النشطة",
+          label: tl("الوظائف النشطة", "Active Jobs", "सक्रिय नौकरियां"),
           value: fmtZero(stats?.active_jobs || 0),
-          badge: `تفعيل ٪${fmt(activeJobsPct)}`,
-          sub: `من أصل ${fmt(stats?.total_jobs || 0)} إعلان توظيف مدرج`,
+          badge: tl(`تفعيل ٪${fmt(activeJobsPct)}`, `Active ${activeJobsPct}%`, `सक्रिय ${activeJobsPct}%`),
+          sub: tl(
+            `من أصل ${fmt(stats?.total_jobs || 0)} إعلان توظيف مدرج`,
+            `of ${stats?.total_jobs || 0} listed job postings`,
+            `कुल ${stats?.total_jobs || 0} पोस्टिंग में से`
+          ),
           to: ROUTES.ADMIN.JOBS,
           icon: Briefcase,
         },
         {
-          label: "الشركات المعتمدة والموثقة",
+          label: tl("الشركات المعتمدة والموثقة", "Verified Companies", "सत्यापित कंपनियां"),
           value: fmtZero(stats?.verified_companies || 0),
-          badge: `موثق ٪${fmt(verifiedCompPct)}`,
-          sub: `${fmt(stats?.pending_companies || 0)} منشأة بانتظار استكمال التدقيق`,
+          badge: tl(`موثق ٪${fmt(verifiedCompPct)}`, `Verified ${verifiedCompPct}%`, `सत्यापित ${verifiedCompPct}%`),
+          sub: tl(
+            `${fmt(stats?.pending_companies || 0)} منشأة بانتظار استكمال التدقيق`,
+            `${stats?.pending_companies || 0} companies awaiting verification`,
+            `${stats?.pending_companies || 0} कंपनियां सत्यापन लंबित`
+          ),
           to: ROUTES.ADMIN.COMPANIES,
           icon: Building2,
         },
         {
-          label: "الجامعات والمراكز الأكاديمية",
+          label: tl("الجامعات والمراكز الأكاديمية", "Universities & Career Centers", "विश्वविद्यालय और केंद्र"),
           value: fmtZero(universities),
-          badge: "شراكات نشطة",
-          sub: "برامج تدريب تعاوني وبحوث تخرج وتوظيف",
+          badge: tl("شراكات نشطة", "Active Partners", "सक्रिय साझेदार"),
+          sub: tl("برامج تدريب تعاوني وبحوث تخرج وتوظيف", "Co-op training, research & placement programs", "को-ऑप प्रशिक्षण, शोध और प्लेसमेंट"),
           to: `${ROUTES.ADMIN.USERS}?type=university`,
           icon: GraduationCap,
         },
         {
-          label: "طلبات بانتظار الاعتماد",
+          label: tl("طلبات بانتظار الاعتماد", "Pending Approvals", "लंबित स्वीकृतियां"),
           value: fmtZero(pendingTotal),
-          badge: pendingTotal > 0 ? "إجراء فوري مطلوب" : "محدث ونظيف",
+          badge: pendingTotal > 0 ? tl("إجراء فوري مطلوب", "Action Needed", "कार्रवाई आवश्यक") : tl("محدث ونظيف", "All Clear", "सब अद्यतन"),
           sub: pendingTotal > 0
-            ? `${fmt(stats?.pending_jobs || 0)} وظائف · ${fmt(stats?.pending_companies || 0)} شركات بانتظار المراجعة`
-            : "لا توجد طلبات معلقة حالياً",
+            ? tl(
+                `${fmt(stats?.pending_jobs || 0)} وظائف · ${fmt(stats?.pending_companies || 0)} شركات بانتظار المراجعة`,
+                `${stats?.pending_jobs || 0} jobs · ${stats?.pending_companies || 0} companies awaiting review`,
+                `${stats?.pending_jobs || 0} नौकरियां · ${stats?.pending_companies || 0} कंपनियां समीक्षाधीन`
+              )
+            : tl("لا توجد طلبات معلقة حالياً", "No pending requests right now", "अभी कोई लंबित अनुरोध नहीं"),
           to: ROUTES.ADMIN.APPROVALS,
           icon: Clock,
         },
         {
-          label: "البلاغات وتذاكر النزاهة",
+          label: tl("البلاغات وتذاكر النزاهة", "Reports & Integrity Tickets", "रिपोर्ट और शिकायतें"),
           value: fmtZero(stats?.pending_reports || 0),
-          badge: `${fmt(stats?.pending_reports || 0)} بلاغ نشط`,
-          sub: "حماية المنصة من الاحتيال والمخالفات",
+          badge: tl(`${fmt(stats?.pending_reports || 0)} بلاغ نشط`, `${stats?.pending_reports || 0} open`, `${stats?.pending_reports || 0} सक्रिय`),
+          sub: tl("حماية المنصة من الاحتيال والمخالفات", "Protecting platform trust and safety", "धोखाधड़ी और उल्लंघन से प्लेटफ़ॉर्म की सुरक्षा"),
           to: ROUTES.ADMIN.REPORTS,
           icon: ShieldCheck,
         },
@@ -169,21 +187,25 @@ export function AdminDashboardPdfView({
   const networkRows = useDemoMode
     ? ADMIN_DASHBOARD_DEMO.networkActivity
     : [
-        { label: "منشورات جديدة اليوم", sub: "في الشبكة المهنية", value: "—", key: "posts" as const },
-        { label: "طلبات تواصل جديدة", sub: "بين الكفاءات والشركات", value: "—", key: "connections" as const },
-        { label: "إجمالي الفرق النشطة", sub: "عبر استوديو الفرق", value: fmt(stats?.total_teams ?? 0), key: "teams" as const },
-        { label: "رسائل مؤسسية مرسلة", sub: "من البريد المؤسسي", value: "—", key: "messages" as const },
+        { label: tl("منشورات جديدة اليوم", "New Posts Today", "आज की नई पोस्ट"), sub: tl("في الشبكة المهنية", "In the network", "पेशेवर नेटवर्क में"), value: "—", key: "posts" as const },
+        { label: tl("طلبات تواصل جديدة", "New Connection Requests", "नए संपर्क अनुरोध"), sub: tl("بين الكفاءات والشركات", "Between talent & companies", "प्रतिभा और कंपनियों के बीच"), value: "—", key: "connections" as const },
+        { label: tl("إجمالي الفرق النشطة", "Active Teams", "सक्रिय टीमें"), sub: tl("عبر استوديو الفرق", "Via Teams Studio", "टीम्स स्टूडियो द्वारा"), value: fmt(stats?.total_teams ?? 0), key: "teams" as const },
+        { label: tl("رسائل مؤسسية مرسلة", "Institutional Messages", "संस्थागत संदेश"), sub: tl("من البريد المؤسسي", "From official mail", "आधिकारिक मेल से"), value: "—", key: "messages" as const },
       ]
 
   const signupRows = useDemoMode
     ? ADMIN_DASHBOARD_DEMO.recentSignups
     : recentUsers.slice(0, 4).map((u) => {
-        const meta = userTypeAr(u.type)
+        const meta = getUserTypeMeta(u.type)
         return {
           initial: meta.initial,
           name: u.name || u.email,
-          meta: `${u.location || "السعودية"} · ${meta.label}`,
-          status: u.is_verified ? "موثق" : u.status === "suspended" ? "معلّق" : "جديد",
+          meta: `${u.location || tl("السعودية", "Saudi Arabia", "सऊदी अरब")} · ${meta.label}`,
+          status: u.is_verified
+            ? tl("موثق", "Verified", "सत्यापित")
+            : u.status === "suspended"
+            ? tl("معلّق", "Suspended", "निलंबित")
+            : tl("جديد", "New", "नया"),
           tone: u.is_verified ? ("teal" as const) : u.status === "suspended" ? ("amber" as const) : ("blue" as const),
         }
       })
@@ -194,10 +216,14 @@ export function AdminDashboardPdfView({
       <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight font-heading">
-            لوحة التحكم
+            {tl("لوحة التحكم", "Control Dashboard", "नियंत्रण डैशबोर्ड")}
           </h1>
           <p className="text-xs sm:text-sm text-[#A9BCDC]">
-            نظرة واحدة على مجتمع المنصة: من فيه، وما الذي ينتظر قرارك اليوم
+            {tl(
+              "نظرة واحدة على مجتمع المنصة: من فيه، وما الذي ينتظر قرارك اليوم",
+              "A single view of the platform community and items awaiting your decision today",
+              "प्लेटफ़ॉर्म समुदाय और आज आपके निर्णय की प्रतीक्षा कर रहे कार्यों का एकल दृश्य"
+            )}
           </p>
         </div>
 
@@ -206,13 +232,13 @@ export function AdminDashboardPdfView({
             to={ROUTES.ADMIN.USERS}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3B75] bg-[#0B1E42] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-[#D7E3F8] hover:text-white transition-colors"
           >
-            <span>المستخدمون</span>
+            <span>{tl("المستخدمون", "Users", "उपयोगकर्ता")}</span>
           </Link>
           <Link
             to="/admin/message-to-clients"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F6BF0] hover:bg-[#2559D4] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_-4px_rgba(47,107,240,0.6)] transition-colors"
           >
-            <span>رسالة جديدة</span>
+            <span>{tl("رسالة جديدة", "New Message", "नया संदेश")}</span>
           </Link>
         </div>
       </section>
@@ -225,8 +251,8 @@ export function AdminDashboardPdfView({
               <BarChart3 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white">توزيع مجتمع المنصة</h2>
-              <p className="text-[11px] text-[#A9BCDC]">نسبة الكفاءات والمنشآت والمؤسسات التعليمية</p>
+              <h2 className="text-sm sm:text-base font-extrabold text-white">{tl("توزيع مجتمع المنصة", "Platform Community Distribution", "प्लेटफ़ॉर्म समुदाय वितरण")}</h2>
+              <p className="text-[11px] text-[#A9BCDC]">{tl("نسبة الكفاءات والمنشآت والمؤسسات التعليمية", "Share of candidates, companies, and universities", "उम्मीदवारों, कंपनियों और विश्वविद्यालयों का अनुपात")}</p>
             </div>
           </div>
 
@@ -234,7 +260,7 @@ export function AdminDashboardPdfView({
             <p className="text-2xl font-black text-white leading-none">
               {useDemoMode ? ADMIN_DASHBOARD_DEMO.totalUsers : fmt(totalUsers)}
             </p>
-            <p className="text-[10px] text-[#A9BCDC] mt-0.5">عضو</p>
+            <p className="text-[10px] text-[#A9BCDC] mt-0.5">{tl("عضو", "members", "सदस्य")}</p>
           </div>
         </div>
 
@@ -308,12 +334,12 @@ export function AdminDashboardPdfView({
         {/* Right (4/12): نشاط الشبكة المهنية */}
         <section className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-white">نشاط الشبكة المهنية</h2>
+            <h2 className="text-sm font-extrabold text-white">{tl("نشاط الشبكة المهنية", "Network Activity", "नेटवर्क गतिविधि")}</h2>
             <Link
               to="/posts"
               className="inline-flex items-center gap-1 rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3 py-1 text-[11px] font-bold text-[#D7E3F8] hover:text-white shrink-0"
             >
-              <span>فتح الشبكة</span>
+              <span>{tl("فتح الشبكة", "Open Network", "नेटवर्क खोलें")}</span>
               <ArrowIcon className="w-3 h-3" />
             </Link>
           </div>
@@ -345,15 +371,15 @@ export function AdminDashboardPdfView({
 
         {/* Middle (4/12): طلبات الاعتماد */}
         <section className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 flex flex-col justify-between gap-4">
-          <h2 className="text-sm font-extrabold text-white">طلبات الاعتماد</h2>
+          <h2 className="text-sm font-extrabold text-white">{tl("طلبات الاعتماد", "Approval Requests", "स्वीकृति अनुरोध")}</h2>
 
           {useDemoMode || (pendingTotal === 0 && pendingJobs.length === 0) ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-2.5 py-6">
               <div className="w-11 h-11 rounded-2xl border border-[#1E3B75] bg-[#091936] flex items-center justify-center text-[#8FB4FF]">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <p className="text-sm font-extrabold text-white">لا توجد طلبات معلقة</p>
-              <p className="text-[11px] text-[#A9BCDC]">كل الطلبات الواردة تمت مراجعتها</p>
+              <p className="text-sm font-extrabold text-white">{tl("لا توجد طلبات معلقة", "No Pending Requests", "कोई लंबित अनुरोध नहीं")}</p>
+              <p className="text-[11px] text-[#A9BCDC]">{tl("كل الطلبات الواردة تمت مراجعتها", "All submitted requests have been reviewed", "सभी प्राप्त अनुरोधों की समीक्षा हो चुकी है")}</p>
             </div>
           ) : (
             <div className="flex-1 space-y-2">
@@ -367,13 +393,17 @@ export function AdminDashboardPdfView({
                     <p className="text-[10px] text-[#A9BCDC] truncate">{job.company_name}</p>
                   </div>
                   <span className="rounded-full bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[10px] font-bold text-amber-300 shrink-0">
-                    معلق
+                    {tl("معلق", "Pending", "लंबित")}
                   </span>
                 </div>
               ))}
               {pendingJobs.length === 0 && pendingTotal > 0 && (
                 <p className="text-xs text-[#A9BCDC] text-center py-6">
-                  {fmt(pendingTotal)} طلبات بانتظار المراجعة في قسم الموافقات.
+                  {tl(
+                    `${fmt(pendingTotal)} طلبات بانتظار المراجعة في قسم الموافقات.`,
+                    `${pendingTotal} requests awaiting review in Approvals.`,
+                    `स्वीकृति अनुभाग में ${pendingTotal} अनुरोध समीक्षा लंबित हैं।`
+                  )}
                 </p>
               )}
             </div>
@@ -383,26 +413,26 @@ export function AdminDashboardPdfView({
             to={ROUTES.ADMIN.APPROVALS}
             className="w-full rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-4 py-2 text-xs font-bold text-white text-center transition-colors"
           >
-            الصلاحيات والموافقات
+            {tl("الصلاحيات والموافقات", "Approvals & RBAC", "स्वीकृति और अधिकार")}
           </Link>
         </section>
 
         {/* Left (4/12): آخر المسجلين */}
         <section className="lg:col-span-4 rounded-2xl border border-[#1E3B75] bg-[#0B1E42]/90 p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-white">آخر المسجلين</h2>
+            <h2 className="text-sm font-extrabold text-white">{tl("آخر المسجلين", "Recent Signups", "नवीनतम पंजीकरण")}</h2>
             <Link
               to={ROUTES.ADMIN.USERS}
               className="rounded-xl border border-[#244482] bg-[#091936] hover:border-[#2F6BF0] px-3 py-1 text-[11px] font-bold text-[#D7E3F8] hover:text-white shrink-0"
             >
-              الكل
+              {tl("الكل", "All", "सभी")}
             </Link>
           </div>
 
           {!useDemoMode && isLoadingUsers ? (
-            <div className="py-10 text-center text-xs text-[#A9BCDC]">جاري تحميل آخر المسجلين...</div>
+            <div className="py-10 text-center text-xs text-[#A9BCDC]">{tl("جاري تحميل آخر المسجلين...", "Loading recent signups...", "नवीनतम पंजीकरण लोड हो रहे हैं...")}</div>
           ) : signupRows.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#A9BCDC]">لا توجد تسجيلات حديثة متاحة.</div>
+            <div className="py-10 text-center text-xs text-[#A9BCDC]">{tl("لا توجد تسجيلات حديثة متاحة.", "No recent signups available.", "कोई नया पंजीकरण उपलब्ध नहीं।")}</div>
           ) : (
             <div className="space-y-2.5">
               {signupRows.map((u, i) => {
@@ -440,8 +470,8 @@ export function AdminDashboardPdfView({
       {/* 6. Notice Line */}
       <p className="text-[11px] text-[#A9BCDC]">
         {useDemoMode
-          ? "الأرقام والأسماء أمثلة للعرض."
-          : "البيانات المباشرة تعكس قاعدة البيانات الحالية للمنصة."}
+          ? tl("الأرقام والأسماء أمثلة للعرض.", "Numbers and names are illustrative samples.", "संख्याएं और नाम केवल उदाहरण हैं।")
+          : tl("البيانات المباشرة تعكس قاعدة البيانات الحالية للمنصة.", "Live data reflects the current platform database.", "लाइव डेटा वर्तमान प्लेटफ़ॉर्म डेटाबेस को दर्शाता है।")}
       </p>
     </div>
   )
